@@ -1,8 +1,13 @@
 import os
 import json
+import asyncio
 from dotenv import load_dotenv
 from telegram import Update
-from telegram.ext import Updater, CommandHandler, ContextTypes
+from telegram.ext import (
+    ApplicationBuilder,
+    CommandHandler,
+    ContextTypes
+)
 
 load_dotenv()
 BOT_TOKEN = os.getenv("BOT_TOKEN")
@@ -20,7 +25,6 @@ with open(DATA_FILE, "r", encoding="utf-8") as f:
         INDEX_DATA = []
         print("⚠️ data.json 格式不匹配，已返回空列表")
 
-
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "欢迎使用索引机器人！\n\n"
@@ -31,9 +35,10 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 if __name__ == "__main__":
-    updater = Updater(BOT_TOKEN)
-    dp = updater.dispatcher
-    dp.add_handler(CommandHandler("start", start))
-    updater.start_polling()
-    print("🤖 机器人运行中...")
-    updater.idle()
+    print("🤖 机器人启动中...")
+    application = ApplicationBuilder().token(BOT_TOKEN).build()
+    
+    application.add_handler(CommandHandler("start", start))
+    
+    print("✅ 开始监听消息...")
+    application.run_polling()
