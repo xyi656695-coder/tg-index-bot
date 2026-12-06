@@ -1,8 +1,10 @@
 import json
 import logging
 import os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Iterable
+from threading import Thread
+from typing import Any
 
 from dotenv import load_dotenv
 from telegram import Update
@@ -26,6 +28,32 @@ logging.basicConfig(
     level=logging.INFO,
 )
 logger = logging.getLogger(__name__)
+
+
+def start_health_server() -> ThreadingHTTPServer:
+    """为 Render Web Service 提供健康检查端口；机器人仍使用 Telegram polling。"""
+    class HealthHandler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            if self.path not in ("/", "/health"):
+                self.send_error(404)
+                return
+            body = b"ok"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format: str, *args: Any) -> None:
+            # 避免健康检查请求刷屏
+            return
+
+    port = int(os.environ.get("PORT", "10000"))
+    server = ThreadingHTTPServer(("0.0.0.0", port), HealthHandler)
+    thread = Thread(target=server.serve_forever, name="render-health-server", daemon=True)
+    thread.start()
+    logger.info("Render health server listening on port %s", port)
+    return server
 
 
 def load_index_data() -> list[dict[str, Any]]:
@@ -195,6 +223,7 @@ def main() -> None:
     if not BOT_TOKEN:
         raise RuntimeError("没有读取到 BOT_TOKEN，请在 Render 的 Environment 中设置 BOT_TOKEN。")
 
+    health_server = start_health_server()
     application = Application.builder().token(BOT_TOKEN).build()
     application.add_handler(CommandHandler("start", start))
     application.add_handler(CommandHandler("help", help_command))
@@ -204,7 +233,11 @@ def main() -> None:
 
     logger.info("索引机器人启动中……")
     # 只能有一个 Render 实例使用此 Bot Token 进行 polling。
-    application.run_polling(allowed_updates=Update.ALL_TYPES)
+    try:
+        application.run_polling(allowed_updates=Update.ALL_TYPES)
+    finally:
+        health_server.shutdown()
+        health_server.server_close()
 
 
 if __name__ == "__main__":
