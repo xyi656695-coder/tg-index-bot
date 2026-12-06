@@ -34,7 +34,10 @@ def start_health_server() -> ThreadingHTTPServer:
     """为 Render Web Service 提供健康检查端口；机器人仍使用 Telegram polling。"""
     class HealthHandler(BaseHTTPRequestHandler):
         def do_GET(self) -> None:
-            if self.path not in ("/", "/health"):
+            # 兼容 /health/ 及带查询参数的健康检查请求
+            from urllib.parse import urlsplit
+            request_path = urlsplit(self.path).path.rstrip("/") or "/"
+            if request_path not in ("/", "/health"):
                 self.send_error(404)
                 return
             body = b"ok"
