@@ -11,7 +11,15 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(BASE_DIR, "data.json")
 
 with open(DATA_FILE, "r", encoding="utf-8") as f:
-    INDEX_DATA = json.load(f)["组"]
+    data = json.load(f)
+    if isinstance(data, dict) and "组" in data:
+        INDEX_DATA = data["组"]
+    elif isinstance(data, list):
+        INDEX_DATA = data
+    else:
+        INDEX_DATA = []
+        print("⚠️ data.json 格式不匹配，已返回空列表")
+
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
