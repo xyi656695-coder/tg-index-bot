@@ -1,20 +1,17 @@
 import os
 import json
 from dotenv import load_dotenv
-from telegram import Update
-from telegram.ext import (
-    ApplicationBuilder,
-    CommandHandler,
-    MessageHandler,
-    filters,
-    ContextTypes
-)
 
 load_dotenv()
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 
-with open("data.json", "r", encoding="utf-8") as f:
-    INDEX_DATA = json.load(f)["groups"]
+# ✅ 用安全路径，Render 上也能正确找到文件
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_FILE = os.path.join(BASE_DIR, "data.json")
+
+with open(DATA_FILE, "r", encoding="utf-8") as f:
+    INDEX_DATA = json.load(f)["组"]
+
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
