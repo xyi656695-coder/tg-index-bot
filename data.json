@@ -1,0 +1,14 @@
+{
+  "groups": [
+    {
+      "name": "测试群 1",
+      "link": "https://t.me/example_group_1",
+      "description": "这是一个测试交流群"
+    },
+    {
+      "name": "资源分享",
+      "link": "https://t.me/example_group_2",
+      "description": "各类实用资源分享，欢迎交流"
+    }
+  ]
+}
