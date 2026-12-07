@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 ADS_FILE = Path(__file__).resolve().parent / "ads.json"
 TIMEZONE_NAME = os.getenv("AD_TIMEZONE", "Asia/Manila")
 CHECK_INTERVAL_SECONDS = max(20, int(os.getenv("AD_CHECK_INTERVAL_SECONDS", "30")))
-URL_RE = re.compile(r"^https://\\S+$", re.IGNORECASE)
+URL_RE = re.compile(r"^https://\S+$", re.IGNORECASE)
 
 
 def admin_ids() -> set[int]:
@@ -85,7 +85,7 @@ def validate_ad(ad: dict[str, Any]) -> None:
     if not isinstance(ad["target_ids"], list) or not isinstance(ad["times"], list):
         raise ValueError("target_ids 和 times 必须是数组")
     for time_value in ad["times"]:
-        if not re.fullmatch(r"(?:[01]\\d|2[0-3]):[0-5]\\d", str(time_value)):
+        if not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", str(time_value)):
             raise ValueError(f"无效时间：{time_value}，请使用 HH:MM")
 
 
@@ -199,7 +199,7 @@ async def publish_due_ads(application: Application) -> None:
             if ad.setdefault("last_sent", {}).get(sent_key):
                 continue
 
-            caption = f"<b>{html.escape(str(ad.get('title', '')))}</b>\\n\\n"
+            caption = f"<b>{html.escape(str(ad.get('title', '')))}</b>\n\n"
             caption += html.escape(str(ad.get("text", "")))
             keyboard = InlineKeyboardMarkup([[
                 InlineKeyboardButton("查看详情", url=ad["link"])
