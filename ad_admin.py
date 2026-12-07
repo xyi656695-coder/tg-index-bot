@@ -189,6 +189,15 @@ async def ad_authorize(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             ZoneInfo(TIMEZONE_NAME)
         ).isoformat()
         target["consent_confirmation"] = "Admin confirmed explicit permission"
+        store.setdefault("audit_log", []).append({
+            "action": "authorize",
+            "target_id": chat_id,
+            "target_title": target.get("title"),
+            "admin_id": update.effective_user.id,
+            "at": target["consent_confirmed_at"],
+            "note": "Administrator confirmed explicit advertising permission",
+        })
+        store["audit_log"] = store["audit_log"][-500:]
         save_ads_store(store)
         await update.effective_message.reply_text(
             f"✅ 已记录授权：{target.get('title')}\n"
@@ -215,6 +224,14 @@ async def ad_revoke(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         target["enabled"] = False
         target["revoked_by"] = update.effective_user.id
         target["revoked_at"] = datetime.now(ZoneInfo(TIMEZONE_NAME)).isoformat()
+        store.setdefault("audit_log", []).append({
+            "action": "revoke",
+            "target_id": chat_id,
+            "target_title": target.get("title"),
+            "admin_id": update.effective_user.id,
+            "at": target["revoked_at"],
+        })
+        store["audit_log"] = store["audit_log"][-500:]
         for ad in store.get("ads", []):
             if chat_id in ad.get("target_ids", []):
                 ad["last_sent"] = ad.get("last_sent", {})
