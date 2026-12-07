@@ -8,7 +8,7 @@ from typing import Any
 
 from dotenv import load_dotenv
 from telegram import Update
-from telegram.ext import (
+from ad_admin import register_ad_admin_handlers\n\nfrom telegram.ext import (
     Application,
     CommandHandler,
     ContextTypes,
@@ -231,7 +231,7 @@ def main() -> None:
     application.add_handler(CommandHandler("start", start))
     application.add_handler(CommandHandler("help", help_command))
     application.add_handler(CommandHandler("list", list_command))
-    application.add_handler(CommandHandler("search", search_keyword))
+    application.add_handler(CommandHandler("search", search_keyword))\n    register_ad_admin_handlers(application)
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, search_keyword))
 
     logger.info("索引机器人启动中……")
