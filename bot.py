@@ -8,7 +8,9 @@ from typing import Any
 
 from dotenv import load_dotenv
 from telegram import Update
-from ad_admin import register_ad_admin_handlers\n\nfrom telegram.ext import (
+from ad_admin import register_ad_admin_handlers
+
+from telegram.ext import (
     Application,
     CommandHandler,
     ContextTypes,
