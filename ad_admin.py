@@ -33,6 +33,15 @@ async def _deny_unless_admin(update: Update) -> bool:
     return True
 
 
+async def my_id(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    user = update.effective_user
+    if user and update.effective_message:
+        await update.effective_message.reply_text(
+            f"你的 Telegram 数字用户 ID：{user.id}\n"
+            "请只把这个数字填写到 Render 的 ADMIN_IDS 环境变量，不要发送机器人 Token。" 
+        )
+
 async def ad_admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     del context
     if not await _deny_unless_admin(update):
@@ -112,14 +121,14 @@ async def _check_bot_publish_permission(application: Application, chat_id: int) 
         return False, f"无法读取目标或机器人成员状态：{exc}"
 
     if chat.type == ChatType.CHANNEL:
-        if member.status not in {ChatMemberStatus.ADMINISTRATOR, ChatMemberStatus.OWNER}:
+        if member.status not in {ChatMemberStatus.ADMINISTRATOR, "creator"}:
             return False, "机器人不是该频道管理员。请先添加机器人并授予发布消息权限。"
         if member.status == ChatMemberStatus.ADMINISTRATOR and not getattr(member, "can_post_messages", False):
             return False, "机器人缺少频道发布消息权限（can_post_messages）。"
         return True, "频道发布权限检查通过。"
 
     if chat.type in {ChatType.GROUP, ChatType.SUPERGROUP}:
-        if member.status not in {ChatMemberStatus.ADMINISTRATOR, ChatMemberStatus.OWNER}:
+        if member.status not in {ChatMemberStatus.ADMINISTRATOR, "creator"}:
             return False, "为避免未经允许发布，当前版本要求机器人在群组中为管理员。"
         if member.status == ChatMemberStatus.ADMINISTRATOR:
             if not getattr(member, "can_send_messages", True):
@@ -219,6 +228,7 @@ async def ad_revoke(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 def register_ad_admin_handlers(application: Application) -> None:
     """只注册命令，不启动 polling，也不启动定时发布。"""
+    application.add_handler(CommandHandler("myid", my_id))
     application.add_handler(CommandHandler("ad_help", ad_admin_help))
     application.add_handler(CommandHandler("ad_targets", ad_targets))
     application.add_handler(CommandHandler("ad_target_add", ad_target_add))
