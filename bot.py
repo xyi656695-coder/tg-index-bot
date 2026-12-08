@@ -240,7 +240,7 @@ async def show_home(update: Update, edit: bool = False) -> None:
     if edit and update.callback_query:
         await update.callback_query.edit_message_text(text, reply_markup=home_keyboard(admin=is_admin(update)))
     elif update.effective_message:
-        await update.effective_message.reply_text(text, reply_markup=home_keyboard())
+        await update.effective_message.reply_text(text, reply_markup=home_keyboard(admin=is_admin(update)))
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -372,7 +372,7 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             index = int(payload.split("|", 1)[1])
             category = DATA["categories"][index]
         except (ValueError, IndexError):
-            await query.edit_message_text("这个分类已更新，请返回首页重新选择。", reply_markup=home_keyboard())
+            await query.edit_message_text("这个分类已更新，请返回首页重新选择。", reply_markup=home_keyboard(admin=is_admin(update)))
             return
         groups = [g for g in DATA["groups"] if g.get("category") == category]
         body = f"📁 {category}\n\n共找到 {len(groups)} 个群组。\n点击下方按钮即可进入："
