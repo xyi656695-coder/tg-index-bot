@@ -748,16 +748,16 @@ async def send_renewal_order(update: Update, context: ContextTypes.DEFAULT_TYPE,
             {"renewal_of_order_id": source_order_id},
         )
         await message.reply_text(
-            f"♻️ 续费订单创建成功\\n\\n"
-            f"新订单编号：#{order['id']}\\n"
-            f"原推广订单：#{source_order_id}\\n"
-            f"商家：{order['merchant_name']}\\n"
-            f"套餐：{order['plan_name']}\\n"
-            f"应付金额：{Decimal(str(order['amount_usdt'])):.2f} USDT\\n"
-            f"收款网络：{USDT_NETWORK}\\n"
-            f"收款地址：\\n{USDT_WALLET_ADDRESS}\\n\\n"
-            "请使用指定网络和准确金额付款。付款后发送截图，并填写：\\n"
-            f"/submitproof {order['id']}\\n"
+            f"♻️ 续费订单创建成功\n\n"
+            f"新订单编号：#{order['id']}\n"
+            f"原推广订单：#{source_order_id}\n"
+            f"商家：{order['merchant_name']}\n"
+            f"套餐：{order['plan_name']}\n"
+            f"应付金额：{Decimal(str(order['amount_usdt'])):.2f} USDT\n"
+            f"收款网络：{USDT_NETWORK}\n"
+            f"收款地址：\n{USDT_WALLET_ADDRESS}\n\n"
+            "请使用指定网络和准确金额付款。付款后发送截图，并填写：\n"
+            f"/submitproof {order['id']}\n"
             "上传凭证后按提示补充64位 TXID。管理员核实链上到账后才会批准并重新发布。"
         )
     except ValueError as exc:
@@ -1482,11 +1482,11 @@ async def expiry_notice_job(context: ContextTypes.DEFAULT_TYPE) -> None:
             await context.bot.send_message(
                 chat_id=int(order["user_id"]),
                 text=(
-                    "📭【推广已到期并完成下架】\\n\\n"
-                    f"商家：{order['merchant_name']}\\n"
-                    f"原订单：#{order_id}\\n"
-                    f"原套餐：{order['plan_name']}\\n"
-                    f"下架时间：{format_order_time(order.get('updated_at'))}\\n\\n"
+                    "📭【推广已到期并完成下架】\n\n"
+                    f"商家：{order['merchant_name']}\n"
+                    f"原订单：#{order_id}\n"
+                    f"原套餐：{order['plan_name']}\n"
+                    f"下架时间：{format_order_time(order.get('updated_at'))}\n\n"
                     "你的推广内容已从频道移除。如需继续推广，可点击下方按钮创建续费订单。"
                     "续费需重新付款并提交凭证，管理员人工核实到账后才会重新发布。"
                 ),
@@ -1613,7 +1613,7 @@ def main() -> None:
     application.add_handler(CommandHandler("cleanup_reminder_test", cleanup_reminder_test_command))
     application.add_handler(CommandHandler("orders", pending_orders_command))
     application.add_handler(CommandHandler("commerce_status", commerce_status_command))
-    application.add_handler(CallbackQueryHandler(commerce_callback, pattern=r"^(advertise_start|my_orders|renew_expired\\||plan\||approve\||reject\|)"))
+    application.add_handler(CallbackQueryHandler(commerce_callback, pattern=r"^(advertise_start|my_orders|renew_expired\||plan\||approve\||reject\|)"))
     application.add_handler(MessageHandler(filters.PHOTO, payment_proof_handler))
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, commerce_text_handler))
     application.add_handler(CallbackQueryHandler(menu_callback))
