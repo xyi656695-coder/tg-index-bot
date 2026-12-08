@@ -246,6 +246,38 @@ def create_order(*, user_id: int, username: str | None, merchant_name: str,
     return dict(row)
 
 
+def create_admin_commerce_test_order(*, user_id: int, username: str | None,
+                                      merchant_name: str, resource_link: str,
+                                      description: str) -> dict[str, Any]:
+    """Create a zero-value, isolated admin-only commerce test order; never payable or publishable."""
+    with connect() as conn:
+        plan = conn.execute(
+            """SELECT code FROM plans WHERE is_active=TRUE
+               ORDER BY sort_order, code LIMIT 1"""
+        ).fetchone()
+        if not plan:
+            raise ValueError("没有可用于测试订单的有效套餐。")
+        row = conn.execute(
+            """INSERT INTO orders
+               (user_id,username,merchant_name,resource_link,description,
+                plan_code,plan_name,amount_usdt,status,payment_network,
+                payment_txid,payment_proof_file_id,review_note,is_test_order)
+               VALUES (%s,%s,%s,%s,%s,%s,
+                       '管理员免费测试（不收款、不发布）',0,'pending_review',
+                       'TEST ONLY',NULL,NULL,'ADMIN_COMMERCE_TEST_ONLY',TRUE)
+               RETURNING id,user_id,merchant_name,plan_name,amount_usdt,status,
+                         payment_network,is_test_order""",
+            (user_id, username, merchant_name, resource_link, description, plan["code"]),
+        ).fetchone()
+        conn.execute(
+            """INSERT INTO audit_logs (actor_user_id,action,target_type,target_id,details)
+               VALUES (%s,%s,%s,%s,%s)""",
+            (user_id, 'create_admin_commerce_test_order', 'test_order', str(row["id"]),
+             Jsonb({'simulated': True, 'amount_usdt': 0, 'payable': False, 'published': False})),
+        )
+    return dict(row)
+
+
 def create_test_renewal_order(source_order_id: int, admin_user_id: int) -> dict[str, Any] | None:
     """Create an isolated, zero-value cancelled renewal test row for an expired expiry-test order."""
     with connect() as conn:
