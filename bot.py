@@ -215,6 +215,7 @@ def home_keyboard(admin: bool = False) -> InlineKeyboardMarkup:
         InlineKeyboardButton("🔎 搜索方法", callback_data="searchhelp"),
         InlineKeyboardButton("❓ 使用帮助", callback_data="help"),
     ])
+    rows.append([InlineKeyboardButton("📨 提交资源（审核后收录）", callback_data="resource_submit")])
     rows.append([
         InlineKeyboardButton("🏪 商家入驻 / 广告推广", callback_data="advertise_start"),
         InlineKeyboardButton("📦 我的订单", callback_data="my_orders"),
@@ -339,7 +340,6 @@ async def search_keyword(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
 
 
 async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    del context
     query = update.callback_query
     await query.answer()
     payload = query.data or ""
@@ -358,6 +358,8 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             "也可以使用 /search 关键词。",
             reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ 返回目录", callback_data="home")]]),
         )
+    elif payload == "resource_submit":
+        await start_resource_submission(update, context)
     elif payload == "admin_tools":
         if not is_admin(update):
             await query.answer("仅超级管理员可使用。", show_alert=True)
@@ -370,7 +372,10 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             "/addgroup 分类|名称|链接|介绍 — 添加索引\n"
             "/editgroup 编号|分类|名称|链接|介绍 — 修改索引\n"
             "/delgroup 编号 — 删除索引\n"
-            "/groups — 查看全部索引\n\n"
+            "/groups — 查看全部索引\n"
+            "/pendingresources — 待审核资源\n"
+            "/approveresource 编号 — 通过资源申请\n"
+            "/rejectresource 编号 原因 — 拒绝资源申请\n\n"
             "📢 频道管理\n"
             "/channel — 检查频道权限\n"
             "/post 内容 — 发布频道消息\n"
@@ -451,7 +456,11 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/addgroup 分类|名称|链接|介绍\n"
         "/editgroup 编号|分类|名称|链接|介绍\n"
         "/delgroup 编号\n"
-        "/groups 查看全部群组\n\n"
+        "/groups 查看全部群组\n"
+        "/pendingresources 查看待审核资源\n"
+        "/approveresource 编号\n"
+        "/rejectresource 编号 原因\n\n"
+        "用户提交：/submitresource 或首页「提交资源」按钮\n"
         "添加示例：\n/addgroup 交流群|官方交流群|https://t.me/example|欢迎加入\n\n"
         "频道命令（仅超级管理员）：\n"
         "/channel - 检查频道连接和发布权限\n"
@@ -635,7 +644,188 @@ async def advertise_command(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     await advertise_start(update, context)
 
 
+async def start_resource_submission(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not os.getenv("DATABASE_URL", "").strip():
+        target = update.effective_message or (update.callback_query.message if update.callback_query else None)
+        if target:
+            await target.reply_text("资源申请系统暂不可用，请稍后再试。")
+        return
+    context.user_data["resource_form"] = {"step": "category"}
+    categories = "、".join(DATA["categories"])
+    target = update.effective_message or (update.callback_query.message if update.callback_query else None)
+    if target:
+        await target.reply_text(
+            "📨 资源收录申请（第1/4步）\n\n"
+            f"请选择分类，并发送分类名称：\n{categories}\n\n"
+            "所有申请先进入待审核区，通过后才会公开展示。\n"
+            "发送 /cancel 可取消。"
+        )
+
+
+async def submit_resource_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await start_resource_submission(update, context)
+
+
+async def handle_resource_submission_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
+    form = context.user_data.get("resource_form")
+    if not form or not update.effective_message or not update.effective_message.text:
+        return False
+    value = update.effective_message.text.strip()
+    step = form.get("step")
+    if step == "category":
+        if value not in DATA["categories"]:
+            await update.effective_message.reply_text(
+                "没有找到这个分类，请从列表中选择一个准确的分类名称：\n"
+                + "、".join(DATA["categories"])
+            )
+            return True
+        form["category"] = value
+        form["step"] = "name"
+        await update.effective_message.reply_text("第2/4步：请发送资源名称（2～80个字符）。")
+        return True
+    if step == "name":
+        if len(value) < 2 or len(value) > 80:
+            await update.effective_message.reply_text("资源名称请填写2～80个字符。")
+            return True
+        form["name"] = value
+        form["step"] = "link"
+        await update.effective_message.reply_text("第3/4步：请发送资源链接，必须是有效的 http:// 或 https:// 地址。")
+        return True
+    if step == "link":
+        if not is_valid_link(value):
+            await update.effective_message.reply_text("链接格式不正确，请重新发送完整的 http:// 或 https:// 链接。")
+            return True
+        if any(str(g.get("link", "")).strip().lower() == value.lower() for g in DATA["groups"]):
+            await update.effective_message.reply_text("这个链接已经在导航目录中，请勿重复提交。")
+            return True
+        form["link"] = value
+        form["step"] = "description"
+        await update.effective_message.reply_text("第4/4步：请发送资源介绍，最多500字。")
+        return True
+    if step == "description":
+        if len(value) > 500:
+            await update.effective_message.reply_text("资源介绍不能超过500字，请精简后重新发送。")
+            return True
+        try:
+            result = db.submit_resource(
+                category=form["category"], name=form["name"], link=form["link"],
+                description=value, user_id=update.effective_user.id,
+            )
+        except ValueError as exc:
+            await update.effective_message.reply_text(f"⚠️ {exc}")
+            context.user_data.pop("resource_form", None)
+            return True
+        except Exception:
+            logger.exception("提交资源申请失败")
+            await update.effective_message.reply_text("❌ 提交失败，请稍后重试；申请没有公开发布。")
+            context.user_data.pop("resource_form", None)
+            return True
+        context.user_data.pop("resource_form", None)
+        await update.effective_message.reply_text(
+            "✅ 资源申请已提交，等待管理员审核！\n"
+            f"申请编号：#{result['id']}\n"
+            f"分类：{result['category']}\n"
+            f"名称：{result['name']}\n\n"
+            "审核通过后才会加入正式导航目录。"
+        )
+        return True
+    context.user_data.pop("resource_form", None)
+    return False
+
+
+async def pending_resources_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    if not await require_admin(update):
+        return
+    try:
+        items = db.list_pending_resources()
+    except Exception:
+        logger.exception("读取待审核资源失败")
+        await update.effective_message.reply_text("❌ 读取失败，请检查 PostgreSQL 和 Render Logs。")
+        return
+    if not items:
+        await update.effective_message.reply_text("📭 目前没有待审核资源申请。")
+        return
+    lines = [f"📨 待审核资源（共 {len(items)} 条）：", ""]
+    for item in items:
+        lines.extend([
+            f"申请编号：#{item['id']}｜{item['category']}",
+            f"名称：{item['name']}",
+            f"链接：{item['link']}",
+            f"介绍：{item['description'] or '无'}",
+            f"提交者ID：{item['created_by']}",
+            f"提交时间：{format_order_time(item['created_at'])}",
+            f"通过：/approveresource {item['id']}",
+            f"拒绝：/rejectresource {item['id']} 原因",
+            "",
+        ])
+    await reply_long_text(update, "\n".join(lines))
+
+
+async def approve_resource_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    if not context.args or not context.args[0].isdigit():
+        await update.effective_message.reply_text("用法：/approveresource 申请编号")
+        return
+    resource_id = int(context.args[0])
+    try:
+        pending = next((x for x in db.list_pending_resources(limit=100) if int(x["id"]) == resource_id), None)
+        if not pending:
+            await update.effective_message.reply_text("没有找到这条待审核申请，或它已经处理过。")
+            return
+        if any(str(g.get("link", "")).strip().lower() == str(pending["link"]).lower() for g in DATA["groups"]):
+            db.review_resource_submission(resource_id, update.effective_user.id, False, "重复链接：目录中已存在")
+            await update.effective_message.reply_text("⚠️ 该链接已在正式目录中，已拒绝重复申请。")
+            return
+        result = db.review_resource_submission(resource_id, update.effective_user.id, True, "管理员审核通过")
+        if not result:
+            await update.effective_message.reply_text("该申请已被处理，请刷新 /pendingresources。")
+            return
+        if result["category"] not in DATA["categories"]:
+            DATA["categories"].append(result["category"])
+        next_id = max(
+            [int(g.get("id", 0)) for g in DATA["groups"] if str(g.get("id", "")).isdigit()] or [0]
+        ) + 1
+        DATA["groups"].append({
+            "id": str(next_id), "category": result["category"], "name": result["name"],
+            "link": result["link"], "description": result["description"],
+        })
+        save_data()
+        await update.effective_message.reply_text(
+            "✅ 资源审核通过，已加入正式导航目录。\n"
+            f"申请编号：#{resource_id}\n正式索引编号：{next_id}\n"
+            f"分类：{result['category']}\n名称：{result['name']}"
+        )
+    except Exception:
+        logger.exception("审核通过资源失败")
+        await update.effective_message.reply_text("❌ 审核操作失败，请检查 Render Logs；请勿重复操作，先用 /pendingresources 核实状态。")
+
+
+async def reject_resource_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    if len(context.args) < 2 or not context.args[0].isdigit():
+        await update.effective_message.reply_text("用法：/rejectresource 申请编号 拒绝原因")
+        return
+    resource_id = int(context.args[0])
+    reason = " ".join(context.args[1:]).strip()
+    try:
+        result = db.review_resource_submission(resource_id, update.effective_user.id, False, reason)
+        if not result:
+            await update.effective_message.reply_text("没有找到这条待审核申请，或它已经处理过。")
+            return
+        await update.effective_message.reply_text(
+            f"⛔ 已拒绝资源申请 #{resource_id}\n原因：{reason}"
+        )
+    except Exception:
+        logger.exception("拒绝资源申请失败")
+        await update.effective_message.reply_text("❌ 拒绝操作失败，请检查 Render Logs。")
+
+
 async def commerce_text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if await handle_resource_submission_text(update, context):
+        return
     form = context.user_data.get("commerce_form")
     if not form or not update.effective_message or not update.effective_message.text:
         return
@@ -1093,8 +1283,9 @@ async def txid_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 
 async def cancel_commerce_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     context.user_data.pop("commerce_form", None)
+    context.user_data.pop("resource_form", None)
     context.user_data.pop("awaiting_proof_order_id", None)
-    await update.effective_message.reply_text("已取消当前商家申请/凭证上传流程。")
+    await update.effective_message.reply_text("已取消当前申请/凭证上传流程。")
 
 
 async def business_stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1733,6 +1924,7 @@ async def post_init(application: Application) -> None:
         BotCommand("help", "使用帮助"),
         BotCommand("advertise", "商家推广申请"),
         BotCommand("myorders", "查看我的订单"),
+        BotCommand("submitresource", "提交资源收录申请"),
     ]
     try:
         await application.bot.set_my_commands(public_commands, scope=BotCommandScopeDefault())
@@ -1756,6 +1948,9 @@ async def post_init(application: Application) -> None:
                 BotCommand("create_reminder_test", "创建真实提醒测试"),
                 BotCommand("cleanup_reminder_test", "清理提醒测试记录"),
                 BotCommand("test_expiry", "测试自动下架"),
+                BotCommand("pendingresources", "查看待审核资源"),
+                BotCommand("approveresource", "审核通过资源申请"),
+                BotCommand("rejectresource", "拒绝资源申请"),
             ]
             await application.bot.set_my_commands(
                 admin_commands, scope=BotCommandScopeChat(chat_id=ADMIN_USER_ID)
@@ -1817,6 +2012,10 @@ def main() -> None:
     application.add_handler(CommandHandler("help", help_command))
     application.add_handler(CommandHandler("myid", myid_command))
     application.add_handler(CommandHandler("list", list_command))
+    application.add_handler(CommandHandler("submitresource", submit_resource_command))
+    application.add_handler(CommandHandler("pendingresources", pending_resources_command))
+    application.add_handler(CommandHandler("approveresource", approve_resource_command))
+    application.add_handler(CommandHandler("rejectresource", reject_resource_command))
     application.add_handler(CommandHandler("search", search_keyword))
     application.add_handler(CommandHandler("adminhelp", admin_help))
     application.add_handler(CommandHandler("addcategory", add_category))
