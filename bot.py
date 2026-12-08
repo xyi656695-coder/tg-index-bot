@@ -1002,6 +1002,52 @@ async def delete_channel_post(update: Update, context: ContextTypes.DEFAULT_TYPE
         )
 
 
+async def test_expiry_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Publish a zero-value test post and register it for automatic expiry cleanup."""
+    if not await require_admin(update):
+        return
+    if not CHANNEL_ID:
+        await update.effective_message.reply_text("❌ 尚未设置 CHANNEL_ID。")
+        return
+    if not os.getenv("DATABASE_URL", "").strip():
+        await update.effective_message.reply_text("❌ 尚未配置 DATABASE_URL，不能登记测试广告。")
+        return
+    try:
+        sent = await context.bot.send_message(
+            chat_id=CHANNEL_ID,
+            text="🧪【自动下架测试】此消息由搜搜导航机器人生成，将在约90秒后自动删除。无需付款。",
+        )
+    except Exception as exc:
+        logger.exception("自动下架测试消息发布失败")
+        await update.effective_message.reply_text(f"❌ 测试消息发布失败：{type(exc).__name__}")
+        return
+
+    try:
+        order_id = db.create_expiry_test_ad(
+            user_id=update.effective_user.id,
+            message_id=sent.message_id,
+            duration_seconds=90,
+        )
+    except Exception as exc:
+        logger.exception("登记自动下架测试广告失败")
+        try:
+            await context.bot.delete_message(chat_id=CHANNEL_ID, message_id=sent.message_id)
+        except Exception:
+            logger.exception("清理未登记成功的测试消息失败")
+        await update.effective_message.reply_text(
+            f"❌ 测试广告登记失败，已尝试清理频道测试消息。错误类型：{type(exc).__name__}"
+        )
+        return
+
+    await update.effective_message.reply_text(
+        "✅ 自动下架测试已创建！\n"
+        f"测试订单编号：#{order_id}\n"
+        f"频道消息ID：{sent.message_id}\n"
+        "预计90秒后到期；定时任务每5分钟检查一次，因此请等待下一轮检查。\n"
+        "测试期间请勿手动删除频道消息。"
+    )
+
+
 async def expire_ads_job(context: ContextTypes.DEFAULT_TYPE) -> None:
     """Delete published channel ads after expiry; failed transient deletes are retried next run."""
     if not os.getenv("DATABASE_URL", "").strip() or not CHANNEL_ID:
@@ -1085,6 +1131,7 @@ def main() -> None:
     application.add_handler(CommandHandler("channel", channel_command))
     application.add_handler(CommandHandler("post", post_channel))
     application.add_handler(CommandHandler("delete_post", delete_channel_post))
+    application.add_handler(CommandHandler("test_expiry", test_expiry_command))
     application.add_handler(CommandHandler("advertise", advertise_command))
     application.add_handler(CommandHandler("myorders", my_orders_command))
     application.add_handler(CommandHandler("txid", txid_command))
