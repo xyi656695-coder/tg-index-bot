@@ -182,7 +182,7 @@ def init_db() -> None:
             """UPDATE orders
                SET is_test_order=TRUE,updated_at=NOW()
                WHERE id = ANY(%s)
-                 AND merchant_name LIKE '%测试%'
+                 AND POSITION('测试' IN merchant_name) > 0
                  AND is_test_order=FALSE""",
             ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15],),
         )
