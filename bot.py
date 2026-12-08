@@ -265,7 +265,7 @@ def home_keyboard(admin: bool = False) -> InlineKeyboardMarkup:
             link = str(item.get("link") or "").strip()
             label = f"⭐ {record_name(item, 0)[:40]}"
             if is_valid_link(link):
-                rows.append([InlineKeyboardButton(label, url=link)])
+                rows.append([InlineKeyboardButton(label, callback_data=f"open|{item.get('id', '')}")])
             else:
                 rows.append([InlineKeyboardButton(label, callback_data=f"info|{item.get('id','')}")])
     if admin:
@@ -282,7 +282,7 @@ def category_keyboard(category: str) -> InlineKeyboardMarkup:
             name = record_name(group, 0)
             link = str(group.get("link") or "").strip()
             if is_valid_link(link):
-                row.append(InlineKeyboardButton(f"🔗 {name[:45]}", url=link))
+                row.append(InlineKeyboardButton(f"🔗 {name[:45]}", callback_data=f"open|{group.get('id', '')}"))
             else:
                 row.append(InlineKeyboardButton(f"ℹ️ {name[:45]}", callback_data=f"info|{group.get('id','')}"))
         if row:
@@ -391,7 +391,27 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     query = update.callback_query
     await query.answer()
     payload = query.data or ""
-    if payload == "home":
+    if payload.startswith("open|"):
+        group_id = payload.split("|", 1)[1]
+        group = find_directory_resource(group_id)
+        if not group:
+            await query.answer("该资源已下架或不存在。", show_alert=True)
+            return
+        link = str(group.get("link") or "").strip()
+        if not is_valid_link(link):
+            await query.answer("该资源链接暂不可用。", show_alert=True)
+            return
+        try:
+            db.record_resource_click(group_id, record_name(group, 0), str(group.get("category") or "未分类"))
+        except Exception:
+            logger.exception("记录资源点击量失败；不影响用户打开资源。")
+        await query.answer("已记录访问，正在为你打开资源。")
+        await context.bot.send_message(
+            chat_id=query.message.chat_id,
+            text=f"🔗 {record_name(group, 0)}\\n点击下方按钮进入：",
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("立即打开", url=link)]]),
+        )
+    elif payload == "home":
         await show_home(update, edit=True)
     elif payload == "help":
         await query.edit_message_text(
@@ -487,7 +507,7 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         link = str(group.get("link") or "")
         rows = []
         if is_valid_link(link):
-            rows.append([InlineKeyboardButton("🔗 打开群组", url=link)])
+            rows.append([InlineKeyboardButton("🔗 打开群组", callback_data=f"open|{group_id}")])
         rows.append([InlineKeyboardButton("⬅️ 返回目录", callback_data="home")])
         await query.edit_message_text(
             f"📌 {record_name(group, 0)}\n\n{record_text(group)}",
@@ -856,6 +876,29 @@ async def featured_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     for item in featured:
         lines.append(f"编号：{item.get('id')}｜{record_name(item, 0)}｜{item.get('category')}")
     await update.effective_message.reply_text("\n".join(lines))
+
+
+async def top_resources_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    if not await require_admin(update):
+        return
+    try:
+        rows = db.list_popular_resources(limit=20)
+    except Exception:
+        logger.exception("读取热门资源排行失败")
+        await update.effective_message.reply_text("❌ 暂时无法读取点击统计，请检查 Render Logs。")
+        return
+    if not rows:
+        await update.effective_message.reply_text("📊 暂无点击统计。用户通过分类、首页热门推荐或资源详情中的按钮打开资源后，会自动累计。")
+        return
+    lines = ["📊 资源点击排行榜（累计点击）", ""]
+    for index, item in enumerate(rows, start=1):
+        lines.append(
+            f"{index}. {item['name']}\\n"
+            f"分类：{item['category']}｜编号：{item['directory_id']}\\n"
+            f"点击：{item['clicks']} 次"
+        )
+    await reply_long_text(update, "\\n\\n".join(lines))
 
 
 async def list_groups_admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -2214,6 +2257,7 @@ async def post_init(application: Application) -> None:
                 BotCommand("setfeatured", "设置首页热门推荐"),
                 BotCommand("unfeature", "取消首页热门推荐"),
                 BotCommand("featured", "查看首页热门推荐"),
+                BotCommand("topresources", "查看资源点击排行榜"),
                 BotCommand("channel", "检查频道连接"),
                 BotCommand("post", "发布频道消息"),
                 BotCommand("delete_post", "删除频道消息"),
@@ -2318,6 +2362,7 @@ def main() -> None:
     application.add_handler(CommandHandler("setfeatured", set_featured_command))
     application.add_handler(CommandHandler("unfeature", unfeature_command))
     application.add_handler(CommandHandler("featured", featured_command))
+    application.add_handler(CommandHandler("topresources", top_resources_command))
     application.add_handler(CommandHandler("channel", channel_command))
     application.add_handler(CommandHandler("post", post_channel))
     application.add_handler(CommandHandler("delete_post", delete_channel_post))
