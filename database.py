@@ -75,6 +75,8 @@ ALTER TABLE orders
     ADD COLUMN IF NOT EXISTS renewal_of_order_id BIGINT REFERENCES orders(id) ON DELETE SET NULL;
 ALTER TABLE orders
     ADD COLUMN IF NOT EXISTS expiry_reminder_sent_at TIMESTAMPTZ;
+ALTER TABLE orders
+    ADD COLUMN IF NOT EXISTS expiry_notice_sent_at TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS idx_orders_renewal ON orders(renewal_of_order_id);
 CREATE TABLE IF NOT EXISTS advertisements (
     id BIGSERIAL PRIMARY KEY,
@@ -557,6 +559,34 @@ def mark_ad_expired(order_id: int) -> None:
                WHERE id=%s AND status='approved'""",
             (order_id,),
         )
+
+
+
+def list_expired_orders_pending_notice(limit: int = 50) -> list[dict[str, Any]]:
+    """Return expired paid orders whose post-removal renewal notice is not sent."""
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT o.id,o.user_id,o.merchant_name,o.plan_name,o.updated_at
+               FROM orders o
+               JOIN advertisements a ON a.order_id=o.id
+               WHERE o.status='expired' AND a.status='expired'
+                 AND o.amount_usdt > 0
+                 AND o.expiry_notice_sent_at IS NULL
+               ORDER BY o.updated_at ASC
+               LIMIT %s""",
+            (max(1, min(limit, 100)),),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def mark_expiry_notice_sent(order_id: int) -> bool:
+    with connect() as conn:
+        result = conn.execute(
+            """UPDATE orders SET expiry_notice_sent_at=NOW(),updated_at=NOW()
+               WHERE id=%s AND status='expired' AND expiry_notice_sent_at IS NULL""",
+            (order_id,),
+        )
+    return result.rowcount == 1
 
 
 def write_audit_log(actor_user_id: int, action: str, target_type: str,
