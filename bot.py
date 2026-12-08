@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import re
 from pathlib import Path
 from decimal import Decimal
 from threading import Lock, Thread
@@ -401,6 +402,7 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/post 消息内容 - 发布文字到频道\n"
         "/delete_post 消息ID - 删除频道消息\n"
         "/orders - 查看待审核订单\n"
+        "/txid 订单编号 交易哈希 - 补充TXID（商家）\n"
         "/commerce_status - 商业系统配置状态"
     )
 
@@ -724,9 +726,25 @@ async def commerce_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) 
             return
         order_id = int(raw_id)
         try:
+            if action == "approve":
+                current = db.get_order(order_id)
+                if not current or current["status"] != "pending_review":
+                    await query.message.reply_text("订单不存在，或已经审核过。")
+                    return
+                if not current.get("payment_proof_file_id"):
+                    await query.message.reply_text("❌ 缺少付款凭证，不能批准。")
+                    return
+                if not current.get("payment_txid"):
+                    await query.message.reply_text(
+                        f"❌ 订单 #{order_id} 尚未填写 TXID。请先让商家发送：/txid {order_id} 交易哈希"
+                    )
+                    return
+                if (current.get("payment_network") or "").upper() != USDT_NETWORK:
+                    await query.message.reply_text("❌ 订单收款网络与当前配置不一致，不能批准。")
+                    return
             order = db.review_order(order_id, update.effective_user.id, action == "approve")
             if not order:
-                await query.message.reply_text("订单不存在，或已经审核过。")
+                await query.message.reply_text("订单不存在、已审核，或缺少付款审核资料。")
                 return
             if action == "reject":
                 db.write_audit_log(update.effective_user.id, "reject_order", "order", str(order_id))
@@ -783,6 +801,16 @@ async def payment_proof_handler(update: Update, context: ContextTypes.DEFAULT_TY
     for line in caption.splitlines():
         if line.strip().upper().startswith("TXID:"):
             txid = line.split(":", 1)[1].strip() or None
+    if txid and not re.fullmatch(r"[0-9a-fA-F]{64}", txid):
+        await update.effective_message.reply_text(
+            "❌ TXID 格式不正确。TRON 交易哈希应为64位十六进制字符，请检查后重新发送截图。"
+        )
+        return
+    if txid and db.txid_is_used(txid):
+        await update.effective_message.reply_text(
+            "❌ 这个 TXID 已被其他订单使用，不能重复提交。请核对交易哈希。"
+        )
+        return
     try:
         saved = db.submit_payment_proof(
             int(order_id), update.effective_user.id, photo.file_id, USDT_NETWORK, txid
@@ -794,8 +822,9 @@ async def payment_proof_handler(update: Update, context: ContextTypes.DEFAULT_TY
         context.user_data.pop("awaiting_proof_order_id", None)
         await update.effective_message.reply_text(
             f"✅ 已收到订单 #{order_id} 的付款凭证，状态变为「待人工审核」。\n"
-            "平台会核实指定网络上的实际到账金额。若图片说明未填写 TXID，"
-            f"请补充发送：/txid {order_id} 交易哈希"
+            "请务必补充64位 TRON TXID："
+            f"/txid {order_id} 交易哈希\n"
+            "管理员核实链上实际到账、金额和网络后才会批准。"
         )
     except Exception:
         logger.exception("保存付款凭证失败")
@@ -834,11 +863,14 @@ async def txid_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     try:
         order_id = int(context.args[0])
         txid = " ".join(context.args[1:]).strip()
-        if len(txid) < 10 or len(txid) > 180:
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", txid):
             raise ValueError
+        if db.txid_is_used(txid, exclude_order_id=order_id):
+            await update.effective_message.reply_text("❌ 这个 TXID 已被其他订单使用，不能重复提交。")
+            return
         ok = db.attach_txid(order_id, update.effective_user.id, txid)
         await update.effective_message.reply_text(
-            "✅ 交易哈希已补充。" if ok else "❌ 无法更新：请确认订单属于你且已提交付款凭证。"
+            "✅ 64位 TRON TXID 已补充。" if ok else "❌ 无法更新：请确认订单属于你、已提交凭证，且 TXID 未被其他订单使用。"
         )
     except ValueError:
         await update.effective_message.reply_text("订单编号或交易哈希格式不正确。")
