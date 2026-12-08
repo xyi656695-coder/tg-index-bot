@@ -160,6 +160,10 @@ def sync_approved_resources_from_db() -> None:
             [int(g.get("id", 0)) for g in DATA["groups"] if str(g.get("id", "")).isdigit()] or [0]
         ) + 1
         directory_id = str(item.get("directory_id") or next_id)
+        if any(str(g.get("id")) == directory_id for g in DATA["groups"]):
+            directory_id = str(next_id)
+        if not item.get("directory_id") or str(item.get("directory_id")) != directory_id:
+            db.set_resource_directory_id_by_link(link, int(directory_id))
         DATA["groups"].append({
             "id": directory_id, "category": category,
             "name": str(item.get("name") or "未命名资源"),
@@ -182,7 +186,7 @@ def record_text(item: dict[str, Any]) -> str:
         value = item.get(key)
         if value:
             lines.append(f"{label}：{value}")
-    known = {"id", "name", "名称", "description", "介绍", "link", "链接", "category"}
+    known = {"id", "directory_id", "name", "名称", "description", "介绍", "link", "链接", "category"}
     for key, value in item.items():
         if key not in known and value not in (None, ""):
             lines.append(f"{key}：{value}")
