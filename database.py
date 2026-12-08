@@ -249,6 +249,30 @@ def create_renewal_order(order_id: int, user_id: int,
     return dict(row)
 
 
+def cancel_unpaid_order(order_id: int, actor_user_id: int,
+                        reason: str) -> dict[str, Any] | None:
+    """Atomically cancel an unpaid order and record the admin audit event."""
+    with connect() as conn:
+        row = conn.execute(
+            """UPDATE orders
+               SET status='cancelled', review_note=%s, reviewed_by=%s,
+                   reviewed_at=NOW(), updated_at=NOW()
+               WHERE id=%s AND status='awaiting_payment'
+               RETURNING id,user_id,merchant_name,plan_name,amount_usdt,status,
+                         renewal_of_order_id""",
+            (reason, actor_user_id, order_id),
+        ).fetchone()
+        if not row:
+            return None
+        conn.execute(
+            """INSERT INTO audit_logs (actor_user_id,action,target_type,target_id,details)
+               VALUES (%s,%s,%s,%s,%s)""",
+            (actor_user_id, "cancel_unpaid_order", "order", str(order_id),
+             Jsonb({"reason": reason, "status": "cancelled"})),
+        )
+    return dict(row)
+
+
 def get_order(order_id: int) -> dict[str, Any] | None:
     with connect() as conn:
         row = conn.execute("SELECT * FROM orders WHERE id=%s", (order_id,)).fetchone()
