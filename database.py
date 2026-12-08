@@ -71,6 +71,11 @@ CREATE TABLE IF NOT EXISTS orders (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE orders
+    ADD COLUMN IF NOT EXISTS renewal_of_order_id BIGINT REFERENCES orders(id) ON DELETE SET NULL;
+ALTER TABLE orders
+    ADD COLUMN IF NOT EXISTS expiry_reminder_sent_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS idx_orders_renewal ON orders(renewal_of_order_id);
 CREATE TABLE IF NOT EXISTS advertisements (
     id BIGSERIAL PRIMARY KEY,
     order_id BIGINT NOT NULL UNIQUE REFERENCES orders(id) ON DELETE RESTRICT,
@@ -198,6 +203,48 @@ def create_order(*, user_id: int, username: str | None, merchant_name: str,
                          plan_code,plan_name,amount_usdt,status,created_at""",
             (user_id, username, merchant_name, resource_link, description,
              plan["code"], plan["name"], Decimal(plan["amount_usdt"])),
+        ).fetchone()
+    return dict(row)
+
+
+def create_renewal_order(order_id: int, user_id: int,
+                        username: str | None = None) -> dict[str, Any]:
+    """Create a new payment order only for this user's expired promotion."""
+    with connect() as conn:
+        source = conn.execute(
+            """SELECT * FROM orders
+               WHERE id=%s AND user_id=%s AND status='expired'""",
+            (order_id, user_id),
+        ).fetchone()
+        if not source:
+            raise ValueError("只能续费属于你的、已经到期的推广订单。")
+        pending = conn.execute(
+            """SELECT id FROM orders
+               WHERE renewal_of_order_id=%s
+                 AND status IN ('awaiting_payment','pending_review','approved')
+               LIMIT 1""",
+            (order_id,),
+        ).fetchone()
+        if pending:
+            raise ValueError(f"该推广已有续费订单 #{pending['id']}，请先完成或处理该订单。")
+        plan = conn.execute(
+            """SELECT code,name,amount_usdt FROM plans
+               WHERE code=%s AND is_active=TRUE""",
+            (source["plan_code"],),
+        ).fetchone()
+        if not plan:
+            raise ValueError("原套餐已停止销售，请联系管理员选择其他套餐。")
+        row = conn.execute(
+            """INSERT INTO orders
+               (user_id,username,merchant_name,resource_link,description,
+                plan_code,plan_name,amount_usdt,renewal_of_order_id)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
+               RETURNING id,user_id,merchant_name,resource_link,description,
+                         plan_code,plan_name,amount_usdt,status,created_at,
+                         renewal_of_order_id""",
+            (user_id, username or source["username"], source["merchant_name"],
+             source["resource_link"], source["description"], plan["code"],
+             plan["name"], Decimal(plan["amount_usdt"]), order_id),
         ).fetchone()
     return dict(row)
 
@@ -377,6 +424,34 @@ def create_expiry_test_ad(user_id: int, message_id: int, duration_seconds: int =
             (row["id"], message_id, row["starts_at"], row["expires_at"]),
         )
     return int(row["id"])
+
+
+def list_orders_due_for_reminder(limit: int = 100) -> list[dict[str, Any]]:
+    """Find approved ads expiring within 24 hours whose owner has not been reminded."""
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT id,user_id,merchant_name,expires_at
+               FROM orders
+               WHERE status='approved'
+                 AND expires_at > NOW()
+                 AND expires_at <= NOW() + INTERVAL '24 hours'
+                 AND expiry_reminder_sent_at IS NULL
+               ORDER BY expires_at ASC
+               LIMIT %s""",
+            (limit,),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def mark_expiry_reminder_sent(order_id: int) -> bool:
+    with connect() as conn:
+        result = conn.execute(
+            """UPDATE orders SET expiry_reminder_sent_at=NOW(),updated_at=NOW()
+               WHERE id=%s AND status='approved'
+                 AND expiry_reminder_sent_at IS NULL""",
+            (order_id,),
+        )
+    return result.rowcount == 1
 
 
 def list_expired_ads(limit: int = 50) -> list[dict[str, Any]]:
