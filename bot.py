@@ -1271,6 +1271,40 @@ async def test_expiry_command(update: Update, context: ContextTypes.DEFAULT_TYPE
     )
 
 
+async def test_reminder_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Send a clearly marked simulated expiry reminder to the invoking superadmin only."""
+    if not await require_admin(update):
+        return
+    if not update.effective_user or not update.effective_message:
+        return
+
+    simulated_text = (
+        "🧪【到期提醒测试｜模拟消息】\n\n"
+        "⏰ 推广到期提醒（测试）\n"
+        "商家：测试商家（模拟数据）\n"
+        "订单：#TEST-REMINDER\n"
+        "预计到期时间：模拟为24小时内\n\n"
+        "请提前安排续费。真实订单到期并完成下架后，可发送：\n"
+        "/renew 订单编号\n"
+        "创建续费订单。续费仍需付款凭证和管理员核实到账。\n\n"
+        "说明：这是一条管理员测试消息，不读取或修改真实订单，不会通知任何商家，也不会触发付款或下架。"
+    )
+    try:
+        await context.bot.send_message(
+            chat_id=update.effective_user.id,
+            text=simulated_text,
+        )
+        await update.effective_message.reply_text(
+            "✅ 测试提醒已发送到你的管理员私聊。请打开与机器人的私聊查看。"
+        )
+        logger.info("管理员 %s 执行了模拟到期提醒测试。", update.effective_user.id)
+    except Exception:
+        logger.exception("发送管理员模拟到期提醒失败")
+        await update.effective_message.reply_text(
+            "❌ 测试提醒发送失败。请先打开机器人私聊并发送 /start，再重新执行 /test_reminder。"
+        )
+
+
 async def expiry_reminder_job(context: ContextTypes.DEFAULT_TYPE) -> None:
     """Notify each merchant once when an approved promotion is within 24 hours of expiry."""
     if not os.getenv("DATABASE_URL", "").strip():
@@ -1403,6 +1437,7 @@ def main() -> None:
     application.add_handler(CommandHandler("submitproof", submit_proof_command))
     application.add_handler(CommandHandler("cancel", cancel_commerce_command))
     application.add_handler(CommandHandler("cancel_order", cancel_order_admin_command))
+    application.add_handler(CommandHandler("test_reminder", test_reminder_command))
     application.add_handler(CommandHandler("orders", pending_orders_command))
     application.add_handler(CommandHandler("commerce_status", commerce_status_command))
     application.add_handler(CallbackQueryHandler(commerce_callback, pattern=r"^(advertise_start|my_orders|plan\||approve\||reject\|)"))
