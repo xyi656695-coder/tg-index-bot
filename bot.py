@@ -1197,8 +1197,8 @@ async def test_renew_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
         return
     if not update.effective_message or not context.args or not context.args[0].isdigit():
         await update.effective_message.reply_text(
-            "用法：/test_renew 已到期的自动下架测试订单编号\\n"
-            "例如：/test_renew 14\\n"
+            "用法：/test_renew 已到期的自动下架测试订单编号\n"
+            "例如：/test_renew 14\n"
             "只接受金额为0、商家为‘自动下架测试’且状态已到期的测试订单。"
         )
         return
@@ -1211,14 +1211,14 @@ async def test_renew_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
             )
             return
         await update.effective_message.reply_text(
-            "🧪 模拟续费测试记录已创建\\n\\n"
-            f"测试续费记录：#{test_order['id']}\\n"
-            f"原到期订单：#{source_id}\\n"
-            f"套餐：{test_order['plan_name']}\\n"
-            "金额：0.00 USDT（TEST ONLY）\\n"
-            "状态：已隔离并标记取消\\n\\n"
+            "🧪 模拟续费测试记录已创建\n\n"
+            f"测试续费记录：#{test_order['id']}\n"
+            f"原到期订单：#{source_id}\n"
+            f"套餐：{test_order['plan_name']}\n"
+            "金额：0.00 USDT（TEST ONLY）\n"
+            "状态：已隔离并标记取消\n\n"
             "没有真实收款、没有钱包付款要求、没有TXID、没有发布频道广告；"
-            "此测试记录不会阻止商家以后正常续费，也不计入经营统计。\\n"
+            "此测试记录不会阻止商家以后正常续费，也不计入经营统计。\n"
             f"查询结果：/test_renew_status {test_order['id']}"
         )
     except ValueError as exc:
@@ -1241,12 +1241,12 @@ async def test_renew_status_command(update: Update, context: ContextTypes.DEFAUL
             await update.effective_message.reply_text("❌ 未找到该模拟续费测试记录。")
             return
         await update.effective_message.reply_text(
-            f"🧪 模拟续费记录 #{test_order['id']}\\n"
-            f"原订单：#{test_order['renewal_of_order_id']}\\n"
-            f"套餐：{test_order['plan_name']}\\n"
-            f"金额：{Decimal(str(test_order['amount_usdt'])):.2f} USDT\\n"
-            f"状态：{order_status_label(test_order['status'])}\\n"
-            f"收款标记：{test_order['payment_network']}\\n\\n"
+            f"🧪 模拟续费记录 #{test_order['id']}\n"
+            f"原订单：#{test_order['renewal_of_order_id']}\n"
+            f"套餐：{test_order['plan_name']}\n"
+            f"金额：{Decimal(str(test_order['amount_usdt'])):.2f} USDT\n"
+            f"状态：{order_status_label(test_order['status'])}\n"
+            f"收款标记：{test_order['payment_network']}\n\n"
             "测试记录已隔离：无真实收款、无TXID、无频道广告。"
         )
     except Exception:
