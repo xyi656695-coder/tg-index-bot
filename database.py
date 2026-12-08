@@ -126,8 +126,14 @@ def connect() -> psycopg.Connection:
 
 
 def init_db() -> None:
+    # Execute each DDL statement separately. This avoids driver/server
+    # multi-command execution differences and ensures every table is created
+    # before the default plan rows are inserted.
     with connect() as conn:
-        conn.execute(SCHEMA_SQL)
+        for statement in SCHEMA_SQL.split(";"):
+            statement = statement.strip()
+            if statement:
+                conn.execute(statement)
         conn.executemany(
             """
             INSERT INTO plans (code, name, amount_usdt, duration_days, description, sort_order)
