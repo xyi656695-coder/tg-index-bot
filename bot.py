@@ -138,6 +138,41 @@ def save_data() -> None:
 DATA = load_data()
 
 
+def sync_approved_resources_from_db() -> None:
+    """Restore approved user submissions from PostgreSQL after a Render redeploy."""
+    if not os.getenv("DATABASE_URL", "").strip():
+        return
+    try:
+        approved = db.list_approved_resources()
+    except Exception:
+        logger.exception("从 PostgreSQL 恢复已审核资源失败；保留当前 data.json。")
+        return
+    changed = False
+    for item in approved:
+        link = str(item.get("link") or "").strip()
+        if not link or any(str(g.get("link") or "").strip().lower() == link.lower() for g in DATA["groups"]):
+            continue
+        category = str(item.get("category") or "资源专区")
+        if category not in DATA["categories"]:
+            DATA["categories"].append(category)
+        next_id = max(
+            [int(g.get("id", 0)) for g in DATA["groups"] if str(g.get("id", "")).isdigit()] or [0]
+        ) + 1
+        DATA["groups"].append({
+            "id": str(next_id), "category": category,
+            "name": str(item.get("name") or "未命名资源"),
+            "link": link, "description": str(item.get("description") or ""),
+        })
+        changed = True
+    if changed:
+        save_data()
+    logger.info("PostgreSQL 已审核资源恢复完成：读取 %s 条，新增同步 %s 条。", len(approved), sum(
+        1 for item in approved
+        if any(str(g.get("link") or "").strip().lower() == str(item.get("link") or "").strip().lower()
+               for g in DATA["groups"])
+    ))
+
+
 def record_name(item: dict[str, Any], index: int) -> str:
     return str(item.get("name") or item.get("名称") or f"第{index}项")
 
@@ -1999,7 +2034,8 @@ def main() -> None:
     if os.getenv("DATABASE_URL", "").strip():
         try:
             db.init_db()
-            logger.info("PostgreSQL 商业系统表结构和默认套餐已初始化。")
+            sync_approved_resources_from_db()
+            logger.info("PostgreSQL 商业系统表结构、资源审核表和默认套餐已初始化。")
         except Exception:
             logger.exception("PostgreSQL 初始化失败；机器人将继续启动，但商业功能不可用。")
     else:
