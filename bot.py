@@ -879,6 +879,9 @@ async def commerce_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         try:
             if action == "approve":
                 current = db.get_order(order_id)
+                if current and current.get('is_test_order'):
+                    await query.message.reply_text("🧪 这是测试订单，请使用 /test_review 编号 approve|reject；普通批准按钮已禁用，测试订单不会发布。")
+                    return
                 if not current or current["status"] != "pending_review":
                     await query.message.reply_text("订单不存在，或已经审核过。")
                     return
@@ -1126,6 +1129,65 @@ async def cancel_order_admin_command(update: Update, context: ContextTypes.DEFAU
         await update.effective_message.reply_text("❌ 取消订单失败，请检查数据库日志。")
 
 
+async def test_payment_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Admin-only simulation; requires an unpaid order explicitly labelled as a test."""
+    if not await require_admin(update):
+        return
+    if not update.effective_message or not context.args or not context.args[0].isdigit():
+        await update.effective_message.reply_text(
+            "用法：/test_payment 测试订单编号\\n仅接受商家名称或介绍含‘测试’的待付款订单；不会模拟真实到账。"
+        )
+        return
+    try:
+        order_id = int(context.args[0])
+        order = db.mark_test_order_pending_review(order_id)
+        if not order:
+            await update.effective_message.reply_text(
+                "❌ 未能启动模拟审核。请确认订单仍为待付款，且商家名称或推广介绍中包含‘测试’。"
+            )
+            return
+        await update.effective_message.reply_text(
+            f"🧪 已将测试订单 #{order_id} 转入模拟待审核。\\n"
+            "没有提交付款截图、没有 TXID、没有发生转账；此订单不会发布到频道，也不会计入真实收入。\\n\\n"
+            f"请执行：/test_review {order_id} approve 或 /test_review {order_id} reject"
+        )
+        await context.bot.send_message(chat_id=order['user_id'],
+            text=f"🧪 测试订单 #{order_id} 已进入模拟审核流程。此状态不代表付款到账。")
+    except Exception:
+        logger.exception("创建模拟付款审核失败")
+        await update.effective_message.reply_text("❌ 模拟审核启动失败，请检查数据库日志。")
+
+
+async def test_review_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Admin-only simulated decision, explicitly separated from real approve/publish."""
+    if not await require_admin(update):
+        return
+    if not update.effective_message or len(context.args) != 2 or not context.args[0].isdigit():
+        await update.effective_message.reply_text(
+            "用法：/test_review 测试订单编号 approve|reject\\n仅作用于 /test_payment 标记的测试订单。"
+        )
+        return
+    decision = context.args[1].lower()
+    if decision not in ('approve', 'reject'):
+        await update.effective_message.reply_text("第二个参数只能是 approve 或 reject。")
+        return
+    order_id = int(context.args[0])
+    try:
+        order = db.review_test_order(order_id, update.effective_user.id, decision == 'approve')
+        if not order:
+            await update.effective_message.reply_text("❌ 找不到处于待审核状态的测试订单，或该订单不是测试订单。")
+            return
+        outcome = '模拟批准' if decision == 'approve' else '模拟拒绝'
+        await update.effective_message.reply_text(
+            f"🧪 订单 #{order_id} 已完成{outcome}。\\n"
+            "本次没有真实收款、没有发布频道广告、不会计入真实营业收入。")
+        await context.bot.send_message(chat_id=order['user_id'],
+            text=f"🧪 测试订单 #{order_id} 的模拟审核结果：{outcome}。\\n此结果不代表真实付款，也没有发布广告。")
+    except Exception:
+        logger.exception("模拟订单审核失败：订单 #%s", order_id)
+        await update.effective_message.reply_text("❌ 模拟审核失败，请检查数据库日志。")
+
+
 async def pending_orders_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not await require_admin(update):
         return
@@ -1138,6 +1200,17 @@ async def pending_orders_command(update: Update, context: ContextTypes.DEFAULT_T
             await update.effective_message.reply_text("目前没有待审核订单。")
             return
         for order in orders:
+            if order.get('is_test_order'):
+                body = (
+                    f"🧪 测试订单待模拟审核 #{order['id']}\\n"
+                    f"商家：{order['merchant_name']}\\n金额标记：{Decimal(str(order['amount_usdt'])):.2f} USDT（仅测试，不代表收款）\\n"
+                    "没有真实付款凭证或 TXID。\\n"
+                    f"模拟批准：/test_review {order['id']} approve\\n"
+                    f"模拟拒绝：/test_review {order['id']} reject\\n"
+                    "此订单不会发布频道广告，也不会计入真实收入。"
+                )
+                await update.effective_message.reply_text(body)
+                continue
             body = (
                 f"🧾 待审核订单 #{order['id']}\n"
                 f"商家：{order['merchant_name']}\n"
@@ -1519,6 +1592,8 @@ async def post_init(application: Application) -> None:
                 BotCommand("post", "发布频道消息"),
                 BotCommand("delete_post", "删除频道消息"),
                 BotCommand("orders", "查看待审核订单"),
+                BotCommand("test_payment", "启动测试订单模拟审核"),
+                BotCommand("test_review", "完成测试订单模拟审核"),
                 BotCommand("bizstats", "经营统计"),
                 BotCommand("order", "查看订单详情"),
                 BotCommand("cancel_order", "取消待付款订单"),
@@ -1612,6 +1687,8 @@ def main() -> None:
     application.add_handler(CommandHandler("create_reminder_test", create_real_reminder_test_command))
     application.add_handler(CommandHandler("cleanup_reminder_test", cleanup_reminder_test_command))
     application.add_handler(CommandHandler("orders", pending_orders_command))
+    application.add_handler(CommandHandler("test_payment", test_payment_command))
+    application.add_handler(CommandHandler("test_review", test_review_command))
     application.add_handler(CommandHandler("commerce_status", commerce_status_command))
     application.add_handler(CallbackQueryHandler(commerce_callback, pattern=r"^(advertise_start|my_orders|renew_expired\||plan\||approve\||reject\|)"))
     application.add_handler(MessageHandler(filters.PHOTO, payment_proof_handler))
