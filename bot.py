@@ -406,6 +406,8 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/order 编号 - 查看自己的订单详情\n"        "/renew 已到期订单编号 - 创建续费订单（商家）\n"
         "/txid 订单编号 交易哈希 - 补充TXID（商家）\n"
         "/cancel_order 编号 原因 - 取消待付款订单\\n"
+        "/create_reminder_test - 创建真实定时任务提醒测试（仅管理员）\n"
+        "/cleanup_reminder_test - 清理提醒测试记录（仅管理员）\n"
         "/commerce_status - 商业系统配置状态"
     )
 
@@ -1305,6 +1307,43 @@ async def test_reminder_command(update: Update, context: ContextTypes.DEFAULT_TY
         )
 
 
+
+async def create_real_reminder_test_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Create a scheduler-backed private test reminder for the superadmin."""
+    if not await require_admin(update):
+        return
+    if not update.effective_user or not update.effective_message:
+        return
+    try:
+        case = db.create_reminder_test_case(update.effective_user.id)
+        await update.effective_message.reply_text(
+            "✅ 已创建定时提醒测试记录（不是商业订单）\n"
+            f"测试编号：{case['id']}\n"
+            "预计触发：约12小时后到期，提醒任务每5分钟检查一次。\n"
+            "提醒只会发送给你的管理员账号，不会通知商家，不会计入收入，也不会发布或下架频道消息。\n"
+            "可用 /cleanup_reminder_test 清理所有尚未处理的提醒测试记录。"
+        )
+        logger.info("管理员 %s 创建定时到期提醒测试记录 #%s", update.effective_user.id, case["id"])
+    except Exception:
+        logger.exception("创建定时提醒测试记录失败")
+        await update.effective_message.reply_text("❌ 创建失败，请检查 Render Logs。")
+
+
+async def cleanup_reminder_test_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Remove only reminder test cases owned by the invoking superadmin."""
+    if not await require_admin(update):
+        return
+    if not update.effective_user or not update.effective_message:
+        return
+    try:
+        count = db.cleanup_reminder_test_cases(update.effective_user.id)
+        await update.effective_message.reply_text(f"✅ 已清理 {count} 条属于你的提醒测试记录。")
+        logger.info("管理员 %s 清理提醒测试记录 %s 条", update.effective_user.id, count)
+    except Exception:
+        logger.exception("清理提醒测试记录失败")
+        await update.effective_message.reply_text("❌ 清理失败，请检查 Render Logs。")
+
+
 async def expiry_reminder_job(context: ContextTypes.DEFAULT_TYPE) -> None:
     """Notify each merchant once when an approved promotion is within 24 hours of expiry."""
     if not os.getenv("DATABASE_URL", "").strip():
@@ -1317,11 +1356,21 @@ async def expiry_reminder_job(context: ContextTypes.DEFAULT_TYPE) -> None:
 
     for order in due_orders:
         order_id = int(order["id"])
+        is_test = bool(order.get("is_test", False))
         try:
             expires_at = format_order_time(order.get("expires_at"))
-            await context.bot.send_message(
-                chat_id=int(order["user_id"]),
-                text=(
+            if is_test:
+                message_text = (
+                    "🧪【真实定时任务测试提醒】\n\n"
+                    "⏰ 推广到期提醒（测试记录）\n"
+                    f"商家：{order['merchant_name']}\n"
+                    f"测试编号：{abs(order_id)}\n"
+                    f"模拟到期时间：{expires_at}\n\n"
+                    "这条消息由 Render 每5分钟运行的到期提醒任务从 PostgreSQL 测试表读取并发送。"
+                    "它不是商业订单，不涉及付款、收入统计、频道发布或自动下架。"
+                )
+            else:
+                message_text = (
                     f"⏰ 推广到期提醒\n\n"
                     f"商家：{order['merchant_name']}\n"
                     f"订单：#{order_id}\n"
@@ -1329,10 +1378,10 @@ async def expiry_reminder_job(context: ContextTypes.DEFAULT_TYPE) -> None:
                     "请提前安排续费。推广到期并完成下架后，可发送：\n"
                     f"/renew {order_id}\n"
                     "创建续费订单。续费仍需付款凭证和管理员核实到账。"
-                ),
-            )
+                )
+            await context.bot.send_message(chat_id=int(order["user_id"]), text=message_text)
             db.mark_expiry_reminder_sent(order_id)
-            logger.info("订单 #%s 的24小时到期提醒已发送。", order_id)
+            logger.info("%s #%s 的24小时到期提醒已发送。", "提醒测试" if is_test else "订单", abs(order_id))
         except Exception:
             logger.exception("订单 #%s 到期提醒发送失败；后续任务会重试。", order_id)
 
@@ -1438,6 +1487,8 @@ def main() -> None:
     application.add_handler(CommandHandler("cancel", cancel_commerce_command))
     application.add_handler(CommandHandler("cancel_order", cancel_order_admin_command))
     application.add_handler(CommandHandler("test_reminder", test_reminder_command))
+    application.add_handler(CommandHandler("create_reminder_test", create_real_reminder_test_command))
+    application.add_handler(CommandHandler("cleanup_reminder_test", cleanup_reminder_test_command))
     application.add_handler(CommandHandler("orders", pending_orders_command))
     application.add_handler(CommandHandler("commerce_status", commerce_status_command))
     application.add_handler(CallbackQueryHandler(commerce_callback, pattern=r"^(advertise_start|my_orders|plan\||approve\||reject\|)"))
