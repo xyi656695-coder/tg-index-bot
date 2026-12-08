@@ -801,6 +801,28 @@ async def payment_proof_handler(update: Update, context: ContextTypes.DEFAULT_TY
         await update.effective_message.reply_text("❌ 保存付款凭证失败，请稍后重试。")
 
 
+async def submit_proof_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not update.effective_message or not update.effective_user or not context.args:
+        await update.effective_message.reply_text("用法：/submitproof 订单编号")
+        return
+    try:
+        order_id = int(context.args[0])
+        order = db.get_order(order_id)
+        if not order or order["user_id"] != update.effective_user.id or order["status"] != "awaiting_payment":
+            await update.effective_message.reply_text("找不到属于你的待付款订单，或订单状态已改变。")
+            return
+        context.user_data["awaiting_proof_order_id"] = order_id
+        await update.effective_message.reply_text(
+            f"请现在发送订单 #{order_id} 的付款截图（照片）。"
+            "建议在图片说明中写入 TXID:交易哈希。"
+        )
+    except ValueError:
+        await update.effective_message.reply_text("订单编号必须是数字。")
+    except Exception:
+        logger.exception("准备付款凭证上传失败")
+        await update.effective_message.reply_text("❌ 暂时无法读取订单，请稍后重试。")
+
+
 async def txid_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not update.effective_user or not context.args or len(context.args) < 2:
         await update.effective_message.reply_text("用法：/txid 订单编号 交易哈希")
@@ -1007,6 +1029,7 @@ def main() -> None:
     application.add_handler(CommandHandler("advertise", advertise_command))
     application.add_handler(CommandHandler("myorders", my_orders_command))
     application.add_handler(CommandHandler("txid", txid_command))
+    application.add_handler(CommandHandler("submitproof", submit_proof_command))
     application.add_handler(CommandHandler("cancel", cancel_commerce_command))
     application.add_handler(CommandHandler("orders", pending_orders_command))
     application.add_handler(CommandHandler("commerce_status", commerce_status_command))
