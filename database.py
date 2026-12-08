@@ -405,9 +405,9 @@ def mark_test_order_pending_review(order_id: int) -> dict[str, Any] | None:
                    payment_network='TEST ONLY',payment_txid=NULL,
                    payment_proof_file_id=NULL,updated_at=NOW()
                WHERE id=%s AND status='awaiting_payment'
-                 AND (merchant_name ILIKE '%测试%' OR description ILIKE '%测试%')
+                 AND (merchant_name ILIKE %s OR description ILIKE %s)
                RETURNING id,user_id,merchant_name,plan_name,amount_usdt,status""",
-            (order_id,),
+            (order_id, "%测试%", "%测试%"),
         ).fetchone()
     return dict(row) if row else None
 
