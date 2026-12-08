@@ -268,6 +268,22 @@ def home_keyboard(admin: bool = False) -> InlineKeyboardMarkup:
                 rows.append([InlineKeyboardButton(label, callback_data=f"open|{item.get('id', '')}")])
             else:
                 rows.append([InlineKeyboardButton(label, callback_data=f"info|{item.get('id','')}")])
+    try:
+        popular_rows = db.list_popular_resources(limit=3) if os.getenv("DATABASE_URL", "").strip() else []
+        popular = [
+            (row, find_directory_resource(str(row.get("directory_id") or "")))
+            for row in popular_rows
+        ]
+        popular = [(row, group) for row, group in popular if group and is_valid_link(str(group.get("link") or ""))]
+        if popular:
+            rows.append([InlineKeyboardButton("🔥 点击热度榜 TOP 3", callback_data="popular_list")])
+            for stat, group in popular:
+                rows.append([InlineKeyboardButton(
+                    f"🔥 {record_name(group, 0)[:32]} · {stat['clicks']}",
+                    callback_data=f"open|{group.get('id', '')}",
+                )])
+    except Exception:
+        logger.exception("首页读取热门点击排行失败；继续显示基础导航。")
     if admin:
         rows.append([InlineKeyboardButton("🛠 管理员快捷指令", callback_data="admin_tools")])
     return InlineKeyboardMarkup(rows)
@@ -389,8 +405,9 @@ async def search_keyword(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
 
 async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
-    await query.answer()
     payload = query.data or ""
+    if not payload.startswith("open|"):
+        await query.answer()
     if payload.startswith("open|"):
         group_id = payload.split("|", 1)[1]
         group = find_directory_resource(group_id)
@@ -441,9 +458,31 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
                     lines.append(str(item["description"]))
                 link = str(item.get("link") or "").strip()
                 if is_valid_link(link):
-                    rows.append([InlineKeyboardButton(f"🔗 {record_name(item, 0)[:40]}", url=link)])
+                    rows.append([InlineKeyboardButton(f"🔗 {record_name(item, 0)[:40]}", callback_data=f"open|{item.get('id', '')}")])
             rows.append([InlineKeyboardButton("⬅️ 返回目录", callback_data="home")])
             await query.edit_message_text("\n".join(lines), reply_markup=InlineKeyboardMarkup(rows))
+    elif payload == "popular_list":
+        try:
+            popular = db.list_popular_resources(limit=20)
+        except Exception:
+            logger.exception("读取热门资源列表失败")
+            await query.edit_message_text("暂时无法读取热门排行，请稍后再试。", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ 返回目录", callback_data="home")]]))
+            return
+        lines = ["🔥 资源点击热度排行榜", ""]
+        rows = []
+        for index, stat in enumerate(popular, start=1):
+            group = find_directory_resource(str(stat.get("directory_id") or ""))
+            if not group:
+                continue
+            lines.append(f"{index}. {record_name(group, 0)}｜{stat['clicks']} 次")
+            rows.append([InlineKeyboardButton(
+                f"打开：{record_name(group, 0)[:35]}",
+                callback_data=f"open|{group.get('id', '')}",
+            )])
+        if not rows:
+            lines.append("目前暂无有效的热门资源记录。")
+        rows.append([InlineKeyboardButton("⬅️ 返回目录", callback_data="home")])
+        await query.edit_message_text("\\n".join(lines), reply_markup=InlineKeyboardMarkup(rows))
     elif payload == "admin_tools":
         if not is_admin(update):
             await query.answer("仅超级管理员可使用。", show_alert=True)
