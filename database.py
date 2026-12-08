@@ -281,6 +281,34 @@ def record_published_ad(order_id: int, message_id: int, duration_days: int) -> N
         )
 
 
+def create_expiry_test_ad(user_id: int, message_id: int, duration_seconds: int = 90) -> int:
+    """Create a clearly marked, zero-value test order/ad for expiry scheduler verification."""
+    if duration_seconds < 30 or duration_seconds > 600:
+        raise ValueError("测试广告时长必须在30至600秒之间。")
+    with connect() as conn:
+        row = conn.execute(
+            """INSERT INTO orders
+                   (user_id, merchant_name, resource_link, description,
+                    plan_code, plan_name, amount_usdt, status, channel_message_id,
+                    starts_at, expires_at)
+               VALUES
+                   (%s, '自动下架测试', 'https://t.me/sou261315',
+                    '系统测试消息；非真实商家订单，不涉及付款。',
+                    'category_7d', '自动下架测试（90秒）', 0,
+                    'approved', %s, NOW(),
+                    NOW() + (%s * INTERVAL '1 second'))
+               RETURNING id, starts_at, expires_at""",
+            (user_id, message_id, duration_seconds),
+        ).fetchone()
+        conn.execute(
+            """INSERT INTO advertisements
+                   (order_id, channel_message_id, status, starts_at, expires_at)
+               VALUES (%s, %s, 'published', %s, %s)""",
+            (row["id"], message_id, row["starts_at"], row["expires_at"]),
+        )
+    return int(row["id"])
+
+
 def list_expired_ads(limit: int = 50) -> list[dict[str, Any]]:
     """Return published ads whose expiry time has passed."""
     with connect() as conn:
