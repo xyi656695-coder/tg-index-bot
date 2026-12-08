@@ -405,6 +405,7 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/bizstats - 查看经营统计（仅管理员）\n"
         "/order 编号 - 查看自己的订单详情\n"        "/renew 已到期订单编号 - 创建续费订单（商家）\n"
         "/txid 订单编号 交易哈希 - 补充TXID（商家）\n"
+        "/cancel_order 编号 原因 - 取消待付款订单\\n"
         "/commerce_status - 商业系统配置状态"
     )
 
@@ -1016,6 +1017,65 @@ async def business_stats_command(update: Update, context: ContextTypes.DEFAULT_T
         await update.effective_message.reply_text("❌ 统计失败，请检查 PostgreSQL 连接和日志。")
 
 
+async def cancel_order_admin_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Admin-only cancellation for unpaid orders; never cancel payment-review orders."""
+    if not await require_admin(update):
+        return
+    if not update.effective_message or not update.effective_user:
+        return
+    if len(context.args) < 2 or not context.args[0].isdigit():
+        await update.effective_message.reply_text(
+            "用法：/cancel_order 订单编号 取消原因\n"
+            "示例：/cancel_order 9 测试订单清理\n"
+            "仅可取消「待付款」订单；待人工审核、已批准或已发布订单不可使用此命令。"
+        )
+        return
+    order_id = int(context.args[0])
+    reason = " ".join(context.args[1:]).strip()
+    if not reason:
+        await update.effective_message.reply_text("请填写取消原因。")
+        return
+    try:
+        current = db.get_order(order_id)
+        if not current:
+            await update.effective_message.reply_text(f"没有找到订单 #{order_id}。")
+            return
+        if current["status"] == "pending_review":
+            await update.effective_message.reply_text(
+                f"⚠️ 订单 #{order_id} 已进入待人工审核。付款可能已经到账，"
+                "为避免误取消真实付款，本命令不允许取消待审核订单。请先核实链上资金并按财务流程处理。"
+            )
+            return
+        if current["status"] != "awaiting_payment":
+            await update.effective_message.reply_text(
+                f"订单 #{order_id} 当前状态为「{order_status_label(current['status'])}」，"
+                "只有待付款订单可以通过此命令取消。"
+            )
+            return
+        cancelled = db.cancel_unpaid_order(order_id, update.effective_user.id, reason)
+        if not cancelled:
+            await update.effective_message.reply_text(
+                f"订单 #{order_id} 状态已发生变化或已被处理，请重新查询后再操作。"
+            )
+            return
+        await update.effective_message.reply_text(
+            f"✅ 已取消待付款订单 #{order_id}\n"
+            f"商家：{cancelled['merchant_name']}\n"
+            f"原因：{reason}\n"
+            "已记录管理员操作日志。"
+        )
+        try:
+            await context.bot.send_message(
+                chat_id=int(cancelled["user_id"]),
+                text=f"订单 #{order_id} 已由平台管理员取消。原因：{reason}",
+            )
+        except Exception:
+            logger.exception("通知订单用户取消结果失败：订单 #%s", order_id)
+    except Exception:
+        logger.exception("管理员取消订单失败：订单 #%s", order_id)
+        await update.effective_message.reply_text("❌ 取消订单失败，请检查数据库日志。")
+
+
 async def pending_orders_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not await require_admin(update):
         return
@@ -1342,6 +1402,7 @@ def main() -> None:
     application.add_handler(CommandHandler("txid", txid_command))
     application.add_handler(CommandHandler("submitproof", submit_proof_command))
     application.add_handler(CommandHandler("cancel", cancel_commerce_command))
+    application.add_handler(CommandHandler("cancel_order", cancel_order_admin_command))
     application.add_handler(CommandHandler("orders", pending_orders_command))
     application.add_handler(CommandHandler("commerce_status", commerce_status_command))
     application.add_handler(CallbackQueryHandler(commerce_callback, pattern=r"^(advertise_start|my_orders|plan\||approve\||reject\|)"))
