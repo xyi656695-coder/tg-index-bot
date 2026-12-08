@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from dotenv import load_dotenv
-from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram import (BotCommand, BotCommandScopeChat, BotCommandScopeDefault, InlineKeyboardButton, InlineKeyboardMarkup, Update)
 from telegram.error import BadRequest
 import database as db
 
@@ -181,7 +181,7 @@ async def reply_long_text(update: Update, message: str) -> None:
             await update.effective_message.reply_text(part)
 
 
-def home_keyboard() -> InlineKeyboardMarkup:
+def home_keyboard(admin: bool = False) -> InlineKeyboardMarkup:
     categories = DATA["categories"]
     rows = []
     for start in range(0, len(categories), 2):
@@ -199,6 +199,8 @@ def home_keyboard() -> InlineKeyboardMarkup:
         InlineKeyboardButton("🏪 商家入驻 / 广告推广", callback_data="advertise_start"),
         InlineKeyboardButton("📦 我的订单", callback_data="my_orders"),
     ])
+    if admin:
+        rows.append([InlineKeyboardButton("🛠 管理员快捷指令", callback_data="admin_tools")])
     return InlineKeyboardMarkup(rows)
 
 
@@ -236,7 +238,7 @@ async def show_home(update: Update, edit: bool = False) -> None:
         "🔎 也可以直接发送关键词搜索。"
     )
     if edit and update.callback_query:
-        await update.callback_query.edit_message_text(text, reply_markup=home_keyboard())
+        await update.callback_query.edit_message_text(text, reply_markup=home_keyboard(admin=is_admin(update)))
     elif update.effective_message:
         await update.effective_message.reply_text(text, reply_markup=home_keyboard())
 
@@ -332,6 +334,37 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         await query.edit_message_text(
             "🔎 搜索方法\n\n直接发送群名或关键词，机器人会搜索名称、分类和介绍。\n"
             "也可以使用 /search 关键词。",
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ 返回目录", callback_data="home")]]),
+        )
+    elif payload == "admin_tools":
+        if not is_admin(update):
+            await query.answer("仅超级管理员可使用。", show_alert=True)
+            return
+        await query.edit_message_text(
+            "🛠 管理员快捷指令目录\n\n"
+            "📂 索引管理\n"
+            "/addcategory 分类名称 — 新增分类\n"
+            "/delcategory 分类名称 — 删除空分类\n"
+            "/addgroup 分类|名称|链接|介绍 — 添加索引\n"
+            "/editgroup 编号|分类|名称|链接|介绍 — 修改索引\n"
+            "/delgroup 编号 — 删除索引\n"
+            "/groups — 查看全部索引\n\n"
+            "📢 频道管理\n"
+            "/channel — 检查频道权限\n"
+            "/post 内容 — 发布频道消息\n"
+            "/delete_post 消息ID — 删除频道消息\n\n"
+            "💼 商家与订单\n"
+            "/orders — 待审核订单\n"
+            "/bizstats — 经营统计\n"
+            "/order 编号 — 查看订单\n"
+            "/cancel_order 编号 原因 — 取消待付款订单\n"
+            "/renew 编号 — 创建续费订单\n\n"
+            "🧪 系统测试\n"
+            "/test_reminder — 模拟提醒\n"
+            "/create_reminder_test — 创建真实定时提醒测试\n"
+            "/cleanup_reminder_test — 清理提醒测试记录\n"
+            "/test_expiry — 测试自动下架\n\n"
+            "点击 Telegram 输入框旁的 / 菜单，也可以快速选择命令。",
             reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ 返回目录", callback_data="home")]]),
         )
     elif payload.startswith("cat|"):
@@ -1417,7 +1450,41 @@ async def expire_ads_job(context: ContextTypes.DEFAULT_TYPE) -> None:
 
 
 async def post_init(application: Application) -> None:
-    """Register expiry cleanup after the Telegram application starts."""
+    """Register Telegram command menus and scheduled jobs after startup."""
+    public_commands = [
+        BotCommand("start", "打开导航首页"),
+        BotCommand("index", "打开分类目录"),
+        BotCommand("list", "查看全部索引"),
+        BotCommand("search", "搜索关键词"),
+        BotCommand("help", "使用帮助"),
+        BotCommand("advertise", "商家推广申请"),
+        BotCommand("myorders", "查看我的订单"),
+    ]
+    try:
+        await application.bot.set_my_commands(public_commands, scope=BotCommandScopeDefault())
+        if ADMIN_USER_ID is not None:
+            admin_commands = public_commands + [
+                BotCommand("adminhelp", "管理员命令说明"),
+                BotCommand("groups", "查看全部索引"),
+                BotCommand("channel", "检查频道连接"),
+                BotCommand("post", "发布频道消息"),
+                BotCommand("delete_post", "删除频道消息"),
+                BotCommand("orders", "查看待审核订单"),
+                BotCommand("bizstats", "经营统计"),
+                BotCommand("order", "查看订单详情"),
+                BotCommand("cancel_order", "取消待付款订单"),
+                BotCommand("test_reminder", "模拟到期提醒"),
+                BotCommand("create_reminder_test", "创建真实提醒测试"),
+                BotCommand("cleanup_reminder_test", "清理提醒测试记录"),
+                BotCommand("test_expiry", "测试自动下架"),
+            ]
+            await application.bot.set_my_commands(
+                admin_commands, scope=BotCommandScopeChat(chat_id=ADMIN_USER_ID)
+            )
+        logger.info("Telegram 快捷命令菜单已配置。")
+    except Exception:
+        logger.exception("设置 Telegram 快捷命令菜单失败。")
+
     if not os.getenv("DATABASE_URL", "").strip():
         logger.info("未配置 DATABASE_URL，跳过广告自动下架任务。")
         return
