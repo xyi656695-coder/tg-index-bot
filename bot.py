@@ -159,8 +159,9 @@ def sync_approved_resources_from_db() -> None:
         next_id = max(
             [int(g.get("id", 0)) for g in DATA["groups"] if str(g.get("id", "")).isdigit()] or [0]
         ) + 1
+        directory_id = str(item.get("directory_id") or next_id)
         DATA["groups"].append({
-            "id": str(next_id), "category": category,
+            "id": directory_id, "category": category,
             "name": str(item.get("name") or "未命名资源"),
             "link": link, "description": str(item.get("description") or ""),
         })
@@ -613,6 +614,143 @@ async def edit_group(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     await update.effective_message.reply_text(f"✅ 已更新群组：{name}")
 
 
+
+
+def find_directory_resource(resource_id: str) -> dict[str, Any] | None:
+    return next((g for g in DATA["groups"] if str(g.get("id")) == resource_id), None)
+
+
+async def edit_resource_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    parts = parse_pipe_args(context)
+    if len(parts) < 5:
+        await update.effective_message.reply_text(
+            "用法：/editresource 编号|分类|名称|链接|介绍\\n"
+            "示例：/editresource 3|资源专区|新名称|https://example.com/new|更新后的介绍"
+        )
+        return
+    resource_id, category, name, link = parts[:4]
+    description = "|".join(parts[4:])
+    if not resource_id.isdigit():
+        await update.effective_message.reply_text("编号必须是数字。")
+        return
+    if not category or not name or len(name) > 80 or len(description) > 500:
+        await update.effective_message.reply_text("分类、名称不能为空；名称最多80字，介绍最多500字。")
+        return
+    if not is_valid_link(link):
+        await update.effective_message.reply_text("链接必须是有效的 http:// 或 https:// 地址。")
+        return
+    group = find_directory_resource(resource_id)
+    if not group:
+        await update.effective_message.reply_text("没有找到这个正式索引编号。")
+        return
+    if any(str(g.get("link", "")).strip().lower() == link.lower()
+           and str(g.get("id")) != resource_id for g in DATA["groups"]):
+        await update.effective_message.reply_text("新链接已被目录中的其他资源使用。")
+        return
+    old_link = str(group.get("link") or "")
+    try:
+        db.update_approved_resource_by_link(
+            old_link, category=category, name=name, link=link,
+            description=description, reviewer_id=update.effective_user.id,
+        )
+        if category not in DATA["categories"]:
+            DATA["categories"].append(category)
+        group.update({"category": category, "name": name, "link": link, "description": description})
+        save_data()
+        await update.effective_message.reply_text(
+            f"✅ 资源已更新。\\n正式索引编号：{resource_id}\\n分类：{category}\\n名称：{name}"
+        )
+    except ValueError as exc:
+        await update.effective_message.reply_text("⚠️ " + str(exc))
+    except Exception:
+        logger.exception("编辑正式资源失败")
+        await update.effective_message.reply_text("❌ 更新失败，请检查 Render Logs；目录未确认更新。")
+
+
+async def unpublish_resource_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    if not context.args or not context.args[0].isdigit():
+        await update.effective_message.reply_text("用法：/unpublishresource 正式索引编号")
+        return
+    resource_id = context.args[0]
+    group = find_directory_resource(resource_id)
+    if not group:
+        await update.effective_message.reply_text("没有找到这个正式索引编号。")
+        return
+    try:
+        db.set_resource_status_by_link(str(group.get("link") or ""), "disabled", update.effective_user.id)
+        DATA["groups"] = [g for g in DATA["groups"] if str(g.get("id")) != resource_id]
+        save_data()
+        await update.effective_message.reply_text(
+            f"⏸️ 资源已下架，不再出现在公开目录。\\n原索引编号：{resource_id}\\n可用 /publishresource {resource_id} 恢复。"
+        )
+    except Exception:
+        logger.exception("资源下架失败")
+        await update.effective_message.reply_text("❌ 下架失败，请检查 Render Logs。")
+
+
+async def publish_resource_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    if not context.args or not context.args[0].isdigit():
+        await update.effective_message.reply_text("用法：/publishresource 正式索引编号")
+        return
+    resource_id = context.args[0]
+    try:
+        # The original index number is retained in the disabled record below when available.
+        group = find_directory_resource(resource_id)
+        if group:
+            await update.effective_message.reply_text("该资源已经在公开目录中。")
+            return
+        # Disabled rows are restored from PostgreSQL using their stable resource ID encoded in a lookup.
+        restored = db.list_disabled_resources()
+        record = next((x for x in restored if str(x.get("directory_id") or "") == resource_id), None)
+        if not record:
+            await update.effective_message.reply_text("没有找到可恢复的下架资源编号。")
+            return
+        if any(str(g.get("link", "")).strip().lower() == str(record["link"]).lower() for g in DATA["groups"]):
+            await update.effective_message.reply_text("该链接已经存在于公开目录。")
+            return
+        db.set_resource_status_by_link(str(record["link"]), "approved", update.effective_user.id)
+        DATA["groups"].append({
+            "id": resource_id, "category": record["category"], "name": record["name"],
+            "link": record["link"], "description": record["description"],
+        })
+        if record["category"] not in DATA["categories"]:
+            DATA["categories"].append(record["category"])
+        save_data()
+        await update.effective_message.reply_text(f"✅ 资源已重新上架。正式索引编号：{resource_id}")
+    except Exception:
+        logger.exception("资源重新上架失败")
+        await update.effective_message.reply_text("❌ 重新上架失败，请检查 Render Logs。")
+
+
+async def delete_resource_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    if not context.args or not context.args[0].isdigit():
+        await update.effective_message.reply_text("用法：/delresource 正式索引编号")
+        return
+    resource_id = context.args[0]
+    group = find_directory_resource(resource_id)
+    if not group:
+        await update.effective_message.reply_text("没有找到这个正式索引编号。")
+        return
+    try:
+        db.delete_resource_by_link(str(group.get("link") or ""), update.effective_user.id)
+        DATA["groups"] = [g for g in DATA["groups"] if str(g.get("id")) != resource_id]
+        save_data()
+        await update.effective_message.reply_text(
+            f"🗑️ 资源已永久删除。原正式索引编号：{resource_id}"
+        )
+    except Exception:
+        logger.exception("永久删除资源失败")
+        await update.effective_message.reply_text("❌ 删除失败，请检查 Render Logs。")
+
+
 async def list_groups_admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     del context
     if not await require_admin(update):
@@ -823,6 +961,7 @@ async def approve_resource_command(update: Update, context: ContextTypes.DEFAULT
         DATA["groups"].append({
             "id": str(next_id), "category": result["category"], "name": result["name"],
             "link": result["link"], "description": result["description"],
+            "directory_id": str(next_id),
         })
         save_data()
         await update.effective_message.reply_text(
@@ -2057,6 +2196,10 @@ def main() -> None:
     application.add_handler(CommandHandler("addgroup", add_group))
     application.add_handler(CommandHandler("delgroup", delete_group))
     application.add_handler(CommandHandler("editgroup", edit_group))
+    application.add_handler(CommandHandler("editresource", edit_resource_command))
+    application.add_handler(CommandHandler("unpublishresource", unpublish_resource_command))
+    application.add_handler(CommandHandler("publishresource", publish_resource_command))
+    application.add_handler(CommandHandler("delresource", delete_resource_command))
     application.add_handler(CommandHandler("groups", list_groups_admin))
     application.add_handler(CommandHandler("channel", channel_command))
     application.add_handler(CommandHandler("post", post_channel))
