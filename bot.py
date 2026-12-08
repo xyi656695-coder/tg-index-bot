@@ -685,6 +685,7 @@ async def unpublish_resource_command(update: Update, context: ContextTypes.DEFAU
         await update.effective_message.reply_text("没有找到这个正式索引编号。")
         return
     try:
+        db.set_resource_directory_id_by_link(str(group.get("link") or ""), int(resource_id))
         db.set_resource_status_by_link(str(group.get("link") or ""), "disabled", update.effective_user.id)
         DATA["groups"] = [g for g in DATA["groups"] if str(g.get("id")) != resource_id]
         save_data()
