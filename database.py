@@ -77,6 +77,7 @@ ALTER TABLE orders
     ADD COLUMN IF NOT EXISTS expiry_reminder_sent_at TIMESTAMPTZ;
 ALTER TABLE orders
     ADD COLUMN IF NOT EXISTS expiry_notice_sent_at TIMESTAMPTZ;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS is_test_order BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE INDEX IF NOT EXISTS idx_orders_renewal ON orders(renewal_of_order_id);
 CREATE TABLE IF NOT EXISTS advertisements (
     id BIGSERIAL PRIMARY KEY,
@@ -321,14 +322,14 @@ def business_stats() -> dict[str, Any]:
                  COUNT(*) AS total_orders,
                  COUNT(*) FILTER (WHERE status='awaiting_payment') AS awaiting_payment,
                  COUNT(*) FILTER (WHERE status='pending_review') AS pending_review,
-                 COUNT(*) FILTER (WHERE status='approved') AS approved,
-                 COUNT(*) FILTER (WHERE status='rejected') AS rejected,
+                 COUNT(*) FILTER (WHERE status='approved' AND NOT is_test_order) AS approved,
+                 COUNT(*) FILTER (WHERE status='rejected' AND NOT is_test_order) AS rejected,
                  COUNT(*) FILTER (WHERE status='expired') AS expired,
                  COUNT(*) FILTER (WHERE status='cancelled') AS cancelled,
-                 COALESCE(SUM(amount_usdt) FILTER (WHERE status IN ('approved','expired')),0) AS confirmed_usdt,
+                 COALESCE(SUM(amount_usdt) FILTER (WHERE status IN ('approved','expired') AND NOT is_test_order),0) AS confirmed_usdt,
                  COUNT(*) FILTER (WHERE created_at >= CURRENT_DATE) AS today_orders,
                  COALESCE(SUM(amount_usdt) FILTER (
-                     WHERE status IN ('approved','expired') AND reviewed_at >= CURRENT_DATE
+                     WHERE status IN ('approved','expired') AND NOT is_test_order AND reviewed_at >= CURRENT_DATE
                  ),0) AS today_confirmed_usdt
                FROM orders"""
         ).fetchone()
@@ -340,7 +341,7 @@ def list_pending_orders(limit: int = 20) -> list[dict[str, Any]]:
         rows = conn.execute(
             """SELECT id,user_id,username,merchant_name,resource_link,description,
                       plan_name,amount_usdt,payment_network,payment_txid,
-                      payment_proof_file_id,created_at
+                      payment_proof_file_id,is_test_order,created_at
                FROM orders WHERE status='pending_review'
                ORDER BY created_at ASC LIMIT %s""",
             (max(1, min(limit, 100)),),
@@ -395,6 +396,44 @@ def attach_txid(order_id: int, user_id: int, txid: str) -> bool:
         return False
 
 
+def mark_test_order_pending_review(order_id: int) -> dict[str, Any] | None:
+    """Move a clearly named test merchant order into review without fake proof or payment."""
+    with connect() as conn:
+        row = conn.execute(
+            """UPDATE orders
+               SET is_test_order=TRUE,status='pending_review',
+                   payment_network='TEST ONLY',payment_txid=NULL,
+                   payment_proof_file_id=NULL,updated_at=NOW()
+               WHERE id=%s AND status='awaiting_payment'
+                 AND (merchant_name ILIKE '%测试%' OR description ILIKE '%测试%')
+               RETURNING id,user_id,merchant_name,plan_name,amount_usdt,status""",
+            (order_id,),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def review_test_order(order_id: int, reviewer_id: int, approved: bool) -> dict[str, Any] | None:
+    """Record a simulated review outcome; this path never publishes an advertisement."""
+    status = 'approved' if approved else 'rejected'
+    with connect() as conn:
+        row = conn.execute(
+            """UPDATE orders SET status=%s,review_note=%s,reviewed_by=%s,
+                      reviewed_at=NOW(),updated_at=NOW()
+               WHERE id=%s AND status='pending_review' AND is_test_order=TRUE
+               RETURNING id,user_id,merchant_name,plan_name,amount_usdt,status""",
+            (status, '模拟审核通过（未收款、未发布）' if approved else '模拟审核拒绝（未收款、未发布）',
+             reviewer_id, order_id),
+        ).fetchone()
+        if row:
+            conn.execute(
+                """INSERT INTO audit_logs (actor_user_id,action,target_type,target_id,details)
+                   VALUES (%s,%s,%s,%s,%s)""",
+                (reviewer_id, 'test_review_approved' if approved else 'test_review_rejected',
+                 'test_order', str(order_id), Jsonb({'simulated': True, 'published': False})),
+            )
+    return dict(row) if row else None
+
+
 def review_order(order_id: int, reviewer_id: int, approved: bool,
                  note: str = "") -> dict[str, Any] | None:
     status = "approved" if approved else "rejected"
@@ -402,7 +441,7 @@ def review_order(order_id: int, reviewer_id: int, approved: bool,
         row = conn.execute(
             """UPDATE orders SET status=%s,review_note=%s,reviewed_by=%s,
                       reviewed_at=NOW(),updated_at=NOW()
-               WHERE id=%s AND status='pending_review'
+               WHERE id=%s AND status='pending_review' AND is_test_order=FALSE
                  AND (%s=FALSE OR (
                      payment_txid IS NOT NULL AND BTRIM(payment_txid) <> ''
                      AND payment_proof_file_id IS NOT NULL
