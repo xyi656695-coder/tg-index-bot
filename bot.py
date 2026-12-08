@@ -898,8 +898,13 @@ async def commerce_status_command(update: Update, context: ContextTypes.DEFAULT_
         return
     ready, reason = commerce_ready()
     try:
-        plans = db.list_active_plans() if os.getenv("DATABASE_URL", "").strip() else []
-        db_status = f"可连接，已开放 {len(plans)} 个套餐" if os.getenv("DATABASE_URL", "").strip() else "未配置"
+        if os.getenv("DATABASE_URL", "").strip():
+            # Retry schema initialization from the admin diagnostic command.
+            db.init_db()
+            plans = db.list_active_plans()
+            db_status = f"可连接，已开放 {len(plans)} 个套餐"
+        else:
+            db_status = "未配置"
     except Exception as exc:
         # This command is admin-only; include the server's useful error detail,
         # but never print DATABASE_URL or credentials.
