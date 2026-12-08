@@ -730,48 +730,53 @@ async def order_detail_command(update: Update, context: ContextTypes.DEFAULT_TYP
 
 
 
-async def renew_order_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Create a new payment order for the user's expired promotion."""
-    if not update.effective_user or not update.effective_message:
-        return
-    if not context.args or not context.args[0].isdigit():
-        await update.effective_message.reply_text(
-            "用法：/renew 已到期订单编号\n例如：/renew 12\n"
-            "目前只支持为已经到期的推广创建续费订单。"
-        )
+async def send_renewal_order(update: Update, context: ContextTypes.DEFAULT_TYPE, source_order_id: int) -> None:
+    """Create and explain a renewal order for the requesting merchant."""
+    user = update.effective_user
+    message = update.effective_message
+    if not user or not message:
         return
     ready, reason = commerce_ready()
     if not ready:
-        await update.effective_message.reply_text("续费功能暂不可用：" + reason)
+        await message.reply_text("续费功能暂不可用：" + reason)
         return
     try:
-        order = db.create_renewal_order(
-            int(context.args[0]), update.effective_user.id,
-            update.effective_user.username,
-        )
+        order = db.create_renewal_order(source_order_id, user.id, user.username)
         context.user_data["awaiting_proof_order_id"] = int(order["id"])
         db.write_audit_log(
-            update.effective_user.id, "create_renewal_order", "order",
-            str(order["id"]), {"renewal_of_order_id": int(context.args[0])},
+            user.id, "create_renewal_order", "order", str(order["id"]),
+            {"renewal_of_order_id": source_order_id},
         )
-        await update.effective_message.reply_text(
-            f"♻️ 续费订单创建成功\n\n"
-            f"新订单编号：#{order['id']}\n"
-            f"原推广订单：#{context.args[0]}\n"
-            f"商家：{order['merchant_name']}\n"
-            f"套餐：{order['plan_name']}\n"
-            f"应付金额：{Decimal(str(order['amount_usdt'])):.2f} USDT\n"
-            f"收款网络：{USDT_NETWORK}\n"
-            f"收款地址：\n{USDT_WALLET_ADDRESS}\n\n"
-            "请使用指定网络和准确金额付款。付款后发送截图，并填写：\n"
-            f"/submitproof {order['id']}\n"
-            "上传凭证后再按提示补充64位 TXID。管理员核实链上到账后才会批准并重新发布。"
+        await message.reply_text(
+            f"♻️ 续费订单创建成功\\n\\n"
+            f"新订单编号：#{order['id']}\\n"
+            f"原推广订单：#{source_order_id}\\n"
+            f"商家：{order['merchant_name']}\\n"
+            f"套餐：{order['plan_name']}\\n"
+            f"应付金额：{Decimal(str(order['amount_usdt'])):.2f} USDT\\n"
+            f"收款网络：{USDT_NETWORK}\\n"
+            f"收款地址：\\n{USDT_WALLET_ADDRESS}\\n\\n"
+            "请使用指定网络和准确金额付款。付款后发送截图，并填写：\\n"
+            f"/submitproof {order['id']}\\n"
+            "上传凭证后按提示补充64位 TXID。管理员核实链上到账后才会批准并重新发布。"
         )
     except ValueError as exc:
-        await update.effective_message.reply_text("❌ " + str(exc))
+        await message.reply_text("❌ " + str(exc))
     except Exception:
         logger.exception("创建续费订单失败")
-        await update.effective_message.reply_text("❌ 创建续费订单失败，请稍后重试。")
+        await message.reply_text("❌ 创建续费订单失败，请稍后重试。")
+
+
+async def renew_order_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Create a new payment order for the user's expired promotion."""
+    if not context.args or not context.args[0].isdigit():
+        if update.effective_message:
+            await update.effective_message.reply_text(
+                "用法：/renew 已到期订单编号\\n例如：/renew 12\\n"
+                "目前只支持为已经到期的推广创建续费订单。"
+            )
+        return
+    await send_renewal_order(update, context, int(context.args[0]))
 
 
 async def commerce_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -808,6 +813,16 @@ async def commerce_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) 
                 f"状态：{item['status']}"
             )
         await query.message.reply_text("\n\n".join(lines))
+        return
+    if payload.startswith("renew_expired|"):
+        await query.answer()
+        if not update.effective_user or not query.message:
+            return
+        raw_id = payload.split("|", 1)[1]
+        if not raw_id.isdigit():
+            await query.message.reply_text("续费订单编号无效，请联系平台客服。")
+            return
+        await send_renewal_order(update, context, int(raw_id))
         return
     if payload.startswith("plan|"):
         await query.answer()
@@ -1449,6 +1464,40 @@ async def expire_ads_job(context: ContextTypes.DEFAULT_TYPE) -> None:
             logger.exception("广告订单 #%s 已删除频道消息，但数据库状态更新失败；下次任务会重试。", order_id)
 
 
+async def expiry_notice_job(context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Send a durable post-removal renewal notice once the channel ad is expired."""
+    if not os.getenv("DATABASE_URL", "").strip():
+        return
+    try:
+        due = db.list_expired_orders_pending_notice(limit=50)
+    except Exception:
+        logger.exception("读取待发送的到期下架通知失败；下次任务会重试。")
+        return
+    for order in due:
+        order_id = int(order["id"])
+        try:
+            keyboard = InlineKeyboardMarkup([[
+                InlineKeyboardButton("♻️ 立即续费", callback_data=f"renew_expired|{order_id}")
+            ]])
+            await context.bot.send_message(
+                chat_id=int(order["user_id"]),
+                text=(
+                    "📭【推广已到期并完成下架】\\n\\n"
+                    f"商家：{order['merchant_name']}\\n"
+                    f"原订单：#{order_id}\\n"
+                    f"原套餐：{order['plan_name']}\\n"
+                    f"下架时间：{format_order_time(order.get('updated_at'))}\\n\\n"
+                    "你的推广内容已从频道移除。如需继续推广，可点击下方按钮创建续费订单。"
+                    "续费需重新付款并提交凭证，管理员人工核实到账后才会重新发布。"
+                ),
+                reply_markup=keyboard,
+            )
+            if db.mark_expiry_notice_sent(order_id):
+                logger.info("已向商家发送订单 #%s 的到期下架续费通知。", order_id)
+        except Exception:
+            logger.exception("订单 #%s 的到期下架续费通知发送失败；后续任务会重试。", order_id)
+
+
 async def post_init(application: Application) -> None:
     """Register Telegram command menus and scheduled jobs after startup."""
     public_commands = [
@@ -1499,6 +1548,12 @@ async def post_init(application: Application) -> None:
         interval=300,
         first=30,
         name="expire_published_ads",
+    )
+    application.job_queue.run_repeating(
+        expiry_notice_job,
+        interval=300,
+        first=60,
+        name="post_expiry_renewal_notices",
     )
     application.job_queue.run_repeating(
         expiry_reminder_job,
@@ -1558,7 +1613,7 @@ def main() -> None:
     application.add_handler(CommandHandler("cleanup_reminder_test", cleanup_reminder_test_command))
     application.add_handler(CommandHandler("orders", pending_orders_command))
     application.add_handler(CommandHandler("commerce_status", commerce_status_command))
-    application.add_handler(CallbackQueryHandler(commerce_callback, pattern=r"^(advertise_start|my_orders|plan\||approve\||reject\|)"))
+    application.add_handler(CallbackQueryHandler(commerce_callback, pattern=r"^(advertise_start|my_orders|renew_expired\\||plan\||approve\||reject\|)"))
     application.add_handler(MessageHandler(filters.PHOTO, payment_proof_handler))
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, commerce_text_handler))
     application.add_handler(CallbackQueryHandler(menu_callback))
