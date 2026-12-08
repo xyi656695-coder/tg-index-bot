@@ -390,7 +390,7 @@ def list_pending_orders(limit: int = 20) -> list[dict[str, Any]]:
             """SELECT id,user_id,username,merchant_name,resource_link,description,
                       plan_name,amount_usdt,payment_network,payment_txid,
                       payment_proof_file_id,is_test_order,created_at
-               FROM orders WHERE status='pending_review'
+               FROM orders WHERE status='pending_review' AND NOT is_test_order
                ORDER BY created_at ASC LIMIT %s""",
             (max(1, min(limit, 100)),),
         ).fetchall()
@@ -528,13 +528,13 @@ def create_expiry_test_ad(user_id: int, message_id: int, duration_seconds: int =
             """INSERT INTO orders
                    (user_id, merchant_name, resource_link, description,
                     plan_code, plan_name, amount_usdt, status, channel_message_id,
-                    starts_at, expires_at)
+                    starts_at, expires_at, is_test_order)
                VALUES
                    (%s, '自动下架测试', 'https://t.me/sou261315',
                     '系统测试消息；非真实商家订单，不涉及付款。',
                     'category_7d', '自动下架测试（90秒）', 0,
                     'approved', %s, NOW(),
-                    NOW() + (%s * INTERVAL '1 second'))
+                    NOW() + (%s * INTERVAL '1 second'), TRUE)
                RETURNING id, starts_at, expires_at""",
             (user_id, message_id, duration_seconds),
         ).fetchone()
