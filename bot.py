@@ -2,6 +2,7 @@ import json
 import logging
 import os
 from pathlib import Path
+from decimal import Decimal
 from threading import Lock, Thread
 from typing import Any
 from urllib.parse import urlsplit
@@ -11,7 +12,7 @@ from dotenv import load_dotenv
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 import database as db
 
-from telegram.ext (
+from telegram.ext import (
     Application,
     CallbackQueryHandler,
     CommandHandler,
@@ -608,6 +609,32 @@ async def commerce_text_handler(update: Update, context: ContextTypes.DEFAULT_TY
         )
 
 
+async def my_orders_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    if not update.effective_user or not update.effective_message:
+        return
+    ready, reason = commerce_ready()
+    if not ready:
+        await update.effective_message.reply_text("订单功能暂不可用：" + reason)
+        return
+    try:
+        orders = db.list_user_orders(update.effective_user.id)
+        if not orders:
+            await update.effective_message.reply_text("你目前还没有订单。")
+            return
+        lines = ["📦 我的最近订单："]
+        for item in orders:
+            lines.append(
+                f"订单 #{item['id']}｜{item['merchant_name']}\\n"
+                f"{item['plan_name']}｜{Decimal(str(item['amount_usdt'])):.2f} USDT\\n"
+                f"状态：{item['status']}"
+            )
+        await update.effective_message.reply_text("\\n\\n".join(lines))
+    except Exception:
+        logger.exception("读取用户订单失败")
+        await update.effective_message.reply_text("❌ 暂时无法读取订单，请稍后再试。")
+
+
 async def commerce_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
     if not query:
@@ -978,12 +1005,12 @@ def main() -> None:
     application.add_handler(CommandHandler("post", post_channel))
     application.add_handler(CommandHandler("delete_post", delete_channel_post))
     application.add_handler(CommandHandler("advertise", advertise_command))
-    application.add_handler(CommandHandler("myorders", lambda u, c: commerce_callback(u, c)))
+    application.add_handler(CommandHandler("myorders", my_orders_command))
     application.add_handler(CommandHandler("txid", txid_command))
     application.add_handler(CommandHandler("cancel", cancel_commerce_command))
     application.add_handler(CommandHandler("orders", pending_orders_command))
     application.add_handler(CommandHandler("commerce_status", commerce_status_command))
-    application.add_handler(CallbackQueryHandler(commerce_callback, pattern=r"^(advertise_start|my_orders|plan\\||approve\\||reject\\|)"))
+    application.add_handler(CallbackQueryHandler(commerce_callback, pattern=r"^(advertise_start|my_orders|plan\||approve\||reject\|)"))
     application.add_handler(MessageHandler(filters.PHOTO, payment_proof_handler))
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, commerce_text_handler))
     application.add_handler(CallbackQueryHandler(menu_callback))
