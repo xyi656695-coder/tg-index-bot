@@ -21,6 +21,7 @@ from telegram.ext import (
 load_dotenv()
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
+CHANNEL_ID = os.getenv("CHANNEL_ID", "").strip()
 ADMIN_USER_ID_RAW = os.getenv("ADMIN_USER_ID", "").strip()
 DATA_FILE = Path(__file__).resolve().parent / "data.json"
 MESSAGE_LIMIT = 3800
@@ -257,7 +258,8 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             "• /list：查看全部索引\n"
             "• /search 关键词：搜索群组\n"
             "• 直接发送关键词：快速搜索\n"
-            "• 点击分类按钮：查看分类内的群组"
+            "• 点击分类按钮：查看分类内的群组\n"
+        "• 管理员可使用 /channel 检查频道连接"
         )
 
 
@@ -383,7 +385,11 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/editgroup 编号|分类|名称|链接|介绍\n"
         "/delgroup 编号\n"
         "/groups 查看全部群组\n\n"
-        "添加示例：\n/addgroup 交流群|官方交流群|https://t.me/example|欢迎加入"
+        "添加示例：\n/addgroup 交流群|官方交流群|https://t.me/example|欢迎加入\n\n"
+        "频道命令（仅超级管理员）：\n"
+        "/channel - 检查频道连接和发布权限\n"
+        "/post 消息内容 - 发布文字到频道\n"
+        "/delete_post 消息ID - 删除频道消息"
     )
 
 
@@ -502,6 +508,89 @@ async def list_groups_admin(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     await reply_long_text(update, "\n\n".join(lines))
 
 
+
+async def channel_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    if not await require_admin(update):
+        return
+    if not CHANNEL_ID:
+        await update.effective_message.reply_text(
+            "❌ 尚未设置 CHANNEL_ID。请在 Render Environment 中设置为 @sou261315。"
+        )
+        return
+    try:
+        chat = await context.bot.get_chat(CHANNEL_ID)
+        bot_user = await context.bot.get_me()
+        member = await context.bot.get_chat_member(chat.id, bot_user.id)
+        status = getattr(member, "status", "unknown")
+        can_post = status == "creator" or bool(getattr(member, "can_post_messages", False))
+        can_delete = status == "creator" or bool(getattr(member, "can_delete_messages", False))
+        text = (
+            "📡 频道连接检查\n\n"
+            f"频道：{getattr(chat, 'title', CHANNEL_ID)}\n"
+            f"频道ID：{chat.id}\n"
+            f"Bot状态：{status}\n"
+            f"发布消息权限：{'✅ 已开启' if can_post else '❌ 未开启'}\n"
+            f"删除消息权限：{'✅ 已开启' if can_delete else '⚠️ 未确认/未开启'}"
+        )
+        await update.effective_message.reply_text(text)
+    except Exception as exc:
+        logger.exception("频道连接检查失败")
+        await update.effective_message.reply_text(
+            "❌ 无法访问频道。请确认 CHANNEL_ID=@sou261315，"
+            "并确认 @bqyc_bot 已加入频道管理员。\n"
+            f"错误类型：{type(exc).__name__}"
+        )
+
+
+async def post_channel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    if not CHANNEL_ID:
+        await update.effective_message.reply_text("❌ 尚未设置 CHANNEL_ID。")
+        return
+    message = " ".join(context.args).strip()
+    if not message:
+        await update.effective_message.reply_text(
+            "用法：/post 这里填写要发布到频道的内容"
+        )
+        return
+    try:
+        sent = await context.bot.send_message(chat_id=CHANNEL_ID, text=message)
+        await update.effective_message.reply_text(
+            f"✅ 频道发布成功！\n频道消息ID：{sent.message_id}"
+        )
+    except Exception as exc:
+        logger.exception("频道发布失败")
+        await update.effective_message.reply_text(
+            "❌ 发布失败，请先使用 /channel 检查频道权限。\n"
+            f"错误类型：{type(exc).__name__}"
+        )
+
+
+async def delete_channel_post(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    if not CHANNEL_ID:
+        await update.effective_message.reply_text("❌ 尚未设置 CHANNEL_ID。")
+        return
+    if not context.args or not context.args[0].isdigit():
+        await update.effective_message.reply_text(
+            "用法：/delete_post 消息ID\n请填写 /post 发布成功后返回的消息ID。"
+        )
+        return
+    message_id = int(context.args[0])
+    try:
+        await context.bot.delete_message(chat_id=CHANNEL_ID, message_id=message_id)
+        await update.effective_message.reply_text(f"✅ 已删除频道消息：{message_id}")
+    except Exception as exc:
+        logger.exception("删除频道消息失败")
+        await update.effective_message.reply_text(
+            "❌ 删除失败，请确认消息ID正确，并检查 Bot 的删除消息权限。\n"
+            f"错误类型：{type(exc).__name__}"
+        )
+
+
 def main() -> None:
     if not BOT_TOKEN:
         raise RuntimeError("没有读取到 BOT_TOKEN，请在 Render Environment 中设置 BOT_TOKEN。")
@@ -524,6 +613,9 @@ def main() -> None:
     application.add_handler(CommandHandler("delgroup", delete_group))
     application.add_handler(CommandHandler("editgroup", edit_group))
     application.add_handler(CommandHandler("groups", list_groups_admin))
+    application.add_handler(CommandHandler("channel", channel_command))
+    application.add_handler(CommandHandler("post", post_channel))
+    application.add_handler(CommandHandler("delete_post", delete_channel_post))
     application.add_handler(CallbackQueryHandler(menu_callback))
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, search_keyword))
 
