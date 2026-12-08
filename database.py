@@ -211,11 +211,47 @@ def get_order(order_id: int) -> dict[str, Any] | None:
 def list_user_orders(user_id: int, limit: int = 10) -> list[dict[str, Any]]:
     with connect() as conn:
         rows = conn.execute(
-            """SELECT id,merchant_name,plan_name,amount_usdt,status,created_at
+            """SELECT id,merchant_name,resource_link,plan_name,amount_usdt,status,
+                      payment_txid,created_at,starts_at,expires_at,channel_message_id
                FROM orders WHERE user_id=%s ORDER BY created_at DESC LIMIT %s""",
             (user_id, max(1, min(limit, 30))),
         ).fetchall()
     return list(rows)
+
+
+def get_user_order(order_id: int, user_id: int) -> dict[str, Any] | None:
+    """Fetch one order only when it belongs to the requesting Telegram user."""
+    with connect() as conn:
+        row = conn.execute(
+            """SELECT id,merchant_name,resource_link,description,plan_name,amount_usdt,
+                      status,payment_network,payment_txid,created_at,starts_at,expires_at,
+                      channel_message_id,review_note
+               FROM orders WHERE id=%s AND user_id=%s""",
+            (order_id, user_id),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def business_stats() -> dict[str, Any]:
+    """Aggregate order and confirmed-revenue metrics for the single administrator."""
+    with connect() as conn:
+        row = conn.execute(
+            """SELECT
+                 COUNT(*) AS total_orders,
+                 COUNT(*) FILTER (WHERE status='awaiting_payment') AS awaiting_payment,
+                 COUNT(*) FILTER (WHERE status='pending_review') AS pending_review,
+                 COUNT(*) FILTER (WHERE status='approved') AS approved,
+                 COUNT(*) FILTER (WHERE status='rejected') AS rejected,
+                 COUNT(*) FILTER (WHERE status='expired') AS expired,
+                 COUNT(*) FILTER (WHERE status='cancelled') AS cancelled,
+                 COALESCE(SUM(amount_usdt) FILTER (WHERE status IN ('approved','expired')),0) AS confirmed_usdt,
+                 COUNT(*) FILTER (WHERE created_at >= CURRENT_DATE) AS today_orders,
+                 COALESCE(SUM(amount_usdt) FILTER (
+                     WHERE status IN ('approved','expired') AND reviewed_at >= CURRENT_DATE
+                 ),0) AS today_confirmed_usdt
+               FROM orders"""
+        ).fetchone()
+    return dict(row or {})
 
 
 def list_pending_orders(limit: int = 20) -> list[dict[str, Any]]:
