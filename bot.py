@@ -436,7 +436,10 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/delete_post 消息ID - 删除频道消息\n"
         "/orders - 查看待审核订单\n"
         "/bizstats - 查看经营统计（仅管理员）\n"
-        "/order 编号 - 查看自己的订单详情\n"        "/renew 已到期订单编号 - 创建续费订单（商家）\n"
+        "/order 编号 - 查看自己的订单详情\\n"
+        "/renew 已到期订单编号 - 创建续费订单（商家）\\n"
+        "/test_renew 测试订单编号 - 模拟续费（仅管理员）\\n"
+        "/test_renew_status 编号 - 查询模拟续费记录（仅管理员）\\n"
         "/txid 订单编号 交易哈希 - 补充TXID（商家）\n"
         "/cancel_order 编号 原因 - 取消待付款订单\\n"
         "/create_reminder_test - 创建真实定时任务提醒测试（仅管理员）\n"
@@ -1188,6 +1191,68 @@ async def test_review_command(update: Update, context: ContextTypes.DEFAULT_TYPE
         await update.effective_message.reply_text("❌ 模拟审核失败，请检查数据库日志。")
 
 
+async def test_renew_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Admin-only, zero-value renewal simulation for the dedicated expiry test order."""
+    if not await require_admin(update):
+        return
+    if not update.effective_message or not context.args or not context.args[0].isdigit():
+        await update.effective_message.reply_text(
+            "用法：/test_renew 已到期的自动下架测试订单编号\\n"
+            "例如：/test_renew 14\\n"
+            "只接受金额为0、商家为‘自动下架测试’且状态已到期的测试订单。"
+        )
+        return
+    try:
+        source_id = int(context.args[0])
+        test_order = db.create_test_renewal_order(source_id, update.effective_user.id)
+        if not test_order:
+            await update.effective_message.reply_text(
+                "❌ 续费测试未创建。请确认原订单是已到期的‘自动下架测试’订单，且金额为0。"
+            )
+            return
+        await update.effective_message.reply_text(
+            "🧪 模拟续费测试记录已创建\\n\\n"
+            f"测试续费记录：#{test_order['id']}\\n"
+            f"原到期订单：#{source_id}\\n"
+            f"套餐：{test_order['plan_name']}\\n"
+            "金额：0.00 USDT（TEST ONLY）\\n"
+            "状态：已隔离并标记取消\\n\\n"
+            "没有真实收款、没有钱包付款要求、没有TXID、没有发布频道广告；"
+            "此测试记录不会阻止商家以后正常续费，也不计入经营统计。\\n"
+            f"查询结果：/test_renew_status {test_order['id']}"
+        )
+    except ValueError as exc:
+        await update.effective_message.reply_text("❌ " + str(exc))
+    except Exception:
+        logger.exception("模拟续费测试创建失败")
+        await update.effective_message.reply_text("❌ 模拟续费测试失败，请检查 Render 日志。")
+
+
+async def test_renew_status_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Admin-only lookup for an isolated test-renewal record."""
+    if not await require_admin(update):
+        return
+    if not update.effective_message or not context.args or not context.args[0].isdigit():
+        await update.effective_message.reply_text("用法：/test_renew_status 测试续费记录编号")
+        return
+    try:
+        test_order = db.get_test_renewal_order(int(context.args[0]))
+        if not test_order:
+            await update.effective_message.reply_text("❌ 未找到该模拟续费测试记录。")
+            return
+        await update.effective_message.reply_text(
+            f"🧪 模拟续费记录 #{test_order['id']}\\n"
+            f"原订单：#{test_order['renewal_of_order_id']}\\n"
+            f"套餐：{test_order['plan_name']}\\n"
+            f"金额：{Decimal(str(test_order['amount_usdt'])):.2f} USDT\\n"
+            f"状态：{order_status_label(test_order['status'])}\\n"
+            f"收款标记：{test_order['payment_network']}\\n\\n"
+            "测试记录已隔离：无真实收款、无TXID、无频道广告。"
+        )
+    except Exception:
+        logger.exception("读取模拟续费测试状态失败")
+        await update.effective_message.reply_text("❌ 查询测试记录失败，请检查 Render 日志。")
+
 async def pending_orders_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not await require_admin(update):
         return
@@ -1594,6 +1659,8 @@ async def post_init(application: Application) -> None:
                 BotCommand("orders", "查看待审核订单"),
                 BotCommand("test_payment", "启动测试订单模拟审核"),
                 BotCommand("test_review", "完成测试订单模拟审核"),
+                BotCommand("test_renew", "模拟续费测试（零金额）"),
+                BotCommand("test_renew_status", "查询模拟续费测试"),
                 BotCommand("bizstats", "经营统计"),
                 BotCommand("order", "查看订单详情"),
                 BotCommand("cancel_order", "取消待付款订单"),
@@ -1689,6 +1756,8 @@ def main() -> None:
     application.add_handler(CommandHandler("orders", pending_orders_command))
     application.add_handler(CommandHandler("test_payment", test_payment_command))
     application.add_handler(CommandHandler("test_review", test_review_command))
+    application.add_handler(CommandHandler("test_renew", test_renew_command))
+    application.add_handler(CommandHandler("test_renew_status", test_renew_status_command))
     application.add_handler(CommandHandler("commerce_status", commerce_status_command))
     application.add_handler(CallbackQueryHandler(commerce_callback, pattern=r"^(advertise_start|my_orders|renew_expired\||plan\||approve\||reject\|)"))
     application.add_handler(MessageHandler(filters.PHOTO, payment_proof_handler))
