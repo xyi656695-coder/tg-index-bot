@@ -258,6 +258,16 @@ def home_keyboard(admin: bool = False) -> InlineKeyboardMarkup:
         InlineKeyboardButton("🏪 商家入驻 / 广告推广", callback_data="advertise_start"),
         InlineKeyboardButton("📦 我的订单", callback_data="my_orders"),
     ])
+    featured = [g for g in DATA["groups"] if str(g.get("id")) in {str(x) for x in DATA.get("featured_ids", [])}][:3]
+    if featured:
+        rows.append([InlineKeyboardButton("⭐ 首页热门推荐", callback_data="featured_list")])
+        for item in featured:
+            link = str(item.get("link") or "").strip()
+            label = f"⭐ {record_name(item, 0)[:40]}"
+            if is_valid_link(link):
+                rows.append([InlineKeyboardButton(label, url=link)])
+            else:
+                rows.append([InlineKeyboardButton(label, callback_data=f"info|{item.get('id','')}")])
     if admin:
         rows.append([InlineKeyboardButton("🛠 管理员快捷指令", callback_data="admin_tools")])
     return InlineKeyboardMarkup(rows)
@@ -398,6 +408,22 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         )
     elif payload == "resource_submit":
         await start_resource_submission(update, context)
+    elif payload == "featured_list":
+        featured = [g for g in DATA["groups"] if str(g.get("id")) in {str(x) for x in DATA.get("featured_ids", [])}][:3]
+        if not featured:
+            await query.edit_message_text("目前暂无热门推荐。", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ 返回目录", callback_data="home")]]))
+        else:
+            lines = ["⭐ 首页热门推荐", ""]
+            rows = []
+            for item in featured:
+                lines.append(f"• {record_name(item, 0)}")
+                if item.get("description"):
+                    lines.append(str(item["description"]))
+                link = str(item.get("link") or "").strip()
+                if is_valid_link(link):
+                    rows.append([InlineKeyboardButton(f"🔗 {record_name(item, 0)[:40]}", url=link)])
+            rows.append([InlineKeyboardButton("⬅️ 返回目录", callback_data="home")])
+            await query.edit_message_text("\n".join(lines), reply_markup=InlineKeyboardMarkup(rows))
     elif payload == "admin_tools":
         if not is_admin(update):
             await query.answer("仅超级管理员可使用。", show_alert=True)
@@ -415,6 +441,9 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             "/publishresource 编号 — 重新上架资源\n"
             "/delresource 编号 — 永久删除资源\n"
             "/groups — 查看全部索引\n"
+            "/setfeatured 编号 — 设置首页热门推荐（最多3条）\n"
+            "/unfeature 编号 — 取消首页热门推荐\n"
+            "/featured — 查看当前热门推荐\n"
             "/pendingresources — 待审核资源\n"
             "/approveresource 编号 — 通过资源申请\n"
             "/rejectresource 编号 原因 — 拒绝资源申请\n\n"
@@ -503,6 +532,9 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/publishresource 编号 - 重新上架资源\n"
         "/delresource 编号 - 永久删除已提交资源\n"
         "/groups 查看全部群组\n"
+        "/setfeatured 编号 - 设置首页热门推荐（最多3条）\n"
+        "/unfeature 编号 - 取消首页热门推荐\n"
+        "/featured - 查看当前热门推荐\n"
         "/pendingresources 查看待审核资源\n"
         "/approveresource 编号\n"
         "/rejectresource 编号 原因\n\n"
@@ -594,6 +626,7 @@ async def delete_group(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     group_id = context.args[0]
     before = len(DATA["groups"])
     DATA["groups"] = [g for g in DATA["groups"] if str(g.get("id")) != group_id]
+    DATA["featured_ids"] = [str(x) for x in DATA.get("featured_ids", []) if str(x) != group_id]
     if len(DATA["groups"]) == before:
         await update.effective_message.reply_text("没有找到这个编号。")
         return
@@ -761,6 +794,7 @@ async def delete_resource_command(update: Update, context: ContextTypes.DEFAULT_
         if not db.delete_resource_by_link(str(group.get("link") or ""), update.effective_user.id):
             raise ValueError("该资源不是资源审核系统收录的数据库记录；无法执行持久删除。")
         DATA["groups"] = [g for g in DATA["groups"] if str(g.get("id")) != resource_id]
+        DATA["featured_ids"] = [str(x) for x in DATA.get("featured_ids", []) if str(x) != resource_id]
         save_data()
         await update.effective_message.reply_text(
             f"🗑️ 资源已永久删除。原正式索引编号：{resource_id}"
@@ -768,6 +802,60 @@ async def delete_resource_command(update: Update, context: ContextTypes.DEFAULT_
     except Exception:
         logger.exception("永久删除资源失败")
         await update.effective_message.reply_text("❌ 删除失败，请检查 Render Logs。")
+
+
+async def set_featured_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    if not context.args or not context.args[0].isdigit():
+        await update.effective_message.reply_text("用法：/setfeatured 索引编号")
+        return
+    resource_id = context.args[0]
+    group = find_directory_resource(resource_id)
+    if not group:
+        await update.effective_message.reply_text("没有找到这个正式索引编号。")
+        return
+    featured_ids = [str(x) for x in DATA.get("featured_ids", []) if str(x) in {str(g.get("id")) for g in DATA["groups"]}]
+    if resource_id in featured_ids:
+        await update.effective_message.reply_text("这条资源已经在首页热门推荐中。")
+        return
+    if len(featured_ids) >= 3:
+        await update.effective_message.reply_text("首页最多设置3条热门推荐。请先使用 /unfeature 编号 移除一条。")
+        return
+    featured_ids.append(resource_id)
+    DATA["featured_ids"] = featured_ids
+    save_data()
+    await update.effective_message.reply_text(f"⭐ 已设置首页热门推荐：{record_name(group, 0)}（编号：{resource_id}）")
+
+
+async def unfeature_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    if not context.args or not context.args[0].isdigit():
+        await update.effective_message.reply_text("用法：/unfeature 索引编号")
+        return
+    resource_id = context.args[0]
+    featured_ids = [str(x) for x in DATA.get("featured_ids", [])]
+    if resource_id not in featured_ids:
+        await update.effective_message.reply_text("这条资源当前没有设置为首页热门推荐。")
+        return
+    DATA["featured_ids"] = [x for x in featured_ids if x != resource_id]
+    save_data()
+    await update.effective_message.reply_text(f"✅ 已取消编号 {resource_id} 的首页热门推荐。")
+
+
+async def featured_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    if not await require_admin(update):
+        return
+    featured = [g for g in DATA["groups"] if str(g.get("id")) in {str(x) for x in DATA.get("featured_ids", [])}]
+    if not featured:
+        await update.effective_message.reply_text("目前没有设置首页热门推荐。\n使用 /setfeatured 编号 设置，最多3条。")
+        return
+    lines = ["⭐ 当前首页热门推荐："]
+    for item in featured:
+        lines.append(f"编号：{item.get('id')}｜{record_name(item, 0)}｜{item.get('category')}")
+    await update.effective_message.reply_text("\n".join(lines))
 
 
 async def list_groups_admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -2123,6 +2211,9 @@ async def post_init(application: Application) -> None:
             admin_commands = public_commands + [
                 BotCommand("adminhelp", "管理员命令说明"),
                 BotCommand("groups", "查看全部索引"),
+                BotCommand("setfeatured", "设置首页热门推荐"),
+                BotCommand("unfeature", "取消首页热门推荐"),
+                BotCommand("featured", "查看首页热门推荐"),
                 BotCommand("channel", "检查频道连接"),
                 BotCommand("post", "发布频道消息"),
                 BotCommand("delete_post", "删除频道消息"),
@@ -2224,6 +2315,9 @@ def main() -> None:
     application.add_handler(CommandHandler("publishresource", publish_resource_command))
     application.add_handler(CommandHandler("delresource", delete_resource_command))
     application.add_handler(CommandHandler("groups", list_groups_admin))
+    application.add_handler(CommandHandler("setfeatured", set_featured_command))
+    application.add_handler(CommandHandler("unfeature", unfeature_command))
+    application.add_handler(CommandHandler("featured", featured_command))
     application.add_handler(CommandHandler("channel", channel_command))
     application.add_handler(CommandHandler("post", post_channel))
     application.add_handler(CommandHandler("delete_post", delete_channel_post))
