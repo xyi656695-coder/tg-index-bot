@@ -410,6 +410,10 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             "/addgroup 分类|名称|链接|介绍 — 添加索引\n"
             "/editgroup 编号|分类|名称|链接|介绍 — 修改索引\n"
             "/delgroup 编号 — 删除索引\n"
+            "/editresource 编号|分类|名称|链接|介绍 — 编辑已提交资源\n"
+            "/unpublishresource 编号 — 下架资源\n"
+            "/publishresource 编号 — 重新上架资源\n"
+            "/delresource 编号 — 永久删除资源\n"
             "/groups — 查看全部索引\n"
             "/pendingresources — 待审核资源\n"
             "/approveresource 编号 — 通过资源申请\n"
@@ -494,6 +498,10 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/addgroup 分类|名称|链接|介绍\n"
         "/editgroup 编号|分类|名称|链接|介绍\n"
         "/delgroup 编号\n"
+        "/editresource 编号|分类|名称|链接|介绍\n"
+        "/unpublishresource 编号 - 下架已提交资源\n"
+        "/publishresource 编号 - 重新上架资源\n"
+        "/delresource 编号 - 永久删除已提交资源\n"
         "/groups 查看全部群组\n"
         "/pendingresources 查看待审核资源\n"
         "/approveresource 编号\n"
@@ -2134,6 +2142,10 @@ async def post_init(application: Application) -> None:
                 BotCommand("pendingresources", "查看待审核资源"),
                 BotCommand("approveresource", "审核通过资源申请"),
                 BotCommand("rejectresource", "拒绝资源申请"),
+                BotCommand("editresource", "编辑已提交资源"),
+                BotCommand("unpublishresource", "下架已提交资源"),
+                BotCommand("publishresource", "重新上架资源"),
+                BotCommand("delresource", "永久删除已提交资源"),
             ]
             await application.bot.set_my_commands(
                 admin_commands, scope=BotCommandScopeChat(chat_id=ADMIN_USER_ID)
