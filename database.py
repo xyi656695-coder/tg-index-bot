@@ -159,6 +159,21 @@ def init_db() -> None:
                     f"{type(exc).__name__}: {exc}; SQL={preview}"
                 ) from exc
 
+    # One-time-safe correction for the known historical expiry-test fixture.
+    # Match the exact order ID and fixture fingerprint so no real merchant order can be changed.
+    with connect() as conn:
+        conn.execute(
+            """UPDATE orders
+               SET is_test_order=TRUE,updated_at=NOW()
+               WHERE id=14
+                 AND merchant_name='自动下架测试'
+                 AND resource_link='https://t.me/sou261315'
+                 AND description='系统测试消息；非真实商家订单，不涉及付款。'
+                 AND amount_usdt=0
+                 AND status='expired'
+                 AND is_test_order=FALSE"""
+        )
+
     # Seed plans in a separate transaction; schema remains committed if this fails.
     with connect() as conn:
         try:
