@@ -845,3 +845,18 @@ def review_resource_submission(resource_id: int, reviewer_id: int, approved: boo
     result = dict(row)
     result["category"] = category["name"] if category else "未分类"
     return result
+
+
+def list_approved_resources(limit: int = 1000) -> list[dict[str, Any]]:
+    """Load approved community resources so the JSON directory can be rebuilt after redeploys."""
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT r.id,r.name,r.link,r.description,c.name AS category
+               FROM resources r
+               JOIN categories c ON c.id=r.category_id
+               WHERE r.status='approved'
+               ORDER BY r.created_at ASC
+               LIMIT %s""",
+            (max(1, min(limit, 5000)),),
+        ).fetchall()
+    return [dict(row) for row in rows]
