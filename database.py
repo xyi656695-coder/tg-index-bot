@@ -126,11 +126,10 @@ def connect() -> psycopg.Connection:
 
 
 def init_db() -> None:
-    # Execute each DDL statement separately. This avoids driver/server
-    # multi-command execution differences and ensures every table is created
-    # before the default plan rows are inserted.
+    # Commit schema creation independently so a later seed-data error cannot
+    # roll back the tables and leave the bot reporting "plans does not exist".
+    statements = [part.strip() for part in SCHEMA_SQL.split(";") if part.strip()]
     with connect() as conn:
-        statements = [part.strip() for part in SCHEMA_SQL.split(";") if part.strip()]
         for index, statement in enumerate(statements, start=1):
             try:
                 conn.execute(statement)
@@ -140,13 +139,16 @@ def init_db() -> None:
                     f"PostgreSQL schema statement {index}/{len(statements)} failed: "
                     f"{type(exc).__name__}: {exc}; SQL={preview}"
                 ) from exc
+
+    # Seed plans in a separate transaction; schema remains committed if this fails.
+    with connect() as conn:
         try:
             conn.executemany(
-            """
-            INSERT INTO plans (code, name, amount_usdt, duration_days, description, sort_order)
-            VALUES (%s, %s, %s, %s, %s, %s)
-            ON CONFLICT (code) DO NOTHING
-            """,
+                """
+                INSERT INTO plans (code, name, amount_usdt, duration_days, description, sort_order)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                ON CONFLICT (code) DO NOTHING
+                """,
                 DEFAULT_PLANS,
             )
         except Exception as exc:
