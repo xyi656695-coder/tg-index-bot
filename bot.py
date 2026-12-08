@@ -655,10 +655,12 @@ async def edit_resource_command(update: Update, context: ContextTypes.DEFAULT_TY
         return
     old_link = str(group.get("link") or "")
     try:
-        db.update_approved_resource_by_link(
+        updated_in_db = db.update_approved_resource_by_link(
             old_link, category=category, name=name, link=link,
             description=description, reviewer_id=update.effective_user.id,
         )
+        if not updated_in_db:
+            raise ValueError("该资源不是资源审核系统收录的数据库记录；请使用 /editgroup 管理静态目录资源。")
         if category not in DATA["categories"]:
             DATA["categories"].append(category)
         group.update({"category": category, "name": name, "link": link, "description": description})
@@ -685,8 +687,10 @@ async def unpublish_resource_command(update: Update, context: ContextTypes.DEFAU
         await update.effective_message.reply_text("没有找到这个正式索引编号。")
         return
     try:
-        db.set_resource_directory_id_by_link(str(group.get("link") or ""), int(resource_id))
-        db.set_resource_status_by_link(str(group.get("link") or ""), "disabled", update.effective_user.id)
+        resource_link = str(group.get("link") or "")
+        db.set_resource_directory_id_by_link(resource_link, int(resource_id))
+        if not db.set_resource_status_by_link(resource_link, "disabled", update.effective_user.id):
+            raise ValueError("该资源不是资源审核系统收录的数据库记录；无法执行持久下架。")
         DATA["groups"] = [g for g in DATA["groups"] if str(g.get("id")) != resource_id]
         save_data()
         await update.effective_message.reply_text(
@@ -719,7 +723,8 @@ async def publish_resource_command(update: Update, context: ContextTypes.DEFAULT
         if any(str(g.get("link", "")).strip().lower() == str(record["link"]).lower() for g in DATA["groups"]):
             await update.effective_message.reply_text("该链接已经存在于公开目录。")
             return
-        db.set_resource_status_by_link(str(record["link"]), "approved", update.effective_user.id)
+        if not db.set_resource_status_by_link(str(record["link"]), "approved", update.effective_user.id):
+            raise ValueError("数据库状态更新失败，资源未重新上架。")
         DATA["groups"].append({
             "id": resource_id, "category": record["category"], "name": record["name"],
             "link": record["link"], "description": record["description"],
@@ -745,7 +750,8 @@ async def delete_resource_command(update: Update, context: ContextTypes.DEFAULT_
         await update.effective_message.reply_text("没有找到这个正式索引编号。")
         return
     try:
-        db.delete_resource_by_link(str(group.get("link") or ""), update.effective_user.id)
+        if not db.delete_resource_by_link(str(group.get("link") or ""), update.effective_user.id):
+            raise ValueError("该资源不是资源审核系统收录的数据库记录；无法执行持久删除。")
         DATA["groups"] = [g for g in DATA["groups"] if str(g.get("id")) != resource_id]
         save_data()
         await update.effective_message.reply_text(
