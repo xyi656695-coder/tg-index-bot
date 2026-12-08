@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS resources (
 ALTER TABLE resources ADD COLUMN IF NOT EXISTS review_note TEXT;
 ALTER TABLE resources ADD COLUMN IF NOT EXISTS reviewed_by BIGINT;
 ALTER TABLE resources ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
+ALTER TABLE resources ADD COLUMN IF NOT EXISTS directory_id BIGINT;
 CREATE TABLE IF NOT EXISTS plans (
     code TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -825,7 +826,8 @@ def review_resource_submission(resource_id: int, reviewer_id: int, approved: boo
     with connect() as conn:
         row = conn.execute(
             """UPDATE resources
-               SET status=%s,review_note=%s,reviewed_by=%s,reviewed_at=NOW(),updated_at=NOW()
+               SET status=%s,review_note=%s,reviewed_by=%s,reviewed_at=NOW(),updated_at=NOW(),
+                   directory_id=COALESCE(directory_id, (SELECT COALESCE(MAX(directory_id),0)+1 FROM resources))
                WHERE id=%s AND status='pending'
                RETURNING id,category_id,name,link,description,status,created_by,created_at""",
             (status, reason[:500], reviewer_id, resource_id),
@@ -851,7 +853,8 @@ def list_approved_resources(limit: int = 1000) -> list[dict[str, Any]]:
     """Load approved community resources so the JSON directory can be rebuilt after redeploys."""
     with connect() as conn:
         rows = conn.execute(
-            """SELECT r.id,r.name,r.link,r.description,c.name AS category
+            """SELECT r.id,r.name,r.link,r.description,c.name AS category,
+                      COALESCE(r.directory_id, r.id)::text AS directory_id
                FROM resources r
                JOIN categories c ON c.id=r.category_id
                WHERE r.status='approved'
@@ -860,3 +863,103 @@ def list_approved_resources(limit: int = 1000) -> list[dict[str, Any]]:
             (max(1, min(limit, 5000)),),
         ).fetchall()
     return [dict(row) for row in rows]
+
+
+def list_disabled_resources(limit: int = 1000) -> list[dict[str, Any]]:
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT r.id,r.name,r.link,r.description,c.name AS category,
+                      COALESCE(r.directory_id,r.id)::text AS directory_id
+               FROM resources r
+               JOIN categories c ON c.id=r.category_id
+               WHERE r.status='disabled'
+               ORDER BY r.created_at ASC LIMIT %s""",
+            (max(1, min(limit, 5000)),),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def update_approved_resource_by_link(old_link: str, *, category: str, name: str,
+                                     link: str, description: str,
+                                     reviewer_id: int) -> bool:
+    """Update a previously approved/disabled community resource and audit the change."""
+    with connect() as conn:
+        category_row = conn.execute(
+            """INSERT INTO categories (name, is_active)
+               VALUES (%s, TRUE)
+               ON CONFLICT (name) DO UPDATE SET is_active=TRUE
+               RETURNING id""",
+            (category,),
+        ).fetchone()
+        duplicate = conn.execute(
+            """SELECT id FROM resources
+               WHERE LOWER(BTRIM(link))=LOWER(BTRIM(%s))
+                 AND LOWER(BTRIM(link))<>LOWER(BTRIM(%s))
+                 AND status IN ('pending','approved')
+               LIMIT 1""",
+            (link, old_link),
+        ).fetchone()
+        if duplicate:
+            raise ValueError("新链接已被其他待审核或已收录资源使用。")
+        row = conn.execute(
+            """UPDATE resources
+               SET category_id=%s,name=%s,link=%s,description=%s,updated_at=NOW()
+               WHERE LOWER(BTRIM(link))=LOWER(BTRIM(%s))
+                 AND status IN ('approved','disabled')
+               RETURNING id,status""",
+            (category_row["id"], name, link, description, old_link),
+        ).fetchone()
+        if not row:
+            return False
+        conn.execute(
+            """INSERT INTO audit_logs (actor_user_id,action,target_type,target_id,details)
+               VALUES (%s,'edit_resource','resource',%s,%s)""",
+            (reviewer_id, str(row["id"]), Jsonb({
+                "old_link": old_link, "new_link": link, "category": category, "name": name
+            })),
+        )
+    return True
+
+
+def set_resource_status_by_link(link: str, status: str, reviewer_id: int) -> bool:
+    """Enable or disable a submitted resource, retaining its database record."""
+    if status not in {"approved", "disabled"}:
+        raise ValueError("资源状态只能设置为 approved 或 disabled。")
+    with connect() as conn:
+        row = conn.execute(
+            """UPDATE resources SET status=%s,updated_at=NOW(),reviewed_by=%s,reviewed_at=NOW()
+               WHERE LOWER(BTRIM(link))=LOWER(BTRIM(%s))
+                 AND status IN ('approved','disabled')
+               RETURNING id""",
+            (status, reviewer_id, link),
+        ).fetchone()
+        if not row:
+            return False
+        conn.execute(
+            """INSERT INTO audit_logs (actor_user_id,action,target_type,target_id,details)
+               VALUES (%s,%s,'resource',%s,%s)""",
+            (reviewer_id, "publish_resource" if status == "approved" else "unpublish_resource",
+             str(row["id"]), Jsonb({"link": link, "status": status})),
+        )
+    return True
+
+
+def delete_resource_by_link(link: str, reviewer_id: int) -> bool:
+    """Permanently remove a submitted resource after recording an audit entry."""
+    with connect() as conn:
+        row = conn.execute(
+            """SELECT id,name FROM resources
+               WHERE LOWER(BTRIM(link))=LOWER(BTRIM(%s))
+                 AND status IN ('approved','disabled')
+               LIMIT 1""",
+            (link,),
+        ).fetchone()
+        if not row:
+            return False
+        conn.execute(
+            """INSERT INTO audit_logs (actor_user_id,action,target_type,target_id,details)
+               VALUES (%s,'delete_resource','resource',%s,%s)""",
+            (reviewer_id, str(row["id"]), Jsonb({"link": link, "name": row["name"]})),
+        )
+        conn.execute("DELETE FROM resources WHERE id=%s", (row["id"],))
+    return True
