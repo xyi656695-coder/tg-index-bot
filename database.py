@@ -86,6 +86,14 @@ CREATE TABLE IF NOT EXISTS advertisements (
     expires_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE TABLE IF NOT EXISTS reminder_test_cases (
+    id BIGSERIAL PRIMARY KEY,
+    admin_user_id BIGINT NOT NULL,
+    merchant_name TEXT NOT NULL DEFAULT '到期提醒测试专用',
+    expires_at TIMESTAMPTZ NOT NULL,
+    reminder_sent_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 CREATE TABLE IF NOT EXISTS audit_logs (
     id BIGSERIAL PRIMARY KEY,
     actor_user_id BIGINT NOT NULL,
@@ -450,11 +458,24 @@ def create_expiry_test_ad(user_id: int, message_id: int, duration_seconds: int =
     return int(row["id"])
 
 
+
+def create_reminder_test_case(admin_user_id: int) -> dict[str, Any]:
+    """Create a private reminder test case due within 24 hours, not a commercial order."""
+    with connect() as conn:
+        row = conn.execute(
+            """INSERT INTO reminder_test_cases (admin_user_id, expires_at)
+               VALUES (%s, NOW() + INTERVAL '12 hours')
+               RETURNING id,admin_user_id,merchant_name,expires_at""",
+            (admin_user_id,),
+        ).fetchone()
+    return dict(row)
+
+
 def list_orders_due_for_reminder(limit: int = 100) -> list[dict[str, Any]]:
-    """Find approved ads expiring within 24 hours whose owner has not been reminded."""
+    """Return real due orders plus isolated admin-only reminder test cases."""
     with connect() as conn:
         rows = conn.execute(
-            """SELECT id,user_id,merchant_name,expires_at
+            """SELECT id,user_id,merchant_name,expires_at,FALSE AS is_test
                FROM orders
                WHERE status='approved'
                  AND amount_usdt > 0
@@ -462,6 +483,13 @@ def list_orders_due_for_reminder(limit: int = 100) -> list[dict[str, Any]]:
                  AND expires_at > NOW()
                  AND expires_at <= NOW() + INTERVAL '24 hours'
                  AND expiry_reminder_sent_at IS NULL
+               UNION ALL
+               SELECT -id AS id,admin_user_id AS user_id,merchant_name,expires_at,
+                      TRUE AS is_test
+               FROM reminder_test_cases
+               WHERE expires_at > NOW()
+                 AND expires_at <= NOW() + INTERVAL '24 hours'
+                 AND reminder_sent_at IS NULL
                ORDER BY expires_at ASC
                LIMIT %s""",
             (limit,),
@@ -471,13 +499,30 @@ def list_orders_due_for_reminder(limit: int = 100) -> list[dict[str, Any]]:
 
 def mark_expiry_reminder_sent(order_id: int) -> bool:
     with connect() as conn:
-        result = conn.execute(
-            """UPDATE orders SET expiry_reminder_sent_at=NOW(),updated_at=NOW()
-               WHERE id=%s AND status='approved'
-                 AND expiry_reminder_sent_at IS NULL""",
-            (order_id,),
-        )
+        if order_id < 0:
+            result = conn.execute(
+                """UPDATE reminder_test_cases SET reminder_sent_at=NOW()
+                   WHERE id=%s AND reminder_sent_at IS NULL""",
+                (-order_id,),
+            )
+        else:
+            result = conn.execute(
+                """UPDATE orders SET expiry_reminder_sent_at=NOW(),updated_at=NOW()
+                   WHERE id=%s AND status='approved'
+                     AND expiry_reminder_sent_at IS NULL""",
+                (order_id,),
+            )
     return result.rowcount == 1
+
+
+def cleanup_reminder_test_cases(admin_user_id: int) -> int:
+    with connect() as conn:
+        result = conn.execute(
+            """DELETE FROM reminder_test_cases WHERE admin_user_id=%s""",
+            (admin_user_id,),
+        )
+    return result.rowcount
+
 
 
 def list_expired_ads(limit: int = 50) -> list[dict[str, Any]]:
