@@ -377,6 +377,24 @@ def get_user_order(order_id: int, user_id: int) -> dict[str, Any] | None:
     return dict(row) if row else None
 
 
+def list_real_orders(limit: int = 30) -> list[dict[str, Any]]:
+    """List recent non-test orders for the administrator; never expose proof file IDs."""
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT id,username,merchant_name,resource_link,plan_name,amount_usdt,
+                      status,payment_network,
+                      CASE WHEN payment_txid IS NOT NULL AND BTRIM(payment_txid) <> ''
+                           THEN TRUE ELSE FALSE END AS has_txid,
+                      created_at
+               FROM orders
+               WHERE NOT is_test_order
+               ORDER BY created_at DESC, id DESC
+               LIMIT %s""",
+            (max(1, min(limit, 100)),),
+        ).fetchall()
+    return list(rows)
+
+
 def business_stats() -> dict[str, Any]:
     """Aggregate order and confirmed-revenue metrics for the single administrator."""
     with connect() as conn:
