@@ -281,6 +281,40 @@ def record_published_ad(order_id: int, message_id: int, duration_days: int) -> N
         )
 
 
+def list_expired_ads(limit: int = 50) -> list[dict[str, Any]]:
+    """Return published ads whose expiry time has passed."""
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT order_id, channel_message_id, expires_at
+               FROM advertisements
+               WHERE status='published'
+                 AND expires_at IS NOT NULL
+                 AND expires_at <= NOW()
+                 AND channel_message_id IS NOT NULL
+               ORDER BY expires_at ASC
+               LIMIT %s""",
+            (limit,),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def mark_ad_expired(order_id: int) -> None:
+    """Mark an expired ad and its approved order after Telegram deletion succeeds."""
+    with connect() as conn:
+        conn.execute(
+            """UPDATE advertisements
+               SET status='expired'
+               WHERE order_id=%s AND status='published'""",
+            (order_id,),
+        )
+        conn.execute(
+            """UPDATE orders
+               SET status='expired', updated_at=NOW()
+               WHERE id=%s AND status='approved'""",
+            (order_id,),
+        )
+
+
 def write_audit_log(actor_user_id: int, action: str, target_type: str,
                     target_id: str, details: dict[str, Any] | None = None) -> None:
     with connect() as conn:
