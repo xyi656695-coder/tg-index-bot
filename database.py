@@ -49,6 +49,17 @@ CREATE TABLE IF NOT EXISTS resource_click_stats (
 );
 CREATE INDEX IF NOT EXISTS idx_resource_click_stats_clicks
     ON resource_click_stats (clicks DESC, updated_at DESC);
+CREATE TABLE IF NOT EXISTS resource_click_daily (
+    directory_id TEXT NOT NULL,
+    click_date DATE NOT NULL,
+    name TEXT NOT NULL,
+    category TEXT NOT NULL DEFAULT '未分类',
+    clicks BIGINT NOT NULL DEFAULT 0 CHECK (clicks >= 0),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (directory_id, click_date)
+);
+CREATE INDEX IF NOT EXISTS idx_resource_click_daily_date_clicks
+    ON resource_click_daily (click_date, clicks DESC, updated_at DESC);
 CREATE TABLE IF NOT EXISTS plans (
     code TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -984,7 +995,10 @@ def delete_resource_by_link(link: str, reviewer_id: int) -> bool:
 
 
 def record_resource_click(directory_id: str, name: str, category: str) -> None:
-    """Atomically increment a public directory resource's click-intent counter."""
+    """Atomically increment lifetime and Manila-calendar-day click counters."""
+    resource_id = str(directory_id)
+    clean_name = name[:200]
+    clean_category = category[:100]
     with connect() as conn:
         conn.execute(
             """INSERT INTO resource_click_stats (directory_id,name,category,clicks)
@@ -992,12 +1006,21 @@ def record_resource_click(directory_id: str, name: str, category: str) -> None:
                ON CONFLICT (directory_id) DO UPDATE SET
                  name=EXCLUDED.name, category=EXCLUDED.category,
                  clicks=resource_click_stats.clicks+1, updated_at=NOW()""",
-            (str(directory_id), name[:200], category[:100]),
+            (resource_id, clean_name, clean_category),
+        )
+        conn.execute(
+            """INSERT INTO resource_click_daily
+                   (directory_id,click_date,name,category,clicks)
+               VALUES (%s,(NOW() AT TIME ZONE 'Asia/Manila')::date,%s,%s,1)
+               ON CONFLICT (directory_id,click_date) DO UPDATE SET
+                 name=EXCLUDED.name, category=EXCLUDED.category,
+                 clicks=resource_click_daily.clicks+1, updated_at=NOW()""",
+            (resource_id, clean_name, clean_category),
         )
 
 
 def list_popular_resources(limit: int = 20) -> list[dict[str, Any]]:
-    """Return the most frequently opened resources from the public directory."""
+    """Return lifetime click totals."""
     with connect() as conn:
         rows = conn.execute(
             """SELECT directory_id,name,category,clicks,updated_at
@@ -1005,5 +1028,19 @@ def list_popular_resources(limit: int = 20) -> list[dict[str, Any]]:
                ORDER BY clicks DESC, updated_at DESC, name ASC
                LIMIT %s""",
             (max(1, min(limit, 100)),),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def list_daily_popular_resources(limit: int = 20) -> list[dict[str, Any]]:
+    """Return click totals for the current calendar day in Asia/Manila."""
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT directory_id,name,category,clicks,updated_at
+               FROM resource_click_daily
+               WHERE click_date=(NOW() AT TIME ZONE 'Asia/Manila')::date
+               ORDER BY clicks DESC, updated_at DESC, name ASC
+               LIMIT %s""",
+            (max(1, min(limit, 1000)),),
         ).fetchall()
     return [dict(row) for row in rows]
