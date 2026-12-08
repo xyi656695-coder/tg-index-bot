@@ -269,14 +269,14 @@ def home_keyboard(admin: bool = False) -> InlineKeyboardMarkup:
             else:
                 rows.append([InlineKeyboardButton(label, callback_data=f"info|{item.get('id','')}")])
     try:
-        popular_rows = db.list_popular_resources(limit=3) if os.getenv("DATABASE_URL", "").strip() else []
+        popular_rows = db.list_daily_popular_resources(limit=3) if os.getenv("DATABASE_URL", "").strip() else []
         popular = [
             (row, find_directory_resource(str(row.get("directory_id") or "")))
             for row in popular_rows
         ]
         popular = [(row, group) for row, group in popular if group and is_valid_link(str(group.get("link") or ""))]
         if popular:
-            rows.append([InlineKeyboardButton("🔥 点击热度榜 TOP 3", callback_data="popular_list")])
+            rows.append([InlineKeyboardButton("🔥 今日点击热度榜 TOP 3", callback_data="popular_list")])
             for stat, group in popular:
                 rows.append([InlineKeyboardButton(
                     f"🔥 {record_name(group, 0)[:32]} · {stat['clicks']}",
@@ -290,17 +290,27 @@ def home_keyboard(admin: bool = False) -> InlineKeyboardMarkup:
 
 
 def category_keyboard(category: str) -> InlineKeyboardMarkup:
-    groups = [g for g in DATA["groups"] if g.get("category") == category]
+    # Only valid, currently published directory entries are shown.
+    groups = [
+        g for g in DATA["groups"]
+        if g.get("category") == category
+        and is_valid_link(str(g.get("link") or "").strip())
+    ]
+    try:
+        daily_rows = db.list_daily_popular_resources(limit=1000) if os.getenv("DATABASE_URL", "").strip() else []
+        daily_counts = {str(item["directory_id"]): int(item["clicks"]) for item in daily_rows}
+        groups.sort(key=lambda item: daily_counts.get(str(item.get("id")), 0), reverse=True)
+    except Exception:
+        logger.exception("读取分类每日热度失败；按原目录顺序显示。")
     rows = []
     for start in range(0, min(len(groups), GROUPS_PER_PAGE), 2):
         row = []
         for group in groups[start:start + 2]:
             name = record_name(group, 0)
-            link = str(group.get("link") or "").strip()
-            if is_valid_link(link):
-                row.append(InlineKeyboardButton(f"🔗 {name[:45]}", callback_data=f"open|{group.get('id', '')}"))
-            else:
-                row.append(InlineKeyboardButton(f"ℹ️ {name[:45]}", callback_data=f"info|{group.get('id','')}"))
+            row.append(InlineKeyboardButton(
+                f"🔥 {name[:45]}",
+                callback_data=f"open|{group.get('id', '')}",
+            ))
         if row:
             rows.append(row)
     rows.append([InlineKeyboardButton("⬅️ 返回目录首页", callback_data="home")])
@@ -463,18 +473,18 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             await query.edit_message_text("\n".join(lines), reply_markup=InlineKeyboardMarkup(rows))
     elif payload == "popular_list":
         try:
-            popular = db.list_popular_resources(limit=20)
+            popular = db.list_daily_popular_resources(limit=20)
         except Exception:
             logger.exception("读取热门资源列表失败")
             await query.edit_message_text("暂时无法读取热门排行，请稍后再试。", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ 返回目录", callback_data="home")]]))
             return
-        lines = ["🔥 资源点击热度排行榜", ""]
+        lines = ["🔥 今日资源点击热度排行榜（菲律宾时间）", ""]
         rows = []
         for index, stat in enumerate(popular, start=1):
             group = find_directory_resource(str(stat.get("directory_id") or ""))
-            if not group:
+            if not group or not is_valid_link(str(group.get("link") or "").strip()):
                 continue
-            lines.append(f"{index}. {record_name(group, 0)}｜{stat['clicks']} 次")
+            lines.append(f"{len(rows) + 1}. {record_name(group, 0)}｜{stat['clicks']} 次")
             rows.append([InlineKeyboardButton(
                 f"打开：{record_name(group, 0)[:35]}",
                 callback_data=f"open|{group.get('id', '')}",
@@ -503,6 +513,8 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             "/setfeatured 编号 — 设置首页热门推荐（最多3条）\n"
             "/unfeature 编号 — 取消首页热门推荐\n"
             "/featured — 查看当前热门推荐\n"
+            "/topresources — 查看今日点击 TOP20\n"
+            "/topresourcesall — 查看累计点击 TOP20\n"
             "/pendingresources — 待审核资源\n"
             "/approveresource 编号 — 通过资源申请\n"
             "/rejectresource 编号 原因 — 拒绝资源申请\n\n"
@@ -532,8 +544,11 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         except (ValueError, IndexError):
             await query.edit_message_text("这个分类已更新，请返回首页重新选择。", reply_markup=home_keyboard(admin=is_admin(update)))
             return
-        groups = [g for g in DATA["groups"] if g.get("category") == category]
-        body = f"📁 {category}\n\n共找到 {len(groups)} 个群组。\n点击下方按钮即可进入："
+        groups = [
+            g for g in DATA["groups"]
+            if g.get("category") == category and is_valid_link(str(g.get("link") or "").strip())
+        ]
+        body = f"📁 {category}\n\n共找到 {len(groups)} 个有效资源。\n按今日点击热度排序，点击下方按钮即可进入："
         if len(groups) > GROUPS_PER_PAGE:
             body += f"\n（当前显示前 {GROUPS_PER_PAGE} 个，请联系管理员调整目录数量。）"
         await query.edit_message_text(body, reply_markup=category_keyboard(category))
@@ -594,6 +609,8 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/setfeatured 编号 - 设置首页热门推荐（最多3条）\n"
         "/unfeature 编号 - 取消首页热门推荐\n"
         "/featured - 查看当前热门推荐\n"
+        "/topresources - 查看今日点击 TOP20\n"
+        "/topresourcesall - 查看累计点击 TOP20\n"
         "/pendingresources 查看待审核资源\n"
         "/approveresource 编号\n"
         "/rejectresource 编号 原因\n\n"
@@ -922,22 +939,57 @@ async def top_resources_command(update: Update, context: ContextTypes.DEFAULT_TY
     if not await require_admin(update):
         return
     try:
+        rows = db.list_daily_popular_resources(limit=20)
+    except Exception:
+        logger.exception("读取每日热门资源排行失败")
+        await update.effective_message.reply_text("❌ 暂时无法读取每日点击统计，请检查 Render Logs。")
+        return
+    active = []
+    for item in rows:
+        group = find_directory_resource(str(item.get("directory_id") or ""))
+        if group and is_valid_link(str(group.get("link") or "").strip()):
+            active.append((group, item))
+    if not active:
+        await update.effective_message.reply_text("📊 今日暂无有效点击统计。每日统计按菲律宾时间 00:00 自动切换。")
+        return
+    lines = ["📊 今日资源点击排行榜（菲律宾时间）", ""]
+    for index, (group, item) in enumerate(active, start=1):
+        lines.extend([
+            f"{index}. {record_name(group, 0)}",
+            f"分类：{group.get('category') or '未分类'}｜编号：{group.get('id')}",
+            f"今日点击：{item['clicks']} 次",
+            "",
+        ])
+    await reply_long_text(update, "\n".join(lines))
+
+
+async def top_resources_all_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    if not await require_admin(update):
+        return
+    try:
         rows = db.list_popular_resources(limit=20)
     except Exception:
-        logger.exception("读取热门资源排行失败")
-        await update.effective_message.reply_text("❌ 暂时无法读取点击统计，请检查 Render Logs。")
+        logger.exception("读取累计热门资源排行失败")
+        await update.effective_message.reply_text("❌ 暂时无法读取累计点击统计，请检查 Render Logs。")
         return
-    if not rows:
-        await update.effective_message.reply_text("📊 暂无点击统计。用户通过分类、首页热门推荐或资源详情中的按钮打开资源后，会自动累计。")
+    active = []
+    for item in rows:
+        group = find_directory_resource(str(item.get("directory_id") or ""))
+        if group and is_valid_link(str(group.get("link") or "").strip()):
+            active.append((group, item))
+    if not active:
+        await update.effective_message.reply_text("📊 暂无有效的累计点击统计。")
         return
-    lines = ["📊 资源点击排行榜（累计点击）", ""]
-    for index, item in enumerate(rows, start=1):
-        lines.append(
-            f"{index}. {item['name']}\\n"
-            f"分类：{item['category']}｜编号：{item['directory_id']}\\n"
-            f"点击：{item['clicks']} 次"
-        )
-    await reply_long_text(update, "\\n\\n".join(lines))
+    lines = ["📊 资源累计点击排行榜", ""]
+    for index, (group, item) in enumerate(active, start=1):
+        lines.extend([
+            f"{index}. {record_name(group, 0)}",
+            f"分类：{group.get('category') or '未分类'}｜编号：{group.get('id')}",
+            f"累计点击：{item['clicks']} 次",
+            "",
+        ])
+    await reply_long_text(update, "\n".join(lines))
 
 
 async def list_groups_admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -2296,7 +2348,8 @@ async def post_init(application: Application) -> None:
                 BotCommand("setfeatured", "设置首页热门推荐"),
                 BotCommand("unfeature", "取消首页热门推荐"),
                 BotCommand("featured", "查看首页热门推荐"),
-                BotCommand("topresources", "查看资源点击排行榜"),
+                BotCommand("topresources", "查看今日点击 TOP20"),
+                BotCommand("topresourcesall", "查看累计点击 TOP20"),
                 BotCommand("channel", "检查频道连接"),
                 BotCommand("post", "发布频道消息"),
                 BotCommand("delete_post", "删除频道消息"),
@@ -2402,6 +2455,7 @@ def main() -> None:
     application.add_handler(CommandHandler("unfeature", unfeature_command))
     application.add_handler(CommandHandler("featured", featured_command))
     application.add_handler(CommandHandler("topresources", top_resources_command))
+    application.add_handler(CommandHandler("topresourcesall", top_resources_all_command))
     application.add_handler(CommandHandler("channel", channel_command))
     application.add_handler(CommandHandler("post", post_channel))
     application.add_handler(CommandHandler("delete_post", delete_channel_post))
