@@ -182,17 +182,37 @@ async def reply_long_text(update: Update, message: str) -> None:
 
 
 def home_keyboard(admin: bool = False) -> InlineKeyboardMarkup:
+    # Keep the preferred public-facing directory order while preserving every
+    # category stored in data.json. Callback indices always point to DATA.
+    preferred_order = [
+        "官方频道", "交流群", "新闻资讯", "学习教育", "商务合作",
+        "游戏娱乐", "影视音乐", "购物优惠", "实用工具", "海外生活",
+        "交友社区", "活动专区", "资源专区", "客服专区", "备用入口",
+    ]
+    category_icons = {
+        "官方频道": "📢", "交流群": "👥", "新闻资讯": "📰",
+        "学习教育": "📚", "商务合作": "🤝", "游戏娱乐": "🎮",
+        "影视音乐": "🎬", "购物优惠": "🛍", "实用工具": "🛠",
+        "海外生活": "🌏", "交友社区": "💬", "活动专区": "🎁",
+        "资源专区": "📂", "客服专区": "🎧", "备用入口": "🔗",
+    }
     categories = DATA["categories"]
+    ordered = [name for name in preferred_order if name in categories]
+    ordered.extend(name for name in categories if name not in ordered)
     rows = []
-    for start in range(0, len(categories), 2):
+    for start in range(0, len(ordered), 2):
         row = []
-        for index in range(start, min(start + 2, len(categories))):
-            name = categories[index]
+        for name in ordered[start:start + 2]:
+            index = categories.index(name)
             count = sum(1 for g in DATA["groups"] if g.get("category") == name)
-            row.append(InlineKeyboardButton(f"📁 {name}（{count}）", callback_data=f"cat|{index}"))
+            icon = category_icons.get(name, "📁")
+            row.append(InlineKeyboardButton(
+                f"{icon} {name}（{count}）",
+                callback_data=f"cat|{index}",
+            ))
         rows.append(row)
     rows.append([
-        InlineKeyboardButton("🔎 搜索说明", callback_data="searchhelp"),
+        InlineKeyboardButton("🔎 搜索方法", callback_data="searchhelp"),
         InlineKeyboardButton("❓ 使用帮助", callback_data="help"),
     ])
     rows.append([
@@ -232,10 +252,12 @@ def is_valid_link(link: str) -> bool:
 
 async def show_home(update: Update, edit: bool = False) -> None:
     text = (
-        "🐺 TG 索引导航中心\n\n"
-        "欢迎来到群组导航目录！\n"
-        "请选择下方分类，查找你需要的频道或群组。\n\n"
-        "🔎 也可以直接发送关键词搜索。"
+        "🐺 搜搜｜综合导航中心\n\n"
+        "欢迎来到搜搜综合导航平台！\n"
+        "这里汇集频道、交流群与实用资源，方便你快速查找。\n\n"
+        "📂 点击下方分类浏览资源\n"
+        "🔎 也可以直接发送关键词，快速搜索索引内容。\n"
+        "🏪 商家可通过「商家入驻 / 广告推广」提交推广申请。"
     )
     if edit and update.callback_query:
         await update.callback_query.edit_message_text(text, reply_markup=home_keyboard(admin=is_admin(update)))
