@@ -239,6 +239,15 @@ async def index_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     await show_home(update)
 
 
+async def myid_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    if update.effective_message and update.effective_user:
+        await update.effective_message.reply_text(
+            f"你的 Telegram 用户 ID：{update.effective_user.id}\\n"
+            "如需设置为唯一超级管理员，请把这个数字填入 Render 的 ADMIN_USER_ID。"
+        )
+
+
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     del context
     if update.effective_message:
@@ -505,6 +514,7 @@ def main() -> None:
     application.add_handler(CommandHandler("start", start))
     application.add_handler(CommandHandler("index", index_command))
     application.add_handler(CommandHandler("help", help_command))
+    application.add_handler(CommandHandler("myid", myid_command))
     application.add_handler(CommandHandler("list", list_command))
     application.add_handler(CommandHandler("search", search_keyword))
     application.add_handler(CommandHandler("adminhelp", admin_help))
