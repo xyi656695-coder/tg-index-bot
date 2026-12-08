@@ -40,6 +40,15 @@ ALTER TABLE resources ADD COLUMN IF NOT EXISTS review_note TEXT;
 ALTER TABLE resources ADD COLUMN IF NOT EXISTS reviewed_by BIGINT;
 ALTER TABLE resources ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
 ALTER TABLE resources ADD COLUMN IF NOT EXISTS directory_id BIGINT;
+CREATE TABLE IF NOT EXISTS resource_click_stats (
+    directory_id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    category TEXT NOT NULL DEFAULT '未分类',
+    clicks BIGINT NOT NULL DEFAULT 0 CHECK (clicks >= 0),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_resource_click_stats_clicks
+    ON resource_click_stats (clicks DESC, updated_at DESC);
 CREATE TABLE IF NOT EXISTS plans (
     code TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -972,3 +981,29 @@ def delete_resource_by_link(link: str, reviewer_id: int) -> bool:
         )
         conn.execute("DELETE FROM resources WHERE id=%s", (row["id"],))
     return True
+
+
+def record_resource_click(directory_id: str, name: str, category: str) -> None:
+    """Atomically increment a public directory resource's click-intent counter."""
+    with connect() as conn:
+        conn.execute(
+            """INSERT INTO resource_click_stats (directory_id,name,category,clicks)
+               VALUES (%s,%s,%s,1)
+               ON CONFLICT (directory_id) DO UPDATE SET
+                 name=EXCLUDED.name, category=EXCLUDED.category,
+                 clicks=resource_click_stats.clicks+1, updated_at=NOW()""",
+            (str(directory_id), name[:200], category[:100]),
+        )
+
+
+def list_popular_resources(limit: int = 20) -> list[dict[str, Any]]:
+    """Return the most frequently opened resources from the public directory."""
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT directory_id,name,category,clicks,updated_at
+               FROM resource_click_stats
+               ORDER BY clicks DESC, updated_at DESC, name ASC
+               LIMIT %s""",
+            (max(1, min(limit, 100)),),
+        ).fetchall()
+    return [dict(row) for row in rows]
