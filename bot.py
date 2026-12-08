@@ -403,7 +403,7 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/delete_post 消息ID - 删除频道消息\n"
         "/orders - 查看待审核订单\n"
         "/bizstats - 查看经营统计（仅管理员）\n"
-        "/order 编号 - 查看自己的订单详情\n"
+        "/order 编号 - 查看自己的订单详情\n"        "/renew 已到期订单编号 - 创建续费订单（商家）\n"
         "/txid 订单编号 交易哈希 - 补充TXID（商家）\n"
         "/commerce_status - 商业系统配置状态"
     )
@@ -691,6 +691,51 @@ async def order_detail_command(update: Update, context: ContextTypes.DEFAULT_TYP
     except Exception:
         logger.exception("读取订单详情失败")
         await update.effective_message.reply_text("❌ 暂时无法读取订单详情，请稍后再试。")
+
+
+
+async def renew_order_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Create a new payment order for the user's expired promotion."""
+    if not update.effective_user or not update.effective_message:
+        return
+    if not context.args or not context.args[0].isdigit():
+        await update.effective_message.reply_text(
+            "用法：/renew 已到期订单编号\n例如：/renew 12\n"
+            "目前只支持为已经到期的推广创建续费订单。"
+        )
+        return
+    ready, reason = commerce_ready()
+    if not ready:
+        await update.effective_message.reply_text("续费功能暂不可用：" + reason)
+        return
+    try:
+        order = db.create_renewal_order(
+            int(context.args[0]), update.effective_user.id,
+            update.effective_user.username,
+        )
+        context.user_data["awaiting_proof_order_id"] = int(order["id"])
+        db.write_audit_log(
+            update.effective_user.id, "create_renewal_order", "order",
+            str(order["id"]), {"renewal_of_order_id": int(context.args[0])},
+        )
+        await update.effective_message.reply_text(
+            f"♻️ 续费订单创建成功\n\n"
+            f"新订单编号：#{order['id']}\n"
+            f"原推广订单：#{context.args[0]}\n"
+            f"商家：{order['merchant_name']}\n"
+            f"套餐：{order['plan_name']}\n"
+            f"应付金额：{Decimal(str(order['amount_usdt'])):.2f} USDT\n"
+            f"收款网络：{USDT_NETWORK}\n"
+            f"收款地址：\n{USDT_WALLET_ADDRESS}\n\n"
+            "请使用指定网络和准确金额付款。付款后发送截图，并填写：\n"
+            f"/submitproof {order['id']}\n"
+            "上传凭证后再按提示补充64位 TXID。管理员核实链上到账后才会批准并重新发布。"
+        )
+    except ValueError as exc:
+        await update.effective_message.reply_text("❌ " + str(exc))
+    except Exception:
+        logger.exception("创建续费订单失败")
+        await update.effective_message.reply_text("❌ 创建续费订单失败，请稍后重试。")
 
 
 async def commerce_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1166,6 +1211,38 @@ async def test_expiry_command(update: Update, context: ContextTypes.DEFAULT_TYPE
     )
 
 
+async def expiry_reminder_job(context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Notify each merchant once when an approved promotion is within 24 hours of expiry."""
+    if not os.getenv("DATABASE_URL", "").strip():
+        return
+    try:
+        due_orders = db.list_orders_due_for_reminder(limit=100)
+    except Exception:
+        logger.exception("读取即将到期订单失败；下一轮任务会重试。")
+        return
+
+    for order in due_orders:
+        order_id = int(order["id"])
+        try:
+            expires_at = format_order_time(order.get("expires_at"))
+            await context.bot.send_message(
+                chat_id=int(order["user_id"]),
+                text=(
+                    f"⏰ 推广到期提醒\n\n"
+                    f"商家：{order['merchant_name']}\n"
+                    f"订单：#{order_id}\n"
+                    f"预计到期时间：{expires_at}\n\n"
+                    "请提前安排续费。推广到期并完成下架后，可发送：\n"
+                    f"/renew {order_id}\n"
+                    "创建续费订单。续费仍需付款凭证和管理员核实到账。"
+                ),
+            )
+            db.mark_expiry_reminder_sent(order_id)
+            logger.info("订单 #%s 的24小时到期提醒已发送。", order_id)
+        except Exception:
+            logger.exception("订单 #%s 到期提醒发送失败；后续任务会重试。", order_id)
+
+
 async def expire_ads_job(context: ContextTypes.DEFAULT_TYPE) -> None:
     """Delete published channel ads after expiry; failed transient deletes are retried next run."""
     if not os.getenv("DATABASE_URL", "").strip() or not CHANNEL_ID:
@@ -1213,7 +1290,14 @@ async def post_init(application: Application) -> None:
         first=30,
         name="expire_published_ads",
     )
+    application.job_queue.run_repeating(
+        expiry_reminder_job,
+        interval=300,
+        first=45,
+        name="merchant_expiry_reminders",
+    )
     logger.info("广告自动下架任务已启动：每5分钟检查一次到期广告。")
+    logger.info("商家24小时到期提醒任务已启动：每5分钟检查一次。")
 
 
 def main() -> None:
@@ -1252,6 +1336,7 @@ def main() -> None:
     application.add_handler(CommandHandler("test_expiry", test_expiry_command))
     application.add_handler(CommandHandler("advertise", advertise_command))
     application.add_handler(CommandHandler("myorders", my_orders_command))
+    application.add_handler(CommandHandler("renew", renew_order_command))
     application.add_handler(CommandHandler("order", order_detail_command))
     application.add_handler(CommandHandler("bizstats", business_stats_command))
     application.add_handler(CommandHandler("txid", txid_command))
