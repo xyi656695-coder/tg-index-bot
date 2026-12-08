@@ -402,6 +402,8 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/post 消息内容 - 发布文字到频道\n"
         "/delete_post 消息ID - 删除频道消息\n"
         "/orders - 查看待审核订单\n"
+        "/bizstats - 查看经营统计（仅管理员）\n"
+        "/order 编号 - 查看自己的订单详情\n"
         "/txid 订单编号 交易哈希 - 补充TXID（商家）\n"
         "/commerce_status - 商业系统配置状态"
     )
@@ -612,6 +614,26 @@ async def commerce_text_handler(update: Update, context: ContextTypes.DEFAULT_TY
         )
 
 
+def order_status_label(status: str) -> str:
+    return {
+        "awaiting_payment": "待付款",
+        "pending_review": "待人工审核",
+        "approved": "已通过／推广中",
+        "rejected": "已拒绝",
+        "expired": "已到期",
+        "cancelled": "已取消",
+    }.get(status, status)
+
+
+def format_order_time(value: Any) -> str:
+    if not value:
+        return "尚未开始"
+    try:
+        return value.strftime("%Y-%m-%d %H:%M UTC")
+    except AttributeError:
+        return str(value)
+
+
 async def my_orders_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     del context
     if not update.effective_user or not update.effective_message:
@@ -625,17 +647,50 @@ async def my_orders_command(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         if not orders:
             await update.effective_message.reply_text("你目前还没有订单。")
             return
-        lines = ["📦 我的最近订单："]
+        lines = ["📦 我的最近订单（最多10笔）："]
         for item in orders:
             lines.append(
-                f"订单 #{item['id']}｜{item['merchant_name']}\\n"
-                f"{item['plan_name']}｜{Decimal(str(item['amount_usdt'])):.2f} USDT\\n"
-                f"状态：{item['status']}"
+                f"订单 #{item['id']}｜{item['merchant_name']}\n"
+                f"套餐：{item['plan_name']}｜{Decimal(str(item['amount_usdt'])):.2f} USDT\n"
+                f"状态：{order_status_label(item['status'])}\n"
+                f"TXID：{'已填写' if item.get('payment_txid') else '未填写'}\n"
+                f"推广到期：{format_order_time(item.get('expires_at'))}\n"
+                f"详情：/order {item['id']}"
             )
-        await update.effective_message.reply_text("\\n\\n".join(lines))
+        await update.effective_message.reply_text("\n\n".join(lines))
     except Exception:
         logger.exception("读取用户订单失败")
         await update.effective_message.reply_text("❌ 暂时无法读取订单，请稍后再试。")
+
+
+async def order_detail_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not update.effective_user or not update.effective_message:
+        return
+    if not context.args or not context.args[0].isdigit():
+        await update.effective_message.reply_text("用法：/order 订单编号")
+        return
+    try:
+        order = db.get_user_order(int(context.args[0]), update.effective_user.id)
+        if not order:
+            await update.effective_message.reply_text("没有找到属于你的这笔订单。")
+            return
+        body = (
+            f"📦 订单详情 #{order['id']}\n\n"
+            f"商家：{order['merchant_name']}\n"
+            f"套餐：{order['plan_name']}\n"
+            f"金额：{Decimal(str(order['amount_usdt'])):.2f} USDT\n"
+            f"状态：{order_status_label(order['status'])}\n"
+            f"收款网络：{order.get('payment_network') or USDT_NETWORK}\n"
+            f"TXID：{order.get('payment_txid') or '尚未填写'}\n"
+            f"推广链接：{order['resource_link']}\n"
+            f"创建时间：{format_order_time(order.get('created_at'))}\n"
+            f"推广开始：{format_order_time(order.get('starts_at'))}\n"
+            f"推广到期：{format_order_time(order.get('expires_at'))}"
+        )
+        await update.effective_message.reply_text(body, disable_web_page_preview=True)
+    except Exception:
+        logger.exception("读取订单详情失败")
+        await update.effective_message.reply_text("❌ 暂时无法读取订单详情，请稍后再试。")
 
 
 async def commerce_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -883,6 +938,37 @@ async def cancel_commerce_command(update: Update, context: ContextTypes.DEFAULT_
     context.user_data.pop("commerce_form", None)
     context.user_data.pop("awaiting_proof_order_id", None)
     await update.effective_message.reply_text("已取消当前商家申请/凭证上传流程。")
+
+
+async def business_stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    if not await require_admin(update):
+        return
+    if not commerce_ready()[0]:
+        await update.effective_message.reply_text("商业系统尚未配置完整，无法统计。")
+        return
+    try:
+        stats = db.business_stats()
+        confirmed = Decimal(str(stats.get("confirmed_usdt") or 0))
+        today_confirmed = Decimal(str(stats.get("today_confirmed_usdt") or 0))
+        await update.effective_message.reply_text(
+            "📊 商家经营统计（仅管理员可见）\n\n"
+            f"订单总数：{stats.get('total_orders', 0)}\n"
+            f"今日新增：{stats.get('today_orders', 0)}\n"
+            f"待付款：{stats.get('awaiting_payment', 0)}\n"
+            f"待人工审核：{stats.get('pending_review', 0)}\n"
+            f"已通过／推广中：{stats.get('approved', 0)}\n"
+            f"已拒绝：{stats.get('rejected', 0)}\n"
+            f"已到期：{stats.get('expired', 0)}\n"
+            f"已取消：{stats.get('cancelled', 0)}\n\n"
+            f"累计已审核订单金额：{confirmed:.2f} USDT\n"
+            f"今日审核通过金额：{today_confirmed:.2f} USDT\n\n"
+            "说明：这里只统计已审核通过或已到期订单金额，不代表钱包实时余额；"
+            "请以链上实际到账记录和财务账本为准。"
+        )
+    except Exception:
+        logger.exception("生成经营统计失败")
+        await update.effective_message.reply_text("❌ 统计失败，请检查 PostgreSQL 连接和日志。")
 
 
 async def pending_orders_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1166,6 +1252,8 @@ def main() -> None:
     application.add_handler(CommandHandler("test_expiry", test_expiry_command))
     application.add_handler(CommandHandler("advertise", advertise_command))
     application.add_handler(CommandHandler("myorders", my_orders_command))
+    application.add_handler(CommandHandler("order", order_detail_command))
+    application.add_handler(CommandHandler("bizstats", business_stats_command))
     application.add_handler(CommandHandler("txid", txid_command))
     application.add_handler(CommandHandler("submitproof", submit_proof_command))
     application.add_handler(CommandHandler("cancel", cancel_commerce_command))
