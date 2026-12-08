@@ -494,7 +494,7 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         if not rows:
             lines.append("目前暂无有效的热门资源记录。")
         rows.append([InlineKeyboardButton("⬅️ 返回目录", callback_data="home")])
-        await query.edit_message_text("\\n".join(lines), reply_markup=InlineKeyboardMarkup(rows))
+        await query.edit_message_text("\n".join(lines), reply_markup=InlineKeyboardMarkup(rows))
     elif payload == "admin_tools":
         if not is_admin(update):
             await query.answer("仅超级管理员可使用。", show_alert=True)
