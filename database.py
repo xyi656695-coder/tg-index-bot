@@ -218,6 +218,54 @@ def create_order(*, user_id: int, username: str | None, merchant_name: str,
     return dict(row)
 
 
+def create_test_renewal_order(source_order_id: int, admin_user_id: int) -> dict[str, Any] | None:
+    """Create an isolated, zero-value cancelled renewal test row for an expired expiry-test order."""
+    with connect() as conn:
+        source = conn.execute(
+            """SELECT * FROM orders
+               WHERE id=%s AND status='expired'
+                 AND merchant_name='自动下架测试' AND amount_usdt=0""",
+            (source_order_id,),
+        ).fetchone()
+        if not source:
+            return None
+        plan = conn.execute(
+            """SELECT code,name FROM plans
+               WHERE code=%s AND is_active=TRUE""",
+            (source["plan_code"],),
+        ).fetchone()
+        if not plan:
+            raise ValueError("原套餐已停用，无法完成续费测试。")
+        row = conn.execute(
+            """INSERT INTO orders
+               (user_id,username,merchant_name,resource_link,description,
+                plan_code,plan_name,amount_usdt,payment_network,status,
+                review_note,renewal_of_order_id,is_test_order)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,0,'TEST ONLY','cancelled',
+                       'TEST_RENEWAL_SIMULATION_ONLY',%s,TRUE)
+               RETURNING id,user_id,merchant_name,plan_name,amount_usdt,status,
+                         payment_network,renewal_of_order_id,is_test_order""",
+            (admin_user_id, source["username"], source["merchant_name"],
+             source["resource_link"], "仅用于验证续费流程；不收款、不发布。",
+             plan["code"], "模拟续费测试（" + plan["name"] + "）", source_order_id),
+        ).fetchone()
+    return dict(row)
+
+
+def get_test_renewal_order(test_order_id: int) -> dict[str, Any] | None:
+    """Fetch only a marked, isolated test-renewal record."""
+    with connect() as conn:
+        row = conn.execute(
+            """SELECT id,merchant_name,plan_name,amount_usdt,status,
+                      payment_network,renewal_of_order_id,is_test_order,review_note
+               FROM orders
+               WHERE id=%s AND is_test_order=TRUE
+                 AND review_note='TEST_RENEWAL_SIMULATION_ONLY'""",
+            (test_order_id,),
+        ).fetchone()
+    return dict(row) if row else None
+
+
 def create_renewal_order(order_id: int, user_id: int,
                         username: str | None = None) -> dict[str, Any]:
     """Create a new payment order only for this user's expired promotion."""
@@ -319,15 +367,15 @@ def business_stats() -> dict[str, Any]:
     with connect() as conn:
         row = conn.execute(
             """SELECT
-                 COUNT(*) AS total_orders,
-                 COUNT(*) FILTER (WHERE status='awaiting_payment') AS awaiting_payment,
-                 COUNT(*) FILTER (WHERE status='pending_review') AS pending_review,
+                 COUNT(*) FILTER (WHERE NOT is_test_order) AS total_orders,
+                 COUNT(*) FILTER (WHERE status='awaiting_payment' AND NOT is_test_order) AS awaiting_payment,
+                 COUNT(*) FILTER (WHERE status='pending_review' AND NOT is_test_order) AS pending_review,
                  COUNT(*) FILTER (WHERE status='approved' AND NOT is_test_order) AS approved,
                  COUNT(*) FILTER (WHERE status='rejected' AND NOT is_test_order) AS rejected,
-                 COUNT(*) FILTER (WHERE status='expired') AS expired,
-                 COUNT(*) FILTER (WHERE status='cancelled') AS cancelled,
+                 COUNT(*) FILTER (WHERE status='expired' AND NOT is_test_order) AS expired,
+                 COUNT(*) FILTER (WHERE status='cancelled' AND NOT is_test_order) AS cancelled,
                  COALESCE(SUM(amount_usdt) FILTER (WHERE status IN ('approved','expired') AND NOT is_test_order),0) AS confirmed_usdt,
-                 COUNT(*) FILTER (WHERE created_at >= CURRENT_DATE) AS today_orders,
+                 COUNT(*) FILTER (WHERE created_at >= CURRENT_DATE AND NOT is_test_order) AS today_orders,
                  COALESCE(SUM(amount_usdt) FILTER (
                      WHERE status IN ('approved','expired') AND NOT is_test_order AND reviewed_at >= CURRENT_DATE
                  ),0) AS today_confirmed_usdt
