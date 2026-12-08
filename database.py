@@ -143,14 +143,15 @@ def init_db() -> None:
     # Seed plans in a separate transaction; schema remains committed if this fails.
     with connect() as conn:
         try:
-            conn.executemany(
-                """
-                INSERT INTO plans (code, name, amount_usdt, duration_days, description, sort_order)
-                VALUES (%s, %s, %s, %s, %s, %s)
-                ON CONFLICT (code) DO NOTHING
-                """,
-                DEFAULT_PLANS,
-            )
+            with conn.cursor() as cur:
+                cur.executemany(
+                    """
+                    INSERT INTO plans (code, name, amount_usdt, duration_days, description, sort_order)
+                    VALUES (%s, %s, %s, %s, %s, %s)
+                    ON CONFLICT (code) DO NOTHING
+                    """,
+                    DEFAULT_PLANS,
+                )
         except Exception as exc:
             raise RuntimeError(
                 f"PostgreSQL default plan seeding failed: {type(exc).__name__}: {exc}"
