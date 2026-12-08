@@ -130,18 +130,29 @@ def init_db() -> None:
     # multi-command execution differences and ensures every table is created
     # before the default plan rows are inserted.
     with connect() as conn:
-        for statement in SCHEMA_SQL.split(";"):
-            statement = statement.strip()
-            if statement:
+        statements = [part.strip() for part in SCHEMA_SQL.split(";") if part.strip()]
+        for index, statement in enumerate(statements, start=1):
+            try:
                 conn.execute(statement)
-        conn.executemany(
+            except Exception as exc:
+                preview = " ".join(statement.split())[:180]
+                raise RuntimeError(
+                    f"PostgreSQL schema statement {index}/{len(statements)} failed: "
+                    f"{type(exc).__name__}: {exc}; SQL={preview}"
+                ) from exc
+        try:
+            conn.executemany(
             """
             INSERT INTO plans (code, name, amount_usdt, duration_days, description, sort_order)
             VALUES (%s, %s, %s, %s, %s, %s)
             ON CONFLICT (code) DO NOTHING
             """,
-            DEFAULT_PLANS,
-        )
+                DEFAULT_PLANS,
+            )
+        except Exception as exc:
+            raise RuntimeError(
+                f"PostgreSQL default plan seeding failed: {type(exc).__name__}: {exc}"
+            ) from exc
 
 
 def upsert_user(user_id: int, username: str | None, first_name: str | None) -> None:
