@@ -23,6 +23,13 @@
       "name": "搜搜官方频道",
       "link": "https://t.me/sou261315",
       "description": "搜搜官方公告、平台动态及最新通知"
+    },
+    {
+      "id": "2",
+      "category": "交流群",
+      "name": "搜搜交流群",
+      "link": "https://t.me/sou26131",
+      "description": "搜搜用户交流与互动社群"
     }
   ]
 }
