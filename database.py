@@ -174,6 +174,19 @@ def init_db() -> None:
                  AND is_test_order=FALSE"""
         )
 
+    # One-time-safe isolation of the historical test orders explicitly reviewed by the admin.
+    # Require both the exact known IDs and a test-marked merchant name; do not alter status,
+    # amount, payment fields, or any order whose merchant name is not clearly a test fixture.
+    with connect() as conn:
+        conn.execute(
+            """UPDATE orders
+               SET is_test_order=TRUE,updated_at=NOW()
+               WHERE id = ANY(%s)
+                 AND merchant_name LIKE '%测试%'
+                 AND is_test_order=FALSE""",
+            ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15],),
+        )
+
     # Seed plans in a separate transaction; schema remains committed if this fails.
     with connect() as conn:
         try:
