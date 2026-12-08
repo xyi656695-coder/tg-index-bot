@@ -91,6 +91,9 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_orders_status_created ON orders(status, created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_payment_txid_unique
+    ON orders (LOWER(BTRIM(payment_txid)))
+    WHERE payment_txid IS NOT NULL AND BTRIM(payment_txid) <> '';
 CREATE INDEX IF NOT EXISTS idx_orders_user_created ON orders(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_ads_status_expiry ON advertisements(status, expires_at);
 CREATE INDEX IF NOT EXISTS idx_resources_category_status ON resources(category_id, status);
@@ -228,26 +231,51 @@ def list_pending_orders(limit: int = 20) -> list[dict[str, Any]]:
     return list(rows)
 
 
+def txid_is_used(txid: str, exclude_order_id: int | None = None) -> bool:
+    normalized = txid.strip().lower()
+    if not normalized:
+        return False
+    with connect() as conn:
+        if exclude_order_id is None:
+            row = conn.execute(
+                "SELECT 1 FROM orders WHERE LOWER(BTRIM(payment_txid))=%s LIMIT 1",
+                (normalized,),
+            ).fetchone()
+        else:
+            row = conn.execute(
+                """SELECT 1 FROM orders
+                   WHERE LOWER(BTRIM(payment_txid))=%s AND id<>%s LIMIT 1""",
+                (normalized, exclude_order_id),
+            ).fetchone()
+    return row is not None
+
+
 def submit_payment_proof(order_id: int, user_id: int, proof_file_id: str,
                          network: str, txid: str | None = None) -> bool:
-    with connect() as conn:
-        result = conn.execute(
-            """UPDATE orders SET payment_proof_file_id=%s,payment_network=%s,
-                      payment_txid=%s,status='pending_review',updated_at=NOW()
-               WHERE id=%s AND user_id=%s AND status='awaiting_payment'""",
-            (proof_file_id, network, txid, order_id, user_id),
-        )
-    return result.rowcount == 1
+    try:
+        with connect() as conn:
+            result = conn.execute(
+                """UPDATE orders SET payment_proof_file_id=%s,payment_network=%s,
+                          payment_txid=%s,status='pending_review',updated_at=NOW()
+                   WHERE id=%s AND user_id=%s AND status='awaiting_payment'""",
+                (proof_file_id, network, txid.lower() if txid else None, order_id, user_id),
+            )
+        return result.rowcount == 1
+    except psycopg.errors.UniqueViolation:
+        return False
 
 
 def attach_txid(order_id: int, user_id: int, txid: str) -> bool:
-    with connect() as conn:
-        result = conn.execute(
-            """UPDATE orders SET payment_txid=%s,updated_at=NOW()
-               WHERE id=%s AND user_id=%s AND status='pending_review'""",
-            (txid, order_id, user_id),
-        )
-    return result.rowcount == 1
+    try:
+        with connect() as conn:
+            result = conn.execute(
+                """UPDATE orders SET payment_txid=%s,updated_at=NOW()
+                   WHERE id=%s AND user_id=%s AND status='pending_review'""",
+                (txid.lower(), order_id, user_id),
+            )
+        return result.rowcount == 1
+    except psycopg.errors.UniqueViolation:
+        return False
 
 
 def review_order(order_id: int, reviewer_id: int, approved: bool,
@@ -257,8 +285,14 @@ def review_order(order_id: int, reviewer_id: int, approved: bool,
         row = conn.execute(
             """UPDATE orders SET status=%s,review_note=%s,reviewed_by=%s,
                       reviewed_at=NOW(),updated_at=NOW()
-               WHERE id=%s AND status='pending_review' RETURNING *""",
-            (status, note, reviewer_id, order_id),
+               WHERE id=%s AND status='pending_review'
+                 AND (%s=FALSE OR (
+                     payment_txid IS NOT NULL AND BTRIM(payment_txid) <> ''
+                     AND payment_proof_file_id IS NOT NULL
+                     AND payment_network IS NOT NULL AND BTRIM(payment_network) <> ''
+                 ))
+               RETURNING *""",
+            (status, note, reviewer_id, order_id, approved),
         ).fetchone()
     return dict(row) if row else None
 
