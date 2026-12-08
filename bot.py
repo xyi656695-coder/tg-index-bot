@@ -10,6 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from dotenv import load_dotenv
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram.error import BadRequest
 import database as db
 
 from telegram.ext import (
@@ -1001,6 +1002,56 @@ async def delete_channel_post(update: Update, context: ContextTypes.DEFAULT_TYPE
         )
 
 
+async def expire_ads_job(context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Delete published channel ads after expiry; failed transient deletes are retried next run."""
+    if not os.getenv("DATABASE_URL", "").strip() or not CHANNEL_ID:
+        return
+    try:
+        expired_ads = db.list_expired_ads(limit=50)
+    except Exception:
+        logger.exception("读取待下架广告失败；下次定时任务会重试。")
+        return
+
+    for ad in expired_ads:
+        order_id = int(ad["order_id"])
+        message_id = int(ad["channel_message_id"])
+        try:
+            await context.bot.delete_message(chat_id=CHANNEL_ID, message_id=message_id)
+        except BadRequest as exc:
+            if "message to delete not found" not in str(exc).lower():
+                logger.exception("广告订单 #%s 删除失败，保留待处理状态。", order_id)
+                continue
+        except Exception:
+            logger.exception("广告订单 #%s 下架时发生临时错误，将稍后重试。", order_id)
+            continue
+
+        try:
+            db.mark_ad_expired(order_id)
+            logger.info("广告订单 #%s 已到期并完成下架，频道消息ID=%s。", order_id, message_id)
+        except Exception:
+            logger.exception("广告订单 #%s 已删除频道消息，但数据库状态更新失败；下次任务会重试。", order_id)
+
+
+async def post_init(application: Application) -> None:
+    """Register expiry cleanup after the Telegram application starts."""
+    if not os.getenv("DATABASE_URL", "").strip():
+        logger.info("未配置 DATABASE_URL，跳过广告自动下架任务。")
+        return
+    if not CHANNEL_ID:
+        logger.warning("未配置 CHANNEL_ID，广告自动下架任务暂不启动。")
+        return
+    if application.job_queue is None:
+        logger.error("JobQueue 不可用；请安装 requirements.txt 中的 job-queue 依赖。")
+        return
+    application.job_queue.run_repeating(
+        expire_ads_job,
+        interval=300,
+        first=30,
+        name="expire_published_ads",
+    )
+    logger.info("广告自动下架任务已启动：每5分钟检查一次到期广告。")
+
+
 def main() -> None:
     if not BOT_TOKEN:
         raise RuntimeError("没有读取到 BOT_TOKEN，请在 Render Environment 中设置 BOT_TOKEN。")
@@ -1016,7 +1067,7 @@ def main() -> None:
     else:
         logger.info("未配置 DATABASE_URL，商业订单功能保持关闭。")
     health_server = start_health_server()
-    application = Application.builder().token(BOT_TOKEN).build()
+    application = Application.builder().token(BOT_TOKEN).post_init(post_init).build()
 
     application.add_handler(CommandHandler("start", start))
     application.add_handler(CommandHandler("index", index_command))
