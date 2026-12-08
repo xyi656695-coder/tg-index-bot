@@ -269,12 +269,12 @@ def home_keyboard(admin: bool = False) -> InlineKeyboardMarkup:
             else:
                 rows.append([InlineKeyboardButton(label, callback_data=f"info|{item.get('id','')}")])
     try:
-        popular_rows = db.list_daily_popular_resources(limit=3) if os.getenv("DATABASE_URL", "").strip() else []
+        popular_rows = db.list_daily_popular_resources(limit=1000) if os.getenv("DATABASE_URL", "").strip() else []
         popular = [
             (row, find_directory_resource(str(row.get("directory_id") or "")))
             for row in popular_rows
         ]
-        popular = [(row, group) for row, group in popular if group and is_valid_link(str(group.get("link") or ""))]
+        popular = [(row, group) for row, group in popular if group and is_valid_link(str(group.get("link") or "").strip())][:3]
         if popular:
             rows.append([InlineKeyboardButton("🔥 今日点击热度榜 TOP 3", callback_data="popular_list")])
             for stat, group in popular:
@@ -473,14 +473,14 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             await query.edit_message_text("\n".join(lines), reply_markup=InlineKeyboardMarkup(rows))
     elif payload == "popular_list":
         try:
-            popular = db.list_daily_popular_resources(limit=20)
+            popular = db.list_daily_popular_resources(limit=1000)
         except Exception:
             logger.exception("读取热门资源列表失败")
             await query.edit_message_text("暂时无法读取热门排行，请稍后再试。", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ 返回目录", callback_data="home")]]))
             return
         lines = ["🔥 今日资源点击热度排行榜（菲律宾时间）", ""]
         rows = []
-        for index, stat in enumerate(popular, start=1):
+        for stat in popular:
             group = find_directory_resource(str(stat.get("directory_id") or ""))
             if not group or not is_valid_link(str(group.get("link") or "").strip()):
                 continue
@@ -489,6 +489,8 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
                 f"打开：{record_name(group, 0)[:35]}",
                 callback_data=f"open|{group.get('id', '')}",
             )])
+            if len(rows) >= 20:
+                break
         if not rows:
             lines.append("目前暂无有效的热门资源记录。")
         rows.append([InlineKeyboardButton("⬅️ 返回目录", callback_data="home")])
@@ -939,7 +941,7 @@ async def top_resources_command(update: Update, context: ContextTypes.DEFAULT_TY
     if not await require_admin(update):
         return
     try:
-        rows = db.list_daily_popular_resources(limit=20)
+        rows = db.list_daily_popular_resources(limit=1000)
     except Exception:
         logger.exception("读取每日热门资源排行失败")
         await update.effective_message.reply_text("❌ 暂时无法读取每日点击统计，请检查 Render Logs。")
@@ -949,6 +951,8 @@ async def top_resources_command(update: Update, context: ContextTypes.DEFAULT_TY
         group = find_directory_resource(str(item.get("directory_id") or ""))
         if group and is_valid_link(str(group.get("link") or "").strip()):
             active.append((group, item))
+            if len(active) >= 20:
+                break
     if not active:
         await update.effective_message.reply_text("📊 今日暂无有效点击统计。每日统计按菲律宾时间 00:00 自动切换。")
         return
@@ -968,7 +972,7 @@ async def top_resources_all_command(update: Update, context: ContextTypes.DEFAUL
     if not await require_admin(update):
         return
     try:
-        rows = db.list_popular_resources(limit=20)
+        rows = db.list_popular_resources(limit=1000)
     except Exception:
         logger.exception("读取累计热门资源排行失败")
         await update.effective_message.reply_text("❌ 暂时无法读取累计点击统计，请检查 Render Logs。")
@@ -978,6 +982,8 @@ async def top_resources_all_command(update: Update, context: ContextTypes.DEFAUL
         group = find_directory_resource(str(item.get("directory_id") or ""))
         if group and is_valid_link(str(group.get("link") or "").strip()):
             active.append((group, item))
+            if len(active) >= 20:
+                break
     if not active:
         await update.effective_message.reply_text("📊 暂无有效的累计点击统计。")
         return
