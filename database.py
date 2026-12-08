@@ -1,10 +1,4 @@
-"""PostgreSQL persistence for the tg-index-bot commercial system.
-
-Set DATABASE_URL to the Render PostgreSQL External Database URL.
-This module is intentionally separate from bot.py so the existing bot remains
-available until the database has been provisioned and the commerce handlers
-are enabled in a later deployment stage.
-"""
+"""PostgreSQL persistence for tg-index-bot orders and manual USDT review."""
 from __future__ import annotations
 
 import os
@@ -13,15 +7,16 @@ from typing import Any
 
 import psycopg
 from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
 
-SCHEMA_SQL = r"""CREATE TABLE IF NOT EXISTS app_users (
+SCHEMA_SQL = r"""
+CREATE TABLE IF NOT EXISTS app_users (
     telegram_user_id BIGINT PRIMARY KEY,
     username TEXT,
     first_name TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
 CREATE TABLE IF NOT EXISTS categories (
     id BIGSERIAL PRIMARY KEY,
     name TEXT NOT NULL UNIQUE,
@@ -29,7 +24,6 @@ CREATE TABLE IF NOT EXISTS categories (
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
 CREATE TABLE IF NOT EXISTS resources (
     id BIGSERIAL PRIMARY KEY,
     category_id BIGINT REFERENCES categories(id) ON DELETE RESTRICT,
@@ -42,7 +36,6 @@ CREATE TABLE IF NOT EXISTS resources (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
 CREATE TABLE IF NOT EXISTS plans (
     code TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -53,7 +46,6 @@ CREATE TABLE IF NOT EXISTS plans (
     sort_order INTEGER NOT NULL DEFAULT 0,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
 CREATE TABLE IF NOT EXISTS orders (
     id BIGSERIAL PRIMARY KEY,
     user_id BIGINT NOT NULL,
@@ -79,7 +71,6 @@ CREATE TABLE IF NOT EXISTS orders (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
 CREATE TABLE IF NOT EXISTS advertisements (
     id BIGSERIAL PRIMARY KEY,
     order_id BIGINT NOT NULL UNIQUE REFERENCES orders(id) ON DELETE RESTRICT,
@@ -90,7 +81,6 @@ CREATE TABLE IF NOT EXISTS advertisements (
     expires_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
 CREATE TABLE IF NOT EXISTS audit_logs (
     id BIGSERIAL PRIMARY KEY,
     actor_user_id BIGINT NOT NULL,
@@ -100,22 +90,29 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     details JSONB NOT NULL DEFAULT '{}'::jsonb,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_orders_status_created ON orders(status, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_orders_user_created ON orders(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_ads_status_expiry ON advertisements(status, expires_at);
 CREATE INDEX IF NOT EXISTS idx_resources_category_status ON resources(category_id, status);
 """
 
+# Initial prices are rounded USDT equivalents of the earlier RMB price list.
+# Reference rate checked 2026-12-09: approximately 1 CNY = 0.150 USDT.
+DEFAULT_PLANS = [
+    ("category_7d", "分类推荐 7天", Decimal("3.00"), 7, "在对应分类中推荐展示", 10),
+    ("pin_7d", "分类置顶 7天", Decimal("6.00"), 7, "在对应分类顶部展示", 20),
+    ("home_30d", "首页推荐 30天", Decimal("24.00"), 30, "首页精选推荐展示", 30),
+    ("channel_ad", "频道图文广告 1次", Decimal("15.00"), 1, "在搜搜公开频道发布一次推广", 40),
+    ("merchant_30d", "商家月卡 30天", Decimal("75.00"), 30, "基础推广组合", 50),
+    ("pro_30d", "高级月卡 30天", Decimal("150.00"), 30, "多位置推广组合", 60),
+    ("brand_30d", "品牌合作 30天", Decimal("300.00"), 30, "品牌定制推广组合", 70),
+]
+
 
 def database_url() -> str:
     value = os.getenv("DATABASE_URL", "").strip()
     if not value:
-        raise RuntimeError(
-            "DATABASE_URL is not configured. Add the PostgreSQL External Database URL "
-            "to the Render service Environment before enabling commerce features."
-        )
-    # Render may provide postgres:// while psycopg accepts postgresql://.
+        raise RuntimeError("Render 环境变量 DATABASE_URL 尚未配置。")
     if value.startswith("postgres://"):
         value = "postgresql://" + value[len("postgres://"):]
     return value
@@ -123,190 +120,152 @@ def database_url() -> str:
 
 def connect() -> psycopg.Connection:
     return psycopg.connect(
-        database_url(),
-        connect_timeout=10,
-        row_factory=dict_row,
+        database_url(), connect_timeout=10, row_factory=dict_row,
         sslmode=os.getenv("DB_SSLMODE", "require"),
     )
 
 
 def init_db() -> None:
-    """Create the commercial schema; safe to call on every application startup."""
     with connect() as conn:
         conn.execute(SCHEMA_SQL)
+        conn.executemany(
+            """
+            INSERT INTO plans (code, name, amount_usdt, duration_days, description, sort_order)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            ON CONFLICT (code) DO NOTHING
+            """,
+            DEFAULT_PLANS,
+        )
 
 
 def upsert_user(user_id: int, username: str | None, first_name: str | None) -> None:
     with connect() as conn:
         conn.execute(
-            """
-            INSERT INTO app_users (telegram_user_id, username, first_name)
-            VALUES (%s, %s, %s)
-            ON CONFLICT (telegram_user_id) DO UPDATE SET
-                username = EXCLUDED.username,
-                first_name = EXCLUDED.first_name,
-                last_seen_at = NOW()
-            """,
+            """INSERT INTO app_users (telegram_user_id, username, first_name)
+               VALUES (%s, %s, %s)
+               ON CONFLICT (telegram_user_id) DO UPDATE SET
+               username=EXCLUDED.username, first_name=EXCLUDED.first_name, last_seen_at=NOW()""",
             (user_id, username, first_name),
         )
 
 
 def list_active_plans() -> list[dict[str, Any]]:
     with connect() as conn:
-        rows = conn.execute(
-            """
-            SELECT code, name, amount_usdt, duration_days, description
-            FROM plans WHERE is_active = TRUE ORDER BY sort_order, code
-            """
-        ).fetchall()
-    return list(rows)
+        return list(conn.execute(
+            """SELECT code, name, amount_usdt, duration_days, description
+               FROM plans WHERE is_active=TRUE ORDER BY sort_order, code"""
+        ).fetchall())
 
 
-def create_order(
-    *,
-    user_id: int,
-    username: str | None,
-    merchant_name: str,
-    resource_link: str,
-    description: str,
-    image_file_id: str | None,
-    plan_code: str,
-) -> dict[str, Any]:
+def create_order(*, user_id: int, username: str | None, merchant_name: str,
+                 resource_link: str, description: str, plan_code: str) -> dict[str, Any]:
     with connect() as conn:
         plan = conn.execute(
-            """
-            SELECT code, name, amount_usdt, duration_days
-            FROM plans WHERE code = %s AND is_active = TRUE
-            """,
+            "SELECT code, name, amount_usdt FROM plans WHERE code=%s AND is_active=TRUE",
             (plan_code,),
         ).fetchone()
         if not plan:
             raise ValueError("套餐不存在或已暂停销售。")
-        order = conn.execute(
-            """
-            INSERT INTO orders (
-                user_id, username, merchant_name, resource_link, description,
-                image_file_id, plan_code, plan_name, amount_usdt
-            )
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-            RETURNING id, user_id, merchant_name, plan_name, amount_usdt, status, created_at
-            """,
-            (
-                user_id, username, merchant_name, resource_link, description,
-                image_file_id, plan["code"], plan["name"], Decimal(plan["amount_usdt"]),
-            ),
+        row = conn.execute(
+            """INSERT INTO orders
+               (user_id, username, merchant_name, resource_link, description,
+                plan_code, plan_name, amount_usdt)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+               RETURNING id,user_id,merchant_name,resource_link,description,
+                         plan_code,plan_name,amount_usdt,status,created_at""",
+            (user_id, username, merchant_name, resource_link, description,
+             plan["code"], plan["name"], Decimal(plan["amount_usdt"])),
         ).fetchone()
-    return dict(order)
+    return dict(row)
 
 
 def get_order(order_id: int) -> dict[str, Any] | None:
     with connect() as conn:
-        row = conn.execute("SELECT * FROM orders WHERE id = %s", (order_id,)).fetchone()
+        row = conn.execute("SELECT * FROM orders WHERE id=%s", (order_id,)).fetchone()
     return dict(row) if row else None
+
+
+def list_user_orders(user_id: int, limit: int = 10) -> list[dict[str, Any]]:
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT id,merchant_name,plan_name,amount_usdt,status,created_at
+               FROM orders WHERE user_id=%s ORDER BY created_at DESC LIMIT %s""",
+            (user_id, max(1, min(limit, 30))),
+        ).fetchall()
+    return list(rows)
 
 
 def list_pending_orders(limit: int = 20) -> list[dict[str, Any]]:
     with connect() as conn:
         rows = conn.execute(
-            """
-            SELECT id, user_id, username, merchant_name, resource_link, plan_name,
-                   amount_usdt, payment_network, payment_txid, payment_proof_file_id, created_at
-            FROM orders WHERE status = 'pending_review'
-            ORDER BY created_at ASC LIMIT %s
-            """,
+            """SELECT id,user_id,username,merchant_name,resource_link,description,
+                      plan_name,amount_usdt,payment_network,payment_txid,
+                      payment_proof_file_id,created_at
+               FROM orders WHERE status='pending_review'
+               ORDER BY created_at ASC LIMIT %s""",
             (max(1, min(limit, 100)),),
         ).fetchall()
     return list(rows)
 
 
-def submit_payment_proof(
-    order_id: int,
-    user_id: int,
-    proof_file_id: str,
-    network: str | None = None,
-    txid: str | None = None,
-) -> bool:
+def submit_payment_proof(order_id: int, user_id: int, proof_file_id: str,
+                         network: str, txid: str | None = None) -> bool:
     with connect() as conn:
         result = conn.execute(
-            """
-            UPDATE orders SET
-                payment_proof_file_id = %s,
-                payment_network = %s,
-                payment_txid = %s,
-                status = 'pending_review',
-                updated_at = NOW()
-            WHERE id = %s AND user_id = %s AND status = 'awaiting_payment'
-            """,
+            """UPDATE orders SET payment_proof_file_id=%s,payment_network=%s,
+                      payment_txid=%s,status='pending_review',updated_at=NOW()
+               WHERE id=%s AND user_id=%s AND status='awaiting_payment'""",
             (proof_file_id, network, txid, order_id, user_id),
         )
     return result.rowcount == 1
 
 
-def review_order(
-    order_id: int,
-    reviewer_id: int,
-    approved: bool,
-    note: str = "",
-) -> dict[str, Any] | None:
-    new_status = "approved" if approved else "rejected"
+def attach_txid(order_id: int, user_id: int, txid: str) -> bool:
+    with connect() as conn:
+        result = conn.execute(
+            """UPDATE orders SET payment_txid=%s,updated_at=NOW()
+               WHERE id=%s AND user_id=%s AND status='pending_review'""",
+            (txid, order_id, user_id),
+        )
+    return result.rowcount == 1
+
+
+def review_order(order_id: int, reviewer_id: int, approved: bool,
+                 note: str = "") -> dict[str, Any] | None:
+    status = "approved" if approved else "rejected"
     with connect() as conn:
         row = conn.execute(
-            """
-            UPDATE orders SET status = %s, review_note = %s,
-                reviewed_by = %s, reviewed_at = NOW(), updated_at = NOW()
-            WHERE id = %s AND status = 'pending_review'
-            RETURNING *
-            """,
-            (new_status, note, reviewer_id, order_id),
+            """UPDATE orders SET status=%s,review_note=%s,reviewed_by=%s,
+                      reviewed_at=NOW(),updated_at=NOW()
+               WHERE id=%s AND status='pending_review' RETURNING *""",
+            (status, note, reviewer_id, order_id),
         ).fetchone()
     return dict(row) if row else None
 
 
 def record_published_ad(order_id: int, message_id: int, duration_days: int) -> None:
     with connect() as conn:
-        row = conn.execute(
-            "SELECT starts_at, expires_at FROM orders WHERE id = %s AND status = 'approved' FOR UPDATE",
-            (order_id,),
-        ).fetchone()
-        if not row:
-            raise ValueError("订单不存在或尚未审核通过。")
         conn.execute(
-            """
-            UPDATE orders SET channel_message_id = %s,
-                starts_at = NOW(),
-                expires_at = CASE WHEN %s > 0 THEN NOW() + (%s * INTERVAL '1 day') ELSE NULL END,
-                updated_at = NOW()
-            WHERE id = %s
-            """,
+            """UPDATE orders SET channel_message_id=%s,starts_at=NOW(),
+                 expires_at=CASE WHEN %s>0 THEN NOW()+(%s*INTERVAL '1 day') ELSE NULL END,
+                 updated_at=NOW()
+               WHERE id=%s AND status='approved'""",
             (message_id, duration_days, duration_days, order_id),
         )
         conn.execute(
-            """
-            INSERT INTO advertisements (order_id, channel_message_id, status, starts_at, expires_at)
-            SELECT id, %s, 'published', starts_at, expires_at
-            FROM orders WHERE id = %s
-            ON CONFLICT (order_id) DO UPDATE SET
-                channel_message_id = EXCLUDED.channel_message_id,
-                status = 'published',
-                starts_at = EXCLUDED.starts_at,
-                expires_at = EXCLUDED.expires_at
-            """,
+            """INSERT INTO advertisements (order_id,channel_message_id,status,starts_at,expires_at)
+               SELECT id,%s,'published',starts_at,expires_at FROM orders WHERE id=%s
+               ON CONFLICT (order_id) DO UPDATE SET channel_message_id=EXCLUDED.channel_message_id,
+                 status='published',starts_at=EXCLUDED.starts_at,expires_at=EXCLUDED.expires_at""",
             (message_id, order_id),
         )
 
 
-def write_audit_log(
-    actor_user_id: int,
-    action: str,
-    target_type: str,
-    target_id: str,
-    details: dict[str, Any] | None = None,
-) -> None:
+def write_audit_log(actor_user_id: int, action: str, target_type: str,
+                    target_id: str, details: dict[str, Any] | None = None) -> None:
     with connect() as conn:
         conn.execute(
-            """
-            INSERT INTO audit_logs (actor_user_id, action, target_type, target_id, details)
-            VALUES (%s, %s, %s, %s, %s)
-            """,
-            (actor_user_id, action, target_type, target_id, psycopg.types.json.Jsonb(details or {})),
+            """INSERT INTO audit_logs (actor_user_id,action,target_type,target_id,details)
+               VALUES (%s,%s,%s,%s,%s)""",
+            (actor_user_id, action, target_type, target_id, Jsonb(details or {})),
         )
