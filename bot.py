@@ -9,7 +9,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from dotenv import load_dotenv
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
-from telegram.ext import (
+import database as db
+
+from telegram.ext (
     Application,
     CallbackQueryHandler,
     CommandHandler,
@@ -22,6 +24,8 @@ load_dotenv()
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 CHANNEL_ID = os.getenv("CHANNEL_ID", "").strip()
+USDT_NETWORK = os.getenv("USDT_NETWORK", "").strip().upper()
+USDT_WALLET_ADDRESS = os.getenv("USDT_WALLET_ADDRESS", "").strip()
 ADMIN_USER_ID_RAW = os.getenv("ADMIN_USER_ID", "").strip()
 DATA_FILE = Path(__file__).resolve().parent / "data.json"
 MESSAGE_LIMIT = 3800
@@ -187,6 +191,10 @@ def home_keyboard() -> InlineKeyboardMarkup:
     rows.append([
         InlineKeyboardButton("🔎 搜索说明", callback_data="searchhelp"),
         InlineKeyboardButton("❓ 使用帮助", callback_data="help"),
+    ])
+    rows.append([
+        InlineKeyboardButton("🏪 商家入驻 / 广告推广", callback_data="advertise_start"),
+        InlineKeyboardButton("📦 我的订单", callback_data="my_orders"),
     ])
     return InlineKeyboardMarkup(rows)
 
@@ -389,7 +397,9 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "频道命令（仅超级管理员）：\n"
         "/channel - 检查频道连接和发布权限\n"
         "/post 消息内容 - 发布文字到频道\n"
-        "/delete_post 消息ID - 删除频道消息"
+        "/delete_post 消息ID - 删除频道消息\n"
+        "/orders - 查看待审核订单\n"
+        "/commerce_status - 商业系统配置状态"
     )
 
 
@@ -509,6 +519,350 @@ async def list_groups_admin(update: Update, context: ContextTypes.DEFAULT_TYPE) 
 
 
 
+
+def commerce_ready() -> tuple[bool, str]:
+    if not os.getenv("DATABASE_URL", "").strip():
+        return False, "数据库尚未配置 DATABASE_URL。"
+    if USDT_NETWORK not in {"TRC20", "ERC20", "BEP20"}:
+        return False, "USDT_NETWORK 尚未配置为 TRC20、ERC20 或 BEP20。"
+    if not USDT_WALLET_ADDRESS:
+        return False, "USDT_WALLET_ADDRESS 尚未配置。"
+    return True, ""
+
+
+def plan_keyboard(plans: list[dict[str, Any]]) -> InlineKeyboardMarkup:
+    rows = []
+    for plan in plans:
+        rows.append([InlineKeyboardButton(
+            f"{plan['name']} — {Decimal(str(plan['amount_usdt'])):.2f} USDT",
+            callback_data=f"plan|{plan['code']}",
+        )])
+    rows.append([InlineKeyboardButton("⬅️ 返回首页", callback_data="home")])
+    return InlineKeyboardMarkup(rows)
+
+
+async def advertise_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    ready, reason = commerce_ready()
+    if not ready:
+        if update.effective_message:
+            await update.effective_message.reply_text(
+                "⚠️ 商家收款功能正在配置中，暂时不能创建付款订单。\n" + reason +
+                "\n请稍后再试。"
+            )
+        return
+    context.user_data["commerce_form"] = {"step": "merchant_name"}
+    await update.effective_message.reply_text(
+        "🏪 商家推广申请（第1/3步）\n\n请发送商家/频道名称。\n"
+        "发送 /cancel 取消本次申请。"
+    )
+
+
+async def advertise_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await advertise_start(update, context)
+
+
+async def commerce_text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    form = context.user_data.get("commerce_form")
+    if not form or not update.effective_message or not update.effective_message.text:
+        return
+    value = update.effective_message.text.strip()
+    step = form.get("step")
+    if value == "/cancel":
+        context.user_data.pop("commerce_form", None)
+        await update.effective_message.reply_text("已取消本次商家申请。")
+        return
+    if step == "merchant_name":
+        if len(value) < 2 or len(value) > 80:
+            await update.effective_message.reply_text("名称请填写2～80个字符。")
+            return
+        form["merchant_name"] = value
+        form["step"] = "resource_link"
+        await update.effective_message.reply_text("第2/3步：请发送频道、群组或网站链接（必须以 https:// 或 http:// 开头）。")
+        return
+    if step == "resource_link":
+        if not is_valid_link(value):
+            await update.effective_message.reply_text("链接格式不正确，请重新发送完整的 https:// 或 http:// 链接。")
+            return
+        form["resource_link"] = value
+        form["step"] = "description"
+        await update.effective_message.reply_text("第3/3步：请发送推广介绍，最多500字。")
+        return
+    if step == "description":
+        if len(value) > 500:
+            await update.effective_message.reply_text("介绍不能超过500字，请精简后重新发送。")
+            return
+        form["description"] = value
+        form["step"] = "choose_plan"
+        try:
+            plans = db.list_active_plans()
+        except Exception:
+            logger.exception("读取推广套餐失败")
+            await update.effective_message.reply_text("❌ 暂时无法读取套餐，请稍后再试。")
+            return
+        if not plans:
+            await update.effective_message.reply_text("目前没有开放的推广套餐，请联系管理员。")
+            return
+        await update.effective_message.reply_text(
+            "请选择推广套餐。价格以 USDT 计价，付款网络和地址会在订单中显示：",
+            reply_markup=plan_keyboard(plans),
+        )
+
+
+async def commerce_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    query = update.callback_query
+    if not query:
+        return
+    payload = query.data or ""
+    if payload == "advertise_start":
+        await query.answer()
+        await advertise_start(update, context)
+        return
+    if payload == "my_orders":
+        await query.answer()
+        if not update.effective_user:
+            return
+        ready, reason = commerce_ready()
+        if not ready:
+            await query.message.reply_text("订单功能暂不可用：" + reason)
+            return
+        try:
+            orders = db.list_user_orders(update.effective_user.id)
+        except Exception:
+            logger.exception("读取用户订单失败")
+            await query.message.reply_text("❌ 暂时无法读取订单，请稍后再试。")
+            return
+        if not orders:
+            await query.message.reply_text("你目前还没有订单。")
+            return
+        lines = ["📦 我的最近订单："]
+        for item in orders:
+            lines.append(
+                f"订单 #{item['id']}｜{item['merchant_name']}\n"
+                f"{item['plan_name']}｜{Decimal(str(item['amount_usdt'])):.2f} USDT\n"
+                f"状态：{item['status']}"
+            )
+        await query.message.reply_text("\n\n".join(lines))
+        return
+    if payload.startswith("plan|"):
+        await query.answer()
+        if not update.effective_user:
+            return
+        form = context.user_data.get("commerce_form")
+        if not form or form.get("step") != "choose_plan":
+            await query.message.reply_text("申请信息已过期，请重新点击商家入驻。")
+            return
+        plan_code = payload.split("|", 1)[1]
+        try:
+            order = db.create_order(
+                user_id=update.effective_user.id,
+                username=update.effective_user.username,
+                merchant_name=form["merchant_name"],
+                resource_link=form["resource_link"],
+                description=form.get("description", ""),
+                plan_code=plan_code,
+            )
+            db.upsert_user(
+                update.effective_user.id,
+                update.effective_user.username,
+                update.effective_user.first_name,
+            )
+            plan = next((p for p in db.list_active_plans() if p["code"] == plan_code), None)
+            if not plan:
+                raise ValueError("套餐已暂停销售。")
+        except Exception:
+            logger.exception("创建推广订单失败")
+            await query.message.reply_text("❌ 创建订单失败，请稍后重试或联系管理员。")
+            return
+        context.user_data.pop("commerce_form", None)
+        context.user_data["awaiting_proof_order_id"] = int(order["id"])
+        await query.message.reply_text(
+            f"🧾 订单创建成功\n\n订单编号：#{order['id']}\n"
+            f"商家：{order['merchant_name']}\n套餐：{order['plan_name']}\n"
+            f"应付金额：{Decimal(str(order['amount_usdt'])):.2f} USDT\n"
+            f"收款网络：{USDT_NETWORK}\n"
+            f"收款地址：\n{USDT_WALLET_ADDRESS}\n\n"
+            "请务必使用以上指定网络转账，金额必须准确。转账完成后，"
+            "请在本对话发送付款截图（照片），建议在图片说明中填写 TXID:交易哈希。\n"
+            "⚠️ 上传截图不代表付款成功；管理员核实链上到账后才会批准订单。"
+        )
+        return
+    if payload.startswith("approve|") or payload.startswith("reject|"):
+        await query.answer()
+        if not await require_admin(update):
+            return
+        action, raw_id = payload.split("|", 1)
+        if not raw_id.isdigit():
+            await query.message.reply_text("订单编号无效。")
+            return
+        order_id = int(raw_id)
+        try:
+            order = db.review_order(order_id, update.effective_user.id, action == "approve")
+            if not order:
+                await query.message.reply_text("订单不存在，或已经审核过。")
+                return
+            if action == "reject":
+                db.write_audit_log(update.effective_user.id, "reject_order", "order", str(order_id))
+                await context.bot.send_message(
+                    chat_id=order["user_id"],
+                    text=f"订单 #{order_id} 未通过审核。如有疑问，请联系平台客服。",
+                )
+                await query.message.reply_text(f"已拒绝订单 #{order_id}。")
+                return
+            if not CHANNEL_ID:
+                await query.message.reply_text(
+                    f"订单 #{order_id} 已审核通过，但 CHANNEL_ID 未配置，尚未发布。"
+                )
+                return
+            ad_text = (
+                f"📢 商家推广｜{order['merchant_name']}\n\n"
+                f"{order['description']}\n\n"
+                f"🔗 访问入口：{order['resource_link']}\n"
+                "（付费推广内容）"
+            )
+            sent = await context.bot.send_message(chat_id=CHANNEL_ID, text=ad_text)
+            plan = next((p for p in db.list_active_plans() if p["code"] == order["plan_code"]), None)
+            duration = int(plan["duration_days"]) if plan else 30
+            db.record_published_ad(order_id, sent.message_id, duration)
+            db.write_audit_log(update.effective_user.id, "approve_and_publish", "order", str(order_id),
+                               {"channel_message_id": sent.message_id})
+            await context.bot.send_message(
+                chat_id=order["user_id"],
+                text=f"✅ 订单 #{order_id} 已核实并通过，推广内容已发布到频道。",
+            )
+            await query.message.reply_text(
+                f"✅ 订单 #{order_id} 已批准并发布。频道消息ID：{sent.message_id}"
+            )
+        except Exception as exc:
+            logger.exception("审核/发布订单失败")
+            await query.message.reply_text(
+                f"审核或发布过程中发生错误：{type(exc).__name__}。请检查订单状态和频道日志，避免重复收款或重复审核。"
+            )
+
+
+async def payment_proof_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not update.effective_user or not update.effective_message or not update.effective_message.photo:
+        return
+    order_id = context.user_data.get("awaiting_proof_order_id")
+    if not order_id:
+        return
+    ready, reason = commerce_ready()
+    if not ready:
+        await update.effective_message.reply_text("付款凭证暂时无法提交：" + reason)
+        return
+    photo = update.effective_message.photo[-1]
+    caption = update.effective_message.caption or ""
+    txid = None
+    for line in caption.splitlines():
+        if line.strip().upper().startswith("TXID:"):
+            txid = line.split(":", 1)[1].strip() or None
+    try:
+        saved = db.submit_payment_proof(
+            int(order_id), update.effective_user.id, photo.file_id, USDT_NETWORK, txid
+        )
+        if not saved:
+            await update.effective_message.reply_text("该订单不存在、已提交凭证或不属于你的账号。")
+            context.user_data.pop("awaiting_proof_order_id", None)
+            return
+        context.user_data.pop("awaiting_proof_order_id", None)
+        await update.effective_message.reply_text(
+            f"✅ 已收到订单 #{order_id} 的付款凭证，状态变为「待人工审核」。\n"
+            "平台会核实指定网络上的实际到账金额。若图片说明未填写 TXID，"
+            f"请补充发送：/txid {order_id} 交易哈希"
+        )
+    except Exception:
+        logger.exception("保存付款凭证失败")
+        await update.effective_message.reply_text("❌ 保存付款凭证失败，请稍后重试。")
+
+
+async def txid_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not update.effective_user or not context.args or len(context.args) < 2:
+        await update.effective_message.reply_text("用法：/txid 订单编号 交易哈希")
+        return
+    if not commerce_ready()[0]:
+        await update.effective_message.reply_text("订单功能暂不可用。")
+        return
+    try:
+        order_id = int(context.args[0])
+        txid = " ".join(context.args[1:]).strip()
+        if len(txid) < 10 or len(txid) > 180:
+            raise ValueError
+        ok = db.attach_txid(order_id, update.effective_user.id, txid)
+        await update.effective_message.reply_text(
+            "✅ 交易哈希已补充。" if ok else "❌ 无法更新：请确认订单属于你且已提交付款凭证。"
+        )
+    except ValueError:
+        await update.effective_message.reply_text("订单编号或交易哈希格式不正确。")
+    except Exception:
+        logger.exception("补充交易哈希失败")
+        await update.effective_message.reply_text("❌ 更新失败，请稍后重试。")
+
+
+async def cancel_commerce_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    context.user_data.pop("commerce_form", None)
+    context.user_data.pop("awaiting_proof_order_id", None)
+    await update.effective_message.reply_text("已取消当前商家申请/凭证上传流程。")
+
+
+async def pending_orders_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    if not commerce_ready()[0]:
+        await update.effective_message.reply_text("商业系统尚未配置完整，无法读取订单。")
+        return
+    try:
+        orders = db.list_pending_orders()
+        if not orders:
+            await update.effective_message.reply_text("目前没有待审核订单。")
+            return
+        for order in orders:
+            body = (
+                f"🧾 待审核订单 #{order['id']}\n"
+                f"商家：{order['merchant_name']}\n"
+                f"用户ID：{order['user_id']}｜用户名：@{order['username'] or '无'}\n"
+                f"套餐：{order['plan_name']}｜金额：{Decimal(str(order['amount_usdt'])):.2f} USDT\n"
+                f"网络：{order['payment_network'] or '未记录'}\n"
+                f"TXID：{order['payment_txid'] or '未填写'}\n"
+                f"链接：{order['resource_link']}\n"
+                f"介绍：{order['description'] or '无'}\n\n"
+                "请核实区块链实际到账金额、网络和交易状态后再审核。"
+            )
+            keyboard = InlineKeyboardMarkup([[
+                InlineKeyboardButton("✅ 核实到账并批准", callback_data=f"approve|{order['id']}"),
+                InlineKeyboardButton("❌ 拒绝", callback_data=f"reject|{order['id']}"),
+            ]])
+            if order["payment_proof_file_id"]:
+                await context.bot.send_photo(
+                    chat_id=update.effective_user.id,
+                    photo=order["payment_proof_file_id"],
+                    caption=body[:1024],
+                    reply_markup=keyboard,
+                )
+            else:
+                await update.effective_message.reply_text(body, reply_markup=keyboard)
+    except Exception:
+        logger.exception("读取待审核订单失败")
+        await update.effective_message.reply_text("❌ 读取订单失败，请检查数据库连接。")
+
+
+async def commerce_status_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    ready, reason = commerce_ready()
+    try:
+        plans = db.list_active_plans() if os.getenv("DATABASE_URL", "").strip() else []
+        db_status = f"可连接，已开放 {len(plans)} 个套餐" if os.getenv("DATABASE_URL", "").strip() else "未配置"
+    except Exception as exc:
+        db_status = f"连接失败（{type(exc).__name__}）"
+    await update.effective_message.reply_text(
+        "🛠 商业系统状态\n\n"
+        f"PostgreSQL：{db_status}\n"
+        f"收款网络：{USDT_NETWORK or '尚未配置'}\n"
+        f"收款地址：{'已配置' if USDT_WALLET_ADDRESS else '尚未配置'}\n"
+        f"频道：{'已配置' if CHANNEL_ID else '尚未配置'}\n"
+        f"商家下单：{'可用' if ready else '暂不可用：' + reason}"
+    )
+
+
 async def channel_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not await require_admin(update):
         return
@@ -596,6 +950,14 @@ def main() -> None:
     if ADMIN_USER_ID is None:
         logger.warning("未设置 ADMIN_USER_ID：机器人可浏览目录，但管理员命令不可用。")
 
+    if os.getenv("DATABASE_URL", "").strip():
+        try:
+            db.init_db()
+            logger.info("PostgreSQL 商业系统表结构和默认套餐已初始化。")
+        except Exception:
+            logger.exception("PostgreSQL 初始化失败；机器人将继续启动，但商业功能不可用。")
+    else:
+        logger.info("未配置 DATABASE_URL，商业订单功能保持关闭。")
     health_server = start_health_server()
     application = Application.builder().token(BOT_TOKEN).build()
 
@@ -615,6 +977,15 @@ def main() -> None:
     application.add_handler(CommandHandler("channel", channel_command))
     application.add_handler(CommandHandler("post", post_channel))
     application.add_handler(CommandHandler("delete_post", delete_channel_post))
+    application.add_handler(CommandHandler("advertise", advertise_command))
+    application.add_handler(CommandHandler("myorders", lambda u, c: commerce_callback(u, c)))
+    application.add_handler(CommandHandler("txid", txid_command))
+    application.add_handler(CommandHandler("cancel", cancel_commerce_command))
+    application.add_handler(CommandHandler("orders", pending_orders_command))
+    application.add_handler(CommandHandler("commerce_status", commerce_status_command))
+    application.add_handler(CallbackQueryHandler(commerce_callback, pattern=r"^(advertise_start|my_orders|plan\\||approve\\||reject\\|)"))
+    application.add_handler(MessageHandler(filters.PHOTO, payment_proof_handler))
+    application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, commerce_text_handler))
     application.add_handler(CallbackQueryHandler(menu_callback))
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, search_keyword))
 
