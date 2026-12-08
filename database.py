@@ -36,6 +36,9 @@ CREATE TABLE IF NOT EXISTS resources (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE resources ADD COLUMN IF NOT EXISTS review_note TEXT;
+ALTER TABLE resources ADD COLUMN IF NOT EXISTS reviewed_by BIGINT;
+ALTER TABLE resources ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
 CREATE TABLE IF NOT EXISTS plans (
     code TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -762,3 +765,83 @@ def write_audit_log(actor_user_id: int, action: str, target_type: str,
                VALUES (%s,%s,%s,%s,%s)""",
             (actor_user_id, action, target_type, target_id, Jsonb(details or {})),
         )
+
+
+def submit_resource(*, category: str, name: str, link: str, description: str,
+                    user_id: int) -> dict[str, Any]:
+    """Create a pending public resource submission; it is never published here."""
+    with connect() as conn:
+        category_row = conn.execute(
+            """INSERT INTO categories (name, is_active)
+               VALUES (%s, TRUE)
+               ON CONFLICT (name) DO UPDATE SET is_active=TRUE
+               RETURNING id""",
+            (category,),
+        ).fetchone()
+        duplicate = conn.execute(
+            """SELECT id,status FROM resources
+               WHERE LOWER(BTRIM(link))=LOWER(BTRIM(%s))
+                 AND status IN ('pending','approved')
+               LIMIT 1""",
+            (link,),
+        ).fetchone()
+        if duplicate:
+            raise ValueError(f"该链接已提交或已收录（资源申请编号 #{duplicate['id']}，状态：{duplicate['status']}）。")
+        row = conn.execute(
+            """INSERT INTO resources
+               (category_id,name,link,description,status,created_by)
+               VALUES (%s,%s,%s,%s,'pending',%s)
+               RETURNING id,category_id,name,link,description,status,created_by,created_at""",
+            (category_row["id"], name, link, description, user_id),
+        ).fetchone()
+        conn.execute(
+            """INSERT INTO audit_logs (actor_user_id,action,target_type,target_id,details)
+               VALUES (%s,'submit_resource','resource',%s,%s)""",
+            (user_id, str(row["id"]), Jsonb({"category": category, "name": name, "link": link})),
+        )
+    result = dict(row)
+    result["category"] = category
+    return result
+
+
+def list_pending_resources(limit: int = 30) -> list[dict[str, Any]]:
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT r.id,r.name,r.link,r.description,r.status,r.created_by,r.created_at,
+                      c.name AS category
+               FROM resources r
+               JOIN categories c ON c.id=r.category_id
+               WHERE r.status='pending'
+               ORDER BY r.created_at ASC
+               LIMIT %s""",
+            (max(1, min(limit, 100)),),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def review_resource_submission(resource_id: int, reviewer_id: int, approved: bool,
+                               reason: str = "") -> dict[str, Any] | None:
+    status = "approved" if approved else "rejected"
+    with connect() as conn:
+        row = conn.execute(
+            """UPDATE resources
+               SET status=%s,review_note=%s,reviewed_by=%s,reviewed_at=NOW(),updated_at=NOW()
+               WHERE id=%s AND status='pending'
+               RETURNING id,category_id,name,link,description,status,created_by,created_at""",
+            (status, reason[:500], reviewer_id, resource_id),
+        ).fetchone()
+        if not row:
+            return None
+        category = conn.execute(
+            "SELECT name FROM categories WHERE id=%s",
+            (row["category_id"],),
+        ).fetchone()
+        conn.execute(
+            """INSERT INTO audit_logs (actor_user_id,action,target_type,target_id,details)
+               VALUES (%s,%s,'resource',%s,%s)""",
+            (reviewer_id, "approve_resource" if approved else "reject_resource",
+             str(resource_id), Jsonb({"status": status, "reason": reason[:500]})),
+        )
+    result = dict(row)
+    result["category"] = category["name"] if category else "未分类"
+    return result
