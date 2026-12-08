@@ -510,7 +510,6 @@ async def list_groups_admin(update: Update, context: ContextTypes.DEFAULT_TYPE) 
 
 
 async def channel_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    del context
     if not await require_admin(update):
         return
     if not CHANNEL_ID:
