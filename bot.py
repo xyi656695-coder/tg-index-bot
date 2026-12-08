@@ -355,6 +355,7 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             "/delete_post 消息ID — 删除频道消息\n\n"
             "💼 商家与订单\n"
             "/orders — 待审核订单\n"
+            "/allorders — 查看全部真实订单（排除测试订单）\n"
             "/bizstats — 经营统计\n"
             "/order 编号 — 查看订单\n"
             "/cancel_order 编号 原因 — 取消待付款订单\n"
@@ -435,6 +436,7 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/post 消息内容 - 发布文字到频道\n"
         "/delete_post 消息ID - 删除频道消息\n"
         "/orders - 查看待审核订单\n"
+        "/allorders - 查看全部真实订单（排除测试订单）\n"
         "/bizstats - 查看经营统计（仅管理员）\n"
         "/order 编号 - 查看自己的订单详情\\n"
         "/renew 已到期订单编号 - 创建续费订单（商家）\\n"
@@ -1253,6 +1255,38 @@ async def test_renew_status_command(update: Update, context: ContextTypes.DEFAUL
         logger.exception("读取模拟续费测试状态失败")
         await update.effective_message.reply_text("❌ 查询测试记录失败，请检查 Render 日志。")
 
+async def all_orders_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show recent real (non-test) orders to the sole administrator."""
+    if not await require_admin(update):
+        return
+    if not commerce_ready()[0]:
+        await update.effective_message.reply_text("商业系统尚未配置完整，无法读取订单。")
+        return
+    try:
+        orders = db.list_real_orders(limit=50)
+        if not orders:
+            await update.effective_message.reply_text("目前没有真实订单记录（测试订单已排除）。")
+            return
+        lines = [f"📋 最近真实订单（最多显示50笔；测试订单已排除，共 {len(orders)} 笔）：", ""]
+        for item in orders:
+            username = f"@{item['username']}" if item.get("username") else "未设置"
+            network = item.get("payment_network") or "未填写"
+            lines.append(
+                f"订单 #{item['id']}｜{order_status_label(item['status'])}\n"
+                f"商家：{item['merchant_name']}\n"
+                f"套餐：{item['plan_name']}｜{Decimal(str(item['amount_usdt'])):.2f} USDT\n"
+                f"用户：{username}\n"
+                f"付款网络：{network}\n"
+                f"TXID：{'已填写' if item.get('has_txid') else '未填写'}\n"
+                f"创建时间：{format_order_time(item.get('created_at'))}\n"
+                f"详情：/order {item['id']}"
+            )
+        await reply_long_text(update, "\n\n".join(lines))
+    except Exception:
+        logger.exception("读取全部真实订单失败")
+        await update.effective_message.reply_text("❌ 读取订单失败，请检查 Render 日志。")
+
+
 async def pending_orders_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not await require_admin(update):
         return
@@ -1657,6 +1691,7 @@ async def post_init(application: Application) -> None:
                 BotCommand("post", "发布频道消息"),
                 BotCommand("delete_post", "删除频道消息"),
                 BotCommand("orders", "查看待审核订单"),
+                BotCommand("allorders", "查看全部真实订单"),
                 BotCommand("test_payment", "启动测试订单模拟审核"),
                 BotCommand("test_review", "完成测试订单模拟审核"),
                 BotCommand("test_renew", "模拟续费测试（零金额）"),
@@ -1754,6 +1789,7 @@ def main() -> None:
     application.add_handler(CommandHandler("create_reminder_test", create_real_reminder_test_command))
     application.add_handler(CommandHandler("cleanup_reminder_test", cleanup_reminder_test_command))
     application.add_handler(CommandHandler("orders", pending_orders_command))
+    application.add_handler(CommandHandler("allorders", all_orders_command))
     application.add_handler(CommandHandler("test_payment", test_payment_command))
     application.add_handler(CommandHandler("test_review", test_review_command))
     application.add_handler(CommandHandler("test_renew", test_renew_command))
