@@ -826,8 +826,7 @@ def review_resource_submission(resource_id: int, reviewer_id: int, approved: boo
     with connect() as conn:
         row = conn.execute(
             """UPDATE resources
-               SET status=%s,review_note=%s,reviewed_by=%s,reviewed_at=NOW(),updated_at=NOW(),
-                   directory_id=COALESCE(directory_id, (SELECT COALESCE(MAX(directory_id),0)+1 FROM resources))
+               SET status=%s,review_note=%s,reviewed_by=%s,reviewed_at=NOW(),updated_at=NOW()
                WHERE id=%s AND status='pending'
                RETURNING id,category_id,name,link,description,status,created_by,created_at""",
             (status, reason[:500], reviewer_id, resource_id),
@@ -854,7 +853,7 @@ def list_approved_resources(limit: int = 1000) -> list[dict[str, Any]]:
     with connect() as conn:
         rows = conn.execute(
             """SELECT r.id,r.name,r.link,r.description,c.name AS category,
-                      COALESCE(r.directory_id, r.id)::text AS directory_id
+                      r.directory_id::text AS directory_id
                FROM resources r
                JOIN categories c ON c.id=r.category_id
                WHERE r.status='approved'
@@ -863,6 +862,16 @@ def list_approved_resources(limit: int = 1000) -> list[dict[str, Any]]:
             (max(1, min(limit, 5000)),),
         ).fetchall()
     return [dict(row) for row in rows]
+
+
+def set_resource_directory_id_by_link(link: str, directory_id: int) -> None:
+    with connect() as conn:
+        conn.execute(
+            """UPDATE resources SET directory_id=%s,updated_at=NOW()
+               WHERE LOWER(BTRIM(link))=LOWER(BTRIM(%s))
+                 AND status IN ('approved','disabled')""",
+            (directory_id, link),
+        )
 
 
 def list_disabled_resources(limit: int = 1000) -> list[dict[str, Any]]:
