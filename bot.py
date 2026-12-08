@@ -148,6 +148,7 @@ def sync_approved_resources_from_db() -> None:
         logger.exception("从 PostgreSQL 恢复已审核资源失败；保留当前 data.json。")
         return
     changed = False
+    synced_count = 0
     for item in approved:
         link = str(item.get("link") or "").strip()
         if not link or any(str(g.get("link") or "").strip().lower() == link.lower() for g in DATA["groups"]):
@@ -164,13 +165,10 @@ def sync_approved_resources_from_db() -> None:
             "link": link, "description": str(item.get("description") or ""),
         })
         changed = True
+        synced_count += 1
     if changed:
         save_data()
-    logger.info("PostgreSQL 已审核资源恢复完成：读取 %s 条，新增同步 %s 条。", len(approved), sum(
-        1 for item in approved
-        if any(str(g.get("link") or "").strip().lower() == str(item.get("link") or "").strip().lower()
-               for g in DATA["groups"])
-    ))
+    logger.info("PostgreSQL 已审核资源恢复完成：读取 %s 条，新增同步 %s 条。", len(approved), synced_count)
 
 
 def record_name(item: dict[str, Any], index: int) -> str:
