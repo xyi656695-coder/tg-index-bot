@@ -577,12 +577,17 @@ def commerce_ready() -> tuple[bool, str]:
     return True, ""
 
 
-def plan_keyboard(plans: list[dict[str, Any]]) -> InlineKeyboardMarkup:
+def plan_keyboard(plans: list[dict[str, Any]], admin: bool = False) -> InlineKeyboardMarkup:
     rows = []
     for plan in plans:
         rows.append([InlineKeyboardButton(
             f"{plan['name']} — {Decimal(str(plan['amount_usdt'])):.2f} USDT",
             callback_data=f"plan|{plan['code']}",
+        )])
+    if admin:
+        rows.append([InlineKeyboardButton(
+            "🧪 管理员免费测试（0 USDT，不收款）",
+            callback_data="plan|__admin_test__",
         )])
     rows.append([InlineKeyboardButton("⬅️ 返回首页", callback_data="home")])
     return InlineKeyboardMarkup(rows)
@@ -651,7 +656,7 @@ async def commerce_text_handler(update: Update, context: ContextTypes.DEFAULT_TY
             return
         await update.effective_message.reply_text(
             "请选择推广套餐。价格以 USDT 计价，付款网络和地址会在订单中显示：",
-            reply_markup=plan_keyboard(plans),
+            reply_markup=plan_keyboard(plans, admin=is_admin(update)),
         )
 
 
@@ -838,6 +843,32 @@ async def commerce_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) 
             await query.message.reply_text("申请信息已过期，请重新点击商家入驻。")
             return
         plan_code = payload.split("|", 1)[1]
+        if plan_code == "__admin_test__":
+            if not await require_admin(update):
+                return
+            try:
+                order = db.create_admin_commerce_test_order(
+                    user_id=update.effective_user.id,
+                    username=update.effective_user.username,
+                    merchant_name=form["merchant_name"],
+                    resource_link=form["resource_link"],
+                    description=form.get("description", ""),
+                )
+            except Exception:
+                logger.exception("创建管理员免费测试订单失败")
+                await query.message.reply_text("❌ 免费测试订单创建失败，请稍后查看 Render 日志。")
+                return
+            context.user_data.pop("commerce_form", None)
+            await query.message.reply_text(
+                f"🧪 管理员免费测试订单已创建\n\n订单编号：#{order['id']}\n"
+                f"商家：{order['merchant_name']}\n"
+                f"套餐：{order['plan_name']}\n金额：0.00 USDT\n"
+                "状态：待人工审核（测试隔离）\n\n"
+                "此订单不会显示收款地址、不需要转账、不产生收入，也不会发布到频道。\n"
+                f"请使用 /test_review {order['id']} approve 或 /test_review {order['id']} reject "
+                "模拟审核；模拟审核不会发布广告。"
+            )
+            return
         try:
             order = db.create_order(
                 user_id=update.effective_user.id,
