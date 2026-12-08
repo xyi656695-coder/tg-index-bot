@@ -433,6 +433,8 @@ def list_orders_due_for_reminder(limit: int = 100) -> list[dict[str, Any]]:
             """SELECT id,user_id,merchant_name,expires_at
                FROM orders
                WHERE status='approved'
+                 AND amount_usdt > 0
+                 AND merchant_name <> '自动下架测试'
                  AND expires_at > NOW()
                  AND expires_at <= NOW() + INTERVAL '24 hours'
                  AND expiry_reminder_sent_at IS NULL
