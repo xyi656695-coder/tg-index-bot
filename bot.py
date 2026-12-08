@@ -1135,7 +1135,7 @@ async def test_payment_command(update: Update, context: ContextTypes.DEFAULT_TYP
         return
     if not update.effective_message or not context.args or not context.args[0].isdigit():
         await update.effective_message.reply_text(
-            "用法：/test_payment 测试订单编号\\n仅接受商家名称或介绍含‘测试’的待付款订单；不会模拟真实到账。"
+            "用法：/test_payment 测试订单编号\n仅接受商家名称或介绍含‘测试’的待付款订单；不会模拟真实到账。"
         )
         return
     try:
@@ -1147,8 +1147,8 @@ async def test_payment_command(update: Update, context: ContextTypes.DEFAULT_TYP
             )
             return
         await update.effective_message.reply_text(
-            f"🧪 已将测试订单 #{order_id} 转入模拟待审核。\\n"
-            "没有提交付款截图、没有 TXID、没有发生转账；此订单不会发布到频道，也不会计入真实收入。\\n\\n"
+            f"🧪 已将测试订单 #{order_id} 转入模拟待审核。\n"
+            "没有提交付款截图、没有 TXID、没有发生转账；此订单不会发布到频道，也不会计入真实收入。\n\n"
             f"请执行：/test_review {order_id} approve 或 /test_review {order_id} reject"
         )
         await context.bot.send_message(chat_id=order['user_id'],
@@ -1164,7 +1164,7 @@ async def test_review_command(update: Update, context: ContextTypes.DEFAULT_TYPE
         return
     if not update.effective_message or len(context.args) != 2 or not context.args[0].isdigit():
         await update.effective_message.reply_text(
-            "用法：/test_review 测试订单编号 approve|reject\\n仅作用于 /test_payment 标记的测试订单。"
+            "用法：/test_review 测试订单编号 approve|reject\n仅作用于 /test_payment 标记的测试订单。"
         )
         return
     decision = context.args[1].lower()
@@ -1179,10 +1179,10 @@ async def test_review_command(update: Update, context: ContextTypes.DEFAULT_TYPE
             return
         outcome = '模拟批准' if decision == 'approve' else '模拟拒绝'
         await update.effective_message.reply_text(
-            f"🧪 订单 #{order_id} 已完成{outcome}。\\n"
+            f"🧪 订单 #{order_id} 已完成{outcome}。\n"
             "本次没有真实收款、没有发布频道广告、不会计入真实营业收入。")
         await context.bot.send_message(chat_id=order['user_id'],
-            text=f"🧪 测试订单 #{order_id} 的模拟审核结果：{outcome}。\\n此结果不代表真实付款，也没有发布广告。")
+            text=f"🧪 测试订单 #{order_id} 的模拟审核结果：{outcome}。\n此结果不代表真实付款，也没有发布广告。")
     except Exception:
         logger.exception("模拟订单审核失败：订单 #%s", order_id)
         await update.effective_message.reply_text("❌ 模拟审核失败，请检查数据库日志。")
@@ -1202,11 +1202,11 @@ async def pending_orders_command(update: Update, context: ContextTypes.DEFAULT_T
         for order in orders:
             if order.get('is_test_order'):
                 body = (
-                    f"🧪 测试订单待模拟审核 #{order['id']}\\n"
-                    f"商家：{order['merchant_name']}\\n金额标记：{Decimal(str(order['amount_usdt'])):.2f} USDT（仅测试，不代表收款）\\n"
-                    "没有真实付款凭证或 TXID。\\n"
-                    f"模拟批准：/test_review {order['id']} approve\\n"
-                    f"模拟拒绝：/test_review {order['id']} reject\\n"
+                    f"🧪 测试订单待模拟审核 #{order['id']}\n"
+                    f"商家：{order['merchant_name']}\n金额标记：{Decimal(str(order['amount_usdt'])):.2f} USDT（仅测试，不代表收款）\n"
+                    "没有真实付款凭证或 TXID。\n"
+                    f"模拟批准：/test_review {order['id']} approve\n"
+                    f"模拟拒绝：/test_review {order['id']} reject\n"
                     "此订单不会发布频道广告，也不会计入真实收入。"
                 )
                 await update.effective_message.reply_text(body)
