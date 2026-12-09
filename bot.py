@@ -2980,6 +2980,83 @@ async def expiry_notice_job(context: ContextTypes.DEFAULT_TYPE) -> None:
             logger.exception("订单 #%s 的到期下架续费通知发送失败；后续任务会重试。", order_id)
 
 
+async def recommendations_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show a transparent, weighted ranking of currently valid directory entries."""
+    del context
+    groups = [
+        item for item in DATA.get("groups", [])
+        if is_valid_link(str(item.get("link") or "").strip())
+    ]
+    if not groups:
+        await update.effective_message.reply_text("目前没有可推荐的有效资源。")
+        return
+    ids = [str(item.get("directory_id") or item.get("id") or "") for item in groups]
+    featured_ids = [str(value) for value in DATA.get("featured_ids", [])]
+    try:
+        scores = db.list_recommendation_scores(ids, featured_ids)
+        score_map = {str(row["directory_id"]): row for row in scores}
+    except Exception:
+        logger.exception("读取加权推荐排行失败")
+        await update.effective_message.reply_text("推荐排行暂时不可用，请稍后重试。")
+        return
+    groups.sort(
+        key=lambda item: int(score_map.get(
+            str(item.get("directory_id") or item.get("id") or ""), {}
+        ).get("score", 0)),
+        reverse=True,
+    )
+    lines = ["⭐ 综合推荐榜（当前有效资源）", "",
+             "综合近期点击、用户评分、评价数量及首页精选权重计算；仅供发现资源参考。", ""]
+    for index, item in enumerate(groups[:10], start=1):
+        key = str(item.get("directory_id") or item.get("id") or "")
+        metric = score_map.get(key, {})
+        lines.append(
+            f"{index}. {record_name(item, index)}\n"
+            f"分类：{item.get('category') or '未分类'}｜推荐分：{metric.get('score', 0)}/100\n"
+            f"近7天点击：{metric.get('click_7d', 0)}｜近30天点击：{metric.get('click_30d', 0)}\n"
+            f"用户评分：{float(metric.get('rating_avg') or 0):.2f}/5"
+            f"（{metric.get('rating_count', 0)}条）\n"
+            f"链接：{str(item.get('link') or '')}"
+        )
+    await reply_long_text(update, "\n\n".join(lines))
+
+
+async def recommendation_weights_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    keys = ["click_7d", "click_30d", "rating_avg", "rating_count", "featured"]
+    try:
+        if context.args:
+            if len(context.args) != 5:
+                await update.effective_message.reply_text(
+                    "用法：/recommendweights 近7天点击权重 近30天点击权重 平均评分权重 评价数量权重 精选权重\n"
+                    "例如：/recommendweights 1 0.25 2 0.5 10"
+                )
+                return
+            try:
+                values = [float(value) for value in context.args]
+            except ValueError:
+                await update.effective_message.reply_text("权重必须是数字。")
+                return
+            weights = dict(zip(keys, values))
+            db.update_recommendation_weights(update.effective_user.id, weights)
+            await update.effective_message.reply_text("✅ 推荐权重已更新，并写入管理员审计日志。")
+        current = db.get_recommendation_weights()
+        await update.effective_message.reply_text(
+            "⚙️ 当前推荐权重（仅管理员可见）\n\n"
+            f"近7天点击：{current['click_7d']}\n"
+            f"近30天点击：{current['click_30d']}\n"
+            f"平均评分：{current['rating_avg']}\n"
+            f"评价数量：{current['rating_count']}\n"
+            f"首页精选：{current['featured']}\n\n"
+            "修改示例：/recommendweights 1 0.25 2 0.5 10\n"
+            "所有权重范围：0–1000。"
+        )
+    except Exception:
+        logger.exception("读取或更新推荐权重失败")
+        await update.effective_message.reply_text("❌ 推荐权重操作失败，请检查数据库和日志。")
+
+
 async def check_links_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Admin-only bounded Telegram-link check; never removes or disables resources."""
     if not await require_admin(update):
@@ -3068,6 +3145,7 @@ async def post_init(application: Application) -> None:
         BotCommand("advertise", "商家推广申请"),
         BotCommand("myorders", "查看我的订单"),
         BotCommand("submitresource", "提交资源收录申请"),
+        BotCommand("recommend", "查看综合推荐榜"),
     ]
     try:
         await application.bot.set_my_commands(public_commands, scope=BotCommandScopeDefault())
@@ -3197,6 +3275,8 @@ def main() -> None:
     application.add_handler(CommandHandler("topresources", top_resources_command))
     application.add_handler(CommandHandler("topresourcesall", top_resources_all_command))
     application.add_handler(CommandHandler("clickalerts", click_alerts_command))
+    application.add_handler(CommandHandler("recommend", recommendations_command))
+    application.add_handler(CommandHandler("recommendweights", recommendation_weights_command))
     application.add_handler(CommandHandler("resourcequality", resource_quality_command))
     application.add_handler(CommandHandler("checklinks", check_links_command))
     application.add_handler(CommandHandler("linkhealth", link_health_command))
