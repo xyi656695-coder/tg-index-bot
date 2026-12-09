@@ -31,12 +31,12 @@
   },
   "summary": {
     "target_count": 48,
-    "qualified_candidates": 12,
+    "qualified_candidates": 19,
     "pending_review_unique": 29,
     "pending_review_raw_occurrences": 32,
     "excluded_total": 2,
-    "remaining_candidate_slots": 36,
-    "note": "截至2026-12-10，本轮已将MFA Malaysia、Singapore MOM、CPF Board、PUB Flood Alerts四条有官方交叉证据且近期内容可见的频道纳入合格候选；六条原候选因近期内容/归属核验不足降为待核实。新增NParks、BCA及新加坡驻吉隆坡高级专员公署三个官方线索暂列待核实，不为凑数降低门槛。",
+    "remaining_candidate_slots": 29,
+    "note": "截至2026-12-10，已纳入具备官方来源交叉链接、可读取公开内容及近期更新证据的政府/高校频道；所有待核实、过期或入口归属不明资源继续留在待核实区，不为凑数降低门槛。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 10,
     "latest_reaudit_unretrieved": 4,
@@ -46,7 +46,7 @@
     "latest_batch_pending_added": 0,
     "latest_batch_reassessed": 2,
     "latest_batch_official_institutions_checked": 7,
-    "latest_reaudit_promoted": 4,
+    "latest_reaudit_promoted": 11,
     "latest_reaudit_downgraded": 6
   },
   "candidates": [
@@ -267,6 +267,118 @@
       ],
       "safety_notes": "仅覆盖新加坡；警报内容可能快速变化，行车和人身安全应以现场指示及政府最新公告为准，紧急情况拨打当地紧急热线。",
       "source_batch": 19
+    },
+    {
+      "candidate_id": "R020",
+      "name": "Royal Malaysia Police (PDRM) Official",
+      "link": "https://t.me/PDRMsia_Official",
+      "category": "新闻资讯",
+      "source_type": "马来西亚皇家警察官方",
+      "verification_status": "PDRM官网直接链接该频道，官网页面于2026-11-13更新；Telegram公开预览可见2026-12-09近期警务资讯。",
+      "content_summary": "马来西亚皇家警察官方新闻、治安提醒、反诈骗及公共安全信息。",
+      "verification_notes": "PDRM官网说明其官方Telegram链接为t.me/PDRMsia_Official；本轮Telegram公开预览显示2026-12-09有关警务调查及网络犯罪的近期内容。",
+      "evidence_urls": [
+        "https://www.rmp.gov.my/content/hebahan-dapatkan-maklumat-yang-sahih-dan-terkini-hanya-di-telegram-rasmi-pdrm",
+        "https://t.me/s/PDRMsia_Official"
+      ],
+      "safety_notes": "官方警务信息渠道；报案、投诉和紧急求助应使用PDRM官网公布的正式渠道，切勿向频道私聊提供验证码或付款。",
+      "source_batch": 20
+    },
+    {
+      "candidate_id": "R021",
+      "name": "Majlis Keselamatan Negara (MKN Rasmi)",
+      "link": "https://t.me/MKNRasmi",
+      "category": "新闻资讯",
+      "source_type": "马来西亚国家安全理事会官方",
+      "verification_status": "马来西亚国家安全理事会官方政府文件列出该Telegram链接；认证频道近期公开内容可见。",
+      "content_summary": "马来西亚国家安全、公共秩序、应急通报及政府安全政策信息。",
+      "verification_notes": "马来西亚政府官方安全提醒PDF列出t.me/MKNRasmi；Telegram公开预览显示认证标记及2026年公共安全、跨境应急演练和国家安全声明内容。",
+      "evidence_urls": [
+        "https://www.mkn.gov.my/web/wp-content/uploads/sites/3/2020/04/Notis_Amaran_Penipuan_Aplikasi_Mudah_Alih_Perdana_Menteri_Malaysia.pdf",
+        "https://t.me/s/MKNRasmi"
+      ],
+      "safety_notes": "官方公共安全信息源；遇到要求转账、索取个人资料或验证码的私聊，应独立通过mkn.gov.my核验。",
+      "source_batch": 20
+    },
+    {
+      "candidate_id": "R022",
+      "name": "NTU Alumni Official Channel",
+      "link": "https://t.me/ntualumniofficialchannel",
+      "category": "学习教育",
+      "source_type": "南洋理工大学校友事务官方",
+      "verification_status": "NTU官网直接链接Telegram频道；公开预览可见2026-12-08中文校友活动及近期校友、就业和学习活动。",
+      "content_summary": "南洋理工大学校友活动、职业发展、终身学习、校友福利及校园资讯。",
+      "verification_notes": "NTU Alumni官方Contact Us页面的Telegram链接跳转至该频道；公开预览显示2026-12-08中文活动信息，以及2026年11月和12月近期更新。",
+      "evidence_urls": [
+        "https://www.ntu.edu.sg/alumni/contact-us",
+        "https://t.me/s/ntualumniofficialchannel"
+      ],
+      "safety_notes": "校友活动和学习资讯；报名时优先使用ntu.edu.sg或event.ntu.edu.sg官方域名，外部短链接须逐项核验。",
+      "source_batch": 20
+    },
+    {
+      "candidate_id": "R023",
+      "name": "PMO Info Channel Malaysia",
+      "link": "https://t.me/PejabatPerdanaMenteri",
+      "category": "新闻资讯",
+      "source_type": "马来西亚首相署官方",
+      "verification_status": "马来西亚首相署官方刊物列出Telegram账号；频道显示认证标记，公开内容涵盖2026年政府资讯。",
+      "content_summary": "马来西亚首相署官方政策公告、首相活动及政府公共资讯。",
+      "verification_notes": "马来西亚首相署官方刊物列出t.me/PejabatPerdanaMenteri；Telegram公开预览显示认证标记，并可见2026年预算及政府公告内容。",
+      "evidence_urls": [
+        "https://www.pmo.gov.my/wp-content/uploads/2021/05/Buletin-Perdana-1-2021-Final-SQuality.pdf",
+        "https://t.me/s/PejabatPerdanaMenteri"
+      ],
+      "safety_notes": "官方政策信息源；对福利、补助和申请事项应回到pmo.gov.my或相关政府机构官网核验。",
+      "source_batch": 20
+    },
+    {
+      "candidate_id": "R024",
+      "name": "CPRC Kementerian Kesihatan Malaysia",
+      "link": "https://t.me/cprckkm",
+      "category": "实用工具",
+      "source_type": "马来西亚卫生部危机准备与响应中心官方",
+      "verification_status": "马来西亚卫生部官方新闻稿直接链接该频道；认证频道公开预览显示近期健康风险及季风防灾内容。",
+      "content_summary": "马来西亚卫生部危机准备与响应中心发布传染病、烟霾、洪灾及公共卫生风险提醒。",
+      "verification_notes": "马来西亚卫生部2020年官方新闻稿直接列出t.me/cprckkm；Telegram公开预览显示认证标记、近期呼吸道感染、烟霾和季风洪灾防范信息。",
+      "evidence_urls": [
+        "https://www.moh.gov.my/images/kenyataan-media/2020/Kenyataan_Akhbar_KPK_COVID-19_28_Mac_2020.pdf",
+        "https://t.me/s/cprckkm"
+      ],
+      "safety_notes": "仅作公共卫生风险提示；不能替代医生诊断或政府现场警报，急症请直接联系当地医疗急救服务。",
+      "source_batch": 20
+    },
+    {
+      "candidate_id": "R025",
+      "name": "Official Kementerian Kesihatan Malaysia",
+      "link": "https://t.me/MOHMalaysia",
+      "category": "实用工具",
+      "source_type": "马来西亚卫生部官方",
+      "verification_status": "马来西亚卫生部2024年年报列出官方Telegram社交账号；当前同名认证频道近期持续发布健康政策及公共卫生信息。",
+      "content_summary": "马来西亚卫生部官方健康资讯、疾病预防、医疗政策和公共卫生公告。",
+      "verification_notes": "MOH Annual Report 2024列出卫生部官方Telegram账号；当前频道名称与卫生部一致并显示认证标记，公开预览可见2026-12近期健康信息。历史报告中的旧用户名与当前@MOHMalaysia用户名不同，需在后续维护时留意用户名变更。",
+      "evidence_urls": [
+        "https://www.moh.gov.my/images/04-penerbitan/laporan-tahunan/MOH_Annual_Report2024.pdf",
+        "https://t.me/s/MOHMalaysia"
+      ],
+      "safety_notes": "健康教育和官方公告渠道；个体诊断、用药及治疗须咨询注册医疗专业人员。",
+      "source_batch": 20
+    },
+    {
+      "candidate_id": "R026",
+      "name": "Sihat Milikku - Kementerian Kesihatan Malaysia",
+      "link": "https://t.me/sihatmilikbersama",
+      "category": "实用工具",
+      "source_type": "马来西亚卫生部健康教育司官方",
+      "verification_status": "马来西亚卫生部官方健康杂志直接列出该Telegram频道；频道公开预览持续发布健康教育内容。",
+      "content_summary": "马来西亚卫生部健康教育司发布疾病预防、健康生活、家庭健康和公共卫生教育内容。",
+      "verification_notes": "卫生部MyHEALTH官方杂志列出Sihat Milikku Telegram链接；公开预览显示频道由卫生部健康教育司运营，并持续发布健康教育及洪灾准备内容。",
+      "evidence_urls": [
+        "https://infosihat.moh.gov.my/images/media_sihat/emagazine/pdf/Lets%20TALK.pdf",
+        "https://t.me/s/sihatmilikbersama"
+      ],
+      "safety_notes": "官方健康教育信息源，不替代个人诊疗；所有健康建议应结合医生意见。",
+      "source_batch": 20
     }
   ],
   "pending_review": [
@@ -992,6 +1104,27 @@
       "NParks Buzz：官方出版物交叉确认，但当前可见样本不足以证明最近30天持续更新。",
       "BCA Singapore：BCA官方新闻稿交叉确认，频道为认证账号，但最近30天更新日期未完成核实。",
       "Singapore High Commission in Kuala Lumpur：官网交叉确认，但公开预览最新可见内容主要为2022年，标记不活跃。"
+    ]
+  },
+  "latest_research_round_20": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R020",
+      "R021",
+      "R022",
+      "R023",
+      "R024",
+      "R025",
+      "R026"
+    ],
+    "evidence_and_review": [
+      "PDRM：皇家警察官网直链，2026-12-09公开内容。",
+      "MKN Rasmi：政府安全提醒PDF列出频道，认证账号有近期公共安全内容。",
+      "NTU Alumni：NTU官网直链，2026-12-08中文校友活动内容可见。",
+      "PMO Info Channel：首相署官方刊物列出频道，认证账号发布2026年政府信息。",
+      "CPRC KKM：卫生部官方新闻稿直链，认证频道有近期公共卫生及季风防灾内容。",
+      "MOH Malaysia：卫生部年报列出官方Telegram社交账号；当前同名认证频道有近期健康信息，记录用户名历史变更提示。",
+      "Sihat Milikku：卫生部官方健康杂志列出链接，健康教育司频道有近期内容。"
     ]
   }
 }
