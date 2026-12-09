@@ -15,6 +15,28 @@ from telegram.ext import ContextTypes
 import database as db
 
 
+logger = logging.getLogger(__name__)
+
+
+def _record_action_safely(update: Update, action: str, target_user_id: int,
+                          **details: object) -> None:
+    """Audit a completed Telegram action; audit failure must not undo moderation."""
+    chat = update.effective_chat
+    actor = update.effective_user
+    if not chat or not actor:
+        return
+    try:
+        db.record_group_moderation_action(
+            chat_id=chat.id,
+            actor_user_id=actor.id,
+            action=action,
+            target_user_id=target_user_id,
+            details=details,
+        )
+    except Exception:
+        logger.exception("群管理操作已执行，但审计日志写入失败：action=%s chat_id=%s", action, chat.id)
+
+
 def _admin_id() -> int | None:
     raw = os.getenv("ADMIN_USER_ID", "").strip()
     try:
@@ -112,6 +134,10 @@ async def warn_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     except Exception:
         await message.reply_text("❌ 警告记录保存失败，请检查 Render Logs 和 PostgreSQL 连接。")
         return
+    _record_action_safely(
+        update, "warn", target.id,
+        reason=record["reason"], warning_count=record["warning_count"],
+    )
     await message.reply_text(
         f"⚠️ 已记录对 {target.full_name} 的第 {record['warning_count']} 次警告。\n"
         f"原因：{record['reason']}\n"
@@ -255,6 +281,9 @@ async def mute_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             permissions=ChatPermissions(can_send_messages=False),
             until_date=until,
         )
+        _record_action_safely(
+            update, "mute", target.id, minutes=minutes, reason=reason[:250],
+        )
         await message.reply_text(
             f"🔇 已禁言 {target.full_name}，时长 {minutes} 分钟。"
             + (f"\n原因：{reason[:250]}" if reason else "")
@@ -288,6 +317,7 @@ async def unmute_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
                 can_add_web_page_previews=True,
             ),
         )
+        _record_action_safely(update, "unmute", target.id)
         await message.reply_text(f"✅ 已解除 {target.full_name} 的禁言。")
     except Exception:
         await message.reply_text("❌ 解除禁言失败，请确认 Bot 管理权限。")
@@ -307,6 +337,7 @@ async def ban_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
             chat_id=update.effective_chat.id,
             user_id=target.id,
         )
+        _record_action_safely(update, "ban", target.id, reason=reason[:250])
         await message.reply_text(f"⛔ 已封禁 {target.full_name}。\n原因：{reason[:250]}")
     except Exception:
         await message.reply_text("❌ 封禁失败，请确认 Bot 是管理员并拥有「封禁成员」权限。")
@@ -330,6 +361,7 @@ async def unban_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             user_id=user_id,
             only_if_banned=True,
         )
+        _record_action_safely(update, "unban", user_id)
         await message.reply_text(f"✅ 已提交解除封禁操作，用户 ID：{user_id}")
     except Exception:
         await message.reply_text("❌ 解除封禁失败，请确认用户 ID 和 Bot 管理权限。")
