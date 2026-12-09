@@ -31,11 +31,11 @@
   },
   "summary": {
     "target_count": 48,
-    "qualified_candidates": 28,
-    "pending_review_unique": 32,
-    "pending_review_raw_occurrences": 35,
-    "excluded_total": 9,
-    "remaining_candidate_slots": 20,
+    "qualified_candidates": 31,
+    "pending_review_unique": 31,
+    "pending_review_raw_occurrences": 34,
+    "excluded_total": 10,
+    "remaining_candidate_slots": 17,
     "note": "严格复核已排除迁移离开Telegram、长期不活跃、未验证冒名账号及涉及博彩/灰产招聘/换汇的频道；不为凑数收录风险资源。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 10,
@@ -525,6 +525,54 @@
       ],
       "safety_notes": "第三方旅行积分讨论群，群内用户经验不保证准确；信用卡、里程兑换及促销条款以银行、航空公司和酒店官方规则为准，谨慎对待私聊推销。",
       "source_batch": 26
+    },
+    {
+      "candidate_id": "R037",
+      "name": "Mothership",
+      "link": "https://t.me/mothershipsg",
+      "category": "新闻资讯",
+      "source_type": "第三方新加坡数字媒体官方",
+      "verification_status": "Mothership官网文章直接链接Telegram频道；认证频道公开预览显示2026-12-10当天持续更新。",
+      "content_summary": "新加坡本地新闻、时事、社会、生活、娱乐及国际热点的数字媒体频道。",
+      "verification_notes": "Mothership多篇官网文章直接链接t.me/mothershipsg；Telegram频道显示认证标记及约247K订阅者，公开预览显示当天更新的本地和国际新闻。",
+      "evidence_urls": [
+        "https://mothership.sg/2023/02/carpooling-telegram-chat-groups-not-allowed/",
+        "https://t.me/s/mothershipsg"
+      ],
+      "safety_notes": "第三方媒体内容，含广告及短链接；重要事实、政策和法律信息应回到原始机构或政府来源核验。",
+      "source_batch": 27
+    },
+    {
+      "candidate_id": "R038",
+      "name": "MS News",
+      "link": "https://t.me/mustsharenews",
+      "category": "新闻资讯",
+      "source_type": "第三方新加坡数字媒体官方",
+      "verification_status": "MS News官网直接链接Telegram频道；认证频道公开预览显示2026-12-09近期新加坡新闻。",
+      "content_summary": "新加坡本地新闻、社会民生、交通、消费、娱乐及青年文化内容。",
+      "verification_notes": "MS News官网2019年Telegram专题直接列出t.me/mustsharenews；Telegram频道显示认证标记、约55K订阅者，并链接mustsharenews.com，公开预览显示2026-12近期内容。",
+      "evidence_urls": [
+        "https://mustsharenews.com/telegram-channels-singapore/",
+        "https://t.me/s/mustsharenews"
+      ],
+      "safety_notes": "第三方媒体内容，频道使用tsl.to短链接；阅读新闻可通过mustsharenews.com官方站点，涉及申请、付款或报名时须核对原始机构官网。",
+      "source_batch": 27
+    },
+    {
+      "candidate_id": "R039",
+      "name": "ShopBack Moolah Savers",
+      "link": "https://t.me/SBMoolahSavers",
+      "category": "优惠福利",
+      "source_type": "ShopBack官方商业频道",
+      "verification_status": "ShopBack官方安全帮助中心将该Telegram频道列入其官方社交平台清单；公开预览显示2026-12持续更新ShopBack优惠。",
+      "content_summary": "ShopBack Singapore官方优惠频道，发布返现加码、商户折扣、限时优惠和ShopBack Pay活动。",
+      "verification_notes": "ShopBack官方Help Centre的Official Social Media Platforms清单直接列出t.me/SBMoolahSavers；公开Telegram预览显示约23.6K订阅者、官方ShopBack说明及近期ShopBack App链接。",
+      "evidence_urls": [
+        "https://support.shopback.sg/hc/en-gb/articles/40794154919827-Important-Notice-Stay-safe-from-scams",
+        "https://t.me/s/SBMoolahSavers"
+      ],
+      "safety_notes": "官方商业促销频道；优惠受条款、名额和时限限制，付款及账号操作只通过ShopBack官方App或shopback.sg，谨防冒充客服私聊。",
+      "source_batch": 27
     }
   ],
   "pending_review": [
@@ -853,19 +901,6 @@
         "https://t.me/milelion",
         "https://t.me/MileLionRoars"
       ]
-    },
-    {
-      "name": "Ministry of Finance Singapore (MOFSpore)",
-      "link": "https://t.me/MOFSpore",
-      "category": "新闻资讯",
-      "source_type": "新加坡财政部官方（待核实）",
-      "reason": "新加坡政府REACH官方材料列出该Telegram账号，但本轮无法读取公开预览，且新加坡警方公开提醒财政部没有Telegram频道；在官方身份与账号归属彻底澄清前，不得作为财政部官方频道推荐。",
-      "source_batch": 26,
-      "evidence_urls": [
-        "https://www.reach.gov.sg/docs/default-source/default-document-library/press-room/reach-announces-the-launch-of-the-reach-website-and-telegram-channel.pdf",
-        "https://www.8world.com/singapore/police-advisory-fraudulent-telegram-messages-gstv-cash-medisave-3219316",
-        "https://t.me/MOFSpore"
-      ]
     }
   ],
   "excluded_or_frozen": [
@@ -922,6 +957,12 @@
       "link": "https://t.me/todayonlinesg",
       "status": "排除（频道已停止更新）",
       "reason": "TODAY频道公告称账号自2026-12-01起停止更新，并引导用户改用CNA网站及其他社交媒体；不作为当前活跃Telegram资源。"
+    },
+    {
+      "name": "Ministry of Finance Singapore (MOFSpore)",
+      "link": "https://t.me/MOFSpore",
+      "status": "安全冻结（疑似冒名/官方身份冲突）",
+      "reason": "虽有旧政府文件曾列出该Telegram账号，但新加坡警方2026年官方提醒明确表示财政部没有Telegram频道；官方身份冲突未解决前，禁止作为财政部官方资源推荐。"
     }
   ],
   "research_batches": [
@@ -1462,6 +1503,23 @@
       "MileLionRoars：官网群组资料提及该文章推送频道，但公开预览未能读取，待核实。",
       "MOFSpore：政府旧材料列出该账号，但新加坡警方明确提醒财政部没有Telegram频道；在身份矛盾解决前冻结待核实。",
       "TODAY Telegram：频道公告自2026-12-01停止更新，排除。"
+    ]
+  },
+  "latest_research_round_27": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R037",
+      "R038",
+      "R039"
+    ],
+    "excluded_added": [
+      "Ministry of Finance Singapore (MOFSpore)"
+    ],
+    "evidence_and_review": [
+      "Mothership：官网文章直链，认证频道约247K订阅者，2026-12-10持续更新。",
+      "MS News：官网专题直链，认证频道约55K订阅者，2026-12近期更新。",
+      "ShopBack Moolah Savers：ShopBack官方帮助中心列为官方社交账号，频道持续发布ShopBack App内优惠。",
+      "MOFSpore：因警方明确说明财政部没有Telegram频道，移出待核实并安全冻结，不能以旧文件作官方认证。"
     ]
   }
 }
