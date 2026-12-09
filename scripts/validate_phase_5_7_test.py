@@ -116,18 +116,30 @@ def main() -> None:
     # Zero-value merchant order review and expired-ad/renewal state checks.
     temporary_plans = []
     with db.connect() as conn:
-        if not conn.execute("SELECT 1 FROM plans WHERE is_active=TRUE LIMIT 1").fetchone():
+        active_plan = conn.execute("SELECT 1 FROM plans WHERE is_active=TRUE LIMIT 1").fetchone()
+        if not active_plan:
+            existing = conn.execute(
+                "SELECT is_active FROM plans WHERE code='phase57_test_plan'"
+            ).fetchone()
+            if existing:
+                if not existing["is_active"]:
+                    raise RuntimeError("phase57_test_plan 已存在但已停用；为避免改动现有数据，测试停止。")
+            else:
+                conn.execute(
+                    """INSERT INTO plans(code,name,amount_usdt,duration_days,description,sort_order)
+                       VALUES ('phase57_test_plan','Phase 5-7 TEST ONLY',0,7,'自动化测试套餐',-100)"""
+                )
+                temporary_plans.append("phase57_test_plan")
+        category_plan = conn.execute(
+            "SELECT is_active FROM plans WHERE code='category_7d'"
+        ).fetchone()
+        if category_plan:
+            if not category_plan["is_active"]:
+                raise RuntimeError("category_7d 套餐已停用；为避免更改现有设置，测试停止。")
+        else:
             conn.execute(
                 """INSERT INTO plans(code,name,amount_usdt,duration_days,description,sort_order)
-                   VALUES ('phase57_test_plan','Phase 5-7 TEST ONLY',0,7,'自动化测试套餐',-100)
-                   ON CONFLICT(code) DO NOTHING"""
-            )
-            temporary_plans.append("phase57_test_plan")
-        if not conn.execute("SELECT 1 FROM plans WHERE code='category_7d' AND is_active=TRUE").fetchone():
-            conn.execute(
-                """INSERT INTO plans(code,name,amount_usdt,duration_days,description,sort_order)
-                   VALUES ('category_7d','分类推荐 7天（测试专用）',0,7,'自动化测试套餐',-99)
-                   ON CONFLICT(code) DO NOTHING"""
+                   VALUES ('category_7d','分类推荐 7天（测试专用）',0,7,'自动化测试套餐',-99)"""
             )
             temporary_plans.append("category_7d")
 
