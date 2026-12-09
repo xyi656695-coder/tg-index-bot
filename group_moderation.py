@@ -212,7 +212,7 @@ async def group_notice(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     try:
         posted = await context.bot.send_message(
             chat_id=update.effective_chat.id,
-            text="📢 索引交流群公告\\n\\n" + text,
+            text="📢 索引交流群公告\n\n" + text,
             disable_web_page_preview=True,
         )
     except Exception:
@@ -227,7 +227,7 @@ async def group_notice(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         )
     except Exception:
         await message.reply_text(
-            f"⚠️ 群公告已发送，但置顶失败。消息 ID：{posted.message_id}\\n"
+            f"⚠️ 群公告已发送，但置顶失败。消息 ID：{posted.message_id}\n"
             "请检查 Bot 的置顶权限，可在群内手动置顶该消息。"
         )
         return
