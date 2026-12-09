@@ -170,9 +170,6 @@ class GroupModerationAuditTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("已禁言", update.effective_message.reply_text.await_args.args[0])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class AutoModerationClassifierTests(unittest.TestCase):
     def test_repeated_message_is_detected_after_threshold(self):
@@ -199,3 +196,69 @@ class AutoModerationClassifierTests(unittest.TestCase):
         self.assertIsNone(
             classify_spam("same", recent, 100.0, threshold=4, window_seconds=30)
         )
+
+
+class WelcomeConfigurationTests(unittest.IsolatedAsyncioTestCase):
+    def make_update(self, text="/welcometoggle off"):
+        message = SimpleNamespace(text=text, reply_text=AsyncMock())
+        return SimpleNamespace(
+            effective_message=message,
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+            effective_user=SimpleNamespace(id=12345),
+        )
+
+    async def test_welcome_toggle_persists_setting(self):
+        update = self.make_update()
+        existing = {"enabled": True, "rules_enabled": True, "welcome_text": ""}
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), \
+             patch.object(gm.db, "get_group_welcome_settings", return_value=existing), \
+             patch.object(gm.db, "set_group_welcome_settings", return_value={
+                 "enabled": False, "rules_enabled": True, "welcome_text": ""
+             }) as save:
+            await gm.welcome_toggle(update, SimpleNamespace())
+        save.assert_called_once_with(
+            -100123, 12345,
+            {"enabled": False, "rules_enabled": True, "welcome_text": ""},
+        )
+        self.assertIn("已关闭", update.effective_message.reply_text.await_args.args[0])
+
+    async def test_welcome_toggle_rejects_invalid_value(self):
+        update = self.make_update("/welcometoggle maybe")
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), \
+             patch.object(gm.db, "get_group_welcome_settings") as load:
+            await gm.welcome_toggle(update, SimpleNamespace())
+        load.assert_not_called()
+        self.assertIn("用法", update.effective_message.reply_text.await_args.args[0])
+
+    async def test_custom_welcome_text_is_saved(self):
+        update = self.make_update()
+        existing = {"enabled": True, "rules_enabled": True, "welcome_text": ""}
+        context = SimpleNamespace(args=["你好", "{name}", "欢迎加入"])
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), \
+             patch.object(gm.db, "get_group_welcome_settings", return_value=existing), \
+             patch.object(gm.db, "set_group_welcome_settings") as save:
+            await gm.set_welcome_text(update, context)
+        saved = save.call_args.args[2]
+        self.assertEqual(saved["welcome_text"], "你好 {name} 欢迎加入")
+        self.assertIn("已保存", update.effective_message.reply_text.await_args.args[0])
+
+
+class GroupAuditViewerTests(unittest.IsolatedAsyncioTestCase):
+    async def test_audit_viewer_limits_to_twenty_rows(self):
+        update = SimpleNamespace(
+            effective_message=SimpleNamespace(reply_text=AsyncMock()),
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+        )
+        rows = [{
+            "action": "group_mute", "target_id": "777", "actor_user_id": 12345,
+            "details": {"chat_id": -100123}, "created_at": None,
+        }]
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), \
+             patch.object(gm.db, "list_recent_group_moderation_actions", return_value=rows) as fetch:
+            await gm.group_audit(update, SimpleNamespace())
+        fetch.assert_called_once_with(limit=20)
+        self.assertIn("禁言", update.effective_message.reply_text.await_args.args[0])
+
+
+if __name__ == "__main__":
+    unittest.main()
