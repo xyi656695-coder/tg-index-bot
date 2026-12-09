@@ -411,6 +411,20 @@ class AutoModerationCommandTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(context.application.bot_data["antispam_settings"][-100123]["enabled"])
         self.assertIn("已保存", reply.await_args.args[0])
 
+    async def test_antispam_configuration_is_scoped_to_official_group(self):
+        import group_auto_moderation as am
+        reply = AsyncMock()
+        update = SimpleNamespace(
+            effective_message=SimpleNamespace(reply_text=reply),
+            effective_chat=SimpleNamespace(id=-100999, type="supergroup"),
+            effective_user=SimpleNamespace(id=8617445556),
+        )
+        context = SimpleNamespace(args=["on"], application=SimpleNamespace(bot_data={}))
+        with patch.dict("os.environ", {"ADMIN_USER_ID": "8617445556", "INDEX_GROUP_ID": "-100123"}):
+            await am.antispam_command(update, context)
+        self.assertIn("指定的官方交流群", reply.await_args.args[0])
+        self.assertNotIn("antispam_settings", context.application.bot_data)
+
     async def test_non_admin_cannot_enable_antispam(self):
         import group_auto_moderation as am
         reply = AsyncMock()
