@@ -130,29 +130,29 @@ async def moderate_group_message(update: Any, context: Any) -> None:
     chat = update.effective_chat
     user = update.effective_user
     if not message or not chat or not user or chat.type not in ("group", "supergroup"):
-        return
+        return False
     if user.is_bot:
-        return
+        return False
     settings = _settings(context, chat.id)
     if settings is None or not settings.get("enabled", False):
-        return
+        return False
     # Fail closed: if admin status cannot be checked, do not delete.
     try:
         member = await chat.get_member(user.id)
         if member.status in ("administrator", "creator"):
-            return
+            return False
     except Exception:
-        return
+        return False
     try:
         superadmin = int(os.getenv("ADMIN_USER_ID", "").strip())
     except ValueError:
         superadmin = None
     if user.id == superadmin:
-        return
+        return False
 
     body = (message.text or message.caption or "").strip()
     if not body:
-        return
+        return False
     history_by_user = context.chat_data.setdefault("antispam_history", {})
     history = history_by_user.setdefault(user.id, deque(maxlen=20))
     now = time.monotonic()
@@ -161,14 +161,16 @@ async def moderate_group_message(update: Any, context: Any) -> None:
     )
     history.append((now, normalize_message(body)))
     if not reason:
-        return
+        return False
     try:
         await message.delete()
         logger.info(
             "群组自动防护已删除消息：chat_id=%s user_id=%s reason=%s",
             chat.id, user.id, reason,
         )
+        return True
     except Exception:
         logger.exception(
             "自动删除疑似垃圾消息失败：chat_id=%s user_id=%s", chat.id, user.id
         )
+        return True
