@@ -159,6 +159,11 @@ async def warn_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
                     permissions=ChatPermissions(can_send_messages=False),
                     until_date=until,
                 )
+                _record_action_safely(
+                    update, "mute", target.id,
+                    minutes=settings["mute_minutes"], reason="达到警告阈值自动禁言",
+                    automatic=True, warning_count=record["warning_count"],
+                )
                 await message.reply_text(
                     f"🔇 已按群警告规则自动禁言 {target.full_name} "
                     f"{settings['mute_minutes']} 分钟。"
