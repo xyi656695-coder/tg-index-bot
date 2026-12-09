@@ -172,7 +172,7 @@ class GroupModerationAuditTests(unittest.IsolatedAsyncioTestCase):
              patch.object(gm.db, "record_group_moderation_action") as audit:
             await gm.warn_member(update, context)
         context.bot.restrict_chat_member.assert_awaited_once()
-        self.assertTrue(any(call.kwargs.get("automatic") is True for call in audit.call_args_list))
+        self.assertTrue(any(call.kwargs.get("details", {}).get("automatic") is True for call in audit.call_args_list))
 
     async def test_audit_failure_does_not_reverse_successful_mute(self):
         update = SimpleNamespace(
