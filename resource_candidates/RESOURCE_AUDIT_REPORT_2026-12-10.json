@@ -100,9 +100,10 @@
         "candidate_id": "R015",
         "sources": [
           "https://www.kln.gov.my/web/bhr_manama/post/new-ministry-s-social-media-telegram",
-          "https://t.me/s/MOFAMalaysia"
+          "https://t.me/s/MOFAMalaysia",
+          "https://t.me/s/MOFAMalaysia/9044"
         ],
-        "finding": "马来西亚外交部驻Manama使馆官网于2020-06-30明确宣布Wisma Putra官方Telegram频道并直接链接t.me/MOFAMalaysia；可确认官方身份，但仍应复查频道当前内容与活跃状态。"
+        "finding": "马来西亚外交部驻巴林使馆官网明确将@MOFAMalaysia列为Wisma Putra官方Telegram频道，Telegram公开页的频道名称/简介也明确为马来西亚外交部官方频道，约1.88K订阅者。官方身份证据成立。但本轮公开页面抓取到的帖文样本中有较早内容（包括2025年内容），未能独立确认2026-12持续更新；因此保留官方身份判断，但近期活跃度标记为待上线前复核，不应宣传为实时领事通知。签证、领事与付款事项仍须走外交部/使馆官网正式渠道。"
       },
       {
         "candidate_id": "R013",
@@ -117,45 +118,49 @@
         "candidate_id": "R016",
         "sources": [
           "https://www.mom.gov.sg/-/media/mom/documents/safety-health/checksafe/checksafe-guide.pdf",
-          "https://t.me/s/sgministryofmanpower/746"
+          "https://t.me/s/sgministryofmanpower",
+          "https://www.mom.gov.sg/"
         ],
-        "finding": "MOM官方CheckSafe指南的社交媒体联系区列出“SGMinistryofManpower (Telegram)”；Telegram公开频道显示认证标记，频道简介称为MOM官方频道。支持官方身份。公开页面本次可见的样本帖文主要为2025年发布，未据此单独认定2026年持续活跃；上线前仍应复查最新帖文及频道内容。"
+        "finding": "MOM官方CheckSafe指南列出Telegram频道，Telegram公开页显示认证标记及官方频道说明，约14.5K订阅者。公开频道样本包含2026年就业、劳工政策及职业发展内容；MOM官网本身亦有2026-12-07更新的eServices公告，证明机构官网仍活跃，但不将官网更新日期冒充为Telegram帖文日期。官方身份和就业资讯用途支持，维持preliminary_keep。求职、准证和雇佣纠纷应回mom.gov.sg核验。"
       },
       {
         "candidate_id": "R017",
         "sources": [
           "https://www.cpf.gov.sg/content/dam/web/member/growing-your-savings/documents/CPF%20Contribution%20Alert.pdf",
-          "https://www.cpf.gov.sg/service/sfc/servlet.shepherd/document/download/069IW0000058B0GYAU",
-          "https://t.me/s/CPFBoard"
+          "https://t.me/s/CPFBoard",
+          "https://linktr.ee/cpfboard"
         ],
-        "finding": "CPF Board官方资料明确列出t.me/CPFBoard作为其Telegram频道；Telegram公开频道名称与官方机构一致并显示认证标记，公开内容用途为CPF储蓄、退休规划及金融教育提示。支持官方身份及资源分类。"
+        "finding": "CPF Board官方资料直接列出t.me/CPFBoard；Telegram公开频道显示认证标记、约36.3K订阅者，并链接cpf.gov.sg/Telegram。CPF Board官方Linktree亦列出Telegram账号，且其2026-12栏目仍有官方社媒内容更新。Telegram样本涵盖退休规划、CPF账户安全、防钓鱼及住房/医疗储蓄教育。官方身份、用途和持续运营得到交叉支持。维持preliminary_keep；账户、Singpass和退款事项只通过cpf.gov.sg办理。"
       },
       {
         "candidate_id": "R018",
         "sources": [
-          "https://www.pub.gov.sg/-/media/PUB/PDF/Compliance/Earth-Control-Measures/ECM_Guidebook.pdf",
+          "https://www.pub.gov.sg/-/media/PUB/PDF/Compliance/Earth-Control-Measures/ECM_Guidebook.pdf#page=62",
           "https://www.scdf.gov.sg/docs/default-source/comm.---volunteers-%28docs%29/2026-scdf-emergency-handbook%28eng%29_16-oct.pdf",
+          "https://www.pub.gov.sg/Resources/News-Room/PressReleases/2026/11/Northeast-monsoon-Increased-flood-risks-during-high-tide-events",
           "https://t.me/s/PUBFloodAlerts"
         ],
-        "finding": "PUB官方指南明确列出PUB Flood Alerts Telegram Channel（@pubfloodalerts），说明用于接收及时降雨及洪水预警；SCDF 2026 Emergency Handbook亦建议关注该频道；Telegram公开频道自称PUB官方频道并显示认证标记。支持官方身份、预警用途及安全类资源分类。警报时效性高，不能替代现场指示及紧急服务。"
+        "finding": "PUB官方Guidebook（资料截至2026-08-01）明确列出@pubfloodalerts，并说明可接收可靠及时的降雨和洪水预警；SCDF 2026 Emergency Handbook亦列出该频道。PUB于2026-11发布的东北季风/高潮位新闻稿再次建议公众订阅该Telegram频道。官方身份、用途及2026年11月持续推广得到强支持。维持preliminary_keep。该频道仅适用于新加坡，预警须结合myENV、现场封路和应急指示，不应视作全球洪灾信息源。"
       },
       {
         "candidate_id": "R020",
         "sources": [
           "https://www.rmp.gov.my/content/hebahan-dapatkan-maklumat-yang-sahih-dan-terkini-hanya-di-telegram-rasmi-pdrm",
+          "https://www.rmp.gov.my/content/hebahan-portal-rasmi-pdrm-tampil-dengan-wajah-baharu?lang=en",
           "https://www.rmp.gov.my/content/kenali-atlet-pdrm-02122026",
           "https://t.me/s/PDRMsia_Official"
         ],
-        "finding": "马来西亚皇家警察官网官方社交媒体页面直接列出t.me/PDRMsia_Official；官网2026-12-03文章再次链接该Telegram频道，支持官方身份及近期官方内容更新。Telegram公开频道可作为PDRM新闻、治安及反诈骗资讯来源。"
+        "finding": "PDRM官网2026-11-17官方门户公告和2026-12-03新闻页均直接列出完全一致的Telegram链接t.me/PDRMsia_Official；Telegram公开频道显示认证标记，近期样本涉及警务、网络犯罪和公共安全资讯。官方身份、账号链接与近期活跃得到强交叉验证。维持preliminary_keep。报案及紧急求助应使用PDRM官网公布的正式渠道，不向频道私聊提供验证码或付款。"
       },
       {
         "candidate_id": "R021",
         "sources": [
           "https://www.mkn.gov.my/web/wp-content/uploads/sites/3/2020/04/Notis_Amaran_Penipuan_Aplikasi_Mudah_Alih_Perdana_Menteri_Malaysia.pdf",
           "https://www.nacsa.gov.my/advisory3.php",
-          "https://t.me/s/MKNRasmi"
+          "https://t.me/s/MKNRasmi",
+          "https://t.me/MKNRasmi"
         ],
-        "finding": "马来西亚国家安全理事会（MKN）官网托管的官方防诈骗公告明确列出t.me/MKNRasmi，并说明官方信息通过该组官方社交账号发布；NACSA官网同一安全公告再次列出该Telegram链接。Telegram公开频道显示认证标记，简介与MKN职能相符，公开预览可见2026年国家安全、公共秩序及政府安全声明内容。支持官方身份、近期内容及新闻资讯/公共安全信息用途。"
+        "finding": "MKN/NACSA官方防诈骗公告明确将@MKNRasmi列为国家安全理事会官方社交媒体账号；Telegram公开页显示认证标记、约604K订阅者及与国家安全/公共秩序职能一致的简介。公开样本包含国家安全及公共秩序内容，但页面索引的最新帖时间与本轮日期不完全对应，第三方监测仅确认频道于2026-11-26仍在线；因此官方身份证据强，2026-12实时活跃度不作过度断言。维持preliminary_keep；重大安全事件应同时查看mkn.gov.my及主管机关公告。"
       },
       {
         "candidate_id": "R022",
