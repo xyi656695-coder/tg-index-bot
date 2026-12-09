@@ -1526,10 +1526,16 @@ def record_resource_link_check(directory_id: str, checked_url: str, result: str,
 def list_recent_resource_link_checks(limit: int = 30) -> list[dict[str, Any]]:
     with connect() as conn:
         rows = conn.execute(
-            """SELECT DISTINCT ON (directory_id,checked_url)
-                      directory_id,checked_url,result,http_status,error_summary,checked_at
-               FROM resource_link_checks
-               ORDER BY directory_id,checked_url,checked_at DESC
+            """SELECT directory_id,checked_url,result,http_status,error_summary,checked_at
+               FROM (
+                 SELECT directory_id,checked_url,result,http_status,error_summary,checked_at,
+                        ROW_NUMBER() OVER (
+                          PARTITION BY directory_id,checked_url ORDER BY checked_at DESC
+                        ) AS row_number
+                 FROM resource_link_checks
+               ) latest
+               WHERE row_number=1
+               ORDER BY checked_at DESC
                LIMIT %s""",
             (max(1, min(int(limit), 100)),),
         ).fetchall()
