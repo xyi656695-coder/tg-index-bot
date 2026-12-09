@@ -22,16 +22,17 @@
           "https://t.me/s/nusbuzz",
           "https://tg.me/nusbuzz"
         ],
-        "finding": "补充复核：NUS官方Social Media Guidelines明确将@nusbuzz列入NUS管理的大学级Telegram平台，官方身份得到直接支持。Telegram公开频道预览可见2026年7月至8月校园活动、学生志愿服务及大学项目内容；第三方TG.ME页面另记录2026-11-19及12-03的近期帖子，但该第三方记录不能替代Telegram官方实时页面。故已取得2026年内容样本，但本轮仍未能从官方频道页面确认12月10日当天或最近数日持续更新。维持preliminary_keep；上线前复核最新帖文和外链，学校政策及申请事项回NUS官网确认。"
+        "finding": "补充复核（2026-12-10）：NUS官方Social Media Guidelines明确列出@nusbuzz，支持其为NUS管理的大学级Telegram频道；公开频道内容包含校园生活、活动及学生资讯。第三方TG.ME记录2026-11-19及12-03帖子，但不能替代Telegram官方页面的实时更新证明。本轮未能确认12月10日当天或最近数日的Telegram发帖。维持preliminary_keep；展示层列为附条件推荐，标注NUS校园资讯，招生、学籍与政策以NUS官网为准。"
       },
       {
         "candidate_id": "R055",
         "sources": [
           "https://www.ntu.edu.sg/life-at-ntu/student-life/represent/students%27-union",
           "https://www.ntu.edu.sg/life-at-ntu/student-life/student-activities-and-engagement/clubs-groups-societies/ntu-students-union-council",
-          "https://t.me/s/NTUSU"
+          "https://t.me/s/NTUSU",
+          "https://www.ntususg.org/"
         ],
-        "finding": "NTU官方页面确认NTUSU是代表学生的组织/本科生代表机构，并介绍其学生福利、权益表达与校园活动职责；NTUSU公开Telegram页面列出其官网、社交账号和反馈表单，公开帖文包含2026校园活动。身份应描述为NTU学生会/学生代表组织，而非NTU行政部门官方公告渠道。维持keep_with_caveat。"
+        "finding": "补充复核（2026-12-10）：NTU官网确认NTUSU为代表学生权益的学生组织，NTUSU官网及其Telegram页面提供组织资料和活动资讯。该频道可作为NTU学生会自主公告与校园活动来源，但不是NTU行政部门的正式通知渠道。涉及学籍、政策、考试或行政安排应回NTU官网确认。维持keep_with_caveat，展示时明确标注“学生会/自治组织”。"
       },
       {
         "candidate_id": "R008",
@@ -430,36 +431,43 @@
           "https://www.bmkg.go.id/gempabumi/20261207003648",
           "https://t.me/s/InaTEWS_BMKG",
           "https://t.me/InaTEWS_BMKG",
-          "https://www.bmkg.go.id/berita/utama/bmkg-tegaskan-akun-telegram-inaeews-palsu-dan-ilegal-sistem-masih-tahap-uji-coba"
+          "https://www.bmkg.go.id/berita/utama/bmkg-tegaskan-akun-telegram-inaeews-palsu-dan-ilegal-sistem-masih-tahap-uji-coba",
+          "https://content.bmkg.go.id/wp-content/uploads/Petunjuk-keselamatan-gembabumi-tsunami_171024.pdf",
+          "https://jdih.bmkg.go.id/storage/common/dokumen/kep.74_kb_vii_2025ttgpenunjukanuptsebagaipgr.pdf",
+          "https://rri.co.id/bogor/nasional/2222207/bmkg-tegaskan-akun-telegram-inaeews-palsu-sistem-resmi-masih-tahap-uji-coba"
         ],
-        "finding": "复核发现官方入口存在字符差异：BMKG官方地震与海啸安全手册明确列出单下划线@InaTEWS_BMKG；BMKG官网2026-12-06地震通报在正文的官方渠道说明中却出现双下划线@InaTEWS__BMKG链接，而该通报本身可在单下划线频道公开预览中看到。两处均为BMKG官方材料，不能把双下划线链接简单断言为假，也不能据此替换手册明确列出的账号。BMKG另于2026-02-27警告过冒用InaEEWS名称的Telegram假账号，强调仅信任其明确公布的官方渠道。当前候选仍保留官方手册列出的单下划线@InaTEWS_BMKG；双下划线链接列为官方材料内部不一致、待BMKG澄清，不作为独立推荐入口。灾害预警须同时以BMKG官网及官方应用为准。"
+        "finding": "补充复核（2026-12-10）：BMKG官方安全手册及2025年BMKG法令材料均明确列出单下划线@InaTEWS_BMKG；但BMKG 2026-12-06官方地震通报正文出现双下划线@InaTEWS__BMKG，形成官方材料内部字符不一致。不能将双下划线链接直接判为仿冒，也不能用它替换官方手册明确列出的单下划线入口。BMKG于2026-02-27另曾警告冒用InaEEWS名称的Telegram假账号。优先入口仍采用官方手册确认的https://t.me/InaTEWS_BMKG；双下划线变体不纳入推荐，等待BMKG澄清。灾害信息须同时核对bmkg.go.id及InfoBMKG官方应用。维持keep_with_caveat。"
       },
       {
         "candidate_id": "R051",
         "sources": [
           "https://docs.ntpc.edu.tw/newmedia/",
           "https://t.me/ntpcedu",
-          "https://www.youtube.com/@ntpcedu"
+          "https://www.youtube.com/@ntpcedu",
+          "https://t.me/s/ntpcedu",
+          "https://nas.cyes.ntpc.edu.tw/2019nCoV/Telegram新北學Bar資訊站操作步驟.pdf"
         ],
-        "finding": "新北市教育局新媒體家族官方页面明确给出“新北學Bar資訊站”及ntpcedu加入入口；Telegram公开页自述为新北市教育局官方经营，约2,245订阅者。教育局YouTube官方账号说明栏也直接列出同一Telegram链接，形成跨平台官方交叉验证。初步保留；涉及报名、缴费或学生个人资料仍应引导至教育局官网/官方平台。"
+        "finding": "补充复核（2026-12-10）：新北市教育局新媒体家族官方页面列出新北學Bar資訊站及@ntpcedu入口；教育局官方YouTube账号也直接列出同一Telegram链接。Telegram公开频道自述为新北市教育局官方经营，公开预览约2.25K订阅者，并有教育政策、校园活动及学生/家长服务内容。教育局历史操作说明也将其称为官方频道。官方归属交叉证据充分，内容与教育资讯分类匹配。维持preliminary_keep；招生、缴费及学生个人资料操作应回教育局官网和官方平台。"
       },
       {
         "candidate_id": "R052",
         "sources": [
           "https://news.pts.org.tw/program/8%E9%BB%9E%E6%96%B0%E4%B8%96%E7%95%8C",
           "https://news.pts.org.tw/video/23835",
-          "https://t.me/s/PTS_TW_NEWS"
+          "https://t.me/s/PTS_TW_NEWS",
+          "https://www.youtube.com/channel/UCexpzYDEnfmAvPSfG4xbcjA"
         ],
-        "finding": "公视新闻网官方节目/影音页面列出公视新闻TG入口；2026-12-09的公视晚间新闻页面再次直接链接@PTS_TW_NEWS。Telegram频道自述由台湾公共电视新闻部设立，定位为每日即时新闻、深度报道、影音与议题分析。官方归属证据强，近期活跃由12月9日官网链接佐证；公开频道索引抓取内容较旧，后续上线前宜再检查频道最近帖文。初步保留。"
+        "finding": "补充复核（2026-12-10）：公视新闻网官方节目/影音页面直接列出@PTS_TW_NEWS；公视新闻网官方YouTube频道说明栏亦列出同一Telegram链接。Telegram频道自述由台湾公共电视新闻部设立，约2.62K订阅者，定位为每日即时新闻、深度报道、原生影音与议题分析。官方归属证据充分；但本轮可抓取的Telegram帖子样本日期较旧，不能仅凭官网或YouTube持续更新推断Telegram每日更新。维持preliminary_keep，上线前再次抽查频道最新帖文。"
       },
       {
         "candidate_id": "R053",
         "sources": [
           "https://t.me/s/anwaribrahim_official",
           "https://www.facebook.com/anwaribrahimofficial/",
-          "https://www.instagram.com/anwaribrahim_my"
+          "https://www.instagram.com/anwaribrahim_my",
+          "https://www.pmo.gov.my/"
         ],
-        "finding": "Telegram公开页显示认证标记，简介标注马来西亚首相个人官方频道，并列出其Facebook、Instagram及X账号；频道近期发布首相外交行程与双边合作内容。可作为首相个人公开动态来源，但不能等同马来西亚政府公告、部门服务或独立新闻媒体。保留并维持keep_with_caveat。"
+        "finding": "补充复核（2026-12-10）：Telegram公开频道显示认证标记，简介列出首相个人身份及其Facebook、Instagram等社交账号，公开内容涉及首相外交访问和公开活动。该证据支持其作为首相个人动态频道，但本轮未取得PMO官网直接列出该Telegram链接的证据，故不能将其描述为政府机构官方公告频道；认证标记也不等于政府部门背书。保留为政治人物个人频道，政策、法律和政府服务信息必须回到PMO及主管部门官网核实。维持keep_with_caveat。"
       },
       {
         "candidate_id": "R056",
@@ -469,7 +477,7 @@
           "https://t.me/s/nusps",
           "https://tgmarket.io/c/nusps"
         ],
-        "finding": "NUS Pharmacy官方内容曾直接链接@nusps；NUSPS官网将其定位为代表药学与药物科学本科生的学生组织，社团自行管理。Telegram公开频道约1.71K订阅者；第三方近况索引显示2026-11-03近期活动帖及近30天发帖记录，但该第三方统计并非实时官方数据。应归类为大学关联自治学生社团，不可标注为NUS行政官方频道；维持keep_with_caveat。"
+        "finding": "补充复核（2026-12-10）：NUS Pharmacy官方页面曾直接链接@nusps，NUS Pharmaceutical Society官网说明该组织由学生组成并自行管理；Telegram频道公开预览约1.7K订阅者。第三方索引记录2026-11-03活动帖及近30天发帖数据，但未由Telegram官方页面独立确认最新更新频率。该资源是NUS关联的自治学生社团，不是NUS行政官方频道；维持keep_with_caveat，报名和活动细节以社团官网及学校页面为准。"
       },
       {
         "candidate_id": "R001",
