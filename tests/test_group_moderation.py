@@ -262,3 +262,92 @@ class GroupAuditViewerTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AutoModerationSafetyTests(unittest.IsolatedAsyncioTestCase):
+    def make_context(self, enabled=False):
+        user = SimpleNamespace(id=777, is_bot=False)
+        message = SimpleNamespace(
+            text="https://a.example https://b.example https://c.example",
+            caption=None,
+            delete=AsyncMock(),
+        )
+        chat = SimpleNamespace(
+            id=-100123, type="supergroup",
+            get_member=AsyncMock(return_value=SimpleNamespace(status="member")),
+        )
+        update = SimpleNamespace(
+            effective_message=message,
+            effective_chat=chat,
+            effective_user=user,
+        )
+        context = SimpleNamespace(
+            application=SimpleNamespace(bot_data={
+                "antispam_settings": {
+                    -100123: {"enabled": enabled, "threshold": 4}
+                }
+            }),
+            chat_data={},
+        )
+        return update, context, message, chat
+
+    async def test_disabled_antispam_never_deletes(self):
+        import group_auto_moderation as am
+        update, context, message, _ = self.make_context(enabled=False)
+        await am.moderate_group_message(update, context)
+        message.delete.assert_not_awaited()
+
+    async def test_member_lookup_failure_fails_closed(self):
+        import group_auto_moderation as am
+        update, context, message, chat = self.make_context(enabled=True)
+        chat.get_member.side_effect = RuntimeError("telegram unavailable")
+        await am.moderate_group_message(update, context)
+        message.delete.assert_not_awaited()
+
+    async def test_high_confidence_multiple_links_deleted_when_enabled(self):
+        import group_auto_moderation as am
+        update, context, message, _ = self.make_context(enabled=True)
+        await am.moderate_group_message(update, context)
+        message.delete.assert_awaited_once()
+
+    async def test_admin_member_is_never_deleted(self):
+        import group_auto_moderation as am
+        update, context, message, chat = self.make_context(enabled=True)
+        chat.get_member.return_value = SimpleNamespace(status="administrator")
+        await am.moderate_group_message(update, context)
+        message.delete.assert_not_awaited()
+
+
+class AutoModerationCommandTests(unittest.IsolatedAsyncioTestCase):
+    async def test_threshold_is_bounded(self):
+        import group_auto_moderation as am
+        reply = AsyncMock()
+        update = SimpleNamespace(
+            effective_message=SimpleNamespace(reply_text=reply),
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+            effective_user=SimpleNamespace(id=8617445556),
+        )
+        context = SimpleNamespace(
+            args=["threshold", "2"],
+            application=SimpleNamespace(bot_data={}),
+        )
+        with patch.dict("os.environ", {"ADMIN_USER_ID": "8617445556"}):
+            await am.antispam_command(update, context)
+        self.assertIn("3 至 10", reply.await_args.args[0])
+
+    async def test_non_admin_cannot_enable_antispam(self):
+        import group_auto_moderation as am
+        reply = AsyncMock()
+        update = SimpleNamespace(
+            effective_message=SimpleNamespace(reply_text=reply),
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+            effective_user=SimpleNamespace(id=999),
+        )
+        context = SimpleNamespace(
+            args=["on"],
+            application=SimpleNamespace(bot_data={}),
+        )
+        with patch.dict("os.environ", {"ADMIN_USER_ID": "8617445556"}):
+            await am.antispam_command(update, context)
+        self.assertIn("超级管理员", reply.await_args.args[0])
+        self.assertNotIn(-100123, context.application.bot_data.get("antispam_settings", {}))
