@@ -31,12 +31,12 @@
   },
   "summary": {
     "target_count": 48,
-    "qualified_candidates": 10,
-    "pending_review_unique": 26,
-    "pending_review_raw_occurrences": 29,
+    "qualified_candidates": 12,
+    "pending_review_unique": 29,
+    "pending_review_raw_occurrences": 32,
     "excluded_total": 2,
-    "remaining_candidate_slots": 38,
-    "note": "本轮按严格复核标准调整：6条原合格候选因公开内容/归属/近期活跃度证据不足降为待核实；MFA Malaysia与Singapore MOM各有官方来源交叉链接及近期公开内容，升为合格候选。待核实按唯一Telegram链接去重，已移除重复的MOM官方频道链接；不为凑数收录可疑资源。",
+    "remaining_candidate_slots": 36,
+    "note": "截至2026-12-10，本轮已将MFA Malaysia、Singapore MOM、CPF Board、PUB Flood Alerts四条有官方交叉证据且近期内容可见的频道纳入合格候选；六条原候选因近期内容/归属核验不足降为待核实。新增NParks、BCA及新加坡驻吉隆坡高级专员公署三个官方线索暂列待核实，不为凑数降低门槛。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 10,
     "latest_reaudit_unretrieved": 4,
@@ -46,7 +46,7 @@
     "latest_batch_pending_added": 0,
     "latest_batch_reassessed": 2,
     "latest_batch_official_institutions_checked": 7,
-    "latest_reaudit_promoted": 2,
+    "latest_reaudit_promoted": 4,
     "latest_reaudit_downgraded": 6
   },
   "candidates": [
@@ -235,6 +235,38 @@
       ],
       "safety_notes": "政府就业与劳工信息渠道；求职者仍须通过MOM官网核验雇主、工作准证及招聘费用，不向陌生账号提供OTP或银行资料。",
       "source_batch": 18
+    },
+    {
+      "candidate_id": "R017",
+      "name": "CPF Board",
+      "link": "https://t.me/CPFBoard",
+      "category": "实用工具",
+      "source_type": "新加坡政府官方",
+      "verification_status": "CPF Board官方Telegram入口及官方社交账号已交叉确认；认证频道近期内容可见。",
+      "content_summary": "新加坡公积金局官方频道，发布CPF储蓄、退休规划、住房、医疗保障及防诈骗提示。",
+      "verification_notes": "CPF官方材料列出t.me/CPFBoard；Telegram频道显示认证标记，并链接cpf.gov.sg/Telegram。公开预览近期可见储蓄、退休规划、CPF安全及金融教育内容。",
+      "evidence_urls": [
+        "https://www.cpf.gov.sg/service/sfc/servlet.shepherd/document/download/069IW0000058B0GYAU",
+        "https://t.me/s/CPFBoard"
+      ],
+      "safety_notes": "仅作CPF制度与金融教育信息源；个人账户、Singpass及付款事项须直接使用cpf.gov.sg，不通过陌生私聊办理。",
+      "source_batch": 19
+    },
+    {
+      "candidate_id": "R018",
+      "name": "PUB Flood Alerts",
+      "link": "https://t.me/PUBFloodAlerts",
+      "category": "海外生活",
+      "source_type": "新加坡政府官方",
+      "verification_status": "新加坡SCDF 2026年紧急手册直接列出该Telegram频道；认证频道公开预览可见实时洪涝风险及消退提醒。",
+      "content_summary": "新加坡国家水务局PUB官方闪洪风险预警频道，发布受影响道路/地点、风险持续时间及洪水消退通知。",
+      "verification_notes": "SCDF 2026 Emergency Handbook明确建议关注PUB Flood Alerts Telegram Channel（@pubfloodalerts）；Telegram公开预览显示认证标记及多条具体地点预警。",
+      "evidence_urls": [
+        "https://www.scdf.gov.sg/docs/default-source/comm.---volunteers-%28docs%29/2026-scdf-emergency-handbook%28eng%29_16-oct.pdf",
+        "https://t.me/s/PUBFloodAlerts"
+      ],
+      "safety_notes": "仅覆盖新加坡；警报内容可能快速变化，行车和人身安全应以现场指示及政府最新公告为准，紧急情况拨打当地紧急热线。",
+      "source_batch": 19
     }
   ],
   "pending_review": [
@@ -499,6 +531,42 @@
       "source_type": "第三方商业机构",
       "reason": "Telegram预览可见近期旅游推广并链接WTS官网，但本轮在企业官网未找到反向列出的Telegram入口，尚不足以独立确认账号归属；先列为第三方商业资源待核实。",
       "source_batch": 2
+    },
+    {
+      "name": "NParks Buzz",
+      "link": "https://t.me/NParksBuzz",
+      "category": "海外生活",
+      "source_type": "新加坡政府官方（待核实近期活跃度）",
+      "reason": "NParks官方出版物直接列出该Telegram链接，公开频道有认证标记；但本轮可确认的公开样本主要截至2026年9月，未取得最近30天持续更新证据，暂不计入合格候选。",
+      "source_batch": 19,
+      "evidence_urls": [
+        "https://www.nparks.gov.sg/docs/default-source/resources/2025/design-guidelines-for-nature-playgardens-in-singapore.pdf",
+        "https://t.me/s/nparksbuzz"
+      ]
+    },
+    {
+      "name": "BCA Singapore",
+      "link": "https://t.me/BCASingapore",
+      "category": "海外生活",
+      "source_type": "新加坡政府官方（待核实近期活跃度）",
+      "reason": "BCA官方新闻稿曾直接列出Telegram链接，频道自述为BCA官方且有认证标记；本轮未能确认最近30天内的具体更新日期，暂不计入合格候选。",
+      "source_batch": 19,
+      "evidence_urls": [
+        "https://www1.bca.gov.sg/resources/newsroom/resumption-of-all-renovation-projects-subject-to-availability-of-workers/",
+        "https://t.me/s/BCASingapore"
+      ]
+    },
+    {
+      "name": "Singapore High Commission in Kuala Lumpur",
+      "link": "https://t.me/SHCKL",
+      "category": "海外生活",
+      "source_type": "新加坡驻马来西亚高级专员公署官方（不活跃待复核）",
+      "reason": "新加坡驻吉隆坡高级专员公署官网直接列出Telegram链接，但本轮公开预览可见内容主要停留在2022年，未发现近期更新；不作为活跃推荐资源。",
+      "source_batch": 19,
+      "evidence_urls": [
+        "https://kl.mfa.gov.sg/consular-services/",
+        "https://t.me/s/SHCKL"
+      ]
     }
   ],
   "excluded_or_frozen": [
@@ -905,6 +973,25 @@
       "REACH官网直接列出Telegram链接，但本轮无法确认频道近期活跃内容，继续待核实。",
       "DLSU USG有近期内容及学生政府自述，但历史第三方风险标签尚未由学校正式解释，继续冻结。",
       "Kolehiyo Updates近期活跃，但外部表单和短链接尚未逐项回到学校/机构官网核验，继续待核实。"
+    ]
+  },
+  "latest_research_round_19": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R017 CPF Board",
+      "R018 PUB Flood Alerts"
+    ],
+    "pending_added": [
+      "NParks Buzz",
+      "BCA Singapore",
+      "Singapore High Commission in Kuala Lumpur"
+    ],
+    "evidence_and_review": [
+      "CPF Board：CPF官方材料列出Telegram链接，频道有认证标记、官方域名入口和近期内容。",
+      "PUB Flood Alerts：SCDF 2026年紧急手册直接列出频道，公开预览显示认证标记及闪洪预警。",
+      "NParks Buzz：官方出版物交叉确认，但当前可见样本不足以证明最近30天持续更新。",
+      "BCA Singapore：BCA官方新闻稿交叉确认，频道为认证账号，但最近30天更新日期未完成核实。",
+      "Singapore High Commission in Kuala Lumpur：官网交叉确认，但公开预览最新可见内容主要为2022年，标记不活跃。"
     ]
   }
 }
