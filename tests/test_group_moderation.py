@@ -1,6 +1,21 @@
+import sys
+import types
 import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
+
+# The CI job intentionally installs no runtime dependencies. These minimal
+# import-time stubs keep authorization tests isolated from Telegram/network I/O.
+try:
+    import telegram  # noqa: F401
+except ModuleNotFoundError:
+    telegram_stub = types.ModuleType("telegram")
+    telegram_stub.ChatPermissions = type("ChatPermissions", (), {})
+    telegram_stub.Update = type("Update", (), {})
+    telegram_ext_stub = types.ModuleType("telegram.ext")
+    telegram_ext_stub.ContextTypes = SimpleNamespace(DEFAULT_TYPE=object)
+    sys.modules["telegram"] = telegram_stub
+    sys.modules["telegram.ext"] = telegram_ext_stub
 
 import group_moderation as gm
 
