@@ -33,6 +33,20 @@ async def _require_group_admin(update: Update) -> bool:
         if message:
             await message.reply_text("请在索引交流群内使用此命令。")
         return False
+
+    # When INDEX_GROUP_ID is configured, keep moderation commands scoped
+    # to the designated official index community. Empty keeps backward compatibility.
+    configured_group_id = os.getenv("INDEX_GROUP_ID", "").strip()
+    if configured_group_id:
+        try:
+            expected_group_id = int(configured_group_id)
+        except ValueError:
+            await message.reply_text("❌ INDEX_GROUP_ID 配置无效，请在 Render 环境变量中填写数字群组 ID。")
+            return False
+        if chat.id != expected_group_id:
+            await message.reply_text("⛔ 此管理命令仅允许在指定的搜搜索引交流群内使用。")
+            return False
+
     if not await _is_superadmin(update):
         await message.reply_text("⛔ 此命令仅限平台超级管理员使用。")
         return False
@@ -64,6 +78,8 @@ async def group_stats(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             "📊 索引交流群状态\n\n"
             f"群名称：{chat.title or '未命名'}\n"
             f"群组类型：{chat.type}\n"
+            f"群组 ID：{chat.id}\n"
+            f"指定官方群：{'是' if not os.getenv('INDEX_GROUP_ID', '').strip() or str(chat.id) == os.getenv('INDEX_GROUP_ID', '').strip() else '否'}\n"
             f"当前成员：{count}\n"
             f"管理员数量：{len(admins)}\n"
             f"Bot 管理员：{'是' if bot_admin else '否'}"
