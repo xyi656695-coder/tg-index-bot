@@ -389,6 +389,113 @@ async def pin_group_rules(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         )
 
 
+async def announce_group(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Publish and pin a group announcement; superadmin only."""
+    if not await require_admin(update):
+        return
+    message = update.effective_message
+    chat = update.effective_chat
+    announcement = " ".join(context.args).strip()
+    if not message or not chat or chat.type not in ("group", "supergroup"):
+        if message:
+            await message.reply_text("请在官方群内发送 /announce 公告内容。")
+        return
+    if not announcement:
+        await message.reply_text("用法：/announce 公告内容\n示例：/announce 📢 本周六晚进行系统维护，请提前安排使用。")
+        return
+    if len(announcement) > 4000:
+        await message.reply_text("公告内容过长，请控制在 4000 个字符以内。")
+        return
+    try:
+        posted = await context.bot.send_message(
+            chat_id=chat.id,
+            text="📢 搜搜｜官方群公告\n\n" + announcement,
+            disable_web_page_preview=True,
+        )
+        await context.bot.pin_chat_message(
+            chat_id=chat.id,
+            message_id=posted.message_id,
+            disable_notification=True,
+        )
+        await message.reply_text(
+            f"✅ 公告已发布并置顶。\n公告消息ID：{posted.message_id}\n"
+            f"修改：/announce_edit {posted.message_id}|新公告内容\n"
+            f"删除：/announce_delete {posted.message_id}"
+        )
+        logger.info("超级管理员发布并置顶群公告：chat_id=%s message_id=%s", chat.id, posted.message_id)
+    except Exception:
+        logger.exception("发布群公告失败：chat_id=%s", chat.id)
+        await message.reply_text("❌ 公告发布或置顶失败，请检查机器人是否拥有发送消息和置顶消息权限。")
+
+
+async def edit_group_announcement(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Edit a previously published bot announcement."""
+    if not await require_admin(update):
+        return
+    message = update.effective_message
+    chat = update.effective_chat
+    raw = " ".join(context.args).strip()
+    if not message or not chat or chat.type not in ("group", "supergroup"):
+        if message:
+            await message.reply_text("请在官方群内使用此命令。")
+        return
+    if "|" not in raw:
+        await message.reply_text("用法：/announce_edit 消息ID|新公告内容")
+        return
+    message_id_text, new_text = raw.split("|", 1)
+    new_text = new_text.strip()
+    try:
+        message_id = int(message_id_text.strip())
+    except ValueError:
+        await message.reply_text("消息ID必须是数字。")
+        return
+    if not new_text or len(new_text) > 4000:
+        await message.reply_text("新公告内容不能为空，且不能超过 4000 个字符。")
+        return
+    try:
+        await context.bot.edit_message_text(
+            chat_id=chat.id,
+            message_id=message_id,
+            text="📢 搜搜｜官方群公告\n\n" + new_text,
+            disable_web_page_preview=True,
+        )
+        await message.reply_text("✅ 公告内容已更新；如果原公告仍处于置顶状态，置顶会保留。")
+        logger.info("超级管理员修改群公告：chat_id=%s message_id=%s", chat.id, message_id)
+    except Exception:
+        logger.exception("修改群公告失败：chat_id=%s message_id=%s", chat.id, message_id)
+        await message.reply_text("❌ 修改失败。请确认消息ID正确，且该消息由机器人发布并仍可编辑。")
+
+
+async def delete_group_announcement(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Delete a previously published announcement and its pin."""
+    if not await require_admin(update):
+        return
+    message = update.effective_message
+    chat = update.effective_chat
+    raw = " ".join(context.args).strip()
+    if not message or not chat or chat.type not in ("group", "supergroup"):
+        if message:
+            await message.reply_text("请在官方群内使用此命令。")
+        return
+    try:
+        message_id = int(raw)
+    except ValueError:
+        await message.reply_text("用法：/announce_delete 消息ID")
+        return
+    try:
+        try:
+            await context.bot.unpin_chat_message(chat_id=chat.id, message_id=message_id)
+        except BadRequest as exc:
+            if "not pinned" not in str(exc).lower():
+                logger.info("公告可能未置顶，继续尝试删除：%s", exc)
+        await context.bot.delete_message(chat_id=chat.id, message_id=message_id)
+        await message.reply_text("✅ 公告已删除；其他置顶消息不会受到影响。")
+        logger.info("超级管理员删除群公告：chat_id=%s message_id=%s", chat.id, message_id)
+    except Exception:
+        logger.exception("删除群公告失败：chat_id=%s message_id=%s", chat.id, message_id)
+        await message.reply_text("❌ 删除失败。请确认消息ID正确，且机器人有删除消息权限。")
+
+
 async def welcome_new_members(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Welcome new human members in groups and supergroups."""
     message = update.effective_message
@@ -723,7 +830,7 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/cancel_order 编号 原因 - 取消待付款订单\n"
         "/create_reminder_test - 创建真实定时任务提醒测试（仅管理员）\n"
         "/cleanup_reminder_test - 清理提醒测试记录（仅管理员）\n"
-        "/commerce_status - 商业系统配置状态"
+        "/commerce_status - 商业系统配置状态\n"\n        "/announce 公告内容 - 发布并置顶官方群公告\n"\n        "/announce_edit 消息ID|新内容 - 修改公告\n"\n        "/announce_delete 消息ID - 删除公告"
     )
 
 
@@ -2522,6 +2629,9 @@ async def post_init(application: Application) -> None:
             admin_commands = public_commands + [
                 BotCommand("adminhelp", "管理员命令说明"),
                 BotCommand("pinrules", "发布并置顶官方群规"),
+                BotCommand("announce", "发布并置顶群公告"),
+                BotCommand("announce_edit", "修改群公告"),
+                BotCommand("announce_delete", "删除群公告"),
                 BotCommand("groups", "查看全部索引"),
                 BotCommand("setfeatured", "设置首页热门推荐"),
                 BotCommand("unfeature", "取消首页热门推荐"),
@@ -2611,6 +2721,9 @@ def main() -> None:
     application.add_handler(CommandHandler("start", start))
     application.add_handler(CommandHandler("rules", show_group_rules))
     application.add_handler(CommandHandler("pinrules", pin_group_rules))
+    application.add_handler(CommandHandler("announce", announce_group))
+    application.add_handler(CommandHandler("announce_edit", edit_group_announcement))
+    application.add_handler(CommandHandler("announce_delete", delete_group_announcement))
     application.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, welcome_new_members))
     application.add_handler(CommandHandler("index", index_command))
     application.add_handler(CommandHandler("help", help_command))
