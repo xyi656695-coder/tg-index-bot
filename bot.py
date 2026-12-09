@@ -340,6 +340,36 @@ async def show_home(update: Update, edit: bool = False) -> None:
         await update.effective_message.reply_text(text, reply_markup=home_keyboard(admin=is_admin(update)))
 
 
+async def welcome_new_members(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Welcome new human members in groups and supergroups."""
+    message = update.effective_message
+    chat = update.effective_chat
+    if not message or not chat or chat.type not in ("group", "supergroup"):
+        return
+
+    new_members = message.new_chat_members or []
+    for member in new_members:
+        # Do not greet the bot itself or other bot accounts.
+        if member.is_bot:
+            continue
+        display_name = (member.full_name or "新朋友").strip()
+        welcome_text = (
+            f"🐺 欢迎 {display_name} 加入「搜搜｜官方交流群」！\\n\\n"
+            "🎉 很高兴认识你！这里是搜搜综合导航交流社区。\\n\\n"
+            "🔎 资源导航：使用 @bqyc_bot 打开导航目录、搜索资源\\n"
+            "💬 友好交流：欢迎分享经验、提出建议\\n"
+            "🎧 问题反馈：遇到使用问题请联系平台客服\\n"
+            "🏪 商家合作：请通过机器人内的「商家入驻 / 广告推广」入口申请\\n\\n"
+            "📌 温馨提醒：请遵守群规，不刷屏、不发布未经允许的广告；"
+            "不要向陌生人转账或泄露验证码、密码等敏感信息。\\n\\n"
+            "祝你在搜搜玩得愉快！"
+        )
+        try:
+            await message.reply_text(welcome_text, disable_web_page_preview=True)
+        except Exception:
+            logger.exception("发送群欢迎消息失败：chat_id=%s user_id=%s", chat.id, member.id)
+
+
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     del context
     await show_home(update)
@@ -2447,6 +2477,7 @@ def main() -> None:
     application = Application.builder().token(BOT_TOKEN).post_init(post_init).build()
 
     application.add_handler(CommandHandler("start", start))
+    application.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, welcome_new_members))
     application.add_handler(CommandHandler("index", index_command))
     application.add_handler(CommandHandler("help", help_command))
     application.add_handler(CommandHandler("myid", myid_command))
