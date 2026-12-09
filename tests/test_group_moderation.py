@@ -1,0 +1,137 @@
+import sys
+import types
+import unittest
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
+
+# The CI job intentionally installs no runtime dependencies. These minimal
+# import-time stubs keep authorization tests isolated from Telegram/network I/O.
+try:
+    import telegram  # noqa: F401
+except ModuleNotFoundError:
+    telegram_stub = types.ModuleType("telegram")
+    telegram_stub.ChatPermissions = type("ChatPermissions", (), {})
+    telegram_stub.Update = type("Update", (), {})
+    telegram_ext_stub = types.ModuleType("telegram.ext")
+    telegram_ext_stub.ContextTypes = SimpleNamespace(DEFAULT_TYPE=object)
+    sys.modules["telegram"] = telegram_stub
+    sys.modules["telegram.ext"] = telegram_ext_stub
+
+import group_moderation as gm
+
+
+class GroupModerationAuthorizationTests(unittest.IsolatedAsyncioTestCase):
+    def make_update(self, chat_type="supergroup"):
+        message = SimpleNamespace(reply_text=AsyncMock(), reply_to_message=None)
+        chat = SimpleNamespace(id=-100123, type=chat_type, title="Test group")
+        update = SimpleNamespace(
+            effective_message=message,
+            effective_chat=chat,
+            effective_user=SimpleNamespace(id=12345),
+        )
+        return update, message, chat
+
+    async def test_private_chat_is_rejected(self):
+        update, message, _ = self.make_update(chat_type="private")
+        with patch.object(gm, "_is_superadmin", new=AsyncMock(return_value=True)):
+            allowed = await gm._require_group_admin(update)
+        self.assertFalse(allowed)
+        message.reply_text.assert_awaited_once()
+
+    async def test_non_superadmin_is_rejected(self):
+        update, message, _ = self.make_update()
+        with patch.object(gm, "_is_superadmin", new=AsyncMock(return_value=False)):
+            allowed = await gm._require_group_admin(update)
+        self.assertFalse(allowed)
+        message.reply_text.assert_awaited_once()
+        self.assertIn("超级管理员", message.reply_text.await_args.args[0])
+
+    async def test_all_moderation_handlers_stop_when_authorization_fails(self):
+        handlers = (
+            gm.group_stats,
+            gm.warn_member,
+            gm.mute_member,
+            gm.unmute_member,
+            gm.ban_member,
+            gm.unban_member,
+            gm.group_notice,
+        )
+        for handler in handlers:
+            with self.subTest(handler=handler.__name__):
+                update, message, chat = self.make_update()
+                bot = SimpleNamespace(
+                    get_me=AsyncMock(),
+                    restrict_chat_member=AsyncMock(),
+                    ban_chat_member=AsyncMock(),
+                    unban_chat_member=AsyncMock(),
+                    send_message=AsyncMock(),
+                    pin_chat_message=AsyncMock(),
+                )
+                context = SimpleNamespace(
+                    args=["10", "test"],
+                    chat_data={},
+                    bot=bot,
+                )
+                with patch.object(
+                    gm, "_is_superadmin", new=AsyncMock(return_value=False)
+                ):
+                    await handler(update, context)
+                message.reply_text.assert_awaited_once()
+                bot.get_me.assert_not_awaited()
+                bot.restrict_chat_member.assert_not_awaited()
+                bot.ban_chat_member.assert_not_awaited()
+                bot.unban_chat_member.assert_not_awaited()
+                bot.send_message.assert_not_awaited()
+                bot.pin_chat_message.assert_not_awaited()
+                self.assertEqual(chat.id, -100123)
+
+
+class GroupNoticeOutcomeTests(unittest.IsolatedAsyncioTestCase):
+    async def test_pin_failure_reports_that_notice_was_already_sent(self):
+        update = SimpleNamespace(
+            effective_message=SimpleNamespace(reply_text=AsyncMock()),
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+        )
+        posted = SimpleNamespace(message_id=987)
+        bot = SimpleNamespace(
+            send_message=AsyncMock(return_value=posted),
+            pin_chat_message=AsyncMock(side_effect=RuntimeError("no pin permission")),
+        )
+        context = SimpleNamespace(args=["维护通知"], bot=bot)
+
+        with patch.object(
+            gm, "_require_group_admin", new=AsyncMock(return_value=True)
+        ):
+            await gm.group_notice(update, context)
+
+        bot.send_message.assert_awaited_once()
+        bot.pin_chat_message.assert_awaited_once()
+        reply = update.effective_message.reply_text.await_args.args[0]
+        self.assertIn("已发送", reply)
+        self.assertIn("置顶失败", reply)
+        self.assertIn("987", reply)
+
+    async def test_send_failure_does_not_attempt_to_pin(self):
+        update = SimpleNamespace(
+            effective_message=SimpleNamespace(reply_text=AsyncMock()),
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+        )
+        bot = SimpleNamespace(
+            send_message=AsyncMock(side_effect=RuntimeError("send failed")),
+            pin_chat_message=AsyncMock(),
+        )
+        context = SimpleNamespace(args=["维护通知"], bot=bot)
+
+        with patch.object(
+            gm, "_require_group_admin", new=AsyncMock(return_value=True)
+        ):
+            await gm.group_notice(update, context)
+
+        bot.send_message.assert_awaited_once()
+        bot.pin_chat_message.assert_not_awaited()
+        reply = update.effective_message.reply_text.await_args.args[0]
+        self.assertIn("发送失败", reply)
+
+
+if __name__ == "__main__":
+    unittest.main()

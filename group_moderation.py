@@ -215,11 +215,21 @@ async def group_notice(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             text="📢 索引交流群公告\n\n" + text,
             disable_web_page_preview=True,
         )
+    except Exception:
+        await message.reply_text("❌ 群公告发送失败，请检查 Bot 的发消息权限。")
+        return
+
+    try:
         await context.bot.pin_chat_message(
             chat_id=update.effective_chat.id,
             message_id=posted.message_id,
             disable_notification=True,
         )
-        await message.reply_text(f"✅ 群公告已发布并置顶。消息 ID：{posted.message_id}")
     except Exception:
-        await message.reply_text("❌ 公告发布或置顶失败，请检查 Bot 的发消息和置顶权限。")
+        await message.reply_text(
+            f"⚠️ 群公告已发送，但置顶失败。消息 ID：{posted.message_id}\n"
+            "请检查 Bot 的置顶权限，可在群内手动置顶该消息。"
+        )
+        return
+
+    await message.reply_text(f"✅ 群公告已发布并置顶。消息 ID：{posted.message_id}")
