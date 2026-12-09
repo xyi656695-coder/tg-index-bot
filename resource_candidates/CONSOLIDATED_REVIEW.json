@@ -31,11 +31,11 @@
   },
   "summary": {
     "target_count": 48,
-    "qualified_candidates": 44,
-    "pending_review_unique": 40,
-    "pending_review_raw_occurrences": 43,
+    "qualified_candidates": 45,
+    "pending_review_unique": 39,
+    "pending_review_raw_occurrences": 42,
     "excluded_total": 13,
-    "remaining_candidate_slots": 4,
+    "remaining_candidate_slots": 3,
     "note": "严格复核已排除迁移离开Telegram、长期不活跃、未验证冒名账号及涉及博彩/灰产招聘/换汇的频道；不为凑数收录风险资源。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 10,
@@ -784,6 +784,23 @@
       ],
       "safety_notes": "公共媒體新聞來源；重大政策、法律與突發事件仍應交叉核對政府公告及其他可信媒體。",
       "source_batch": 33
+    },
+    {
+      "candidate_id": "R053",
+      "name": "Anwar Ibrahim (official)",
+      "link": "https://t.me/anwaribrahim_official",
+      "category": "新闻资讯",
+      "source_type": "马来西亚首相个人认证官方频道",
+      "verification_status": "Telegram频道显示官方认证标记；账号简介明确为马来西亚首相个人官方频道，并链接其官方Facebook、Instagram及X账号；公开预览显示2026-12-10当天外交活动和政策内容。",
+      "content_summary": "马来西亚首相安华个人官方动态、外交访问、政府政策说明及公开活动信息。",
+      "verification_notes": "Telegram公开页面显示蓝色认证标记、29.4K订阅者，简介列出首相身份及官方Facebook、Instagram、Twitter链接；公开预览显示2026-12-10对泰国外交访问和双边合作内容。该频道为首相个人账号，不等同政府公文发布平台。",
+      "evidence_urls": [
+        "https://t.me/s/anwaribrahim_official",
+        "https://www.facebook.com/anwaribrahimofficial/",
+        "https://www.instagram.com/anwaribrahim_my"
+      ],
+      "safety_notes": "政治人物个人官方信息源，不代表独立新闻或政府法律公告；政策细节应回到相关部会和PMO官网核实。",
+      "source_batch": 34
     }
   ],
   "pending_review": [
@@ -793,14 +810,6 @@
       "category": "学习教育",
       "source_type": "待核实",
       "reason": "Telegram页面描述为马来西亚教育部频道；仍需从教育部官方网站交叉确认。",
-      "source_batch": 1
-    },
-    {
-      "name": "Anwar Ibrahim (official)",
-      "link": "https://t.me/anwaribrahim_official",
-      "category": "新闻资讯",
-      "source_type": "待核实",
-      "reason": "Telegram页面显示认证标记及本人社交媒体链接，但考虑到平台以实用导航为主，暂不纳入本批通用资源候选；后续可评估是否单设公共人物资讯分类。",
       "source_batch": 1
     },
     {
@@ -1964,7 +1973,12 @@
   },
   "latest_research_round_34": {
     "date": "2026-12-10",
-    "qualified_added": [],
+    "qualified_added": [
+      "R053 Anwar Ibrahim (official)"
+    ],
+    "promoted_from_pending": [
+      "Anwar Ibrahim (official)"
+    ],
     "evidence_and_review": [
       "Telegram页面显示官方认证标记，账号简介链接安华官方Facebook、Instagram和X账号；公开预览显示2026-12-10当天外交访问和政策动态。",
       "资源分类为首相个人官方频道，不标注为政府公文或独立新闻来源。"
