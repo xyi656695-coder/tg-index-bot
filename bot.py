@@ -625,9 +625,10 @@ async def handle_resource_feedback_text(update: Update, context: ContextTypes.DE
             await message.reply_text("评价内容最多500字，请精简后重新发送，或发送「跳过」。")
             return True
         try:
-            db.update_resource_feedback_comment(
-                feedback_state["directory_id"], user.id, comment
-            )
+            if not skip:
+                db.update_resource_feedback_comment(
+                    feedback_state["directory_id"], user.id, comment
+                )
             context.user_data.pop("resource_feedback_comment", None)
             await message.reply_text("✅ 感谢你的评价！你的评分和意见已保存。")
         except Exception:
@@ -792,7 +793,10 @@ async def feedback_stats_command(update: Update, context: ContextTypes.DEFAULT_T
 async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
     payload = query.data or ""
-    if not payload.startswith("open|"):
+    if not (
+        payload.startswith(("open|", "rate|", "rateval|", "report|", "reportreason|"))
+        or payload == "feedbackcancel"
+    ):
         await query.answer()
     if payload.startswith("open|"):
         group_id = payload.split("|", 1)[1]
@@ -840,6 +844,7 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         if not group:
             await query.answer("该资源已下架或不存在。", show_alert=True)
             return
+        await query.answer()
         rows = [[InlineKeyboardButton(f"{'⭐' * score}", callback_data=f"rateval|{resource_id}|{score}")]
                 for score in range(1, 6)]
         rows.append([InlineKeyboardButton("取消", callback_data="feedbackcancel")])
@@ -856,6 +861,7 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         if not 1 <= rating <= 5 or not find_directory_resource(resource_id):
             await query.answer("资源不存在或评分无效。", show_alert=True)
             return
+        await query.answer()
         try:
             db.save_resource_feedback(resource_id, query.from_user.id, rating)
             context.user_data["resource_feedback_comment"] = {"directory_id": resource_id}
@@ -873,6 +879,7 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             await query.answer("该资源不存在或已下架。", show_alert=True)
             return
         resource_id = parts[1]
+        await query.answer()
         rows = [
             [InlineKeyboardButton("🔗 链接失效", callback_data=f"reportreason|{resource_id}|broken_link")],
             [InlineKeyboardButton("⚠️ 诈骗 / 诱导转账", callback_data=f"reportreason|{resource_id}|scam")],
@@ -895,6 +902,7 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         if not find_directory_resource(resource_id):
             await query.answer("该资源已下架或不存在。", show_alert=True)
             return
+        await query.answer()
         try:
             report = db.create_resource_report(resource_id, query.from_user.id, reason_code)
             if report.get("duplicate"):
@@ -1111,7 +1119,8 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/reports [状态] - 查看资源举报列表\n"
         "/reportdetail 编号 - 查看举报详情\n"
         "/reportresolve 编号 状态 备注 - 处理举报\n"
-        "/feedbackstats - 查看评分与举报统计\n"        "/pendingresources 查看待审核资源\n"
+        "/feedbackstats - 查看评分与举报统计\n"
+        "/pendingresources 查看待审核资源\n"
         "/approveresource 编号\n"
         "/rejectresource 编号 原因\n\n"
         "用户提交：/submitresource 或首页「提交资源」按钮\n"
