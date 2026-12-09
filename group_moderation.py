@@ -480,7 +480,7 @@ async def group_audit(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if not await _require_group_admin(update):
         return
     try:
-        rows = db.list_recent_group_moderation_actions(limit=20)
+        rows = db.list_recent_group_moderation_actions(chat_id=update.effective_chat.id, limit=20)
     except Exception:
         logger.exception("读取群管理审计记录失败")
         await update.effective_message.reply_text("❌ 读取管理操作记录失败，请检查 PostgreSQL 和 Render Logs。")
