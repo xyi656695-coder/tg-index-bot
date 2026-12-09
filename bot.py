@@ -142,41 +142,88 @@ DATA = load_data()
 
 
 def sync_approved_resources_from_db() -> None:
-    """Restore approved user submissions from PostgreSQL after a Render redeploy."""
+    """Reconcile database-managed directory rows after a Render redeploy."""
     if not os.getenv("DATABASE_URL", "").strip():
         return
     try:
-        approved = db.list_approved_resources()
+        resources = db.list_directory_resources()
     except Exception:
-        logger.exception("从 PostgreSQL 恢复已审核资源失败；保留当前 data.json。")
+        logger.exception("从 PostgreSQL 同步资源目录失败；保留当前 data.json。")
         return
+
     changed = False
     synced_count = 0
-    for item in approved:
+    removed_count = 0
+    reserved_ids = {
+        str(group.get("id"))
+        for group in DATA["groups"]
+        if group.get("id") not in (None, "")
+    }
+    database_ids = {
+        str(item.get("directory_id"))
+        for item in resources
+        if item.get("directory_id") not in (None, "")
+    }
+    numeric_ids = [
+        int(value)
+        for value in reserved_ids | database_ids
+        if value.isdigit()
+    ]
+    next_id = max(numeric_ids or [0]) + 1
+
+    for item in resources:
         link = str(item.get("link") or "").strip()
-        if not link or any(str(g.get("link") or "").strip().lower() == link.lower() for g in DATA["groups"]):
+        directory_id = str(item.get("directory_id") or "").strip()
+        status = str(item.get("status") or "").strip().lower()
+
+        if status != "approved":
+            # Only remove a DB-managed directory entry with its stable ID.
+            # Static JSON entries are left untouched.
+            if directory_id:
+                before = len(DATA["groups"])
+                DATA["groups"] = [
+                    group for group in DATA["groups"]
+                    if str(group.get("id")) != directory_id
+                ]
+                removed_count += before - len(DATA["groups"])
+                changed = changed or before != len(DATA["groups"])
             continue
+
+        if not link:
+            continue
+        if any(
+            str(group.get("link") or "").strip().lower() == link.lower()
+            for group in DATA["groups"]
+        ):
+            continue
+
+        if not directory_id or directory_id in reserved_ids:
+            while str(next_id) in reserved_ids or str(next_id) in database_ids:
+                next_id += 1
+            directory_id = str(next_id)
+            next_id += 1
+            db.set_resource_directory_id_by_link(link, int(directory_id))
+
         category = str(item.get("category") or "资源专区")
         if category not in DATA["categories"]:
             DATA["categories"].append(category)
-        next_id = max(
-            [int(g.get("id", 0)) for g in DATA["groups"] if str(g.get("id", "")).isdigit()] or [0]
-        ) + 1
-        directory_id = str(item.get("directory_id") or next_id)
-        if any(str(g.get("id")) == directory_id for g in DATA["groups"]):
-            directory_id = str(next_id)
-        if not item.get("directory_id") or str(item.get("directory_id")) != directory_id:
-            db.set_resource_directory_id_by_link(link, int(directory_id))
         DATA["groups"].append({
-            "id": directory_id, "category": category,
+            "id": directory_id,
+            "category": category,
             "name": str(item.get("name") or "未命名资源"),
-            "link": link, "description": str(item.get("description") or ""),
+            "link": link,
+            "description": str(item.get("description") or ""),
         })
+        reserved_ids.add(directory_id)
         changed = True
         synced_count += 1
+
     if changed:
         save_data()
-    logger.info("PostgreSQL 已审核资源恢复完成：读取 %s 条，新增同步 %s 条。", len(approved), synced_count)
+    logger.info(
+        "PostgreSQL 目录同步完成：读取 %s 条，新增 %s 条，移除已下架/移除资源 %s 条。",
+        len(resources), synced_count, removed_count,
+    )
 
 
 def record_name(item: dict[str, Any], index: int) -> str:
