@@ -160,6 +160,15 @@
           "https://t.me/s/ntualumniofficialchannel"
         ],
         "finding": "NTU Singapore Office of Alumni Engagement官方Contact Us页面明确提供Telegram入口，点击后直接跳转至@ntualumniofficialchannel；Telegram公开页面名称为NTU Alumni Official Channel，约3,460名订阅者，简介说明用于发布校友活动更新，并链接NTU Social Media Community Guidelines。公开频道预览可见2026年校友活动、职业发展及终身学习内容，支持官方身份及学习教育/校友资讯用途。频道样本包含外部短链接，活动报名应优先回到ntu.edu.sg或event.ntu.edu.sg核验。"
+      },
+      {
+        "candidate_id": "R023",
+        "sources": [
+          "https://www.pmo.gov.my/wp-content/uploads/2021/05/Buletin-Perdana-1-2021-Final-SQuality.pdf",
+          "https://t.me/PejabatPerdanaMenteri",
+          "https://t.me/s/PejabatPerdanaMenteri"
+        ],
+        "finding": "马来西亚首相署官网托管的《Buletin Perdana》（2021年刊物）在“首相署官方社交媒体渠道”栏目明确列出Telegram链接t.me/PejabatPerdanaMenteri，支持该频道的首相署官方来源身份。Telegram公开页面显示频道名称PMO Info Channel、简介称其为首相署一般资讯沟通渠道，约8.68K订阅者；公开预览可见近期政府资讯内容。证据支持官方身份与新闻资讯用途，但上线前仍需复查近期帖文质量、外链安全及内容分类适配度。"
       }
     ],
     "keep_with_caveat": 6,
