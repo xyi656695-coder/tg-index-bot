@@ -19,9 +19,10 @@
         "candidate_id": "R054",
         "sources": [
           "https://nus.edu.sg/docs/default-source/corporate-files/social-media-guidelines.pdf",
-          "https://t.me/s/nusbuzz"
+          "https://t.me/s/nusbuzz",
+          "https://tg.me/nusbuzz"
         ],
-        "finding": "NUS官方Social Media Guidelines明确将@nusbuzz列入NUS管理的大学级Telegram平台；公开频道自述为NUS官方校园资讯频道，显示约5.85K订阅者及校园新闻、活动、学生生活与职业发展内容。官方身份得到强支持；公开页面索引内容更新滞后，后续上线前复核最近帖文。维持preliminary_keep。"
+        "finding": "补充复核：NUS官方Social Media Guidelines明确将@nusbuzz列入NUS管理的大学级Telegram平台，官方身份得到直接支持。Telegram公开频道预览可见2026年7月至8月校园活动、学生志愿服务及大学项目内容；第三方TG.ME页面另记录2026-11-19及12-03的近期帖子，但该第三方记录不能替代Telegram官方实时页面。故已取得2026年内容样本，但本轮仍未能从官方频道页面确认12月10日当天或最近数日持续更新。维持preliminary_keep；上线前复核最新帖文和外链，学校政策及申请事项回NUS官网确认。"
       },
       {
         "candidate_id": "R055",
@@ -205,9 +206,11 @@
           "https://infosihat.moh.gov.my/images/media_sihat/emagazine/pdf/Edisi%20Resolusi%20Sihat.pdf#page=3",
           "https://infosihat.moh.gov.my/",
           "https://t.me/s/sihatmilikbersama",
-          "https://telemoon.app/channel/sihatmilikbersama"
+          "https://telemoon.app/channel/sihatmilikbersama",
+          "https://infosihat.moh.gov.my/images/media_sihat/emagazine/pdf/Lets%20TALK.pdf#page=2",
+          "https://infosihat.moh.gov.my/images/media_sihat/emagazine/EdisiJun2025/MyHealthJun2025.pdf#page=4"
         ],
-        "finding": "补充复核：当前@sihatmilikbersama频道简介明确称其由马来西亚卫生部健康教育司运营；Telemoon于2026-12-09记录到当天新帖，且12月8日有公共卫生及出行健康教育内容，补强了近期活跃证据。该第三方监测不是卫生部官方背书。历史官方刊物中的旧用户名与当前用户名不完全一致，账号连续性仍需进一步核实；维持preliminary_keep，不提升为最终批准。上线前应确认官方当前链接及内容归属。"
+        "finding": "补充复核：当前@sihatmilikbersama频道简介称其由马来西亚卫生部健康教育司运营，公开频道预览可见2026年健康教育内容。卫生部健康教育部门的官方MyHEALTH出版物《Let’s TALK》直接列出Telegram链接https://t.me/sihatmilikbersama，提供了当前用户名的官方历史链接证据；2025年MyHealth刊物也列出该部门Telegram社交媒体入口。Telemoon于2026-12-09记录到当天新帖，但属于第三方监测。综合官方出版物直接链接与近期内容，账号归属证据明显增强；仍维持preliminary_keep，不提升为最终批准，展示时标注为卫生部健康教育资讯频道，健康建议仅供一般信息，不替代专业医疗意见。"
       },
       {
         "candidate_id": "R028",
@@ -411,9 +414,10 @@
           "https://content.bmkg.go.id/wp-content/uploads/03.-ENG_Large-Print-A4.pdf",
           "https://www.bmkg.go.id/gempabumi/20261207003648",
           "https://t.me/s/InaTEWS_BMKG",
-          "https://t.me/InaTEWS_BMKG"
+          "https://t.me/InaTEWS_BMKG",
+          "https://www.bmkg.go.id/berita/utama/bmkg-tegaskan-akun-telegram-inaeews-palsu-dan-ilegal-sistem-masih-tahap-uji-coba"
         ],
-        "finding": "BMKG官方地震与海啸安全手册及BMKG官方地震通报列出的预警频道用户名为单下划线@InaTEWS_BMKG；Telegram公开页面同名频道显示约23.2K订阅者，说明其用于BMKG地震信息和海啸预警，并可见2026-12-09地震通报。需要注意：该公开频道的帖文在“官方渠道”说明中出现双下划线链接@InaTEWS__BMKG，与BMKG手册及官网通报列出的单下划线账号不一致。本轮仅将单下划线@InaTEWS_BMKG列为候选入口；双下划线近似链接未获独立官方确认，不应收录或点击。灾害信息以BMKG官网及其明确公布的官方渠道为准。"
+        "finding": "复核发现官方入口存在字符差异：BMKG官方地震与海啸安全手册明确列出单下划线@InaTEWS_BMKG；BMKG官网2026-12-06地震通报在正文的官方渠道说明中却出现双下划线@InaTEWS__BMKG链接，而该通报本身可在单下划线频道公开预览中看到。两处均为BMKG官方材料，不能把双下划线链接简单断言为假，也不能据此替换手册明确列出的账号。BMKG另于2026-02-27警告过冒用InaEEWS名称的Telegram假账号，强调仅信任其明确公布的官方渠道。当前候选仍保留官方手册列出的单下划线@InaTEWS_BMKG；双下划线链接列为官方材料内部不一致、待BMKG澄清，不作为独立推荐入口。灾害预警须同时以BMKG官网及官方应用为准。"
       },
       {
         "candidate_id": "R051",
