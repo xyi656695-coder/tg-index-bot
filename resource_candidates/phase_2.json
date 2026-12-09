@@ -1,0 +1,110 @@
+{
+  "project": "搜搜综合导航平台资源库扩充",
+  "target_count": 48,
+  "batch": 2,
+  "purpose": "第二批研究候选清单；独立于生产索引，仅供审核。",
+  "scope": {
+    "audience": "中文用户为主，兼顾全球通用资源及菲律宾、东南亚生活资源",
+    "preserve_existing_resources": true,
+    "production_data_changed": false,
+    "production_orders_changed": false,
+    "production_database_changed": false,
+    "deployment_requested": false
+  },
+  "candidates": [
+    {
+      "candidate_id": "R009",
+      "name": "Chinese Basic + HSK1 (Self Study)",
+      "link": "https://t.me/chineselanguagebasic",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "verification_status": "Telegram公开预览可访问；简介与学习定位已核对，近期内容仍需抽样复查",
+      "content_summary": "中文基础和HSK1自学内容，并提供配套学习群入口。",
+      "verification_notes": "公开预览显示频道名称、订阅信息及自学用途；未发现官方学校或政府背书声明。",
+      "evidence_urls": [
+        "https://t.me/chineselanguagebasic",
+        "https://t.me/chineselanguagebasicselfstudy"
+      ],
+      "safety_notes": "第三方教育资源；上线前抽查近期帖文、配套群内容及外链。"
+    },
+    {
+      "candidate_id": "R010",
+      "name": "Learn Chinese With Me / HSK学习",
+      "link": "https://t.me/HSK_Chinese_Learning",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "verification_status": "Telegram公开预览可访问；学习内容结构已核对，近期内容仍需抽样复查",
+      "content_summary": "HSK分级学习资源，公开简介列出各级别学习频道及语法、口语等辅助频道。",
+      "verification_notes": "公开预览显示HSK1至HSK7-9等分级学习入口；不宣称官方教育机构运营。",
+      "evidence_urls": [
+        "https://t.me/HSK_Chinese_Learning"
+      ],
+      "safety_notes": "第三方学习资源；不应暗示其为HSK考试官方机构。"
+    },
+    {
+      "candidate_id": "R011",
+      "name": "WTS Travel",
+      "link": "https://t.me/wtstravel",
+      "category": "海外生活",
+      "source_type": "第三方商业机构",
+      "verification_status": "公开频道预览可访问；频道指向企业官网，企业归属仍需官网联系方式交叉核实",
+      "content_summary": "新加坡旅游企业发布旅游产品、出行资讯和旅行优惠。",
+      "verification_notes": "公开频道说明为WTS Travel官方Telegram频道，并指向wtstravel.com.sg；公开近期帖文包含新马及东南亚旅行产品。",
+      "evidence_urls": [
+        "https://t.me/s/wtstravel",
+        "https://www.wtstravel.com.sg/"
+      ],
+      "safety_notes": "商业旅游资讯，不是政府旅游部门；推广价格和优惠需以商家官网实时条款为准。"
+    }
+  ],
+  "pending_review": [
+    {
+      "name": "菲律宾华人交流群",
+      "link": "https://t.me/cn2ph",
+      "category": "交流群",
+      "source_type": "待核实",
+      "reason": "公开简介列出禁止色情、黑灰产、诈骗类推广等群规，但尚未抽查近期群内实际内容及管理执行情况；不能仅凭群规认定群内安全。"
+    },
+    {
+      "name": "马卡蒂 6789/PBCOM 华人闲聊群",
+      "link": "https://t.me/PBCOM_6789",
+      "category": "海外生活",
+      "source_type": "待核实",
+      "reason": "公开简介定位为马卡蒂本地生活互助群，含外卖、餐饮、超市等信息；需进一步抽查商家真实性、近期内容和管理员审核情况。"
+    },
+    {
+      "name": "马尼拉实用频道汇总",
+      "link": "https://t.me/pindao_manila",
+      "category": "海外生活",
+      "source_type": "待核实",
+      "reason": "公开页面显示频道汇总及管理员联系方式，但本轮尚未核查其所收录商家和频道的质量控制机制。"
+    },
+    {
+      "name": "菲律宾华人圈",
+      "link": "https://t.me/huarenquan08",
+      "category": "交流群",
+      "source_type": "待核实",
+      "reason": "简介涉及招聘、换汇、工作及其他社区信息，风险面较广；需重点核查是否存在博彩、招聘诈骗、非法换汇或灰产导流。"
+    }
+  ],
+  "excluded": [
+    {
+      "name": "菲龙网新闻中文媒体",
+      "link": "https://t.me/feilongwang",
+      "decision": "排除",
+      "reason": "公开可见内容中出现博彩/赌场推广广告，不符合平台收录安全标准。",
+      "evidence_urls": [
+        "https://t.me/s/feilongwang"
+      ]
+    }
+  ],
+  "progress": {
+    "target": 48,
+    "batch_1_candidates": 8,
+    "batch_2_candidates": 3,
+    "candidates_total": 11,
+    "pending_review_total": 7,
+    "remaining_to_research": 37,
+    "note": "以上候选不是已批准上线资源；待核实项不计入合格收录数量。"
+  }
+}
