@@ -32,8 +32,8 @@
   "summary": {
     "target_count": 48,
     "qualified_candidates": 26,
-    "pending_review_unique": 34,
-    "pending_review_raw_occurrences": 37,
+    "pending_review_unique": 30,
+    "pending_review_raw_occurrences": 33,
     "excluded_total": 8,
     "remaining_candidate_slots": 22,
     "note": "严格复核已排除迁移离开Telegram、长期不活跃、未验证冒名账号及涉及博彩/灰产招聘/换汇的频道；不为凑数收录风险资源。",
@@ -536,18 +536,6 @@
       "source_batch": 2
     },
     {
-      "name": "DLSU / De La Salle University",
-      "link": "https://t.me/DeLaSalleUniversity",
-      "category": "学习教育",
-      "source_type": "待核实",
-      "reason": "Telegram公开预览自称德拉萨大学官方频道，提供学校新闻和公告；但本轮未找到DLSU官网页面直接链接该Telegram频道，官网列出的社交媒体渠道也未能交叉确认此链接。暂不标为官方、不计入合格候选。",
-      "evidence_urls": [
-        "https://t.me/DeLaSalleUniversity",
-        "https://www.dlsu.edu.ph/"
-      ],
-      "source_batch": 3
-    },
-    {
       "name": "DLSU USG",
       "link": "https://t.me/usg_dlsu",
       "category": "学习教育",
@@ -681,15 +669,6 @@
       "source_batch": 14
     },
     {
-      "name": "华语社区PH官方频道",
-      "link": "https://t.me/huayushequPH",
-      "category": "新闻资讯",
-      "status": "待核实",
-      "source_type": "第三方资讯频道（自称官方）",
-      "reason": "近期华社和生活资讯可见，但发布者组织身份缺少官网交叉确认。",
-      "source_batch": 14
-    },
-    {
       "name": "Chinese language (self-study)",
       "link": "https://t.me/ChineseLanguageSelfStudy",
       "category": "学习教育",
@@ -762,18 +741,6 @@
       ]
     },
     {
-      "name": "Singapore High Commission in Kuala Lumpur",
-      "link": "https://t.me/SHCKL",
-      "category": "海外生活",
-      "source_type": "新加坡驻马来西亚高级专员公署官方（不活跃待复核）",
-      "reason": "新加坡驻吉隆坡高级专员公署官网直接列出Telegram链接，但本轮公开预览可见内容主要停留在2022年，未发现近期更新；不作为活跃推荐资源。",
-      "source_batch": 19,
-      "evidence_urls": [
-        "https://kl.mfa.gov.sg/consular-services/",
-        "https://t.me/s/SHCKL"
-      ]
-    },
-    {
       "name": "MYFutureJobs / EIS PERKESO",
       "link": "https://t.me/eisperkeso",
       "category": "海外生活",
@@ -840,18 +807,6 @@
       "evidence_urls": [
         "https://www.wipers.gov.my/wp-content/uploads/2023/08/Wilayahku%2012-18Mei2023.pdf",
         "https://t.me/wilayahku"
-      ]
-    },
-    {
-      "name": "NUS_Alumni (unverified alternate handle)",
-      "link": "https://t.me/NUS_Alumni",
-      "category": "学习教育",
-      "source_type": "未验证第三方账号（冻结待核实）",
-      "reason": "本轮曾找到该账号的近期内容，但NUS官方校友网站明确链接的是@NUSAlumni（无下划线），没有找到官方来源将@NUS_Alumni与NUS关联；不得作为NUS官方资源推荐，先冻结待核实。",
-      "source_batch": 21,
-      "evidence_urls": [
-        "https://www.nus.edu.sg/alumnet/publications/social-media",
-        "https://t.me/NUS_Alumni"
       ]
     }
   ],
