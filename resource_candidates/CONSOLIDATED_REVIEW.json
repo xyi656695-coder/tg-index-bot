@@ -16,7 +16,8 @@
     "resource_candidates/phase_12.json",
     "resource_candidates/phase_13.json",
     "resource_candidates/phase_14.json",
-    "resource_candidates/phase_15.json"
+    "resource_candidates/phase_15.json",
+    "resource_candidates/phase_16.json"
   ],
   "purpose": "第1至15批资源研究结果的集中审核总表。此文件仅用于研究、复核和审核，不是生产资源清单。",
   "scope": {
@@ -34,15 +35,16 @@
     "pending_review_raw_occurrences": 25,
     "excluded_total": 2,
     "remaining_candidate_slots": 34,
-    "note": "待核实项按Telegram链接去重。历史各批进度字段的待核实累计数存在重复计数，本总表以唯一链接数量为准；排除项和安全冻结项单独列出，不混入合格候选。",
+    "note": "待核实项按Telegram链接去重。历史各批进度字段的待核实累计数存在重复计数，本总表以唯一链接数量为准；排除项和安全冻结项单独列出，不混入合格候选。第十六批新增合格0、待核实0，复核官方机构4家及第三方/地方就业门户2项。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 9,
     "latest_reaudit_unretrieved": 5,
-    "latest_research_batch": 15,
+    "latest_research_batch": 16,
     "latest_research_date": "2026-12-10",
     "latest_batch_qualified_added": 0,
     "latest_batch_pending_added": 0,
-    "latest_batch_reassessed": 4
+    "latest_batch_reassessed": 2,
+    "latest_batch_official_institutions_checked": 4
   },
   "candidates": [
     {
