@@ -1650,3 +1650,43 @@ def request_resource_changes(resource_id: int, reviewer_id: int, note: str) -> d
         )
     return dict(row)
 
+def update_pending_resource(resource_id: int, owner_user_id: int, *, category: str,
+                            name: str, link: str, description: str) -> bool:
+    """Allow only the original submitter to revise their still-pending application."""
+    with connect() as conn:
+        category_row = conn.execute(
+            """INSERT INTO categories(name,is_active) VALUES (%s,TRUE)
+               ON CONFLICT(name) DO UPDATE SET is_active=TRUE RETURNING id""",
+            (category,),
+        ).fetchone()
+        duplicate = conn.execute(
+            """SELECT id FROM resources
+               WHERE LOWER(BTRIM(link))=LOWER(BTRIM(%s)) AND id<>%s
+                 AND status IN ('pending','approved') LIMIT 1""",
+            (link, resource_id),
+        ).fetchone()
+        if duplicate:
+            raise ValueError("这个链接已被其他待审核或已收录资源使用。")
+        row = conn.execute(
+            """UPDATE resources SET category_id=%s,name=%s,link=%s,description=%s,
+                      review_note='',reviewed_by=NULL,reviewed_at=NULL,updated_at=NOW()
+               WHERE id=%s AND created_by=%s AND status='pending'
+               RETURNING id,directory_id""",
+            (category_row["id"], name, link, description, resource_id, owner_user_id),
+        ).fetchone()
+        if not row:
+            return False
+        conn.execute(
+            """INSERT INTO resource_review_events
+               (resource_id,directory_id,actor_user_id,action,note)
+               VALUES (%s,%s,%s,'edited','申请人按审核要求修改并重新提交')""",
+            (row["id"], row["directory_id"], owner_user_id),
+        )
+        conn.execute(
+            """INSERT INTO audit_logs(actor_user_id,action,target_type,target_id,details)
+               VALUES (%s,'resubmit_resource','resource',%s,%s)""",
+            (owner_user_id, str(resource_id),
+             Jsonb({"category": category, "name": name, "link": link})),
+        )
+    return True
+
