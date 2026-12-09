@@ -31,11 +31,11 @@
   },
   "summary": {
     "target_count": 48,
-    "qualified_candidates": 41,
-    "pending_review_unique": 34,
-    "pending_review_raw_occurrences": 37,
+    "qualified_candidates": 42,
+    "pending_review_unique": 35,
+    "pending_review_raw_occurrences": 38,
     "excluded_total": 10,
-    "remaining_candidate_slots": 7,
+    "remaining_candidate_slots": 6,
     "note": "严格复核已排除迁移离开Telegram、长期不活跃、未验证冒名账号及涉及博彩/灰产招聘/换汇的频道；不为凑数收录风险资源。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 10,
@@ -733,6 +733,23 @@
       ],
       "safety_notes": "第三方优惠聚合；使用优惠前核对学生证要求、适用门店和期限，购买或报名只通过商家官方渠道。",
       "source_batch": 30
+    },
+    {
+      "candidate_id": "R050",
+      "name": "InaTEWS BMKG",
+      "link": "https://t.me/InaTEWS_BMKG",
+      "category": "官方频道",
+      "source_type": "印度尼西亚气象、气候与地球物理局（BMKG）官方",
+      "verification_status": "BMKG官方文件及2026-12官方地震通报均直接列出单下划线账号@InaTEWS_BMKG；公开频道显示23.2K订阅者并持续发布2026-12-09至12-10地震/海啸信息。",
+      "content_summary": "印度尼西亚官方地震与海啸预警频道，发布震中、震级、震感范围、海啸风险及后续监测信息。",
+      "verification_notes": "BMKG官方地震海啸安全手册明确列出https://t.me/InaTEWS_BMKG；BMKG 2026-12-03、12-07及12-10官方通报重复列出同一账号；公开预览显示2026-12-09和12-10实时地震信息。",
+      "evidence_urls": [
+        "https://content.bmkg.go.id/wp-content/uploads/03.-ENG_Large-Print-A4.pdf",
+        "https://www.bmkg.go.id/gempabumi/20261207003648",
+        "https://t.me/s/InaTEWS_BMKG"
+      ],
+      "safety_notes": "仅将单下划线账号@InaTEWS_BMKG视为官方入口；频道帖子中出现的双下划线近似账号@InaTEWS__BMKG未获BMKG官方文件确认，不要点击或推荐该近似账号。灾害预警以BMKG官网和当地主管部门最新公告为准。",
+      "source_batch": 31
     }
   ],
   "pending_review": [
@@ -1096,6 +1113,18 @@
       "evidence_urls": [
         "https://t.me/s/sgfitnesshealth",
         "https://tco.sg/telegramcollective"
+      ]
+    },
+    {
+      "name": "Embassy of Indonesia in Moscow",
+      "link": "https://t.me/indonesiainmoskow",
+      "category": "海外生活",
+      "source_type": "印度尼西亚驻莫斯科使馆官方（待核实）",
+      "reason": "印度尼西亚外交部官方投资指南列出使馆Telegram账号@indonesiainmoskow，但本轮Telegram公开预览无法读取，无法核验近期更新和内容；暂不计入合格候选。",
+      "source_batch": 31,
+      "evidence_urls": [
+        "https://kemlu.go.id/files/repositori/74487/1734183308675d898c5801b_7__Investing_in_Indonesia.pdf",
+        "https://t.me/indonesiainmoskow"
       ]
     }
   ],
@@ -1765,6 +1794,20 @@
       "SG Student Promos：TCO官方网络主页和反馈表链接，51.9K订阅者，2026-12学生优惠及活动内容可见。",
       "SG Best Buys、Reno Deals SG、JB Weekend Plans：TCO关联账号，但本轮无法读取公开预览，暂不计入合格。",
       "SG Fitness & Health：公开样本主要在2026年8至9月，健康类推广需额外审查，保留待核实。"
+    ]
+  },
+  "latest_research_round_31": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R050 InaTEWS BMKG"
+    ],
+    "pending_added": [
+      "Embassy of Indonesia in Moscow"
+    ],
+    "evidence_and_review": [
+      "BMKG官方安全手册及2026-12地震通报重复列出@InaTEWS_BMKG单下划线账号，公开预览显示12月9-10日实时地震/海啸信息。",
+      "该频道帖子中有双下划线近似账号@InaTEWS__BMKG，未获官方确认，已在安全说明中明确警示。",
+      "印尼驻莫斯科使馆账号由外交部官方指南列出，但本轮公开预览无法读取，保留待核实。"
     ]
   }
 }
