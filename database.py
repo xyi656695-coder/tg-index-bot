@@ -402,6 +402,32 @@ def set_group_welcome_settings(chat_id: int, actor_user_id: int,
     return clean
 
 
+
+def record_group_announcement(*, chat_id: int, actor_user_id: int, message_id: int) -> None:
+    """Persist ownership of a bot-created group announcement."""
+    with connect() as conn:
+        conn.execute(
+            """INSERT INTO audit_logs
+               (actor_user_id, action, target_type, target_id, details)
+               VALUES (%s, 'group_announcement', 'group_announcement', %s, %s)""",
+            (int(actor_user_id), str(int(message_id)), Jsonb({"chat_id": int(chat_id)})),
+        )
+
+
+def is_group_announcement(*, chat_id: int, message_id: int) -> bool:
+    """Return true only for a message previously registered by /announce."""
+    with connect() as conn:
+        row = conn.execute(
+            """SELECT 1 FROM audit_logs
+               WHERE action='group_announcement'
+                 AND target_type='group_announcement'
+                 AND target_id=%s
+                 AND details->>'chat_id'=%s
+               LIMIT 1""",
+            (str(int(message_id)), str(int(chat_id))),
+        ).fetchone()
+    return row is not None
+
 def record_group_moderation_action(*, chat_id: int, actor_user_id: int,
                                    action: str, target_user_id: int | None = None,
                                    details: dict[str, Any] | None = None) -> None:
