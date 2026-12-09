@@ -68,10 +68,10 @@ async def antispam_command(update: Any, context: Any) -> None:
     args = list(getattr(context, "args", []) or [])
     if not args or args[0].lower() == "status":
         await message.reply_text(
-            "🛡️ 群组防刷屏设置\\n"
-            f"状态：{'开启' if settings['enabled'] else '关闭'}\\n"
-            f"检测阈值：{settings['threshold']}\\n"
-            "命令：/antispam on｜off｜status\\n"
+            "🛡️ 群组防刷屏设置\n"
+            f"状态：{'开启' if settings['enabled'] else '关闭'}\n"
+            f"检测阈值：{settings['threshold']}\n"
+            "命令：/antispam on｜off｜status\n"
             "调整阈值：/antispam threshold 3（范围 3–10）"
         )
         return
