@@ -36,20 +36,21 @@
         "candidate_id": "R008",
         "sources": [
           "https://t.me/s/PHLNews",
-          "https://telemetr.io/en/channels/1221035451-phlnews/about",
-          "https://telemetr.io/en/channels/1221035451-phlnews/posts?cursor=IBQ%3D"
+          "https://telemetr.io/en/channels/1221035451-phlnews/posts?cursor=IBQ%3D",
+          "https://www.gmanetwork.com/news/",
+          "https://www.philstar.com/",
+          "https://newsinfo.inquirer.net/"
         ],
-        "finding": "2026-12-08公开帖子持续发布菲律宾新闻并链接Philstar、GMA News及Inquirer等媒体，支持频道近期活跃和新闻聚合用途；Telemetrio频道页明确显示其被该平台标记为“Cheater”（该平台解释为存在虚假浏览量）。同页列出的Telegram Scam/Fake/Blocked为标签说明，不能据此认定这些状态适用于该频道。未找到可独立确认运营主体的官网或组织交叉链接；运营者身份及流量真实性仍待核实。"
+        "finding": "本轮复核确认频道仍以菲律宾新闻聚合为主要用途，公开频道页约2.13K订阅者，帖子链接至GMA News、Philstar及Inquirer等媒体；第三方Telemetr索引于2026-12-08仍显示多条来自这些媒体的新闻聚合帖。该证据支持近期内容活跃及聚合用途，但没有找到频道运营者的独立身份披露或主流媒体/政府官网对该频道的背书。Telemetr旧页面另有“Cheater”标签，属于第三方平台风险信号，不能直接视为事实定论，但也不宜忽略。维持pending：若后续能独立确认运营主体、内容审核方式和流量质量，再考虑转为第三方保留；不得称为官方新闻频道。"
       },
       {
         "candidate_id": "R036",
         "sources": [
           "https://milelion.com/2017/12/02/join-milelions-telegram-group/",
-          "https://milelion.com/2018/03/26/introducing-the-milelions-den-a-happy-place-to-be/",
-          "https://telegram.me/milelion",
-          "https://tgmarket.io/c/milelion"
+          "https://milelion.com/2026/10/29/world-of-hyatt-offering-elite-qualifying-nights-or-cat-1-4-free-night-award-for-hotel-dining/",
+          "https://t.me/milelion"
         ],
-        "finding": "MileLion创办者官网文章确认群组由其创建；公开Telegram页面显示约35.5K成员并提示阅读群规。第三方追踪页标注数据截至2026-11-10，过去30天约170条帖子、最后采集到的帖子为2026-11-06。该数据支持群组曾有近期活动，但不能验证当前群内管理质量、垃圾信息控制及实际讨论内容，因此继续待核实。"
+        "finding": "本轮复核再次确认The MileLion官网历史加入文章直接链接该群；官网2026-10-29文章仍引用该Telegram群，说明该社区仍在其内容生态中被使用。Telegram公开页面约35,439名成员、约6,100人在线，显示群组规模及访问时在线情况，但无法从公开预览独立核实群内讨论质量、管理员响应、垃圾信息控制或成员安全。维持pending：群组所有权/关联线索较强，但上线前仍需人工加入抽样检查群规、管理员身份、广告/诈骗治理和近期讨论质量；不得将成员数或在线数当作内容质量证明。"
       },
       {
         "candidate_id": "R002",
