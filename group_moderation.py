@@ -1,0 +1,225 @@
+"""Group moderation helpers for tg-index-bot.
+
+All moderation commands are restricted to the configured superadmin.
+Commands that target a member must be used as a reply to that member's message,
+except /unban which accepts a numeric Telegram user ID.
+"""
+from __future__ import annotations
+
+import os
+from datetime import datetime, timedelta, timezone
+
+from telegram import ChatPermissions, Update
+from telegram.ext import ContextTypes
+
+
+def _admin_id() -> int | None:
+    raw = os.getenv("ADMIN_USER_ID", "").strip()
+    try:
+        return int(raw) if raw else None
+    except ValueError:
+        return None
+
+
+async def _is_superadmin(update: Update) -> bool:
+    user = update.effective_user
+    return bool(user and _admin_id() is not None and user.id == _admin_id())
+
+
+async def _require_group_admin(update: Update) -> bool:
+    message = update.effective_message
+    chat = update.effective_chat
+    if not message or not chat or chat.type not in ("group", "supergroup"):
+        if message:
+            await message.reply_text("请在索引交流群内使用此命令。")
+        return False
+    if not await _is_superadmin(update):
+        await message.reply_text("⛔ 此命令仅限平台超级管理员使用。")
+        return False
+    return True
+
+
+def _replied_member(update: Update):
+    message = update.effective_message
+    if not message or not message.reply_to_message:
+        return None
+    member = message.reply_to_message.from_user
+    if not member or member.is_bot:
+        return None
+    return member
+
+
+async def group_stats(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    if not await _require_group_admin(update):
+        return
+    chat = update.effective_chat
+    message = update.effective_message
+    try:
+        count = await chat.get_member_count()
+        admins = await chat.get_administrators()
+        bot_admin = any(a.user.is_bot and a.user.id == (await message.get_bot().get_me()).id for a in admins)
+        await message.reply_text(
+            "📊 索引交流群状态\n\n"
+            f"群名称：{chat.title or '未命名'}\n"
+            f"群组类型：{chat.type}\n"
+            f"当前成员：{count}\n"
+            f"管理员数量：{len(admins)}\n"
+            f"Bot 管理员：{'是' if bot_admin else '否'}"
+        )
+    except Exception:
+        await message.reply_text("❌ 获取群组信息失败，请确认 Bot 已加入群组。")
+
+
+async def warn_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await _require_group_admin(update):
+        return
+    message = update.effective_message
+    target = _replied_member(update)
+    if not target:
+        await message.reply_text("用法：回复违规成员的消息后发送 /warn 原因")
+        return
+    reason = " ".join(context.args).strip() or "未填写原因"
+    warns = context.chat_data.setdefault("member_warns", {})
+    count = int(warns.get(str(target.id), 0)) + 1
+    warns[str(target.id)] = count
+    await message.reply_text(
+        f"⚠️ 已记录对 {target.full_name} 的第 {count} 次警告。\n原因：{reason[:300]}\n"
+        "警告记录暂存在当前运行实例中；如需长期留存，后续接入 PostgreSQL。"
+    )
+
+
+async def mute_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await _require_group_admin(update):
+        return
+    message = update.effective_message
+    target = _replied_member(update)
+    if not target:
+        await message.reply_text("用法：回复成员消息后发送 /mute 分钟数 原因（1至10080分钟）")
+        return
+    minutes = 10
+    reason_parts = context.args
+    if reason_parts:
+        try:
+            minutes = int(reason_parts[0])
+        except ValueError:
+            await message.reply_text("分钟数必须是整数。用法：/mute 10 刷屏")
+            return
+    if not 1 <= minutes <= 10080:
+        await message.reply_text("禁言时长需在 1 至 10080 分钟之间。")
+        return
+    reason = " ".join(reason_parts[1:]).strip() if reason_parts else ""
+    until = datetime.now(timezone.utc) + timedelta(minutes=minutes)
+    try:
+        await context.bot.restrict_chat_member(
+            chat_id=update.effective_chat.id,
+            user_id=target.id,
+            permissions=ChatPermissions(can_send_messages=False),
+            until_date=until,
+        )
+        await message.reply_text(
+            f"🔇 已禁言 {target.full_name}，时长 {minutes} 分钟。"
+            + (f"\n原因：{reason[:250]}" if reason else "")
+        )
+    except Exception:
+        await message.reply_text("❌ 禁言失败，请确认 Bot 是管理员并拥有「限制成员」权限。")
+
+
+async def unmute_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    if not await _require_group_admin(update):
+        return
+    message = update.effective_message
+    target = _replied_member(update)
+    if not target:
+        await message.reply_text("用法：回复已禁言成员的消息后发送 /unmute")
+        return
+    try:
+        await context.bot.restrict_chat_member(
+            chat_id=update.effective_chat.id,
+            user_id=target.id,
+            permissions=ChatPermissions(
+                can_send_messages=True,
+                can_send_audios=True,
+                can_send_documents=True,
+                can_send_photos=True,
+                can_send_videos=True,
+                can_send_video_notes=True,
+                can_send_voice_notes=True,
+                can_send_polls=True,
+                can_send_other_messages=True,
+                can_add_web_page_previews=True,
+            ),
+        )
+        await message.reply_text(f"✅ 已解除 {target.full_name} 的禁言。")
+    except Exception:
+        await message.reply_text("❌ 解除禁言失败，请确认 Bot 管理权限。")
+
+
+async def ban_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await _require_group_admin(update):
+        return
+    message = update.effective_message
+    target = _replied_member(update)
+    if not target:
+        await message.reply_text("用法：回复违规成员的消息后发送 /ban 原因")
+        return
+    reason = " ".join(context.args).strip() or "违反群规"
+    try:
+        await context.bot.ban_chat_member(
+            chat_id=update.effective_chat.id,
+            user_id=target.id,
+        )
+        await message.reply_text(f"⛔ 已封禁 {target.full_name}。\n原因：{reason[:250]}")
+    except Exception:
+        await message.reply_text("❌ 封禁失败，请确认 Bot 是管理员并拥有「封禁成员」权限。")
+
+
+async def unban_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await _require_group_admin(update):
+        return
+    message = update.effective_message
+    if not context.args:
+        await message.reply_text("用法：/unban Telegram用户ID")
+        return
+    try:
+        user_id = int(context.args[0])
+    except ValueError:
+        await message.reply_text("用户 ID 必须是数字。")
+        return
+    try:
+        await context.bot.unban_chat_member(
+            chat_id=update.effective_chat.id,
+            user_id=user_id,
+            only_if_banned=True,
+        )
+        await message.reply_text(f"✅ 已提交解除封禁操作，用户 ID：{user_id}")
+    except Exception:
+        await message.reply_text("❌ 解除封禁失败，请确认用户 ID 和 Bot 管理权限。")
+
+
+async def group_notice(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await _require_group_admin(update):
+        return
+    message = update.effective_message
+    text = " ".join(context.args).strip()
+    if not text:
+        await message.reply_text("用法：/groupnotice 公告内容")
+        return
+    if len(text) > 3500:
+        await message.reply_text("公告过长，请控制在 3500 字以内。")
+        return
+    try:
+        posted = await context.bot.send_message(
+            chat_id=update.effective_chat.id,
+            text="📢 索引交流群公告\n\n" + text,
+            disable_web_page_preview=True,
+        )
+        await context.bot.pin_chat_message(
+            chat_id=update.effective_chat.id,
+            message_id=posted.message_id,
+            disable_notification=True,
+        )
+        await message.reply_text(f"✅ 群公告已发布并置顶。消息 ID：{posted.message_id}")
+    except Exception:
+        await message.reply_text("❌ 公告发布或置顶失败，请检查 Bot 的发消息和置顶权限。")
