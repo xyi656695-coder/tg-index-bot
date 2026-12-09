@@ -124,8 +124,8 @@ async def antispam_command(update: Any, context: Any) -> None:
     await message.reply_text("用法：/antispam on｜off｜status 或 /antispam threshold 3")
 
 
-async def moderate_group_message(update: Any, context: Any) -> None:
-    """Delete only high-confidence spam after an explicit admin opt-in."""
+async def moderate_group_message(update: Any, context: Any) -> bool:
+    """Delete high-confidence spam and report whether the message was handled."""
     message = update.effective_message
     chat = update.effective_chat
     user = update.effective_user
