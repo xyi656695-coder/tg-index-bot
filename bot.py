@@ -2002,6 +2002,11 @@ async def reject_resource_command(update: Update, context: ContextTypes.DEFAULT_
 
 
 async def commerce_text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # Run group text moderation inside the existing text router so normal
+    # messages continue through search and commerce flows when not deleted.
+    if update.effective_chat and update.effective_chat.type in ("group", "supergroup"):
+        if await gam.moderate_group_message(update, context):
+            return
     if await handle_resource_feedback_text(update, context):
         return
     if await handle_resource_submission_text(update, context):
@@ -3490,10 +3495,12 @@ def main() -> None:
     application.add_handler(CommandHandler("announce_edit", edit_group_announcement))
     application.add_handler(CommandHandler("announce_delete", delete_group_announcement))
     application.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, welcome_new_members))
+    # Captions are not handled by commerce_text_handler; run their
+    # moderation in a later handler group so payment-photo handling still runs.
     application.add_handler(MessageHandler(
-        filters.ChatType.GROUPS & (filters.TEXT | filters.CAPTION) & ~filters.COMMAND,
+        filters.ChatType.GROUPS & filters.CAPTION,
         gam.moderate_group_message,
-    ))
+    ), group=1)
     application.add_handler(CommandHandler("index", index_command))
     application.add_handler(CommandHandler("help", help_command))
     application.add_handler(CommandHandler("myid", myid_command))
