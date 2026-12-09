@@ -767,6 +767,52 @@ async def report_resolve_command(update: Update, context: ContextTypes.DEFAULT_T
         await update.effective_message.reply_text("❌ 举报处理失败，请检查数据库和 Render Logs。")
 
 
+async def resource_feedback_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    resource_id = context.args[0] if context.args else None
+    if resource_id is not None and not resource_id.isdigit():
+        await update.effective_message.reply_text("用法：/resourcefeedback [资源编号]")
+        return
+    try:
+        if resource_id:
+            group = find_directory_resource(resource_id)
+            name = record_name(group, 0) if group else f"资源编号 {resource_id}（当前不在目录）"
+            rows = db.list_resource_feedback(directory_id=resource_id, limit=30)
+            if not rows:
+                await update.effective_message.reply_text(f"资源「{name}」目前还没有用户评分。")
+                return
+            average = sum(int(item["rating"]) for item in rows) / len(rows)
+            lines = [f"⭐ 资源评价｜{name}（编号 {resource_id}）",
+                     f"当前显示 {len(rows)} 条，显示记录平均分 {average:.2f}/5", ""]
+        else:
+            summaries = db.list_resource_feedback_summary(limit=30)
+            if not summaries:
+                await update.effective_message.reply_text("目前还没有用户评分记录。")
+                return
+            lines = ["⭐ 资源评分排行（最多30项）", ""]
+            for index, item in enumerate(summaries, start=1):
+                group = find_directory_resource(str(item["directory_id"]))
+                name = record_name(group, 0) if group else f"资源编号 {item['directory_id']}"
+                lines.append(
+                    f"{index}. {name}｜{item['average_rating']}/5｜"
+                    f"{item['rating_count']}条评价｜低分 {item['low_ratings']}条"
+                )
+            lines.extend(["", "查看单项评价：/resourcefeedback 资源编号"])
+            await reply_long_text(update, "\n".join(lines))
+            return
+        for item in rows:
+            created = item["updated_at"].strftime("%Y-%m-%d %H:%M") if hasattr(item["updated_at"], "strftime") else str(item["updated_at"])
+            lines.append(
+                f"{'⭐' * int(item['rating'])}（{item['rating']}/5）｜用户 {item['telegram_user_id']}\n"
+                f"评价：{item['comment'] or '未填写文字评价'}\n更新时间：{created}\n"
+            )
+        await reply_long_text(update, "\n".join(lines))
+    except Exception:
+        logger.exception("读取资源评价列表失败")
+        await update.effective_message.reply_text("❌ 读取资源评价失败，请检查 PostgreSQL 和 Render Logs。")
+
+
 async def feedback_stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     del context
     if not await require_admin(update):
@@ -864,6 +910,7 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         await query.answer()
         try:
             db.save_resource_feedback(resource_id, query.from_user.id, rating)
+            context.user_data.pop("resource_report_details", None)
             context.user_data["resource_feedback_comment"] = {"directory_id": resource_id}
             await query.message.reply_text(
                 f"✅ 已记录 {rating} 星评分。\n"
@@ -911,6 +958,7 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
                     "管理员处理后，如仍有新问题可以再次反馈。"
                 )
                 return
+            context.user_data.pop("resource_feedback_comment", None)
             context.user_data["resource_report_details"] = {"report_id": int(report["id"])}
             await query.message.reply_text(
                 f"✅ 举报已登记，编号：#{report['id']}。\n"
@@ -1020,7 +1068,7 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             "/reportdetail 编号 — 查看举报详情\n"
             "/reportresolve 编号 状态 备注 — 处理举报\n"
             "/feedbackstats — 反馈统计\n"
-            "/approveresource 编号 — 通过资源申请\n"
+            "/resourcefeedback [资源编号] — 查看评分排行或单项评价\n            "/approveresource 编号 — 通过资源申请\n"
             "/rejectresource 编号 原因 — 拒绝资源申请\n\n"
             "📢 频道管理\n"
             "/channel — 检查频道权限\n"
@@ -1115,12 +1163,13 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/featured - 查看当前热门推荐\n"
         "/topresources - 查看今日点击 TOP20\n"
         "/topresourcesall - 查看累计点击 TOP20\n"
-        "/clickalerts - 查看资源点击异常记录\n"        "/resourcequality - 查看近7天资源热度评分\n"
+        "/clickalerts - 查看资源点击异常记录\n"
+        "/resourcequality - 查看近7天资源热度评分\n"
         "/reports [状态] - 查看资源举报列表\n"
         "/reportdetail 编号 - 查看举报详情\n"
         "/reportresolve 编号 状态 备注 - 处理举报\n"
         "/feedbackstats - 查看评分与举报统计\n"
-        "/pendingresources 查看待审核资源\n"
+        "/resourcefeedback [资源编号] - 查看评分排行或单项评价\n        "/pendingresources 查看待审核资源\n"
         "/approveresource 编号\n"
         "/rejectresource 编号 原因\n\n"
         "用户提交：/submitresource 或首页「提交资源」按钮\n"
@@ -3073,6 +3122,7 @@ def main() -> None:
     application.add_handler(CommandHandler("reportdetail", report_detail_command))
     application.add_handler(CommandHandler("reportresolve", report_resolve_command))
     application.add_handler(CommandHandler("feedbackstats", feedback_stats_command))
+    application.add_handler(CommandHandler("resourcefeedback", resource_feedback_command))
     application.add_handler(CommandHandler("channel", channel_command))
     application.add_handler(CommandHandler("post", post_channel))
     application.add_handler(CommandHandler("delete_post", delete_channel_post))
