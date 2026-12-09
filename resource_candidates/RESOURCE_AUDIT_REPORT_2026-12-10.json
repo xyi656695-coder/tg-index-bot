@@ -368,50 +368,60 @@
         "candidate_id": "R044",
         "sources": [
           "https://linktr.ee/telegramco",
-          "https://t.me/s/sgweekend"
+          "https://t.me/s/sgweekend",
+          "https://telegramco.sg/portfolio/sg-weekend-plans/"
         ],
-        "finding": "Telegram Collective的Linktree目录明确列出SG Weekend Plans为其活动频道；Telegram公开页面显示@sgweekend、约86K订阅者、频道简介指向tco.sg/sgweekendform及Telegram Collective目录，近期可见新加坡展览、周末活动、景点优惠及亲子活动内容。支持该频道与Telegram Collective运营目录的关联及持续更新迹象，但属于第三方活动聚合，不是官方活动主办方；活动时间、票价、名额和报名入口应回主办方官网核实。"
+        "finding": "补充复核（2026-12-10）：Telegram Collective自有portfolio页面将SG Weekend Plans列为其频道项目，并提供对应Telegram链接及运营方联系信息；频道简介也反向链接tco.sg/telegramcollective及独立询问表单，形成双向交叉。Telegram公开预览显示约86K订阅者，12月仍有活动、景点及节庆内容更新。该资源属于第三方商业活动聚合，不是官方活动主办方；报名、票价、日期、名额及退款条款须回到场馆/主办方官方渠道核验。维持keep_third_party。"
       },
       {
         "candidate_id": "R045",
         "sources": [
           "https://linktr.ee/telegramco",
           "https://t.me/s/sgfooddeals",
-          "https://tg.me/sgfooddeals"
+          "https://tg.me/sgfooddeals",
+          "https://telegramco.sg/portfolio/sg-food-deals/",
+          "https://t.me/s/SGFoodDeals"
         ],
-        "finding": "Telegram Collective的Linktree目录明确列出SG Food Deals；Telegram公开页面显示@sgfooddeals、约134K订阅者，简介链接TCO反馈表和运营目录，公开内容包括餐饮优惠、兑换活动及商户促销。TG.ME第三方统计显示其数据最后测量日期为2026-12-01，且说明此后未再采集；但Telegram频道公开预览仍可见2026-12-08及12-10附近帖子，因此不能把第三方统计日期当作频道最后活跃日期。保留第三方优惠聚合定位；优惠条款、名额和付款须经商家官方App/网站核验。"
+        "finding": "补充复核（2026-12-10）：Telegram Collective自有portfolio页面列出SG Food Deals并提供对应Telegram链接、运营方联系方式；频道简介反向链接Telegram Collective主页及询问表单。公开预览约134K订阅者，近期样本包含餐饮优惠及12月活动。频道内容有商业促销/合作属性，优惠期限、适用门店、最低消费及库存须以商家官方App/网站为准；不应通过陌生私聊账号付款或提供验证码。维持keep_third_party。"
       },
       {
         "candidate_id": "R046",
         "sources": [
           "https://linktr.ee/telegramco",
-          "https://t.me/s/techngames"
+          "https://t.me/s/techngames",
+          "https://telegramco.sg/portfolio/sg-tech-games/",
+          "https://telegramdirectory.tech/channel/sg-tech-games",
+          "https://www.teleadda.com/channel/techngames"
         ],
-        "finding": "Telegram Collective的Linktree目录明确列出SG Tech & Games；Telegram公开页面显示@techngames、约18K订阅者，简介链接TCO反馈表及运营目录，内容覆盖新加坡科技数码、游戏折扣、展会及应用工具。公开预览可见2026年11月至12月活动和科技资讯，支持频道用途与近期活动。该频道为第三方资讯聚合；软件下载须核验官方开发者，避免未知APK和仿冒下载链接。"
+        "finding": "补充复核（2026-12-10）：Telegram Collective自有portfolio页面列出SG Tech & Games并提供对应Telegram链接及运营方联系方式；频道简介反向链接Telegram Collective主页及询问表单。公开监测显示约17.9K订阅者，TelegramDirectory抓取时显示近期仍有发帖，TeleAdda记录12月4日科技/游戏活动帖子。内容定位科技、数码及游戏资讯，分类“游戏娱乐”基本可用，但带有折扣/推广链接；软件下载必须回到官方开发者或应用商店，避免未知APK、仿冒下载及诱导安装。维持keep_third_party。"
       },
       {
         "candidate_id": "R047",
         "sources": [
           "https://linktr.ee/telegramco",
-          "https://t.me/s/sgtravelpromos"
+          "https://t.me/s/sgtravelpromos",
+          "https://telegramco.sg/portfolio/sg-travel-promos/"
         ],
-        "finding": "Telegram Collective的Linktree目录明确列出SG Travel Promos；Telegram公开页面显示@sgtravelpromos、约66.5K订阅者，简介链接TCO反馈表及运营目录，频道定位为新加坡出发机票、旅游活动及海外住宿优惠。公开预览可见旅行促销内容。属于第三方旅游优惠聚合，不是航空公司或酒店官方渠道；票价、行李、退改、保险及付款条款须在航空公司/酒店/邮轮官网确认。"
+        "finding": "补充复核（2026-12-10）：Telegram Collective自有portfolio页面列出SG Travel Promos并提供对应Telegram链接、运营方联系方式；频道简介反向链接Telegram Collective主页及询问表单。公开预览约66.5K订阅者，近期内容涉及航空公司、机票、酒店、邮轮及旅行活动促销。属于第三方商业优惠聚合，并非航空公司或旅行社官方频道；价格、税费、行李、退改、保险和付款条款须在航空公司/酒店/邮轮官方页面确认，避免通过私聊转账。维持keep_third_party。"
       },
       {
         "candidate_id": "R048",
         "sources": [
           "https://milelion.com/2018/10/07/announcing-milelion-roars-all-the-updates-in-one-place/",
-          "https://t.me/s/milelionroars"
+          "https://t.me/s/milelionroars",
+          "https://milelion.com/2026/12/09/instarem-outage-the-longest-hour/"
         ],
-        "finding": "The MileLion创办者官网文章明确介绍MileLion Roars为其官方Telegram广播频道并直接链接该频道；Telegram公开页面显示@milelionroars、约36.6K订阅者，频道说明用于推送The MileLion新文章，公开预览可见2026-12-04至12-09的里程、酒店、信用卡和旅行促销文章。支持其作为The MileLion第三方旅行积分媒体官方频道及近期活跃。文章含联盟推广链接；信用卡申请、积分购买和旅行预订应核对银行及航空公司官方条款。"
+        "finding": "补充复核（2026-12-10）：The MileLion创办人2018年官网文章直接宣布推出MileLion Roars，并将其定位为网站文章、优惠和公告的广播频道，文章链接直达该Telegram频道；当前频道简介与该定位一致，公开预览约36.6K订阅者，12月4日至9日持续转发The MileLion网站内容。运营归属和当前活跃度证据较强。频道属于第三方旅行积分/信用卡资讯媒体，存在联盟推广链接；内容分类“新闻资讯”较宽泛，展示层更适合增加“旅行积分/信用卡优惠”标签或归入旅行资讯，不建议误标为官方银行/航空公司资源。信用卡和积分决策须以发卡行及航空公司正式条款为准。原始decision preliminary_keep不变。"
       },
       {
         "candidate_id": "R049",
         "sources": [
           "https://linktr.ee/telegramco",
-          "https://t.me/s/sgstudentpromos"
+          "https://t.me/s/sgstudentpromos",
+          "https://telegramco.sg/portfolio/sg-student-promos/",
+          "https://tgregister.com/channel/sgstudentpromos"
         ],
-        "finding": "Telegram Collective的Linktree目录明确列出SG Students Promos；Telegram公开页面显示@sgstudentpromos、约51.9K订阅者，简介称面向学生提供优惠并链接TCO反馈表及运营目录，公开内容包含学生餐饮折扣、活动和消费优惠。支持其与Telegram Collective目录的关联及频道用途，属于第三方学生优惠聚合而非学校官方福利；使用前核对学生证要求、适用门店、期限和最低消费，只通过商家官方渠道兑换。"
+        "finding": "补充复核（2026-12-10）：Telegram Collective自有portfolio页面列出SG Student Promos并提供对应Telegram链接及运营方联系方式；频道简介反向链接Telegram Collective主页及询问表单。公开预览约52K订阅者，近期可见学生餐饮、学习用品和校园活动促销；但本轮可见样本较早（约11月），未充分证明12月10日前后仍持续更新，第三方目录最近确认在线时间也滞后。定位为第三方学生优惠平台，不是学校或政府学生资助官方渠道；核对学生证、适用门店、期限及真实商家，报名付款只走商家官方渠道。维持keep_third_party。"
       },
       {
         "candidate_id": "R050",
