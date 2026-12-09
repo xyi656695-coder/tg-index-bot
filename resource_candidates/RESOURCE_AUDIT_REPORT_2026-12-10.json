@@ -115,6 +115,33 @@
           "https://t.me/s/sgministryofmanpower/746"
         ],
         "finding": "MOM官方CheckSafe指南的社交媒体联系区列出“SGMinistryofManpower (Telegram)”；Telegram公开频道显示认证标记，频道简介称为MOM官方频道。支持官方身份。公开页面本次可见的样本帖文主要为2025年发布，未据此单独认定2026年持续活跃；上线前仍应复查最新帖文及频道内容。"
+      },
+      {
+        "candidate_id": "R017",
+        "sources": [
+          "https://www.cpf.gov.sg/content/dam/web/member/growing-your-savings/documents/CPF%20Contribution%20Alert.pdf",
+          "https://www.cpf.gov.sg/service/sfc/servlet.shepherd/document/download/069IW0000058B0GYAU",
+          "https://t.me/s/CPFBoard"
+        ],
+        "finding": "CPF Board官方资料明确列出t.me/CPFBoard作为其Telegram频道；Telegram公开频道名称与官方机构一致并显示认证标记，公开内容用途为CPF储蓄、退休规划及金融教育提示。支持官方身份及资源分类。"
+      },
+      {
+        "candidate_id": "R018",
+        "sources": [
+          "https://www.pub.gov.sg/-/media/PUB/PDF/Compliance/Earth-Control-Measures/ECM_Guidebook.pdf",
+          "https://www.scdf.gov.sg/docs/default-source/comm.---volunteers-%28docs%29/2026-scdf-emergency-handbook%28eng%29_16-oct.pdf",
+          "https://t.me/s/PUBFloodAlerts"
+        ],
+        "finding": "PUB官方指南明确列出PUB Flood Alerts Telegram Channel（@pubfloodalerts），说明用于接收及时降雨及洪水预警；SCDF 2026 Emergency Handbook亦建议关注该频道；Telegram公开频道自称PUB官方频道并显示认证标记。支持官方身份、预警用途及安全类资源分类。警报时效性高，不能替代现场指示及紧急服务。"
+      },
+      {
+        "candidate_id": "R020",
+        "sources": [
+          "https://www.rmp.gov.my/content/hebahan-dapatkan-maklumat-yang-sahih-dan-terkini-hanya-di-telegram-rasmi-pdrm",
+          "https://www.rmp.gov.my/content/kenali-atlet-pdrm-02122026",
+          "https://t.me/s/PDRMsia_Official"
+        ],
+        "finding": "马来西亚皇家警察官网官方社交媒体页面直接列出t.me/PDRMsia_Official；官网2026-12-03文章再次链接该Telegram频道，支持官方身份及近期官方内容更新。Telegram公开频道可作为PDRM新闻、治安及反诈骗资讯来源。"
       }
     ],
     "keep_with_caveat": 6,
