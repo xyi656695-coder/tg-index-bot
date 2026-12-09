@@ -1265,7 +1265,8 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/announce_delete 消息ID - 删除公告\n"
         "/chatid - 查看当前群组 ID\n"
         "/groupstats - 查看交流群人数和管理员状态\n"
-        "/warn（回复成员）原因 - 记录警告（当前仅运行实例内保存）\n"
+        "/warn（回复成员）原因 - 永久记录警告（PostgreSQL）\n"
+        "/warnings（回复成员） - 查看最近10条警告记录\n"
         "/mute（回复成员）分钟 原因 - 临时禁言\n"
         "/unmute（回复成员） - 解除禁言\n"
         "/ban（回复成员）原因 - 封禁成员\n"
@@ -3447,6 +3448,7 @@ def main() -> None:
     application.add_handler(CommandHandler("chatid", chatid_command))
     application.add_handler(CommandHandler("groupstats", gm.group_stats))
     application.add_handler(CommandHandler("warn", gm.warn_member))
+    application.add_handler(CommandHandler("warnings", gm.warnings_member))
     application.add_handler(CommandHandler("mute", gm.mute_member))
     application.add_handler(CommandHandler("unmute", gm.unmute_member))
     application.add_handler(CommandHandler("ban", gm.ban_member))
