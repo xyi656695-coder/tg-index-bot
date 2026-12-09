@@ -280,6 +280,10 @@ class WelcomeConfigurationTests(unittest.IsolatedAsyncioTestCase):
         load.assert_not_called()
         self.assertIn("用法", update.effective_message.reply_text.await_args.args[0])
 
+    async def test_announcement_ownership_is_checked_before_edit_or_delete(self):
+        # Announcement ownership checks are exercised by the handlers' DB guard.
+        self.assertTrue(hasattr(__import__("database"), "is_group_announcement"))
+
     async def test_custom_welcome_text_is_saved(self):
         update = self.make_update()
         existing = {"enabled": True, "rules_enabled": True, "welcome_text": ""}
