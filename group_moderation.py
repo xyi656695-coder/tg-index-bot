@@ -117,6 +117,79 @@ async def warn_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         f"原因：{record['reason']}\n"
         "✅ 已保存至 PostgreSQL，机器人重启后仍会保留。"
     )
+    try:
+        settings = db.get_group_warning_settings(update.effective_chat.id)
+        if record["warning_count"] == settings["warning_threshold"]:
+            await message.reply_text(
+                f"🚨 管理员提醒：{target.full_name} 已累计达到 "
+                f"{settings['warning_threshold']} 次警告，请管理员关注。"
+            )
+            if settings["auto_mute"]:
+                until = datetime.now(timezone.utc) + timedelta(minutes=settings["mute_minutes"])
+                await context.bot.restrict_chat_member(
+                    chat_id=update.effective_chat.id,
+                    user_id=target.id,
+                    permissions=ChatPermissions(can_send_messages=False),
+                    until_date=until,
+                )
+                await message.reply_text(
+                    f"🔇 已按群警告规则自动禁言 {target.full_name} "
+                    f"{settings['mute_minutes']} 分钟。"
+                )
+    except Exception:
+        await message.reply_text("⚠️ 警告已保存，但阈值提醒或自动禁言执行失败，请管理员检查 Bot 权限和 Render Logs。")
+
+
+async def warn_settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    if not await _require_group_admin(update):
+        return
+    try:
+        settings = db.get_group_warning_settings(update.effective_chat.id)
+    except Exception:
+        await update.effective_message.reply_text("❌ 读取警告规则失败，请检查 PostgreSQL 连接。")
+        return
+    await update.effective_message.reply_text(
+        "⚙️ 当前群警告规则\n\n"
+        f"触发阈值：累计 {settings['warning_threshold']} 次\n"
+        "达到阈值提醒：开启\n"
+        f"自动禁言：{'开启' if settings['auto_mute'] else '关闭'}\n"
+        f"自动禁言时长：{settings['mute_minutes']} 分钟\n\n"
+        "修改格式：/setwarnrule 次数 on/off 分钟数\n"
+        "示例：/setwarnrule 3 off 10"
+    )
+
+
+async def set_warn_rule(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await _require_group_admin(update):
+        return
+    if len(context.args) != 3:
+        await update.effective_message.reply_text(
+            "用法：/setwarnrule 警告次数 on/off 禁言分钟\n"
+            "示例：/setwarnrule 3 off 10（达到3次提醒，不自动禁言）"
+        )
+        return
+    try:
+        threshold = int(context.args[0])
+        auto_mute_raw = context.args[1].lower()
+        minutes = int(context.args[2])
+        if auto_mute_raw not in ("on", "off"):
+            raise ValueError("自动禁言参数只能填写 on 或 off。")
+        settings = db.set_group_warning_settings(
+            update.effective_chat.id, threshold, auto_mute_raw == "on", minutes
+        )
+    except ValueError as exc:
+        await update.effective_message.reply_text(f"❌ {exc}")
+        return
+    except Exception:
+        await update.effective_message.reply_text("❌ 保存规则失败，请检查 PostgreSQL 连接。")
+        return
+    await update.effective_message.reply_text(
+        "✅ 群警告规则已保存至 PostgreSQL。\n"
+        f"触发阈值：{settings['warning_threshold']} 次\n"
+        f"自动禁言：{'开启' if settings['auto_mute'] else '关闭'}\n"
+        f"禁言时长：{settings['mute_minutes']} 分钟"
+    )
 
 
 async def warnings_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
