@@ -459,13 +459,13 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             await query.answer("该资源链接暂不可用。", show_alert=True)
             return
         try:
-            recorded = db.record_resource_click(
+            click_result = db.record_resource_click(
                 group_id,
                 record_name(group, 0),
                 str(group.get("category") or "未分类"),
                 query.from_user.id,
             )
-            if recorded:
+            if click_result["recorded"]:
                 answer_text = "已记录访问，正在为你打开资源。"
             else:
                 answer_text = "你在10分钟内已访问过此资源，本次不重复计入热度。"
@@ -653,7 +653,7 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/featured - 查看当前热门推荐\n"
         "/topresources - 查看今日点击 TOP20\n"
         "/topresourcesall - 查看累计点击 TOP20\n"
-        "/pendingresources 查看待审核资源\n"
+        "/clickalerts - 查看资源点击异常记录\n"        "/pendingresources 查看待审核资源\n"
         "/approveresource 编号\n"
         "/rejectresource 编号 原因\n\n"
         "用户提交：/submitresource 或首页「提交资源」按钮\n"
@@ -974,6 +974,46 @@ async def featured_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     for item in featured:
         lines.append(f"编号：{item.get('id')}｜{record_name(item, 0)}｜{item.get('category')}")
     await update.effective_message.reply_text("\n".join(lines))
+
+
+async def click_alerts_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    if not await require_admin(update):
+        return
+    try:
+        rows = db.list_resource_click_anomalies(limit=30)
+    except Exception:
+        logger.exception("读取资源点击异常记录失败")
+        await update.effective_message.reply_text("❌ 暂时无法读取异常记录，请检查 Render Logs。")
+        return
+    if not rows:
+        await update.effective_message.reply_text(
+            "🛡 资源点击异常检测\n\n目前没有触发异常阈值的记录。\n"
+            "系统只记录异常供管理员复核，不会自动封禁用户。"
+        )
+        return
+    lines = ["🛡 资源点击异常记录（最近30条）", ""]
+    for item in rows:
+        details = item.get("details") or {}
+        if item["anomaly_type"] == "user_multi_resource":
+            description = (
+                f"用户 ID：{item['entity_key']}\n"
+                f"10分钟内点击不同资源：{item['observed_count']} 个"
+            )
+        else:
+            description = (
+                f"资源编号：{item['entity_key']}\n"
+                f"资源名称：{details.get('name', '未知资源')}\n"
+                f"5分钟内有效点击：{item['observed_count']} 次"
+            )
+        lines.extend([
+            f"异常记录 #{item['id']}｜{item['created_at_local']}（菲律宾时间）",
+            description,
+            f"触发阈值：{item['threshold_count']} 次 / {item['window_minutes']} 分钟",
+            "",
+        ])
+    lines.append("说明：异常仅供人工核查，不会自动封禁或删除用户。")
+    await reply_long_text(update, "\n".join(lines))
 
 
 async def top_resources_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -2503,6 +2543,7 @@ def main() -> None:
     application.add_handler(CommandHandler("featured", featured_command))
     application.add_handler(CommandHandler("topresources", top_resources_command))
     application.add_handler(CommandHandler("topresourcesall", top_resources_all_command))
+    application.add_handler(CommandHandler("clickalerts", click_alerts_command))
     application.add_handler(CommandHandler("channel", channel_command))
     application.add_handler(CommandHandler("post", post_channel))
     application.add_handler(CommandHandler("delete_post", delete_channel_post))
