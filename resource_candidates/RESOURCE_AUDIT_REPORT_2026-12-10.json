@@ -1,0 +1,89 @@
+{
+  "project": "搜搜综合导航平台资源库扩充",
+  "review_date": "2026-12-10",
+  "source_branch": "research/resource-candidates-batch-1",
+  "source_commit": "26e4c40582be6799f1e4f361c8366bdbe4c63e67",
+  "audit_scope": "48条候选资源初审及资源专用PR整理",
+  "review_summary": {
+    "candidate_records": 48,
+    "preliminary_keep": 44,
+    "pending_supplemental_review": 4,
+    "pending_ids": [
+      "R008",
+      "R036",
+      "R054",
+      "R055"
+    ],
+    "production_approval": false
+  },
+  "decisions": [
+    {
+      "candidate_id": "R008",
+      "decision": "pending",
+      "reason": "第三方新闻聚合频道，运营主体未独立确认。"
+    },
+    {
+      "candidate_id": "R025",
+      "decision": "keep_with_caveat",
+      "reason": "当前@MOHMalaysia频道有官方验证标记和卫生部身份线索；历史官方年报记录的用户名不同，不应未经证据认定为同一账号。"
+    },
+    {
+      "candidate_id": "R036",
+      "decision": "pending",
+      "reason": "MileLion官方社区身份有依据，但群内近期内容及管理质量尚未完成审核。"
+    },
+    {
+      "candidate_id": "R043",
+      "decision": "keep_third_party",
+      "reason": "ConfirmGood作为第三方生活媒体身份有官网和频道交叉资料支持，不属于政府官方资源。"
+    },
+    {
+      "candidate_id": "R044",
+      "decision": "keep_third_party",
+      "reason": "Telegram Collective运营方与频道关系有其网站目录链接线索；保留第三方分类，不标为官方。"
+    },
+    {
+      "candidate_id": "R045",
+      "decision": "keep_third_party",
+      "reason": "Telegram Collective运营方与频道关系有其网站目录链接线索；保留第三方分类，不标为官方。"
+    },
+    {
+      "candidate_id": "R046",
+      "decision": "keep_third_party",
+      "reason": "Telegram Collective运营方与频道关系有其网站目录链接线索；保留第三方分类，不标为官方。"
+    },
+    {
+      "candidate_id": "R047",
+      "decision": "keep_third_party",
+      "reason": "Telegram Collective运营方与频道关系有其网站目录链接线索；保留第三方分类，不标为官方。"
+    },
+    {
+      "candidate_id": "R049",
+      "decision": "keep_third_party",
+      "reason": "Telegram Collective运营方与频道关系有其网站目录链接线索；保留第三方分类，不标为官方。"
+    },
+    {
+      "candidate_id": "R050",
+      "decision": "keep_with_caveat",
+      "reason": "官方账号应使用单下划线@InaTEWS_BMKG；双下划线链接的身份尚未确认，不应直接认定为仿冒。"
+    },
+    {
+      "candidate_id": "R054",
+      "decision": "pending",
+      "reason": "NUS官方身份有依据，但近期活跃状态需重新核对。"
+    },
+    {
+      "candidate_id": "R055",
+      "decision": "pending",
+      "reason": "NTU学生会身份有依据，但近期活跃状态需复核；不得标为NTU行政部门。"
+    }
+  ],
+  "handling_rules": [
+    "本分支仅包含resource_candidates目录，不包含菲律宾新闻追踪和政策研究文件。",
+    "原始phase文件及集中审核总表作为研究来源保留，不直接覆盖原始记录。",
+    "R025和R050的账号差异说明必须保留。",
+    "R008、R036、R054、R055补证前不得视为最终通过。",
+    "上线前仍需对全部资源逐条复查链接可访问性、近期内容和分类适配度。",
+    "本分支不修改生产索引、生产数据库、环境变量或Render部署。"
+  ]
+}
