@@ -1,0 +1,88 @@
+{
+  "project": "搜搜综合导航平台资源库扩充",
+  "target_count": 48,
+  "batch": 4,
+  "purpose": "第四批菲律宾高校与公共资讯线索筛查记录；仅保留待核实线索，不降低官方认证标准。",
+  "scope": {
+    "audience": "中文用户为主，兼顾菲律宾及东南亚教育、生活资讯",
+    "preserve_existing_resources": true,
+    "production_data_changed": false,
+    "production_orders_changed": false,
+    "production_database_changed": false,
+    "deployment_requested": false
+  },
+  "review_policy": [
+    "官方身份必须由机构官网或已确认官方账号交叉链接Telegram入口。",
+    "频道自称官方、认证标记或第三方目录不能单独作为官方身份的充分证据。",
+    "检查近期公开内容；无法检查群内内容或运营主体时标记待核实。",
+    "不把非菲律宾或与平台定位关联较弱的频道为凑数纳入候选。"
+  ],
+  "candidates": [],
+  "pending_review": [
+    {
+      "name": "DLSU College of Computer Studies Government",
+      "link": "https://t.me/DLSU_CSG",
+      "category": "学习教育",
+      "source_type": "待核实",
+      "reason": "公开Telegram帖子可见学生服务、选课、校内通知和官方校内资源链接，具有一定实用价值；但本轮尚未找到DLSU官网或该学院官方页面直接交叉链接此Telegram入口，且需确认当前学年运营主体。暂不作为官方或合格候选。",
+      "evidence_urls": [
+        "https://t.me/s/DLSU_CSG",
+        "https://www.dlsu.edu.ph/"
+      ]
+    }
+  ],
+  "research_notes": [
+    {
+      "name": "DLSU USG",
+      "link": "https://t.me/usg_dlsu",
+      "result": "继续待核实，不重复计数",
+      "details": "近期公开帖文可见2026年12月校内通知、奖学金和学生服务内容；频道说明由Office of the Executive Secretary管理，并列出dlsu-usg.com及社交账号。但本轮无法从可访问的学校官网页面取得直接Telegram交叉链接，故仍保留第三批待核实状态。",
+      "evidence_urls": [
+        "https://t.me/s/usg_dlsu",
+        "https://telegram.me/s/usg_dlsu"
+      ]
+    },
+    {
+      "name": "DLSU",
+      "link": "https://t.me/DeLaSalleUniversity",
+      "result": "继续待核实，不重复计数",
+      "details": "频道公开简介自称大学官方频道，历史可见内容包括招生与校内公告；但本轮仍未取得DLSU官网对该Telegram链接的直接确认，不升级为官方合格候选。",
+      "evidence_urls": [
+        "https://t.me/s/DeLaSalleUniversity",
+        "https://www.dlsu.edu.ph/"
+      ]
+    },
+    {
+      "name": "菲律宾政府部门Telegram账号",
+      "result": "未发现足够可独立确认的新增官方频道",
+      "details": "本轮检索未取得菲律宾政府机构官网明确列出的Telegram入口；不根据相似名称、头像或简介建立官方候选。"
+    }
+  ],
+  "excluded": [
+    {
+      "name": "St. Mary's University Telegram",
+      "link": "https://t.me/s/mysgs",
+      "decision": "不纳入本平台候选",
+      "reason": "虽有公开教育内容，但现有检索证据不足以确认其与菲律宾本地用户及平台目标定位的关联；不为增加数量而收录。",
+      "evidence_urls": [
+        "https://t.me/s/mysgs"
+      ]
+    }
+  ],
+  "progress": {
+    "batch_1_candidates": 8,
+    "batch_2_candidates": 3,
+    "batch_3_qualified_candidates": 0,
+    "batch_4_qualified_candidates": 0,
+    "candidates_total": 11,
+    "pending_review_batch_1": 3,
+    "pending_review_batch_2": 4,
+    "pending_review_batch_3": 3,
+    "pending_review_batch_4_new": 1,
+    "pending_review_total": 11,
+    "excluded_batch_2": 1,
+    "excluded_batch_4": 1,
+    "remaining_to_research": 37,
+    "note": "第四批新增0条合格候选、1条待核实线索；第三批两条DLSU相关线索保持待核实且不重复计数。待核实项不计入11条合格候选。"
+  }
+}
