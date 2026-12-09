@@ -190,6 +190,17 @@
           "https://www.moh.gov.my/images/04-penerbitan/laporan-tahunan/LAPORAN%20TAHUNAN%20KKM%202025%20PORTAL%20NEW.pdf"
         ],
         "finding": "马来西亚卫生部《2024年年报》官方社交媒体统计图将Telegram账号列为@OfficialKementerianKesihatanMalaysia（年报第320页），而当前公开频道用户名为@MOHMalaysia，频道名称为OFFICIAL KEMENTERIAN KESIHATAN MALAYSIA，显示Telegram认证标记，简介称为马来西亚卫生部官方Telegram。Telegram公开页面可见健康教育、传染病预防及洪灾防范等内容；第三方Telegram Register于2026-11-27记录该频道仍在线，近30天样本显示有17条帖子（第三方数据仅作活跃度辅助）。目前未找到卫生部官网明确说明旧用户名与@MOHMalaysia之间的改名/迁移关系；2025年年报文本检索未发现Telegram字样，不能据此推断官方账号变更。因此保留keep_with_caveat，官方关联线索较强，但账号历史连续性未完全证实；上线前应核实当前用户名是否由卫生部官方渠道直接链接。健康资讯不可替代医疗诊断或治疗建议。"
+      },
+      {
+        "candidate_id": "R026",
+        "sources": [
+          "https://infosihat.moh.gov.my/images/media_sihat/emagazine/pdf/Edisi%20Resolusi%20Sihat.pdf#page=3",
+          "https://infosihat.moh.gov.my/",
+          "https://t.me/s/sihatmilikbersama",
+          "https://telemoon.app/channel/sihatmilikbersama",
+          "https://telemoon.app/channel/sihatmilikbersama/posts"
+        ],
+        "finding": "马来西亚卫生部健康教育司官方InfoSihat网站托管的《Resolusi Sihat 2019》刊物明确说明该部门通过Telegram发布健康资讯，并在页面列出Telegram链接（网页提取文本显示的旧链接字样为sihatmilikk(u)，与当前用户名@sihatmilikbersama并非完全一致，不能直接推定账号连续性）。当前Telegram公开频道名称为“Sihat Milikku - Kementerian Kesihatan Malaysia @MyHEALTHKKM”，简介称用于Bahagian Pendidikan Kesihatan, KKM向公众分享健康教育；公开帖文反复标注来源为该部门。第三方Telemoon统计页显示2026-12-09仍有更新，近7天平均每帖约1,754次浏览，约40,352订阅者；此数据仅作活跃度辅助。证据支持其健康教育用途及与卫生部健康教育司的关联线索，但官方旧刊物所列用户名与当前用户名的对应关系仍需谨慎表述。保留preliminary_keep，分类建议标注为马来西亚卫生部健康教育资讯；不得将一般健康教育内容当作个体诊断或治疗建议。"
       }
     ],
     "keep_with_caveat": 6,
