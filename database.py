@@ -315,6 +315,51 @@ def record_group_warning(chat_id: int, member_user_id: int, actor_user_id: int,
 
 
 
+
+def get_group_antispam_settings(chat_id: int) -> dict[str, Any]:
+    """Load durable anti-spam policy from the existing audit log table."""
+    with connect() as conn:
+        row = conn.execute(
+            """SELECT details FROM audit_logs
+               WHERE action='group_antispam_settings' AND target_type='group_settings'
+                 AND target_id=%s
+               ORDER BY created_at DESC, id DESC LIMIT 1""",
+            (str(int(chat_id)),),
+        ).fetchone()
+    settings = {"enabled": False, "threshold": 4}
+    if row and isinstance(row.get("details"), dict):
+        details = row["details"]
+        if isinstance(details.get("enabled"), bool):
+            settings["enabled"] = details["enabled"]
+        try:
+            threshold = int(details.get("threshold", 4))
+        except (TypeError, ValueError):
+            threshold = 4
+        if 3 <= threshold <= 10:
+            settings["threshold"] = threshold
+    return settings
+
+
+def set_group_antispam_settings(chat_id: int, actor_user_id: int,
+                                settings: dict[str, Any]) -> dict[str, Any]:
+    """Persist validated anti-spam policy without changing production schema."""
+    enabled = settings.get("enabled")
+    if not isinstance(enabled, bool):
+        raise ValueError("自动防护开关必须是布尔值。")
+    threshold = int(settings.get("threshold", 4))
+    if not 3 <= threshold <= 10:
+        raise ValueError("防刷屏阈值必须在 3 至 10 之间。")
+    clean = {"enabled": enabled, "threshold": threshold}
+    with connect() as conn:
+        conn.execute(
+            """INSERT INTO audit_logs
+               (actor_user_id, action, target_type, target_id, details)
+               VALUES (%s, 'group_antispam_settings', 'group_settings', %s, %s)""",
+            (int(actor_user_id), str(int(chat_id)), Jsonb(clean)),
+        )
+    return clean
+
+
 def get_group_welcome_settings(chat_id: int) -> dict[str, Any]:
     """Read the latest welcome policy from the existing audit log table."""
     with connect() as conn:
