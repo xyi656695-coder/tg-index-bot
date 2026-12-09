@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 import os
@@ -13,7 +14,7 @@ from dotenv import load_dotenv
 from telegram import (BotCommand, BotCommandScopeChat, BotCommandScopeDefault, InlineKeyboardButton, InlineKeyboardMarkup, Update)
 from telegram.error import BadRequest
 import database as db
-import group_moderation as gm
+from link_checker import check_telegram_link
 import group_moderation as gm
 
 from telegram.ext import (
@@ -141,41 +142,88 @@ DATA = load_data()
 
 
 def sync_approved_resources_from_db() -> None:
-    """Restore approved user submissions from PostgreSQL after a Render redeploy."""
+    """Reconcile database-managed directory rows after a Render redeploy."""
     if not os.getenv("DATABASE_URL", "").strip():
         return
     try:
-        approved = db.list_approved_resources()
+        resources = db.list_directory_resources()
     except Exception:
-        logger.exception("从 PostgreSQL 恢复已审核资源失败；保留当前 data.json。")
+        logger.exception("从 PostgreSQL 同步资源目录失败；保留当前 data.json。")
         return
+
     changed = False
     synced_count = 0
-    for item in approved:
+    removed_count = 0
+    reserved_ids = {
+        str(group.get("id"))
+        for group in DATA["groups"]
+        if group.get("id") not in (None, "")
+    }
+    database_ids = {
+        str(item.get("directory_id"))
+        for item in resources
+        if item.get("directory_id") not in (None, "")
+    }
+    numeric_ids = [
+        int(value)
+        for value in reserved_ids | database_ids
+        if value.isdigit()
+    ]
+    next_id = max(numeric_ids or [0]) + 1
+
+    for item in resources:
         link = str(item.get("link") or "").strip()
-        if not link or any(str(g.get("link") or "").strip().lower() == link.lower() for g in DATA["groups"]):
+        directory_id = str(item.get("directory_id") or "").strip()
+        status = str(item.get("status") or "").strip().lower()
+
+        if status != "approved":
+            # Only remove a DB-managed directory entry with its stable ID.
+            # Static JSON entries are left untouched.
+            if directory_id:
+                before = len(DATA["groups"])
+                DATA["groups"] = [
+                    group for group in DATA["groups"]
+                    if str(group.get("id")) != directory_id
+                ]
+                removed_count += before - len(DATA["groups"])
+                changed = changed or before != len(DATA["groups"])
             continue
+
+        if not link:
+            continue
+        if any(
+            str(group.get("link") or "").strip().lower() == link.lower()
+            for group in DATA["groups"]
+        ):
+            continue
+
+        if not directory_id or directory_id in reserved_ids:
+            while str(next_id) in reserved_ids or str(next_id) in database_ids:
+                next_id += 1
+            directory_id = str(next_id)
+            next_id += 1
+            db.set_resource_directory_id_by_link(link, int(directory_id))
+
         category = str(item.get("category") or "资源专区")
         if category not in DATA["categories"]:
             DATA["categories"].append(category)
-        next_id = max(
-            [int(g.get("id", 0)) for g in DATA["groups"] if str(g.get("id", "")).isdigit()] or [0]
-        ) + 1
-        directory_id = str(item.get("directory_id") or next_id)
-        if any(str(g.get("id")) == directory_id for g in DATA["groups"]):
-            directory_id = str(next_id)
-        if not item.get("directory_id") or str(item.get("directory_id")) != directory_id:
-            db.set_resource_directory_id_by_link(link, int(directory_id))
         DATA["groups"].append({
-            "id": directory_id, "category": category,
+            "id": directory_id,
+            "category": category,
             "name": str(item.get("name") or "未命名资源"),
-            "link": link, "description": str(item.get("description") or ""),
+            "link": link,
+            "description": str(item.get("description") or ""),
         })
+        reserved_ids.add(directory_id)
         changed = True
         synced_count += 1
+
     if changed:
         save_data()
-    logger.info("PostgreSQL 已审核资源恢复完成：读取 %s 条，新增同步 %s 条。", len(approved), synced_count)
+    logger.info(
+        "PostgreSQL 目录同步完成：读取 %s 条，新增 %s 条，移除已下架/移除资源 %s 条。",
+        len(resources), synced_count, removed_count,
+    )
 
 
 def record_name(item: dict[str, Any], index: int) -> str:
@@ -540,17 +588,14 @@ async def index_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
 
 async def chatid_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Show the current chat ID so a group can be configured safely."""
+    """Show current chat ID and chat type for safe group configuration."""
     del context
     message = update.effective_message
     chat = update.effective_chat
     if not message or not chat:
         return
     await message.reply_text(
-        f"📍 当前聊天信息\n"
-        f"Chat ID：{chat.id}\n"
-        f"类型：{chat.type}\n"
-        f"名称：{chat.title or '私聊'}"
+        f"📍 当前聊天信息\nChat ID：{chat.id}\n类型：{chat.type}\n名称：{chat.title or '私聊'}"
     )
 
 
@@ -1183,6 +1228,12 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/topresourcesall - 查看累计点击 TOP20\n"
         "/clickalerts - 查看资源点击异常记录\n"
         "/resourcequality - 查看近7天资源热度评分\n"
+        "/recommend - 查看综合推荐榜（用户可用）\n"
+        "/recommendweights [五个权重] - 查看或调整推荐权重\n"
+        "/checklinks [1-20] - 检查 Telegram 公共链接（不会自动下架）\n"
+        "/linkhealth - 查看最近链接检查记录\n"
+        "/requestchanges 编号 修改要求 - 要求申请人修改\n"
+        "/resubmitresource 编号|分类|名称|链接|介绍 - 申请人重新提交\n"
         "/reports [状态] - 查看资源举报列表\n"
         "/reportdetail 编号 - 查看举报详情\n"
         "/reportresolve 编号 状态 备注 - 处理举报\n"
@@ -1212,13 +1263,14 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/announce 公告内容 - 发布并置顶官方群公告\n"
         "/announce_edit 消息ID|新内容 - 修改公告\n"
         "/announce_delete 消息ID - 删除公告\n"
-        "/groupstats - 查看本群人数\n"
-        "/warn（回复成员）原因 - 记录警告\n"
+        "/chatid - 查看当前群组 ID\n"
+        "/groupstats - 查看交流群人数和管理员状态\n"
+        "/warn（回复成员）原因 - 记录警告（当前仅运行实例内保存）\n"
         "/mute（回复成员）分钟 原因 - 临时禁言\n"
         "/unmute（回复成员） - 解除禁言\n"
         "/ban（回复成员）原因 - 封禁成员\n"
         "/unban 用户ID - 解除封禁\n"
-        "/groupnotice 公告内容 - 发布群公告"
+        "/groupnotice 公告内容 - 发布并置顶群公告"
     )
 
 
@@ -1460,7 +1512,7 @@ async def delete_resource_command(update: Update, context: ContextTypes.DEFAULT_
         DATA["featured_ids"] = [str(x) for x in DATA.get("featured_ids", []) if str(x) != resource_id]
         save_data()
         await update.effective_message.reply_text(
-            f"🗑️ 资源已永久删除。原正式索引编号：{resource_id}"
+            f"🗑️ 资源已从公开目录永久移除；审核历史保留。原正式索引编号：{resource_id}"
         )
     except Exception:
         logger.exception("永久删除资源失败")
@@ -3002,6 +3054,258 @@ async def expiry_notice_job(context: ContextTypes.DEFAULT_TYPE) -> None:
             logger.exception("订单 #%s 的到期下架续费通知发送失败；后续任务会重试。", order_id)
 
 
+async def recommendations_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show a transparent, weighted ranking of currently valid directory entries."""
+    del context
+    groups = [
+        item for item in DATA.get("groups", [])
+        if is_valid_link(str(item.get("link") or "").strip())
+    ]
+    if not groups:
+        await update.effective_message.reply_text("目前没有可推荐的有效资源。")
+        return
+    ids = [str(item.get("directory_id") or item.get("id") or "") for item in groups]
+    featured_ids = [str(value) for value in DATA.get("featured_ids", [])]
+    try:
+        scores = db.list_recommendation_scores(ids, featured_ids)
+        score_map = {str(row["directory_id"]): row for row in scores}
+    except Exception:
+        logger.exception("读取加权推荐排行失败")
+        await update.effective_message.reply_text("推荐排行暂时不可用，请稍后重试。")
+        return
+    groups.sort(
+        key=lambda item: int(score_map.get(
+            str(item.get("directory_id") or item.get("id") or ""), {}
+        ).get("score", 0)),
+        reverse=True,
+    )
+    lines = ["⭐ 综合推荐榜（当前有效资源）", "",
+             "综合近期点击、用户评分、评价数量及首页精选权重计算；仅供发现资源参考。", ""]
+    for index, item in enumerate(groups[:10], start=1):
+        key = str(item.get("directory_id") or item.get("id") or "")
+        metric = score_map.get(key, {})
+        lines.append(
+            f"{index}. {record_name(item, index)}\n"
+            f"分类：{item.get('category') or '未分类'}｜推荐分：{metric.get('score', 0)}/100\n"
+            f"近7天点击：{metric.get('click_7d', 0)}｜近30天点击：{metric.get('click_30d', 0)}\n"
+            f"用户评分：{float(metric.get('rating_avg') or 0):.2f}/5"
+            f"（{metric.get('rating_count', 0)}条）\n"
+            f"链接：{str(item.get('link') or '')}"
+        )
+    await reply_long_text(update, "\n\n".join(lines))
+
+
+async def recommendation_weights_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    keys = ["click_7d", "click_30d", "rating_avg", "rating_count", "featured"]
+    try:
+        if context.args:
+            if len(context.args) != 5:
+                await update.effective_message.reply_text(
+                    "用法：/recommendweights 近7天点击权重 近30天点击权重 平均评分权重 评价数量权重 精选权重\n"
+                    "例如：/recommendweights 1 0.25 2 0.5 10"
+                )
+                return
+            try:
+                values = [float(value) for value in context.args]
+            except ValueError:
+                await update.effective_message.reply_text("权重必须是数字。")
+                return
+            weights = dict(zip(keys, values))
+            db.update_recommendation_weights(update.effective_user.id, weights)
+            await update.effective_message.reply_text("✅ 推荐权重已更新，并写入管理员审计日志。")
+        current = db.get_recommendation_weights()
+        await update.effective_message.reply_text(
+            "⚙️ 当前推荐权重（仅管理员可见）\n\n"
+            f"近7天点击：{current['click_7d']}\n"
+            f"近30天点击：{current['click_30d']}\n"
+            f"平均评分：{current['rating_avg']}\n"
+            f"评价数量：{current['rating_count']}\n"
+            f"首页精选：{current['featured']}\n\n"
+            "修改示例：/recommendweights 1 0.25 2 0.5 10\n"
+            "所有权重范围：0–1000。"
+        )
+    except Exception:
+        logger.exception("读取或更新推荐权重失败")
+        await update.effective_message.reply_text("❌ 推荐权重操作失败，请检查数据库和日志。")
+
+
+async def resubmit_resource_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not update.effective_user:
+        return
+    parts = parse_pipe_args(context)
+    if len(parts) < 5 or not parts[0].isdigit() or not all(parts[1:4]):
+        await update.effective_message.reply_text(
+            "用法：/resubmitresource 申请编号|分类|名称|链接|介绍\n"
+            "仅原申请人可修改仍在待审核状态的申请。"
+        )
+        return
+    resource_id = int(parts[0])
+    category, name, link = parts[1:4]
+    description = "|".join(parts[4:])
+    if not is_valid_link(link):
+        await update.effective_message.reply_text("链接必须是有效的 http:// 或 https:// 地址。")
+        return
+    try:
+        updated = db.update_pending_resource(
+            resource_id, update.effective_user.id, category=category,
+            name=name, link=link, description=description
+        )
+        if not updated:
+            await update.effective_message.reply_text(
+                "无法修改：申请不存在、已处理，或你不是原申请人。"
+            )
+            return
+        await update.effective_message.reply_text(
+            f"✅ 申请 #{resource_id} 已更新并重新提交，仍处于待审核状态。"
+        )
+        if ADMIN_USER_ID is not None:
+            try:
+                await context.bot.send_message(
+                    chat_id=ADMIN_USER_ID,
+                    text=f"📨 资源申请 #{resource_id} 已由申请人修改。\n"
+                         f"名称：{name}\n分类：{category}\n"
+                         f"请使用 /pendingresources 重新审核。"
+                )
+            except Exception:
+                logger.info("申请修改后的管理员通知发送失败：resource_id=%s", resource_id)
+    except ValueError as exc:
+        await update.effective_message.reply_text("❌ " + str(exc))
+    except Exception:
+        logger.exception("申请人修改资源失败")
+        await update.effective_message.reply_text("❌ 修改失败，请稍后重试。")
+
+
+async def request_resource_changes_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    if len(context.args) < 2 or not context.args[0].isdigit():
+        await update.effective_message.reply_text("用法：/requestchanges 申请编号 修改要求")
+        return
+    resource_id = int(context.args[0])
+    note = " ".join(context.args[1:]).strip()
+    try:
+        item = db.request_resource_changes(resource_id, update.effective_user.id, note)
+        if not item:
+            await update.effective_message.reply_text("没有找到待审核申请，或它已被处理。")
+            return
+        message = (
+            f"📝 资源申请 #{resource_id} 已标记为需要修改。\n"
+            f"资源：{item['name']}\n要求：{note}\n"
+            "申请仍保留在待审核队列中，修改后由管理员再次审核。"
+        )
+        await update.effective_message.reply_text(message)
+        if item.get("created_by"):
+            try:
+                await context.bot.send_message(
+                    chat_id=int(item["created_by"]),
+                    text=(
+                        f"你的资源收录申请 #{resource_id} 需要补充或修改：\n"
+                        f"{note}\n\n请根据要求联系管理员修改，当前申请尚未通过。"
+                    ),
+                )
+            except Exception:
+                logger.info("资源修改要求通知未能发送：resource_id=%s", resource_id)
+    except ValueError as exc:
+        await update.effective_message.reply_text("❌ " + str(exc))
+    except Exception:
+        logger.exception("记录资源修改要求失败")
+        await update.effective_message.reply_text("❌ 操作失败，请检查数据库和日志。")
+
+
+async def check_links_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Admin-only bounded Telegram-link check; never removes or disables resources."""
+    if not await require_admin(update):
+        return
+    if len(context.args) > 2:
+        await update.effective_message.reply_text("用法：/checklinks [数量1-20] [起始序号]")
+        return
+    raw_limit = context.args[0] if context.args else "10"
+    raw_start = context.args[1] if len(context.args) > 1 else "1"
+    if not raw_limit.isdigit() or not 1 <= int(raw_limit) <= 20 or not raw_start.isdigit() or int(raw_start) < 1:
+        await update.effective_message.reply_text("用法：/checklinks [数量1-20] [起始序号]")
+        return
+    start_index = int(raw_start)
+    items = DATA.get("groups", [])[start_index - 1:start_index - 1 + int(raw_limit)]
+    if not items:
+        await update.effective_message.reply_text("指定范围内没有资源。")
+        return
+    await update.effective_message.reply_text(
+        f"🔎 开始检查目录第 {start_index}–{start_index + len(items) - 1} 条资源。"
+        "仅检查 Telegram 公共链接；其他域名会标记为 blocked，不会自动下架或删除。"
+    )
+    semaphore = asyncio.Semaphore(4)
+
+    async def run_check(item: dict[str, Any], index: int) -> tuple[dict[str, Any], str, dict[str, Any]]:
+        link = str(item.get("link") or item.get("链接") or "").strip()
+        if not link:
+            return item, str(item.get("directory_id") or item.get("id") or index), {
+                "result": "blocked", "http_status": None, "error_summary": "没有填写链接"
+            }
+        async with semaphore:
+            result = await asyncio.to_thread(check_telegram_link, link)
+        return item, str(item.get("directory_id") or item.get("id") or index), result
+
+    checked = await asyncio.gather(*[
+        run_check(item, start_index + offset)
+        for offset, item in enumerate(items)
+    ])
+    counts = {"reachable": 0, "unreachable": 0, "blocked": 0, "error": 0, "unknown": 0}
+    lines = ["🔎 资源链接检查结果", ""]
+    for offset, (item, directory_id, result) in enumerate(checked):
+        link = str(item.get("link") or item.get("链接") or "").strip()
+        try:
+            db.record_resource_link_check(
+                directory_id, link or "(empty)", result["result"],
+                result.get("http_status"), result.get("error_summary", "")
+            )
+        except Exception:
+            logger.exception("保存资源链接检查结果失败：directory_id=%s", directory_id)
+            result["result"] = "error"
+            result["error_summary"] = "检查结果保存失败"
+        counts[result["result"]] = counts.get(result["result"], 0) + 1
+        labels = {
+            "reachable": "可访问", "unreachable": "无法访问",
+            "blocked": "已阻止/不支持", "error": "检查错误", "unknown": "未知",
+        }
+        lines.append(
+            f"{start_index + offset}. {record_name(item, start_index + offset)}（编号 {directory_id}）\\n"
+            f"结果：{labels.get(result['result'], result['result'])}"
+            + (f"｜HTTP {result['http_status']}" if result.get("http_status") else "")
+            + (f"\\n说明：{result['error_summary']}" if result.get("error_summary") else "")
+        )
+    lines.extend([
+        "",
+        "汇总：" + "｜".join(f"{key} {value}" for key, value in counts.items()),
+        "注意：链接检查只是技术信号；不会自动认定诈骗、不会自动删除或下架资源。"
+    ])
+    await reply_long_text(update, "\\n\\n".join(lines))
+
+
+async def link_health_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    try:
+        rows = db.list_recent_resource_link_checks(30)
+        if not rows:
+            await update.effective_message.reply_text("目前没有链接检查记录。先运行 /checklinks。")
+            return
+        lines = ["📋 最近链接检查记录（最多30条）", ""]
+        for row in rows:
+            checked = row["checked_at"].strftime("%Y-%m-%d %H:%M") if hasattr(row["checked_at"], "strftime") else str(row["checked_at"])
+            lines.append(
+                f"资源编号：{row.get('directory_id') or '未关联'}｜结果：{row['result']}\n"
+                f"链接：{row['checked_url']}\n"
+                f"HTTP：{row.get('http_status') or '无'}｜时间：{checked}"
+                + (f"\n说明：{row['error_summary']}" if row.get("error_summary") else "")
+            )
+        await reply_long_text(update, "\n\n".join(lines))
+    except Exception:
+        logger.exception("读取资源链接检查记录失败")
+        await update.effective_message.reply_text("❌ 读取链接检查记录失败，请检查数据库和日志。")
+
+
 async def post_init(application: Application) -> None:
     """Register Telegram command menus and scheduled jobs after startup."""
     public_commands = [
@@ -3010,41 +3314,38 @@ async def post_init(application: Application) -> None:
         BotCommand("list", "查看全部索引"),
         BotCommand("search", "搜索关键词"),
         BotCommand("help", "使用帮助"),
-        BotCommand("chatid", "查看当前群组 Chat ID"),
         BotCommand("rules", "查看官方群规"),
         BotCommand("advertise", "商家推广申请"),
         BotCommand("myorders", "查看我的订单"),
         BotCommand("submitresource", "提交资源收录申请"),
+        BotCommand("recommend", "查看综合推荐榜"),
+        BotCommand("chatid", "查看当前群组 ID"),
     ]
     try:
         await application.bot.set_my_commands(public_commands, scope=BotCommandScopeDefault())
         if ADMIN_USER_ID is not None:
             admin_commands = public_commands + [
                 BotCommand("adminhelp", "管理员命令说明"),
+                BotCommand("groupstats", "查看交流群状态"),
+                BotCommand("warn", "警告群成员（回复消息）"),
+                BotCommand("mute", "禁言群成员（回复消息）"),
+                BotCommand("unmute", "解除群成员禁言"),
+                BotCommand("ban", "封禁群成员（回复消息）"),
+                BotCommand("unban", "解除成员封禁"),
+                BotCommand("groupnotice", "发布并置顶群公告"),
                 BotCommand("pinrules", "发布并置顶官方群规"),
                 BotCommand("announce", "发布并置顶群公告"),
                 BotCommand("announce_edit", "修改群公告"),
                 BotCommand("announce_delete", "删除群公告"),
-                BotCommand("groupstats", "查看本群人数"),
-                BotCommand("warn", "警告被回复成员"),
-                BotCommand("mute", "禁言被回复成员"),
-                BotCommand("unmute", "解除成员禁言"),
-                BotCommand("ban", "封禁被回复成员"),
-                BotCommand("unban", "解除成员封禁"),
-                BotCommand("groupnotice", "发布群公告"),
-                BotCommand("groupstats", "查看本群人数"),
-                BotCommand("warn", "警告被回复成员"),
-                BotCommand("mute", "禁言被回复成员"),
-                BotCommand("unmute", "解除成员禁言"),
-                BotCommand("ban", "封禁被回复成员"),
-                BotCommand("unban", "解除成员封禁"),
-                BotCommand("groupnotice", "发布群公告"),
                 BotCommand("groups", "查看全部索引"),
                 BotCommand("setfeatured", "设置首页热门推荐"),
                 BotCommand("unfeature", "取消首页热门推荐"),
                 BotCommand("featured", "查看首页热门推荐"),
                 BotCommand("topresources", "查看今日点击 TOP20"),
                 BotCommand("topresourcesall", "查看累计点击 TOP20"),
+                BotCommand("recommendweights", "设置推荐评分权重"),
+                BotCommand("checklinks", "检查目录资源链接"),
+                BotCommand("linkhealth", "查看链接检查记录"),
                 BotCommand("channel", "检查频道连接"),
                 BotCommand("post", "发布频道消息"),
                 BotCommand("delete_post", "删除频道消息"),
@@ -3064,6 +3365,8 @@ async def post_init(application: Application) -> None:
                 BotCommand("pendingresources", "查看待审核资源"),
                 BotCommand("approveresource", "审核通过资源申请"),
                 BotCommand("rejectresource", "拒绝资源申请"),
+                BotCommand("requestchanges", "要求资源申请修改"),
+                BotCommand("resubmitresource", "申请人修改待审核资源"),
                 BotCommand("editresource", "编辑已提交资源"),
                 BotCommand("unpublishresource", "下架已提交资源"),
                 BotCommand("publishresource", "重新上架资源"),
@@ -3131,6 +3434,10 @@ def main() -> None:
     application.add_handler(CommandHandler("announce", announce_group))
     application.add_handler(CommandHandler("announce_edit", edit_group_announcement))
     application.add_handler(CommandHandler("announce_delete", delete_group_announcement))
+    application.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, welcome_new_members))
+    application.add_handler(CommandHandler("index", index_command))
+    application.add_handler(CommandHandler("help", help_command))
+    application.add_handler(CommandHandler("myid", myid_command))
     application.add_handler(CommandHandler("chatid", chatid_command))
     application.add_handler(CommandHandler("groupstats", gm.group_stats))
     application.add_handler(CommandHandler("warn", gm.warn_member))
@@ -3139,22 +3446,13 @@ def main() -> None:
     application.add_handler(CommandHandler("ban", gm.ban_member))
     application.add_handler(CommandHandler("unban", gm.unban_member))
     application.add_handler(CommandHandler("groupnotice", gm.group_notice))
-    application.add_handler(CommandHandler("groupstats", gm.group_stats))
-    application.add_handler(CommandHandler("warn", gm.warn_member))
-    application.add_handler(CommandHandler("mute", gm.mute_member))
-    application.add_handler(CommandHandler("unmute", gm.unmute_member))
-    application.add_handler(CommandHandler("ban", gm.ban_member))
-    application.add_handler(CommandHandler("unban", gm.unban_member))
-    application.add_handler(CommandHandler("groupnotice", gm.group_notice))
-    application.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, welcome_new_members))
-    application.add_handler(CommandHandler("index", index_command))
-    application.add_handler(CommandHandler("help", help_command))
-    application.add_handler(CommandHandler("myid", myid_command))
     application.add_handler(CommandHandler("list", list_command))
     application.add_handler(CommandHandler("submitresource", submit_resource_command))
     application.add_handler(CommandHandler("pendingresources", pending_resources_command))
     application.add_handler(CommandHandler("approveresource", approve_resource_command))
     application.add_handler(CommandHandler("rejectresource", reject_resource_command))
+    application.add_handler(CommandHandler("resubmitresource", resubmit_resource_command))
+    application.add_handler(CommandHandler("requestchanges", request_resource_changes_command))
     application.add_handler(CommandHandler("search", search_keyword))
     application.add_handler(CommandHandler("adminhelp", admin_help))
     application.add_handler(CommandHandler("addcategory", add_category))
@@ -3173,7 +3471,11 @@ def main() -> None:
     application.add_handler(CommandHandler("topresources", top_resources_command))
     application.add_handler(CommandHandler("topresourcesall", top_resources_all_command))
     application.add_handler(CommandHandler("clickalerts", click_alerts_command))
+    application.add_handler(CommandHandler("recommend", recommendations_command))
+    application.add_handler(CommandHandler("recommendweights", recommendation_weights_command))
     application.add_handler(CommandHandler("resourcequality", resource_quality_command))
+    application.add_handler(CommandHandler("checklinks", check_links_command))
+    application.add_handler(CommandHandler("linkhealth", link_health_command))
     application.add_handler(CommandHandler("reports", reports_command))
     application.add_handler(CommandHandler("reportdetail", report_detail_command))
     application.add_handler(CommandHandler("reportresolve", report_resolve_command))
