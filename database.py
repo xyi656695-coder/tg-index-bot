@@ -313,6 +313,40 @@ def record_group_warning(chat_id: int, member_user_id: int, actor_user_id: int,
     return result
 
 
+
+def record_group_moderation_action(*, chat_id: int, actor_user_id: int,
+                                   action: str, target_user_id: int | None = None,
+                                   details: dict[str, Any] | None = None) -> None:
+    """Append a successful group moderation action to the existing audit log."""
+    allowed = {"warn", "mute", "unmute", "ban", "unban"}
+    if action not in allowed:
+        raise ValueError("Unsupported group moderation action.")
+    target_id = str(target_user_id if target_user_id is not None else chat_id)
+    payload = {"chat_id": int(chat_id), **(details or {})}
+    with connect() as conn:
+        conn.execute(
+            """INSERT INTO audit_logs
+               (actor_user_id, action, target_type, target_id, details)
+               VALUES (%s, %s, 'group_member', %s, %s)""",
+            (int(actor_user_id), "group_" + action, target_id, Jsonb(payload)),
+        )
+
+
+def list_recent_group_moderation_actions(limit: int = 20) -> list[dict[str, Any]]:
+    """Return recent group moderation audit entries without exposing unrelated audits."""
+    safe_limit = max(1, min(int(limit), 50))
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT actor_user_id, action, target_id, details, created_at
+               FROM audit_logs
+               WHERE action IN ('group_warn','group_mute','group_unmute',
+                                'group_ban','group_unban')
+               ORDER BY created_at DESC, id DESC
+               LIMIT %s""",
+            (safe_limit,),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
 def list_group_warnings(chat_id: int, member_user_id: int,
                         limit: int = 10) -> list[dict[str, Any]]:
     """Return the most recent persistent warnings for one member in one group."""
