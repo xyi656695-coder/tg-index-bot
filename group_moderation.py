@@ -368,6 +368,81 @@ async def unban_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 
 
 
+
+async def welcome_settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    if not await _require_group_admin(update):
+        return
+    try:
+        settings = db.get_group_welcome_settings(update.effective_chat.id)
+    except Exception:
+        await update.effective_message.reply_text("❌ 读取欢迎设置失败，请检查 PostgreSQL。")
+        return
+    await update.effective_message.reply_text(
+        "⚙️ 群欢迎设置\n\n"
+        f"新成员欢迎：{'开启' if settings['enabled'] else '关闭'}\n"
+        f"欢迎语中显示群规入口：{'开启' if settings['rules_enabled'] else '关闭'}\n"
+        f"自定义欢迎语：{'已设置' if settings['welcome_text'] else '使用默认欢迎语'}\n\n"
+        "命令：\n/welcometoggle on|off\n"
+        "/welcomerulestoggle on|off\n"
+        "/welcometext 欢迎语内容（可使用 {name} 代表新成员昵称）"
+    )
+
+
+async def _change_welcome_setting(update: Update, key: str) -> None:
+    if not await _require_group_admin(update):
+        return
+    args = update.effective_message.text.split(maxsplit=1)
+    if len(args) != 2 or args[1].strip().lower() not in {"on", "off"}:
+        await update.effective_message.reply_text("用法：命令 on 或 off")
+        return
+    try:
+        settings = db.get_group_welcome_settings(update.effective_chat.id)
+        settings[key] = args[1].strip().lower() == "on"
+        saved = db.set_group_welcome_settings(
+            update.effective_chat.id, update.effective_user.id, settings
+        )
+    except Exception:
+        await update.effective_message.reply_text("❌ 保存欢迎设置失败，请检查 PostgreSQL。")
+        return
+    label = "新成员欢迎" if key == "enabled" else "欢迎语群规入口"
+    await update.effective_message.reply_text(
+        f"✅ {label}已{'开启' if saved[key] else '关闭'}，设置已保存。"
+    )
+
+
+async def welcome_toggle(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    await _change_welcome_setting(update, "enabled")
+
+
+async def welcome_rules_toggle(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    await _change_welcome_setting(update, "rules_enabled")
+
+
+async def set_welcome_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await _require_group_admin(update):
+        return
+    raw = " ".join(context.args).strip()
+    if not raw:
+        await update.effective_message.reply_text(
+            "用法：/welcometext 欢迎语内容\n可使用 {name} 代表新成员昵称。"
+        )
+        return
+    if len(raw) > 2500:
+        await update.effective_message.reply_text("欢迎语不能超过2500个字符。")
+        return
+    try:
+        settings = db.get_group_welcome_settings(update.effective_chat.id)
+        settings["welcome_text"] = raw
+        db.set_group_welcome_settings(update.effective_chat.id, update.effective_user.id, settings)
+    except Exception:
+        await update.effective_message.reply_text("❌ 保存欢迎语失败，请检查 PostgreSQL。")
+        return
+    await update.effective_message.reply_text("✅ 自定义欢迎语已保存。可使用 {name} 自动替换新成员昵称。")
+
+
 async def group_audit(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Show the latest successful group moderation actions to the superadmin."""
     del context
