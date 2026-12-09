@@ -212,6 +212,71 @@
           "https://www.hdb.gov.sg/hdb-pulse/news"
         ],
         "finding": "HDB官方Tengah Town Design Guide的社交媒体图示明确列出Telegram账号SingaporeHDB；候选资料所附HDB e-Opting指南亦列出该账号。当前Telegram公开频道显示认证标记，用户名@SingaporeHDB，简介说明HDB为新加坡公共住房主管机构；公开频道预览显示住房规划、BTO、公共住房服务及防冒充诈骗提醒等内容。HDB官网新闻页于2026-12持续发布住房政策及项目公告，Telegram预览内容与官方住房资讯用途一致。支持官方身份、近期内容和海外生活/住房资讯分类。购房申请、贷款、付款及Singpass操作应只经hdb.gov.sg官方入口办理，警惕冒充HDB的私聊。"
+      },
+      {
+        "candidate_id": "R029",
+        "sources": [
+          "https://sto.imi.gov.my/atase/jakarta/manual/BROUCHER%20IMIGRESEN.pdf",
+          "https://t.me/s/imigresen",
+          "https://www.imi.gov.my/",
+          "https://malaysiavisa.imi.gov.my"
+        ],
+        "finding": "马来西亚移民局官方社交媒体手册明确列出t.me/imigresen；Telegram公开频道显示名称Jabatan Imigresen Malaysia (JIM)、用户名@imigresen及官方说明，当前约12.7K订阅者。公开预览可见2026年10月之后的移民执法公告、MEV政策说明及JIM eQ预约流程信息，支持官方身份和近期活动。移民政策、签证申请及护照办理应回到imi.gov.my与malaysiavisa.imi.gov.my核验；不要向Telegram私聊账号付款或提交护照资料。"
+      },
+      {
+        "candidate_id": "R030",
+        "sources": [
+          "https://www.cidb.gov.my/telegram-channel/",
+          "https://www.cidb.gov.my/eng/telegram-channel/",
+          "https://www.cidb.gov.my/eng/pemakluman-proses-kuiri-permohonan-bagi-pembaharuan-pendaftaran-kontraktor/",
+          "https://t.me/s/cidbmy"
+        ],
+        "finding": "CIDB官网Telegram Channel页面直接提供t.me/cidbmy，另一则CIDB官网公告亦明确称其为CIDB官方Telegram Malaysia频道。候选记录显示公开频道于2026-11-22、11-24及12-05发布行业公告、培训和活动信息。支持官方身份及建筑行业资讯/培训用途；承包商资格、招标、收费及培训报名须经cidb.gov.my或CIDB官方系统核实。"
+      },
+      {
+        "candidate_id": "R031",
+        "sources": [
+          "https://ptg.kelantan.gov.my/index.php/en/aktivitiptg/berita-2025/68-karnival-kerjaya-myfuturejobs-negeri-kelantan-2023",
+          "https://t.me/s/KelantanCareerCentre",
+          "https://www.myfuturejobs.gov.my/"
+        ],
+        "finding": "吉兰丹州政府土地与矿产局活动页面直接提供Kelantan Career Centre Telegram链接，并说明该频道用于MYFutureJobs招聘与面试资讯；频道简介称由PERKESO Negeri Kelantan官员监管。候选记录显示2026-12-07、12-10及12-16招聘活动与面试公告，并出现MYFutureJobs官方报名入口。官方关联线索明确，但所找到的州政府交叉链接原始活动页较早；建议归类为吉兰丹州地区就业服务，报名只使用myfuturejobs.gov.my或PERKESO官方中心。警惕押金、培训费及索取银行OTP的招聘诈骗。"
+      },
+      {
+        "candidate_id": "R032",
+        "sources": [
+          "https://www.kpkt.gov.my/kpkt/resources/user_1/GALERI/PDF_PENERBITAN/PENERBITAN_AWAM/KOD_ETIKA_WARTAWAN_2024.pdf#page=26",
+          "https://t.me/s/jabatanpeneranganmalaysia",
+          "https://www.penerangan.gov.my/"
+        ],
+        "finding": "马来西亚政府出版的《Kod Etika Wartawan Malaysia 2024》在Jabatan Penerangan Malaysia官方社交媒体列表中明确列出t.me/jabatanpeneranganmalaysia。Telegram公开频道显示认证标记，内容涵盖政府政策、公共服务、经济民生、洪水安全和公共资讯。支持JAPEN官方身份及政府公共信息/新闻资讯分类；福利与补贴申请应回到相关部门官网核实。"
+      },
+      {
+        "candidate_id": "R033",
+        "sources": [
+          "https://berita.rtm.gov.my/nasional/senarai-berita-nasional/senarai-artikel/fasa-peralihan-monsun-bermula-hari-ini-sehingga-mei-metmalaysia/",
+          "https://t.me/s/metmalaysia",
+          "https://www.met.gov.my/en/"
+        ],
+        "finding": "马来西亚国家广播电台RTM新闻报道将t.me/metmalaysia列为METMalaysia官方Telegram频道；Telegram公开频道简介称其为Jabatan Meteorologi Malaysia官方频道，候选记录显示2026-12-08至12-10连续发布雷暴及强降雨分地区预警。支持官方身份、近期活动和天气预警用途。天气预警可能快速变化，出行及防灾应同时查看met.gov.my及当地主管部门最新公告；不能仅依赖旧转发内容。"
+      },
+      {
+        "candidate_id": "R034",
+        "sources": [
+          "https://pengambilan.uitm.edu.my/",
+          "https://pengambilan.uitm.edu.my/index.php/mengenai-kami",
+          "https://pengambilan.uitm.edu.my/index.php/faq",
+          "https://t.me/s/bppuitm"
+        ],
+        "finding": "UiTM学生招生部门官网当前页面明确列出Telegram频道t.me/bppuitm及招生Bot入口；官网显示2026年招生与面试公告。Telegram公开频道对应Bahagian Pengambilan Pelajar，候选记录显示2026-12-04面试通知、MUET报名及2027年3月入学申请信息。支持官方身份及大学招生/学习教育分类。录取、申请和缴费只通过pengambilan.uitm.edu.my、upu.mohe.gov.my及MPM官方入口核验，不向个人账号付款。"
+      },
+      {
+        "candidate_id": "R035",
+        "sources": [
+          "https://www.straitstimes.com/singapore/get-st-news-on-whatsapp-and-telegram",
+          "https://t.me/s/TheStraitsTimes"
+        ],
+        "finding": "The Straits Times官网订阅页面直接邀请读者加入t.me/TheStraitsTimes接收新闻更新；Telegram公开频道显示认证标记，候选记录显示约270K订阅者并于2026-12-10持续更新新加坡及国际新闻。支持媒体官方频道身份和新闻资讯用途。该资源属于商业新闻媒体而非政府公告；政策、法律及紧急事项应回到政府原始来源核实。"
       }
     ],
     "keep_with_caveat": 6,
