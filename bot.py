@@ -14,6 +14,7 @@ from telegram import (BotCommand, BotCommandScopeChat, BotCommandScopeDefault, I
 from telegram.error import BadRequest
 import database as db
 import group_moderation as gm
+import group_moderation as gm
 
 from telegram.ext import (
     Application,
@@ -536,6 +537,21 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 async def index_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     del context
     await show_home(update)
+
+
+async def chatid_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show the current chat ID so a group can be configured safely."""
+    del context
+    message = update.effective_message
+    chat = update.effective_chat
+    if not message or not chat:
+        return
+    await message.reply_text(
+        f"📍 当前聊天信息\n"
+        f"Chat ID：{chat.id}\n"
+        f"类型：{chat.type}\n"
+        f"名称：{chat.title or '私聊'}"
+    )
 
 
 async def myid_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -2994,6 +3010,7 @@ async def post_init(application: Application) -> None:
         BotCommand("list", "查看全部索引"),
         BotCommand("search", "搜索关键词"),
         BotCommand("help", "使用帮助"),
+        BotCommand("chatid", "查看当前群组 Chat ID"),
         BotCommand("rules", "查看官方群规"),
         BotCommand("advertise", "商家推广申请"),
         BotCommand("myorders", "查看我的订单"),
@@ -3008,6 +3025,13 @@ async def post_init(application: Application) -> None:
                 BotCommand("announce", "发布并置顶群公告"),
                 BotCommand("announce_edit", "修改群公告"),
                 BotCommand("announce_delete", "删除群公告"),
+                BotCommand("groupstats", "查看本群人数"),
+                BotCommand("warn", "警告被回复成员"),
+                BotCommand("mute", "禁言被回复成员"),
+                BotCommand("unmute", "解除成员禁言"),
+                BotCommand("ban", "封禁被回复成员"),
+                BotCommand("unban", "解除成员封禁"),
+                BotCommand("groupnotice", "发布群公告"),
                 BotCommand("groupstats", "查看本群人数"),
                 BotCommand("warn", "警告被回复成员"),
                 BotCommand("mute", "禁言被回复成员"),
@@ -3107,6 +3131,14 @@ def main() -> None:
     application.add_handler(CommandHandler("announce", announce_group))
     application.add_handler(CommandHandler("announce_edit", edit_group_announcement))
     application.add_handler(CommandHandler("announce_delete", delete_group_announcement))
+    application.add_handler(CommandHandler("chatid", chatid_command))
+    application.add_handler(CommandHandler("groupstats", gm.group_stats))
+    application.add_handler(CommandHandler("warn", gm.warn_member))
+    application.add_handler(CommandHandler("mute", gm.mute_member))
+    application.add_handler(CommandHandler("unmute", gm.unmute_member))
+    application.add_handler(CommandHandler("ban", gm.ban_member))
+    application.add_handler(CommandHandler("unban", gm.unban_member))
+    application.add_handler(CommandHandler("groupnotice", gm.group_notice))
     application.add_handler(CommandHandler("groupstats", gm.group_stats))
     application.add_handler(CommandHandler("warn", gm.warn_member))
     application.add_handler(CommandHandler("mute", gm.mute_member))
