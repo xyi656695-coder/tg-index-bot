@@ -14,7 +14,8 @@
     "resource_candidates/phase_10.json",
     "resource_candidates/phase_11.json",
     "resource_candidates/phase_12.json",
-    "resource_candidates/phase_13.json"
+    "resource_candidates/phase_13.json",
+    "resource_candidates/phase_14.json"
   ],
   "purpose": "前12批资源研究结果的集中审核总表。此文件仅用于研究、复核和审核，不是生产资源清单。",
   "scope": {
@@ -28,8 +29,8 @@
   "summary": {
     "target_count": 48,
     "qualified_candidates": 14,
-    "pending_review_unique": 18,
-    "pending_review_raw_occurrences": 21,
+    "pending_review_unique": 22,
+    "pending_review_raw_occurrences": 25,
     "excluded_total": 2,
     "remaining_candidate_slots": 34,
     "note": "待核实项按Telegram链接去重。历史各批进度字段的待核实累计数存在重复计数，本总表以唯一链接数量为准；排除项和安全冻结项单独列出，不混入合格候选。",
@@ -474,6 +475,42 @@
         "对短链接、Google Forms及要求提交个人文件的链接逐条核验后才可考虑收录。"
       ],
       "source_batch": 9
+    },
+    {
+      "name": "Beacon makati 华人互助",
+      "link": "https://t.me/beacon_makadi",
+      "category": "海外生活",
+      "status": "待核实",
+      "source_type": "第三方社区群",
+      "reason": "公开简介含Makati本地生活信息及反广告群规，需检查近期群内内容和管理员。",
+      "source_batch": 14
+    },
+    {
+      "name": "双龙 NexGen 华人根据地",
+      "link": "https://t.me/shuanglong8",
+      "category": "海外生活",
+      "status": "待核实",
+      "source_type": "第三方社区群",
+      "reason": "公开简介含Double Dragon/马尼拉生活互助及反广告群规，需检查近期内容和管理执行。",
+      "source_batch": 14
+    },
+    {
+      "name": "Lerato & RCBC 华人小组",
+      "link": "https://t.me/Lerato2",
+      "category": "海外生活",
+      "status": "待核实",
+      "source_type": "第三方社区群",
+      "reason": "公开简介涉及Makati外卖、餐厅、超市、医疗等本地生活，需检查近期消息和推广链接。",
+      "source_batch": 14
+    },
+    {
+      "name": "华语社区PH官方频道",
+      "link": "https://t.me/huayushequPH",
+      "category": "新闻资讯",
+      "status": "待核实",
+      "source_type": "第三方资讯频道（自称官方）",
+      "reason": "近期华社和生活资讯可见，但发布者组织身份缺少官网交叉确认。",
+      "source_batch": 14
     }
   ],
   "excluded_or_frozen": [
@@ -581,6 +618,13 @@
       "qualified_added": 0,
       "pending_entries": 0,
       "purpose": "菲律宾官方旅游、签证、移民、外交及领事服务Telegram入口核查。只将官网直接确认且近期内容可核验的Telegram入口列为候选。"
+    },
+    {
+      "batch": 14,
+      "file": "resource_candidates/phase_14.json",
+      "qualified_added": 0,
+      "pending_entries": 4,
+      "purpose": "菲律宾华人本地生活、互助、二手交易、美食外卖和社区资讯Telegram资源筛查。"
     }
   ],
   "next_review_rules": [
@@ -736,16 +780,11 @@
     ]
   },
   "latest_batch_review": {
-    "batch": 13,
+    "batch": 14,
     "qualified_added": 0,
-    "pending_added": 0,
-    "result": "未发现官网确认的菲律宾官方旅游、移民、外交或领事Telegram频道；已记录官方替代网站、热线及社交媒体渠道。",
-    "source_urls": [
-      "https://immigration.gov.ph/contacts/",
-      "https://immigration.gov.ph/wp-content/uploads/2024/05/qmsManual2024May03.pdf",
-      "https://dfa.gov.ph/images/2024/transparency/DFA_Citizens_Charter_2024_1st_Edition.pdf",
-      "https://pia.gov.ph/news/dot-assures-support-to-tourists-and-tourism-stakeholders-lines-remain-open-amid-weather-disruptions/",
-      "https://www.pna.gov.ph/articles/1248116"
-    ]
+    "new_pending": 4,
+    "existing_pending_reassessed": 2,
+    "excluded_or_not_recommended": 6,
+    "note": "本批没有新增达到安全收录门槛的合格候选。四个新群和一个频道列为待核实；招聘、换汇、博彩混杂及不担保广告的资源不进入合格清单。"
   }
 }
