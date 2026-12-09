@@ -96,3 +96,24 @@
 - 广告到期可下架，失败有日志和重试机制。
 - 管理员命令均服务端鉴权。
 - Render 只运行一个 polling 实例。
+
+## 2026-12-10 开发分支实施进度
+
+开发分支：`feature/phase-5-7-platform-upgrade`。以下内容已在该分支实现，尚未合并到 main，也未部署到 Render：
+
+- `/recommend`：综合推荐榜，使用近7天点击、近30天点击、评分均值、评分数量和精选加权。
+- `/recommendweights`：超级管理员查看/调整五项权重，变更写入审计日志。
+- `/checklinks [数量1-20] [起始序号]` 与 `/linkhealth`：分批检查 Telegram 公共链接并保存检查历史；限制域名、拒绝非公网解析和重定向，不自动下架或删除资源。
+- `/requestchanges` 与 `/resubmitresource`：管理员要求修改，原申请人可更新仍待审核的申请。
+- 资源提交、审核、下架、恢复和移出公开目录均记录审核历史；“永久移除”采用保留记录的软移除，避免破坏审核外键和审计链。
+- `scripts/validate_phase_5_7_test.py`：只允许 `TEST_DATABASE_URL` 指向 Neon `neondb`，用于检查推荐、资源审核生命周期、零金额测试订单、测试广告到期状态、模拟续费和提醒测试记录；脚本清理测试夹具，不发 Telegram 消息、不进行真实收款。
+- `.github/workflows/phase57-validation.yml`：Python 3.12 compileall 与隔离单元测试。
+
+上线前仍必须完成：
+1. 在本地更新开发分支文件，运行 Neon 专用验收脚本并核对输出。
+2. 完成 Telegram 频道发布/删除权限、实际到期任务的沙盒演练；自动化脚本不会真实发送或删除频道消息。
+3. 对生产 PostgreSQL 做备份与目录 ID 重复预检，确认可恢复后才应用增量迁移。
+4. 将开发分支合并到 main，并在 Render 单实例环境部署；不增加第二个 polling 实例。
+
+CI 曾发现并修复测试脚本的换行语法问题；后续提交已通过编译与单元测试。生产数据库迁移和 Render 部署均未执行。
+
