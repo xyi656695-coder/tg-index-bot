@@ -1,8 +1,7 @@
 """Opt-in, conservative anti-spam moderation for Telegram groups.
 
-Settings and rate-limit windows are held in PTB bot_data/chat_data for now.
-They reset on process restart; durable configuration is deferred until the
-production database backup and migration safety checks are complete.
+Anti-spam enablement and thresholds are persisted in the existing audit_logs table.
+Per-user rate-limit history remains in PTB chat_data and resets on process restart.
 """
 from __future__ import annotations
 
