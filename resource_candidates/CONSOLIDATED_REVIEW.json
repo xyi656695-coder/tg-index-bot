@@ -15,9 +15,10 @@
     "resource_candidates/phase_11.json",
     "resource_candidates/phase_12.json",
     "resource_candidates/phase_13.json",
-    "resource_candidates/phase_14.json"
+    "resource_candidates/phase_14.json",
+    "resource_candidates/phase_15.json"
   ],
-  "purpose": "前12批资源研究结果的集中审核总表。此文件仅用于研究、复核和审核，不是生产资源清单。",
+  "purpose": "第1至15批资源研究结果的集中审核总表。此文件仅用于研究、复核和审核，不是生产资源清单。",
   "scope": {
     "preserve_existing_production_resources": true,
     "production_data_changed": false,
@@ -36,7 +37,12 @@
     "note": "待核实项按Telegram链接去重。历史各批进度字段的待核实累计数存在重复计数，本总表以唯一链接数量为准；排除项和安全冻结项单独列出，不混入合格候选。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 9,
-    "latest_reaudit_unretrieved": 5
+    "latest_reaudit_unretrieved": 5,
+    "latest_research_batch": 15,
+    "latest_research_date": "2026-12-10",
+    "latest_batch_qualified_added": 0,
+    "latest_batch_pending_added": 0,
+    "latest_batch_reassessed": 4
   },
   "candidates": [
     {
@@ -625,6 +631,13 @@
       "qualified_added": 0,
       "pending_entries": 4,
       "purpose": "菲律宾华人本地生活、互助、二手交易、美食外卖和社区资讯Telegram资源筛查。"
+    },
+    {
+      "batch": 15,
+      "file": "resource_candidates/phase_15.json",
+      "qualified_added": 0,
+      "pending_entries": 0,
+      "purpose": "菲律宾学校、大学、政府教育机构及奖学金Telegram入口核查；复核既有DLSU、Kolehiyo Updates和Pasig City Scholarship资源，不重复计数。"
     }
   ],
   "next_review_rules": [
@@ -780,11 +793,34 @@
     ]
   },
   "latest_batch_review": {
-    "batch": 14,
+    "batch": 15,
     "qualified_added": 0,
-    "new_pending": 4,
-    "existing_pending_reassessed": 2,
-    "excluded_or_not_recommended": 6,
-    "note": "本批没有新增达到安全收录门槛的合格候选。四个新群和一个频道列为待核实；招聘、换汇、博彩混杂及不担保广告的资源不进入合格清单。"
+    "new_pending": 0,
+    "existing_items_reassessed": 4,
+    "official_institutions_checked": 4,
+    "note": "未发现新增达到官网交叉确认、近期内容可核验及外链安全门槛的Telegram候选。DLSU USG保持安全冻结；Pasig City Scholarship维持既有合格候选R014。"
+  },
+  "latest_education_review": {
+    "date": "2026-12-10",
+    "institutions_checked": [
+      "DepEd",
+      "TESDA",
+      "DOST-SEI",
+      "CHED/UniFAST"
+    ],
+    "findings": [
+      "本轮未找到上述教育主管机构官网直接确认的新Telegram入口。",
+      "DepEd与TESDA可检索到的官方社交媒体清单未列Telegram。",
+      "DOST-SEI官方奖学金资讯及帮助台应从sei.dost.gov.ph进入。",
+      "UniFAST/CHED官方材料提供官网、社交媒体与区域邮箱，未确认Telegram入口。"
+    ],
+    "evidence_urls": [
+      "https://depedcalabarzon.ph/wp-content/uploads/2021/10/PAS-OD-2021-051.pdf",
+      "https://www.tesda.gov.ph/Uploads/File/Resources/%5BFINAL%5D%20TESDA%202024%20ANNUAL%20REPORT.pdf",
+      "https://sei.dost.gov.ph/",
+      "https://helpdesk.sei.dost.gov.ph/",
+      "https://ched.gov.ph/wp-content/uploads/Full_2025-UAQTEA-Trifold-Brochure-04.03.25-Approved-Version.pdf",
+      "https://psa.gov.ph/content/public-advisory-108"
+    ]
   }
 }
