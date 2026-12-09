@@ -3057,6 +3057,52 @@ async def recommendation_weights_command(update: Update, context: ContextTypes.D
         await update.effective_message.reply_text("❌ 推荐权重操作失败，请检查数据库和日志。")
 
 
+async def resubmit_resource_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not update.effective_user:
+        return
+    parts = parse_pipe_args(context)
+    if len(parts) < 5 or not parts[0].isdigit() or not all(parts[1:4]):
+        await update.effective_message.reply_text(
+            "用法：/resubmitresource 申请编号|分类|名称|链接|介绍\n"
+            "仅原申请人可修改仍在待审核状态的申请。"
+        )
+        return
+    resource_id = int(parts[0])
+    category, name, link = parts[1:4]
+    description = "|".join(parts[4:])
+    if not is_valid_link(link):
+        await update.effective_message.reply_text("链接必须是有效的 http:// 或 https:// 地址。")
+        return
+    try:
+        updated = db.update_pending_resource(
+            resource_id, update.effective_user.id, category=category,
+            name=name, link=link, description=description
+        )
+        if not updated:
+            await update.effective_message.reply_text(
+                "无法修改：申请不存在、已处理，或你不是原申请人。"
+            )
+            return
+        await update.effective_message.reply_text(
+            f"✅ 申请 #{resource_id} 已更新并重新提交，仍处于待审核状态。"
+        )
+        if ADMIN_USER_ID is not None:
+            try:
+                await context.bot.send_message(
+                    chat_id=ADMIN_USER_ID,
+                    text=f"📨 资源申请 #{resource_id} 已由申请人修改。\n"
+                         f"名称：{name}\n分类：{category}\n"
+                         f"请使用 /pendingresources 重新审核。"
+                )
+            except Exception:
+                logger.info("申请修改后的管理员通知发送失败：resource_id=%s", resource_id)
+    except ValueError as exc:
+        await update.effective_message.reply_text("❌ " + str(exc))
+    except Exception:
+        logger.exception("申请人修改资源失败")
+        await update.effective_message.reply_text("❌ 修改失败，请稍后重试。")
+
+
 async def request_resource_changes_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not await require_admin(update):
         return
@@ -3222,6 +3268,7 @@ async def post_init(application: Application) -> None:
                 BotCommand("approveresource", "审核通过资源申请"),
                 BotCommand("rejectresource", "拒绝资源申请"),
                 BotCommand("requestchanges", "要求资源申请修改"),
+                BotCommand("resubmitresource", "申请人修改待审核资源"),
                 BotCommand("editresource", "编辑已提交资源"),
                 BotCommand("unpublishresource", "下架已提交资源"),
                 BotCommand("publishresource", "重新上架资源"),
@@ -3298,6 +3345,7 @@ def main() -> None:
     application.add_handler(CommandHandler("pendingresources", pending_resources_command))
     application.add_handler(CommandHandler("approveresource", approve_resource_command))
     application.add_handler(CommandHandler("rejectresource", reject_resource_command))
+    application.add_handler(CommandHandler("resubmitresource", resubmit_resource_command))
     application.add_handler(CommandHandler("requestchanges", request_resource_changes_command))
     application.add_handler(CommandHandler("search", search_keyword))
     application.add_handler(CommandHandler("adminhelp", admin_help))
