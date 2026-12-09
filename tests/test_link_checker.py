@@ -17,6 +17,16 @@ class TelegramLinkValidationTests(unittest.TestCase):
         self.assertFalse(valid)
         self.assertIn("只检查 Telegram", reason)
 
+    def test_non_http_scheme_is_blocked(self):
+        valid, reason = validate_public_telegram_url("ftp://t.me/example")
+        self.assertFalse(valid)
+        self.assertIn("http/https", reason)
+
+    def test_credentials_are_blocked(self):
+        valid, reason = validate_public_telegram_url("https://user:pass@t.me/example")
+        self.assertFalse(valid)
+        self.assertIn("用户名或密码", reason)
+
     def test_missing_path_is_blocked(self):
         valid, reason = validate_public_telegram_url("https://t.me/")
         self.assertFalse(valid)
