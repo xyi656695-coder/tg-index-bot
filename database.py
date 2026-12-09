@@ -60,6 +60,14 @@ CREATE TABLE IF NOT EXISTS resource_click_daily (
 );
 CREATE INDEX IF NOT EXISTS idx_resource_click_daily_date_clicks
     ON resource_click_daily (click_date, clicks DESC, updated_at DESC);
+CREATE TABLE IF NOT EXISTS resource_click_dedupe (
+    telegram_user_id BIGINT NOT NULL,
+    directory_id TEXT NOT NULL,
+    last_clicked_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (telegram_user_id, directory_id)
+);
+CREATE INDEX IF NOT EXISTS idx_resource_click_dedupe_last_clicked
+    ON resource_click_dedupe (last_clicked_at);
 CREATE TABLE IF NOT EXISTS plans (
     code TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -994,12 +1002,25 @@ def delete_resource_by_link(link: str, reviewer_id: int) -> bool:
     return True
 
 
-def record_resource_click(directory_id: str, name: str, category: str) -> None:
-    """Atomically increment lifetime and Manila-calendar-day click counters."""
+def record_resource_click(directory_id: str, name: str, category: str,
+                         telegram_user_id: int) -> bool:
+    """Count at most one click per user/resource within a rolling 10-minute window."""
     resource_id = str(directory_id)
     clean_name = name[:200]
     clean_category = category[:100]
     with connect() as conn:
+        accepted = conn.execute(
+            """INSERT INTO resource_click_dedupe
+                   (telegram_user_id,directory_id,last_clicked_at)
+               VALUES (%s,%s,NOW())
+               ON CONFLICT (telegram_user_id,directory_id) DO UPDATE SET
+                   last_clicked_at=NOW()
+               WHERE resource_click_dedupe.last_clicked_at <= NOW() - INTERVAL '10 minutes'
+               RETURNING telegram_user_id""",
+            (int(telegram_user_id), resource_id),
+        ).fetchone()
+        if not accepted:
+            return False
         conn.execute(
             """INSERT INTO resource_click_stats (directory_id,name,category,clicks)
                VALUES (%s,%s,%s,1)
@@ -1017,6 +1038,7 @@ def record_resource_click(directory_id: str, name: str, category: str) -> None:
                  clicks=resource_click_daily.clicks+1, updated_at=NOW()""",
             (resource_id, clean_name, clean_category),
         )
+    return True
 
 
 def list_popular_resources(limit: int = 20) -> list[dict[str, Any]]:
