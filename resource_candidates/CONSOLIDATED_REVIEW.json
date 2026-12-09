@@ -32,11 +32,11 @@
   "summary": {
     "target_count": 48,
     "qualified_candidates": 26,
-    "pending_review_unique": 36,
-    "pending_review_raw_occurrences": 39,
-    "excluded_total": 2,
+    "pending_review_unique": 34,
+    "pending_review_raw_occurrences": 37,
+    "excluded_total": 8,
     "remaining_candidate_slots": 22,
-    "note": "截至2026-12-10，严格按官方来源精确链接匹配；NUS官方页面链接的是@NUSAlumni，公开预览不可读，列待核实；@NUS_Alumni未获官方交叉确认，冻结，不得标为NUS官方频道。",
+    "note": "严格复核已排除迁移离开Telegram、长期不活跃、未验证冒名账号及涉及博彩/灰产招聘/换汇的频道；不为凑数收录风险资源。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 10,
     "latest_reaudit_unretrieved": 4,
@@ -536,14 +536,6 @@
       "source_batch": 2
     },
     {
-      "name": "菲律宾华人圈",
-      "link": "https://t.me/huarenquan08",
-      "category": "交流群",
-      "source_type": "待核实",
-      "reason": "简介涉及招聘、换汇、工作及其他社区信息，风险面较广；需重点核查是否存在博彩、招聘诈骗、非法换汇或灰产导流。",
-      "source_batch": 2
-    },
-    {
       "name": "DLSU / De La Salle University",
       "link": "https://t.me/DeLaSalleUniversity",
       "category": "学习教育",
@@ -605,18 +597,6 @@
       "evidence_urls": [
         "https://www.nus.edu.sg/alumnet/publications/social-media",
         "https://t.me/NUSAlumni"
-      ],
-      "source_batch": 5
-    },
-    {
-      "name": "NEA Singapore",
-      "link": "https://t.me/neasingapore",
-      "category": "海外生活",
-      "source_type": "待核实",
-      "reason": "新加坡国家环境局官方材料列出Telegram账号@NEASingapore，官方身份交叉证据较强；但本轮未能读取Telegram公开预览并检查近期帖子，暂不计入合格候选。",
-      "evidence_urls": [
-        "https://www.nea.gov.sg/docs/default-source/itm/obc-guides/guide-on-tender-evaluation-for-outcome-based-cleaning-contracts-2021.pdf",
-        "https://t.me/neasingapore"
       ],
       "source_batch": 5
     },
@@ -887,6 +867,42 @@
       "link": "https://t.me/usg_dlsu",
       "status": "安全冻结",
       "reason": "第三方监测页面曾显示Scam、Fake、Blocked风险标记，且未获得学校官方对频道及风险标签的正式确认；不得上线。"
+    },
+    {
+      "name": "NEA Singapore",
+      "link": "https://t.me/neasingapore",
+      "status": "排除（已迁移离开Telegram）",
+      "reason": "Telegram频道明确通知用户迁移至WhatsApp，并提示后续环境资讯转至WhatsApp；旧Telegram频道不再作为当前更新入口。"
+    },
+    {
+      "name": "DLSU / De La Salle University",
+      "link": "https://t.me/DeLaSalleUniversity",
+      "status": "排除（长期不活跃且身份未交叉确认）",
+      "reason": "公开预览可见帖子主要停留在2023年，未找到学校官网直接链接该Telegram账号，当前不具备活跃推荐价值。"
+    },
+    {
+      "name": "Singapore High Commission in Kuala Lumpur",
+      "link": "https://t.me/SHCKL",
+      "status": "排除（长期不活跃）",
+      "reason": "高级专员公署官网曾直接列出频道，但公开预览可见内容主要停留在2022年，未发现近期更新，不作为当前活跃资源。"
+    },
+    {
+      "name": "华语社区PH官方频道",
+      "link": "https://t.me/huayushequPH",
+      "status": "排除（内容风险）",
+      "reason": "公开帖子涉及狗推/博彩灰产从业叙述、灰产招聘和换汇内容，频道简介与实际内容不符，不符合导航平台收录标准。"
+    },
+    {
+      "name": "菲律宾华人圈",
+      "link": "https://t.me/huarenquan08",
+      "status": "排除（内容风险）",
+      "reason": "公开简介和索引内容涉及狗推、灰产招聘、换汇等高风险主题，不符合导航平台安全收录标准。"
+    },
+    {
+      "name": "NUS_Alumni (unverified alternate handle)",
+      "link": "https://t.me/NUS_Alumni",
+      "status": "安全冻结",
+      "reason": "NUS官网明确链接的是@NUSAlumni（无下划线）；未找到官方来源将@NUS_Alumni与NUS关联，严禁作为NUS官方资源推荐。"
     }
   ],
   "research_batches": [
@@ -1386,5 +1402,26 @@
     "official_link": "https://t.me/NUSAlumni",
     "unverified_alternate": "https://t.me/NUS_Alumni",
     "action": "Both handles are excluded from qualified count; official handle pending public-preview check; alternate handle frozen pending ownership proof."
+  },
+  "latest_research_round_25": {
+    "date": "2026-12-10",
+    "excluded_or_frozen": [
+      {
+        "name": "菲律宾华人圈",
+        "link": "https://t.me/huarenquan08"
+      },
+      {
+        "name": "NEA Singapore",
+        "link": "https://t.me/neasingapore"
+      }
+    ],
+    "details": [
+      "NEA Singapore：频道公告明确迁移至WhatsApp，旧Telegram不再作为当前入口。",
+      "DLSU主频道：公开帖子主要停留在2023年，且缺少学校官网反向链接。",
+      "SHCKL：官方入口虽有历史交叉链接，但频道公开内容主要停留在2022年。",
+      "华语社区PH：实际帖子涉及狗推/博彩灰产从业内容、招聘及换汇。",
+      "菲律宾华人圈：公开简介涉及狗推、灰产招聘和换汇。",
+      "NUS_Alumni：NUS官方页面链接的是@NUSAlumni而非@NUS_Alumni，后者冻结。"
+    ]
   }
 }
