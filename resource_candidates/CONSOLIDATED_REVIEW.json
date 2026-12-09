@@ -31,7 +31,10 @@
     "pending_review_raw_occurrences": 21,
     "excluded_total": 2,
     "remaining_candidate_slots": 34,
-    "note": "待核实项按Telegram链接去重。历史各批进度字段的待核实累计数存在重复计数，本总表以唯一链接数量为准；排除项和安全冻结项单独列出，不混入合格候选。"
+    "note": "待核实项按Telegram链接去重。历史各批进度字段的待核实累计数存在重复计数，本总表以唯一链接数量为准；排除项和安全冻结项单独列出，不混入合格候选。",
+    "latest_reaudit_date": "2026-12-10",
+    "latest_reaudit_accessible": 9,
+    "latest_reaudit_unretrieved": 5
   },
   "candidates": [
     {
@@ -579,5 +582,149 @@
     "确认分类、服务地区、语言、更新频率和用户实际价值。",
     "待核实与安全冻结项目不得进入生产资源列表。",
     "只有经用户明确批准后，才另行准备生产资源变更；本总表本身不触发上线或部署。"
-  ]
+  ],
+  "latest_reaudit": {
+    "audit_date": "2026-12-10",
+    "method": "通过Telegram公开预览页面和机构官网/已存证据交叉抽查；网页抓取可访问不等于实时人工逐帖审核。",
+    "results": [
+      {
+        "id": "R001",
+        "status": "public_preview_accessible",
+        "finding": "Telegram公开预览可访问，认证标记和官方说明可见；页面展示产品功能更新。",
+        "source": "https://t.me/s/telegram",
+        "citation_refs": [
+          "turn921382view0"
+        ]
+      },
+      {
+        "id": "R002",
+        "status": "public_preview_accessible",
+        "finding": "公开预览可访问，认证标记、Bot API官方来源说明及core.telegram.org/bots链接可见。",
+        "source": "https://t.me/s/BotNews",
+        "citation_refs": [
+          "turn921382view1"
+        ]
+      },
+      {
+        "id": "R003",
+        "status": "public_preview_accessible",
+        "finding": "公开预览可访问，认证标记、政府公告说明及政府服务内容可见。",
+        "source": "https://t.me/s/govsg",
+        "citation_refs": [
+          "turn921382view2"
+        ]
+      },
+      {
+        "id": "R004",
+        "status": "public_preview_accessible",
+        "finding": "公开预览可访问，帖子持续链接至gcs.gov.mo政府新闻页面。",
+        "source": "https://t.me/s/macaogcs",
+        "citation_refs": [
+          "turn921382view3"
+        ]
+      },
+      {
+        "id": "R005",
+        "status": "preview_not_retrieved",
+        "finding": "本轮网页抓取无法读取该公开预览；不能据此判断频道失效，需人工复核链接及近期内容。",
+        "source": "https://t.me/ChineseLanguageSelfStudy",
+        "citation_refs": [
+          "turn921382view4"
+        ]
+      },
+      {
+        "id": "R006",
+        "status": "preview_not_retrieved",
+        "finding": "本轮网页抓取无法读取该公开预览；需人工复核近期内容、推广信息及外链。",
+        "source": "https://t.me/Learn_Mandarin",
+        "citation_refs": [
+          "turn921382view5"
+        ]
+      },
+      {
+        "id": "R007",
+        "status": "preview_not_retrieved",
+        "finding": "本轮网页抓取无法读取该公开预览；需人工复核近期内容质量及外链。",
+        "source": "https://t.me/ChineseGrammar_YuFa",
+        "citation_refs": [
+          "turn921382view6"
+        ]
+      },
+      {
+        "id": "R008",
+        "status": "public_preview_accessible",
+        "finding": "公开预览可访问，近期样本链接至GMA News报道；仍为第三方新闻聚合，不能视为官方媒体。",
+        "source": "https://t.me/s/PHLNews",
+        "citation_refs": [
+          "turn921382view7"
+        ]
+      },
+      {
+        "id": "R009",
+        "status": "preview_not_retrieved",
+        "finding": "本轮网页抓取无法读取该公开预览；需人工复核频道、配套群和近期外链。",
+        "source": "https://t.me/chineselanguagebasic",
+        "citation_refs": [
+          "turn921382view8"
+        ]
+      },
+      {
+        "id": "R010",
+        "status": "preview_not_retrieved",
+        "finding": "本轮网页抓取无法读取该公开预览；需人工复核HSK分级内容及近期外链。",
+        "source": "https://t.me/HSK_Chinese_Learning",
+        "citation_refs": [
+          "turn921382view9"
+        ]
+      },
+      {
+        "id": "R011",
+        "status": "public_preview_accessible",
+        "finding": "公开预览可访问，频道链接wtstravel.com.sg并发布旅游产品促销；标注为商业第三方，推广内容需谨慎。",
+        "source": "https://t.me/s/wtstravel",
+        "citation_refs": [
+          "turn921382view10"
+        ]
+      },
+      {
+        "id": "R012",
+        "status": "public_preview_accessible",
+        "finding": "公开预览可访问，频道链接NUS官方新闻与学校网站，内容为NUS校园和研究资讯。",
+        "source": "https://t.me/s/nusnews",
+        "citation_refs": [
+          "turn921382view11"
+        ]
+      },
+      {
+        "id": "R013",
+        "status": "public_preview_accessible",
+        "finding": "公开预览可访问，认证标记和LTA署名可见，内容为新加坡陆路交通资讯。",
+        "source": "https://t.me/s/LTASingapore",
+        "citation_refs": [
+          "turn921382view12"
+        ]
+      },
+      {
+        "id": "R014",
+        "status": "public_preview_accessible",
+        "finding": "公开预览可访问，频道自述为Pasig City Scholarships and Awards Section官方更新；Pasig City官网页面直接列出Telegram链接。近期内容含奖学金申请和说明会信息。",
+        "source": "https://t.me/s/pasigscholarship",
+        "citation_refs": [
+          "turn921382view13",
+          "turn628160search3",
+          "turn628160search4"
+        ]
+      }
+    ],
+    "summary": {
+      "preview_accessible": 9,
+      "preview_not_retrieved": 5,
+      "interpretation": "9条本轮可直接读取Telegram公开预览；5条是网页抓取未能读取，不等同于链接失效。所有14条均保留原审核分类，但5条暂不应视为已完成最新内容复核。"
+    },
+    "action_required": [
+      "R005-R007、R009-R010需人工打开Telegram链接，检查频道是否存在、近30天是否更新、外链和推广内容是否安全。",
+      "R006、R011为第三方商业/推广属性，需特别检查广告与导流；R008为第三方新闻聚合，需持续检查新闻来源。",
+      "R014只面向Pasig City相关奖学金对象，描述中必须保留地区限制，并提醒通过pasigcity.gov.ph官方渠道核验申请。"
+    ]
+  }
 }
