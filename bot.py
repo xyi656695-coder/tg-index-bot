@@ -830,7 +830,10 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/cancel_order 编号 原因 - 取消待付款订单\n"
         "/create_reminder_test - 创建真实定时任务提醒测试（仅管理员）\n"
         "/cleanup_reminder_test - 清理提醒测试记录（仅管理员）\n"
-        "/commerce_status - 商业系统配置状态\n"\n        "/announce 公告内容 - 发布并置顶官方群公告\n"\n        "/announce_edit 消息ID|新内容 - 修改公告\n"\n        "/announce_delete 消息ID - 删除公告"
+        "/commerce_status - 商业系统配置状态\n"
+        "/announce 公告内容 - 发布并置顶官方群公告\n"
+        "/announce_edit 消息ID|新内容 - 修改公告\n"
+        "/announce_delete 消息ID - 删除公告"
     )
 
 
