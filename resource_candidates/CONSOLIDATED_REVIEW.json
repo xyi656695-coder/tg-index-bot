@@ -31,12 +31,12 @@
   },
   "summary": {
     "target_count": 48,
-    "qualified_candidates": 19,
+    "qualified_candidates": 23,
     "pending_review_unique": 29,
     "pending_review_raw_occurrences": 32,
     "excluded_total": 2,
-    "remaining_candidate_slots": 29,
-    "note": "截至2026-12-10，已纳入具备官方来源交叉链接、可读取公开内容及近期更新证据的政府/高校频道；所有待核实、过期或入口归属不明资源继续留在待核实区，不为凑数降低门槛。",
+    "remaining_candidate_slots": 25,
+    "note": "截至2026-12-10，已纳入有官方交叉链接、可读取公开内容及近期更新证据的政府、高校和行业机构频道；待核实、过期或入口归属不明资源继续保留，不为凑数降低门槛。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 10,
     "latest_reaudit_unretrieved": 4,
@@ -379,6 +379,70 @@
       ],
       "safety_notes": "官方健康教育信息源，不替代个人诊疗；所有健康建议应结合医生意见。",
       "source_batch": 20
+    },
+    {
+      "candidate_id": "R027",
+      "name": "NUS Alumni",
+      "link": "https://t.me/NUS_Alumni",
+      "category": "学习教育",
+      "source_type": "新加坡国立大学校友关系官方",
+      "verification_status": "NUS校友官网直接链接该Telegram频道；公开预览可见2026-12近期校友活动和大学资讯。",
+      "content_summary": "新加坡国立大学校友故事、活动、社区公益、职业发展和校友资讯。",
+      "verification_notes": "NUS Alumni官网链接跳转至@NUS_Alumni；Telegram公开预览显示2026-11至2026-12近期活动内容，包含2026-12校友活动。",
+      "evidence_urls": [
+        "https://alumni.nus.edu.sg/TheAlumNUS",
+        "https://t.me/s/NUS_Alumni"
+      ],
+      "safety_notes": "校友活动与大学资讯；报名优先使用nus.edu.sg及event.ntu.edu.sg等官方域名，外部短链接需逐项核验。",
+      "source_batch": 21
+    },
+    {
+      "candidate_id": "R028",
+      "name": "HDB Singapore",
+      "link": "https://t.me/SingaporeHDB",
+      "category": "海外生活",
+      "source_type": "新加坡建屋发展局官方",
+      "verification_status": "HDB官方文件列出Telegram账号SingaporeHDB；认证频道公开预览显示2026-12住房政策更新。",
+      "content_summary": "新加坡公共住房、BTO、转售房屋、翻新、住房政策及住户服务资讯。",
+      "verification_notes": "HDB官方e-Opting指南列出Telegram社交账号SingaporeHDB；当前Telegram频道显示认证标记，并发布2026-12-01生效的住房政策变化及HDB服务信息。",
+      "evidence_urls": [
+        "https://www.hdb.gov.sg/-/media/hip/eOptingGuideMar2023.pdf",
+        "https://t.me/s/SingaporeHDB"
+      ],
+      "safety_notes": "住房政策及资讯渠道；购房、贷款、付款和Singpass操作只使用hdb.gov.sg官方入口，警惕冒充HDB的私聊。",
+      "source_batch": 21
+    },
+    {
+      "candidate_id": "R029",
+      "name": "Jabatan Imigresen Malaysia (JIM)",
+      "link": "https://t.me/imigresen",
+      "category": "海外生活",
+      "source_type": "马来西亚移民局官方",
+      "verification_status": "马来西亚移民局官方社交媒体手册列出该Telegram账号；公开预览显示2026-10至2026-11签证、护照及移民服务更新。",
+      "content_summary": "马来西亚移民局护照、签证、入境政策、移民服务和执法公告。",
+      "verification_notes": "JIM官方社交媒体宣传册直接列出t.me/imigresen；Telegram公开预览显示认证标记及2026年10月至11月的护照有效期、MEV政策、eVISA和服务预约信息。",
+      "evidence_urls": [
+        "https://sto.imi.gov.my/atase/jakarta/manual/BROUCHER%20IMIGRESEN.pdf",
+        "https://t.me/s/imigresen"
+      ],
+      "safety_notes": "移民信息和办理流程必须回到imi.gov.my及malaysiavisa.imi.gov.my核实；不要向Telegram私聊账号付款或提交护照资料。",
+      "source_batch": 21
+    },
+    {
+      "candidate_id": "R030",
+      "name": "CIDB Malaysia",
+      "link": "https://t.me/cidbmy",
+      "category": "学习教育",
+      "source_type": "马来西亚建筑工业发展局官方",
+      "verification_status": "CIDB官网直接列出Telegram频道；公开预览显示2026-11至2026-12行业公告、培训和活动更新。",
+      "content_summary": "马来西亚建筑行业标准、承包商资讯、行业培训、招标公告、TVET及建筑业活动。",
+      "verification_notes": "CIDB官网Telegram Channel页面直接链接t.me/cidbmy；公开预览显示CIDB Malaysia账号及2026-11-22、2026-11-24和2026-12-05等近期内容。",
+      "evidence_urls": [
+        "https://www.cidb.gov.my/telegram-channel/",
+        "https://t.me/s/cidbmy"
+      ],
+      "safety_notes": "行业和培训资讯；招标、收费、承包商资格及培训报名应通过cidb.gov.my或官方CIDB系统核实。",
+      "source_batch": 21
     }
   ],
   "pending_review": [
@@ -1125,6 +1189,21 @@
       "CPRC KKM：卫生部官方新闻稿直链，认证频道有近期公共卫生及季风防灾内容。",
       "MOH Malaysia：卫生部年报列出官方Telegram社交账号；当前同名认证频道有近期健康信息，记录用户名历史变更提示。",
       "Sihat Milikku：卫生部官方健康杂志列出链接，健康教育司频道有近期内容。"
+    ]
+  },
+  "latest_research_round_21": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R027",
+      "R028",
+      "R029",
+      "R030"
+    ],
+    "evidence_and_review": [
+      "NUS Alumni：NUS官网直接链接@NUS_Alumni，公开预览显示2026-12校友活动。",
+      "HDB Singapore：HDB官方指南列出SingaporeHDB，认证频道有2026-12住房政策更新。",
+      "JIM Malaysia：移民局官方宣传册列出t.me/imigresen，认证频道有2026年护照、签证和服务公告。",
+      "CIDB Malaysia：CIDB官网直接链接t.me/cidbmy，频道发布2026-11至12行业和培训资讯。"
     ]
   }
 }
