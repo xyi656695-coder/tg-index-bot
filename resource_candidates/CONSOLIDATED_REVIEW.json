@@ -31,11 +31,11 @@
   },
   "summary": {
     "target_count": 48,
-    "qualified_candidates": 40,
-    "pending_review_unique": 30,
-    "pending_review_raw_occurrences": 33,
+    "qualified_candidates": 41,
+    "pending_review_unique": 34,
+    "pending_review_raw_occurrences": 37,
     "excluded_total": 10,
-    "remaining_candidate_slots": 8,
+    "remaining_candidate_slots": 7,
     "note": "严格复核已排除迁移离开Telegram、长期不活跃、未验证冒名账号及涉及博彩/灰产招聘/换汇的频道；不为凑数收录风险资源。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 10,
@@ -717,6 +717,22 @@
       ],
       "safety_notes": "第三方旅行积分媒体，文章含联盟推广链接；信用卡申请、积分购买和旅行预订须核对银行及航空公司官方条款，不把群友建议当作财务建议。",
       "source_batch": 29
+    },
+    {
+      "candidate_id": "R049",
+      "name": "SG Student Promos",
+      "link": "https://t.me/sgstudentpromos",
+      "category": "购物优惠",
+      "source_type": "第三方学生优惠平台（Telegram Collective）",
+      "verification_status": "频道简介链接TCO官方报名表和网络主页；约51.9K订阅者，公开预览显示2026-12学生优惠、校园活动和节庆促销。",
+      "content_summary": "新加坡学生专属餐饮折扣、学习用品、活动门票、校园生活和学生福利资讯。",
+      "verification_notes": "Telegram频道链接tco.sg/sgstudentpromosform及tco.sg/telegramcollective；公开预览显示51.9K订阅者，近期包含学生餐饮折扣、12月活动及学生专属促销。",
+      "evidence_urls": [
+        "https://tco.sg/telegramcollective",
+        "https://t.me/s/sgstudentpromos"
+      ],
+      "safety_notes": "第三方优惠聚合；使用优惠前核对学生证要求、适用门店和期限，购买或报名只通过商家官方渠道。",
+      "source_batch": 30
     }
   ],
   "pending_review": [
@@ -1032,6 +1048,54 @@
       "evidence_urls": [
         "https://www.wipers.gov.my/wp-content/uploads/2023/08/Wilayahku%2012-18Mei2023.pdf",
         "https://t.me/wilayahku"
+      ]
+    },
+    {
+      "name": "SG Best Buys",
+      "link": "https://t.me/sgbestbuys",
+      "category": "购物优惠",
+      "source_type": "第三方优惠平台（Telegram Collective，待核实）",
+      "reason": "由可访问的TCO关联频道交叉提及，账号归属初步可见，但本轮公开预览无法读取该频道的具体商品内容和外链，暂不计入合格候选。",
+      "source_batch": 30,
+      "evidence_urls": [
+        "https://t.me/s/sgstudentpromos",
+        "https://t.me/sgbestbuys"
+      ]
+    },
+    {
+      "name": "Reno Deals SG",
+      "link": "https://t.me/renodealssg",
+      "category": "购物优惠",
+      "source_type": "第三方家装优惠平台（Telegram Collective，待核实）",
+      "reason": "由TCO关联频道交叉提及，但本轮无法读取公开预览；装修商家、报价和承包商资质未能核实，暂不计入合格候选。",
+      "source_batch": 30,
+      "evidence_urls": [
+        "https://t.me/s/sgstudentpromos",
+        "https://t.me/renodealssg"
+      ]
+    },
+    {
+      "name": "JB Weekend Plans",
+      "link": "https://t.me/JBweekendplans",
+      "category": "活动专区",
+      "source_type": "第三方柔佛活动资讯平台（Telegram Collective，待核实）",
+      "reason": "频道简介显示约10.5K订阅者并链接TCO网络，但本轮未能读取近期帖子和活动来源，暂列待核实。",
+      "source_batch": 30,
+      "evidence_urls": [
+        "https://t.me/JBweekendplans",
+        "https://t.me/s/sgtravelpromos"
+      ]
+    },
+    {
+      "name": "SG Fitness & Health",
+      "link": "https://t.me/sgfitnesshealth",
+      "category": "实用工具",
+      "source_type": "第三方健身生活资讯平台（Telegram Collective，待核实）",
+      "reason": "频道内容涉及健身、营养、健康产品推广及活动；可见样本主要为2026年8至9月，未确认最近30天持续更新，健康类推广也需额外核验，暂列待核实。",
+      "source_batch": 30,
+      "evidence_urls": [
+        "https://t.me/s/sgfitnesshealth",
+        "https://tco.sg/telegramcollective"
       ]
     }
   ],
@@ -1684,6 +1748,23 @@
     ],
     "evidence_and_review": [
       "The MileLion创办人官网文章明确介绍MileLion Roars为官方广播频道；频道公开预览显示36.6K订阅者及2026-12-09近期内容。"
+    ]
+  },
+  "latest_research_round_30": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R049 SG Student Promos"
+    ],
+    "pending_added": [
+      "SG Best Buys",
+      "Reno Deals SG",
+      "JB Weekend Plans",
+      "SG Fitness & Health"
+    ],
+    "evidence_and_review": [
+      "SG Student Promos：TCO官方网络主页和反馈表链接，51.9K订阅者，2026-12学生优惠及活动内容可见。",
+      "SG Best Buys、Reno Deals SG、JB Weekend Plans：TCO关联账号，但本轮无法读取公开预览，暂不计入合格。",
+      "SG Fitness & Health：公开样本主要在2026年8至9月，健康类推广需额外审查，保留待核实。"
     ]
   }
 }
