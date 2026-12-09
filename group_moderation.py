@@ -58,7 +58,8 @@ async def group_stats(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     try:
         count = await chat.get_member_count()
         admins = await chat.get_administrators()
-        bot_admin = any(a.user.is_bot and a.user.id == (await message.get_bot().get_me()).id for a in admins)
+        bot_user = await message.get_bot().get_me()
+        bot_admin = any(a.user.is_bot and a.user.id == bot_user.id for a in admins)
         await message.reply_text(
             "📊 索引交流群状态\n\n"
             f"群名称：{chat.title or '未命名'}\n"
@@ -126,7 +127,6 @@ async def mute_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
 
 async def unmute_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    del context
     if not await _require_group_admin(update):
         return
     message = update.effective_message
