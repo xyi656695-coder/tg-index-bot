@@ -252,34 +252,6 @@ def init_db() -> None:
                     f"{type(exc).__name__}: {exc}; SQL={preview}"
                 ) from exc
 
-    # One-time-safe correction for the known historical expiry-test fixture.
-    # Match the exact order ID and fixture fingerprint so no real merchant order can be changed.
-    with connect() as conn:
-        conn.execute(
-            """UPDATE orders
-               SET is_test_order=TRUE,updated_at=NOW()
-               WHERE id=14
-                 AND merchant_name='自动下架测试'
-                 AND resource_link='https://t.me/sou261315'
-                 AND description='系统测试消息；非真实商家订单，不涉及付款。'
-                 AND amount_usdt=0
-                 AND status='expired'
-                 AND is_test_order=FALSE"""
-        )
-
-    # One-time-safe isolation of the historical test orders explicitly reviewed by the admin.
-    # Require both the exact known IDs and a test-marked merchant name; do not alter status,
-    # amount, payment fields, or any order whose merchant name is not clearly a test fixture.
-    with connect() as conn:
-        conn.execute(
-            """UPDATE orders
-               SET is_test_order=TRUE,updated_at=NOW()
-               WHERE id = ANY(%s)
-                 AND POSITION('测试' IN merchant_name) > 0
-                 AND is_test_order=FALSE""",
-            ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15],),
-        )
-
     # Seed plans in a separate transaction; schema remains committed if this fails.
     with connect() as conn:
         try:
@@ -425,7 +397,7 @@ def create_renewal_order(order_id: int, user_id: int,
     with connect() as conn:
         source = conn.execute(
             """SELECT * FROM orders
-               WHERE id=%s AND user_id=%s AND status='expired'""",
+               WHERE id=%s AND user_id=%s AND status='expired' AND is_test_order=FALSE""",
             (order_id, user_id),
         ).fetchone()
         if not source:
@@ -674,16 +646,19 @@ def review_order(order_id: int, reviewer_id: int, approved: bool,
 
 def record_published_ad(order_id: int, message_id: int, duration_days: int) -> None:
     with connect() as conn:
-        conn.execute(
+        updated = conn.execute(
             """UPDATE orders SET channel_message_id=%s,starts_at=NOW(),
                  expires_at=CASE WHEN %s>0 THEN NOW()+(%s*INTERVAL '1 day') ELSE NULL END,
                  updated_at=NOW()
-               WHERE id=%s AND status='approved'""",
+               WHERE id=%s AND status='approved' AND is_test_order=FALSE""",
             (message_id, duration_days, duration_days, order_id),
         )
+        if updated.rowcount != 1:
+            raise ValueError("只有真实且已批准的订单才能发布正式广告。")
         conn.execute(
             """INSERT INTO advertisements (order_id,channel_message_id,status,starts_at,expires_at)
-               SELECT id,%s,'published',starts_at,expires_at FROM orders WHERE id=%s
+               SELECT id,%s,'published',starts_at,expires_at
+               FROM orders WHERE id=%s AND status='approved' AND is_test_order=FALSE
                ON CONFLICT (order_id) DO UPDATE SET channel_message_id=EXCLUDED.channel_message_id,
                  status='published',starts_at=EXCLUDED.starts_at,expires_at=EXCLUDED.expires_at""",
             (message_id, order_id),
@@ -739,6 +714,7 @@ def list_orders_due_for_reminder(limit: int = 100) -> list[dict[str, Any]]:
                FROM orders
                WHERE status='approved'
                  AND amount_usdt > 0
+                 AND NOT is_test_order
                  AND merchant_name <> '自动下架测试'
                  AND expires_at > NOW()
                  AND expires_at <= NOW() + INTERVAL '24 hours'
@@ -828,7 +804,7 @@ def list_expired_orders_pending_notice(limit: int = 50) -> list[dict[str, Any]]:
                FROM orders o
                JOIN advertisements a ON a.order_id=o.id
                WHERE o.status='expired' AND a.status='expired'
-                 AND o.amount_usdt > 0
+                 AND o.amount_usdt > 0 AND NOT o.is_test_order
                  AND o.expiry_notice_sent_at IS NULL
                ORDER BY o.updated_at ASC
                LIMIT %s""",
@@ -881,13 +857,19 @@ def submit_resource(*, category: str, name: str, link: str, description: str,
             """INSERT INTO resources
                (category_id,name,link,description,status,created_by)
                VALUES (%s,%s,%s,%s,'pending',%s)
-               RETURNING id,category_id,name,link,description,status,created_by,created_at""",
+               RETURNING id,category_id,directory_id,name,link,description,status,created_by,created_at""",
             (category_row["id"], name, link, description, user_id),
         ).fetchone()
         conn.execute(
             """INSERT INTO audit_logs (actor_user_id,action,target_type,target_id,details)
                VALUES (%s,'submit_resource','resource',%s,%s)""",
             (user_id, str(row["id"]), Jsonb({"category": category, "name": name, "link": link})),
+        )
+        conn.execute(
+            """INSERT INTO resource_review_events
+               (resource_id,directory_id,actor_user_id,action,note)
+               VALUES (%s,NULL,%s,'submitted','用户提交待审核')""",
+            (row["id"], user_id),
         )
     result = dict(row)
     result["category"] = category
@@ -932,6 +914,13 @@ def review_resource_submission(resource_id: int, reviewer_id: int, approved: boo
             (reviewer_id, "approve_resource" if approved else "reject_resource",
              str(resource_id), Jsonb({"status": status, "reason": reason[:500]})),
         )
+        conn.execute(
+            """INSERT INTO resource_review_events
+               (resource_id,directory_id,actor_user_id,action,note)
+               VALUES (%s,%s,%s,%s,%s)""",
+            (resource_id, row.get("directory_id"), reviewer_id,
+             "approved" if approved else "rejected", reason[:500]),
+        )
     result = dict(row)
     result["category"] = category["name"] if category else "未分类"
     return result
@@ -946,6 +935,23 @@ def list_approved_resources(limit: int = 1000) -> list[dict[str, Any]]:
                FROM resources r
                JOIN categories c ON c.id=r.category_id
                WHERE r.status='approved'
+               ORDER BY r.created_at ASC
+               LIMIT %s""",
+            (max(1, min(limit, 5000)),),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def list_directory_resources(limit: int = 5000) -> list[dict[str, Any]]:
+    """Return approved resources and previously published rows now disabled/removed."""
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT r.id,r.name,r.link,r.description,c.name AS category,
+                      r.directory_id::text AS directory_id,r.status
+               FROM resources r
+               JOIN categories c ON c.id=r.category_id
+               WHERE r.status='approved'
+                  OR (r.status IN ('disabled','rejected') AND r.directory_id IS NOT NULL)
                ORDER BY r.created_at ASC
                LIMIT %s""",
             (max(1, min(limit, 5000)),),
@@ -1039,27 +1045,41 @@ def set_resource_status_by_link(link: str, status: str, reviewer_id: int) -> boo
             (reviewer_id, "publish_resource" if status == "approved" else "unpublish_resource",
              str(row["id"]), Jsonb({"link": link, "status": status})),
         )
+        conn.execute(
+            """INSERT INTO resource_review_events
+               (resource_id,directory_id,actor_user_id,action,note)
+               SELECT id,directory_id,%s,%s,%s FROM resources WHERE id=%s""",
+            (reviewer_id, "restored" if status == "approved" else "disabled",
+             "管理员调整资源上架状态", row["id"]),
+        )
     return True
 
 
 def delete_resource_by_link(link: str, reviewer_id: int) -> bool:
-    """Permanently remove a submitted resource after recording an audit entry."""
+    """Remove a resource from public use while retaining its review/audit history."""
     with connect() as conn:
         row = conn.execute(
-            """SELECT id,name FROM resources
+            """UPDATE resources
+               SET status='rejected',review_note='管理员从公开目录永久移除',
+                   reviewed_by=%s,reviewed_at=NOW(),updated_at=NOW()
                WHERE LOWER(BTRIM(link))=LOWER(BTRIM(%s))
                  AND status IN ('approved','disabled')
-               LIMIT 1""",
-            (link,),
+               RETURNING id,name,directory_id""",
+            (reviewer_id, link),
         ).fetchone()
         if not row:
             return False
         conn.execute(
             """INSERT INTO audit_logs (actor_user_id,action,target_type,target_id,details)
                VALUES (%s,'delete_resource','resource',%s,%s)""",
-            (reviewer_id, str(row["id"]), Jsonb({"link": link, "name": row["name"]})),
+            (reviewer_id, str(row["id"]), Jsonb({"link": link, "name": row["name"], "soft_removed": True})),
         )
-        conn.execute("DELETE FROM resources WHERE id=%s", (row["id"],))
+        conn.execute(
+            """INSERT INTO resource_review_events
+               (resource_id,directory_id,actor_user_id,action,note)
+               VALUES (%s,%s,%s,'rejected','管理员从公开目录永久移除')""",
+            (row["id"], row["directory_id"], reviewer_id),
+        )
     return True
 
 
@@ -1453,4 +1473,230 @@ def resource_feedback_stats() -> dict[str, Any]:
                FROM resource_reports"""
         ).fetchone()
     return {**dict(feedback), **dict(reports)}
+
+# Phase 5-7: safe link-health history. A failed check never changes resource status.
+def record_resource_link_check(directory_id: str, checked_url: str, result: str,
+                               http_status: int | None = None,
+                               error_summary: str = "") -> None:
+    if result not in {"reachable", "unreachable", "unknown", "blocked", "error"}:
+        raise ValueError("Invalid link-check result.")
+    directory_text = str(directory_id).strip()
+    resource_id = None
+    if directory_text.isdigit():
+        with connect() as conn:
+            row = conn.execute(
+                """SELECT id FROM resources
+                   WHERE directory_id=%s
+                      OR (directory_id IS NULL AND LOWER(BTRIM(link))=LOWER(BTRIM(%s)))
+                   ORDER BY CASE WHEN directory_id=%s THEN 0 ELSE 1 END
+                   LIMIT 1""",
+                (int(directory_text), checked_url, int(directory_text)),
+            ).fetchone()
+            resource_id = row["id"] if row else None
+            conn.execute(
+                """INSERT INTO resource_link_checks
+                   (resource_id,directory_id,checked_url,result,http_status,error_summary)
+                   VALUES (%s,%s,%s,%s,%s,%s)""",
+                (resource_id, int(directory_text), checked_url, result,
+                 http_status, str(error_summary)[:240]),
+            )
+            if resource_id is not None:
+                conn.execute(
+                    """UPDATE resources SET link_last_checked_at=NOW(),link_health=%s
+                       WHERE id=%s""",
+                    (result, resource_id),
+                )
+    else:
+        with connect() as conn:
+            conn.execute(
+                """INSERT INTO resource_link_checks
+                   (checked_url,result,http_status,error_summary)
+                   VALUES (%s,%s,%s,%s)""",
+                (checked_url, result, http_status, str(error_summary)[:240]),
+            )
+
+
+def list_recent_resource_link_checks(limit: int = 30) -> list[dict[str, Any]]:
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT directory_id,checked_url,result,http_status,error_summary,checked_at
+               FROM (
+                 SELECT directory_id,checked_url,result,http_status,error_summary,checked_at,
+                        ROW_NUMBER() OVER (
+                          PARTITION BY directory_id,checked_url ORDER BY checked_at DESC
+                        ) AS row_number
+                 FROM resource_link_checks
+               ) latest
+               WHERE row_number=1
+               ORDER BY checked_at DESC
+               LIMIT %s""",
+            (max(1, min(int(limit), 100)),),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+# Weighted recommendation ranking using recent engagement and user feedback.
+def list_recommendation_scores(directory_ids: list[str],
+                              featured_ids: list[str] | None = None) -> list[dict[str, Any]]:
+    ids = list(dict.fromkeys(str(value) for value in directory_ids if str(value).strip()))
+    if not ids:
+        return []
+    featured = {str(value) for value in (featured_ids or [])}
+    with connect() as conn:
+        setting = conn.execute(
+            "SELECT setting_value FROM recommendation_settings WHERE setting_key='weights'"
+        ).fetchone()
+        weights = dict(setting["setting_value"]) if setting and isinstance(setting["setting_value"], dict) else {}
+        click_7d_weight = float(weights.get("click_7d", 1.0))
+        click_30d_weight = float(weights.get("click_30d", 0.25))
+        rating_avg_weight = float(weights.get("rating_avg", 2.0))
+        rating_count_weight = float(weights.get("rating_count", 0.5))
+        featured_weight = float(weights.get("featured", 10.0))
+        rows = conn.execute(
+            """WITH selected AS (SELECT UNNEST(%s::text[]) AS directory_id),
+               clicks AS (
+                 SELECT directory_id,
+                   SUM(clicks) FILTER (WHERE click_date >=
+                     (NOW() AT TIME ZONE 'Asia/Manila')::date - 6)::BIGINT AS click_7d,
+                   SUM(clicks) FILTER (WHERE click_date >=
+                     (NOW() AT TIME ZONE 'Asia/Manila')::date - 29)::BIGINT AS click_30d
+                 FROM resource_click_daily
+                 WHERE click_date >= (NOW() AT TIME ZONE 'Asia/Manila')::date - 29
+                 GROUP BY directory_id
+               ),
+               ratings AS (
+                 SELECT directory_id,AVG(rating)::NUMERIC AS rating_avg,
+                        COUNT(*)::BIGINT AS rating_count
+                 FROM resource_feedback GROUP BY directory_id
+               )
+               SELECT s.directory_id,
+                 COALESCE(c.click_7d,0)::BIGINT AS click_7d,
+                 COALESCE(c.click_30d,0)::BIGINT AS click_30d,
+                 COALESCE(r.rating_avg,0)::NUMERIC AS rating_avg,
+                 COALESCE(r.rating_count,0)::BIGINT AS rating_count
+               FROM selected s
+               LEFT JOIN clicks c USING(directory_id)
+               LEFT JOIN ratings r USING(directory_id)""",
+            (ids,),
+        ).fetchall()
+    result = []
+    for row in rows:
+        item = dict(row)
+        directory_id = str(item["directory_id"])
+        raw = (
+            int(item["click_7d"] or 0) * click_7d_weight
+            + int(item["click_30d"] or 0) * click_30d_weight
+            + float(item["rating_avg"] or 0) * rating_avg_weight
+            + min(int(item["rating_count"] or 0), 100) * rating_count_weight
+            + (featured_weight if directory_id in featured else 0.0)
+        )
+        item["raw_score"] = max(0.0, raw)
+        result.append(item)
+    maximum = max((item["raw_score"] for item in result), default=0.0)
+    for item in result:
+        item["score"] = round(100 * item["raw_score"] / maximum) if maximum > 0 else 0
+    result.sort(key=lambda item: (
+        -item["score"], -int(item["click_7d"] or 0),
+        -float(item["rating_avg"] or 0), item["directory_id"]
+    ))
+    return result
+
+
+def update_recommendation_weights(actor_user_id: int, weights: dict[str, float]) -> None:
+    allowed = {"click_7d", "click_30d", "rating_avg", "rating_count", "featured"}
+    if set(weights) != allowed or any(not isinstance(v, (int, float)) or v < 0 or v > 1000 for v in weights.values()):
+        raise ValueError("推荐权重必须包含五个指定字段，且数值范围为0–1000。")
+    with connect() as conn:
+        conn.execute(
+            """INSERT INTO recommendation_settings(setting_key,setting_value,updated_by,updated_at)
+               VALUES ('weights',%s,%s,NOW())
+               ON CONFLICT(setting_key) DO UPDATE SET
+                 setting_value=EXCLUDED.setting_value,
+                 updated_by=EXCLUDED.updated_by,updated_at=NOW()""",
+            (Jsonb(weights), actor_user_id),
+        )
+        conn.execute(
+            """INSERT INTO audit_logs(actor_user_id,action,target_type,target_id,details)
+               VALUES (%s,'update_recommendation_weights','settings','weights',%s)""",
+            (actor_user_id, Jsonb(weights)),
+        )
+
+def get_recommendation_weights() -> dict[str, float]:
+    defaults = {"click_7d": 1.0, "click_30d": 0.25, "rating_avg": 2.0,
+                "rating_count": 0.5, "featured": 10.0}
+    with connect() as conn:
+        row = conn.execute(
+            "SELECT setting_value FROM recommendation_settings WHERE setting_key='weights'"
+        ).fetchone()
+    if row and isinstance(row["setting_value"], dict):
+        defaults.update({key: float(value) for key, value in row["setting_value"].items()
+                         if key in defaults})
+    return defaults
+
+def request_resource_changes(resource_id: int, reviewer_id: int, note: str) -> dict[str, Any] | None:
+    """Keep a submission pending while recording a change request for its owner."""
+    clean_note = str(note).strip()[:500]
+    if not clean_note:
+        raise ValueError("请填写需要修改的具体内容。")
+    with connect() as conn:
+        row = conn.execute(
+            """UPDATE resources SET review_note=%s,reviewed_by=%s,reviewed_at=NOW(),
+                      updated_at=NOW()
+               WHERE id=%s AND status='pending'
+               RETURNING id,created_by,name,link,status""",
+            (clean_note, reviewer_id, resource_id),
+        ).fetchone()
+        if not row:
+            return None
+        conn.execute(
+            """INSERT INTO resource_review_events
+               (resource_id,actor_user_id,action,note)
+               VALUES (%s,%s,'needs_changes',%s)""",
+            (resource_id, reviewer_id, clean_note),
+        )
+        conn.execute(
+            """INSERT INTO audit_logs(actor_user_id,action,target_type,target_id,details)
+               VALUES (%s,'request_resource_changes','resource',%s,%s)""",
+            (reviewer_id, str(resource_id), Jsonb({"note": clean_note})),
+        )
+    return dict(row)
+
+def update_pending_resource(resource_id: int, owner_user_id: int, *, category: str,
+                            name: str, link: str, description: str) -> bool:
+    """Allow only the original submitter to revise their still-pending application."""
+    with connect() as conn:
+        category_row = conn.execute(
+            """INSERT INTO categories(name,is_active) VALUES (%s,TRUE)
+               ON CONFLICT(name) DO UPDATE SET is_active=TRUE RETURNING id""",
+            (category,),
+        ).fetchone()
+        duplicate = conn.execute(
+            """SELECT id FROM resources
+               WHERE LOWER(BTRIM(link))=LOWER(BTRIM(%s)) AND id<>%s
+                 AND status IN ('pending','approved') LIMIT 1""",
+            (link, resource_id),
+        ).fetchone()
+        if duplicate:
+            raise ValueError("这个链接已被其他待审核或已收录资源使用。")
+        row = conn.execute(
+            """UPDATE resources SET category_id=%s,name=%s,link=%s,description=%s,
+                      review_note='',reviewed_by=NULL,reviewed_at=NULL,updated_at=NOW()
+               WHERE id=%s AND created_by=%s AND status='pending'
+               RETURNING id,directory_id""",
+            (category_row["id"], name, link, description, resource_id, owner_user_id),
+        ).fetchone()
+        if not row:
+            return False
+        conn.execute(
+            """INSERT INTO resource_review_events
+               (resource_id,directory_id,actor_user_id,action,note)
+               VALUES (%s,%s,%s,'edited','申请人按审核要求修改并重新提交')""",
+            (row["id"], row["directory_id"], owner_user_id),
+        )
+        conn.execute(
+            """INSERT INTO audit_logs(actor_user_id,action,target_type,target_id,details)
+               VALUES (%s,'resubmit_resource','resource',%s,%s)""",
+            (owner_user_id, str(resource_id),
+             Jsonb({"category": category, "name": name, "link": link})),
+        )
+    return True
 
