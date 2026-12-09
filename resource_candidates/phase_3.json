@@ -39,6 +39,11 @@
       "evidence_urls": [
         "https://t.me/usg_dlsu",
         "https://telegram.me/s/usg_dlsu"
+      ],
+      "risk_update": "2026-12-10复查发现第三方Telegram频道监测页面标示该频道曾被Telegram标记为Scam、Fake并显示Blocked状态；这不是平台方直接页面证据，但属于重大风险信号。暂时冻结该条，不得上线；需由DLSU USG官网/官方社交账号确认频道真实性及当前可用状态后才能重新评估。",
+      "risk_evidence_urls": [
+        "https://telemetr.io/en/channels/1623438746-usg_dlsu/about",
+        "https://telemetr.io/en/channels/1623438746-usg_dlsu/posts"
       ]
     },
     {
