@@ -548,7 +548,7 @@ async def chatid_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     if not message or not chat:
         return
     await message.reply_text(
-        f"📍 当前聊天信息\\nChat ID：{chat.id}\\n类型：{chat.type}\\n名称：{chat.title or '私聊'}"
+        f"📍 当前聊天信息\nChat ID：{chat.id}\n类型：{chat.type}\n名称：{chat.title or '私聊'}"
     )
 
 
