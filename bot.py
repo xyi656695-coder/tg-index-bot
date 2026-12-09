@@ -546,12 +546,11 @@ async def chatid_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     if not message or not chat:
         return
     await message.reply_text(
-        f"📍 当前聊天信息\\n"
-        f"Chat ID：\`{chat.id}\`\\n"
-        f"类型：{chat.type}\\n"
+        f"📍 当前聊天信息\n"
+        f"Chat ID：{chat.id}\n"
+        f"类型：{chat.type}\n"
         f"名称：{chat.title or '私聊'}"
     )
-
 
 async def myid_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     del context
