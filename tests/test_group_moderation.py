@@ -73,7 +73,7 @@ class GroupModerationAuthorizationTests(unittest.IsolatedAsyncioTestCase):
                     bot=bot,
                 )
                 with patch.object(
-                    gm, "_require_group_admin", new=AsyncMock(return_value=False)
+                    gm, "_is_superadmin", new=AsyncMock(return_value=False)
                 ):
                     await handler(update, context)
                 message.reply_text.assert_awaited_once()
