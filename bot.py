@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 import os
@@ -13,6 +14,7 @@ from dotenv import load_dotenv
 from telegram import (BotCommand, BotCommandScopeChat, BotCommandScopeDefault, InlineKeyboardButton, InlineKeyboardMarkup, Update)
 from telegram.error import BadRequest
 import database as db
+from link_checker import check_telegram_link
 
 from telegram.ext import (
     Application,
@@ -2978,6 +2980,82 @@ async def expiry_notice_job(context: ContextTypes.DEFAULT_TYPE) -> None:
             logger.exception("订单 #%s 的到期下架续费通知发送失败；后续任务会重试。", order_id)
 
 
+async def check_links_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Admin-only bounded Telegram-link check; never removes or disables resources."""
+    if not await require_admin(update):
+        return
+    raw_limit = context.args[0] if context.args else "10"
+    if not raw_limit.isdigit() or not 1 <= int(raw_limit) <= 20:
+        await update.effective_message.reply_text("用法：/checklinks [1-20]，默认检查10条。")
+        return
+    items = DATA.get("groups", [])[:int(raw_limit)]
+    if not items:
+        await update.effective_message.reply_text("当前目录没有可检查的资源。")
+        return
+    await update.effective_message.reply_text(
+        f"🔎 开始检查前 {len(items)} 条目录资源。仅检查 Telegram 公共链接；"
+        "其他域名会标记为 blocked，不会自动下架或删除。"
+    )
+    counts = {"reachable": 0, "unreachable": 0, "blocked": 0, "error": 0, "unknown": 0}
+    lines = ["🔎 资源链接检查结果", ""]
+    for index, item in enumerate(items, start=1):
+        link = str(item.get("link") or item.get("链接") or "").strip()
+        directory_id = str(item.get("directory_id") or item.get("id") or index)
+        if not link:
+            result = {"result": "blocked", "http_status": None, "error_summary": "没有填写链接"}
+        else:
+            result = await asyncio.to_thread(check_telegram_link, link)
+        try:
+            db.record_resource_link_check(
+                directory_id, link or "(empty)", result["result"],
+                result.get("http_status"), result.get("error_summary", "")
+            )
+        except Exception:
+            logger.exception("保存资源链接检查结果失败：directory_id=%s", directory_id)
+            result["result"] = "error"
+            result["error_summary"] = "检查结果保存失败"
+        counts[result["result"]] = counts.get(result["result"], 0) + 1
+        labels = {
+            "reachable": "可访问", "unreachable": "无法访问",
+            "blocked": "已阻止/不支持", "error": "检查错误", "unknown": "未知",
+        }
+        lines.append(
+            f"{index}. {record_name(item, index)}（编号 {directory_id}）\n"
+            f"结果：{labels.get(result['result'], result['result'])}"
+            + (f"｜HTTP {result['http_status']}" if result.get("http_status") else "")
+            + (f"\n说明：{result['error_summary']}" if result.get("error_summary") else "")
+        )
+    lines.extend([
+        "",
+        "汇总：" + "｜".join(f"{key} {value}" for key, value in counts.items()),
+        "注意：链接检查只是技术信号；不会自动认定诈骗、不会自动删除或下架资源。"
+    ])
+    await reply_long_text(update, "\n\n".join(lines))
+
+
+async def link_health_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    try:
+        rows = db.list_recent_resource_link_checks(30)
+        if not rows:
+            await update.effective_message.reply_text("目前没有链接检查记录。先运行 /checklinks。")
+            return
+        lines = ["📋 最近链接检查记录（最多30条）", ""]
+        for row in rows:
+            checked = row["checked_at"].strftime("%Y-%m-%d %H:%M") if hasattr(row["checked_at"], "strftime") else str(row["checked_at"])
+            lines.append(
+                f"资源编号：{row.get('directory_id') or '未关联'}｜结果：{row['result']}\n"
+                f"链接：{row['checked_url']}\n"
+                f"HTTP：{row.get('http_status') or '无'}｜时间：{checked}"
+                + (f"\n说明：{row['error_summary']}" if row.get("error_summary") else "")
+            )
+        await reply_long_text(update, "\n\n".join(lines))
+    except Exception:
+        logger.exception("读取资源链接检查记录失败")
+        await update.effective_message.reply_text("❌ 读取链接检查记录失败，请检查数据库和日志。")
+
+
 async def post_init(application: Application) -> None:
     """Register Telegram command menus and scheduled jobs after startup."""
     public_commands = [
@@ -3120,6 +3198,8 @@ def main() -> None:
     application.add_handler(CommandHandler("topresourcesall", top_resources_all_command))
     application.add_handler(CommandHandler("clickalerts", click_alerts_command))
     application.add_handler(CommandHandler("resourcequality", resource_quality_command))
+    application.add_handler(CommandHandler("checklinks", check_links_command))
+    application.add_handler(CommandHandler("linkhealth", link_health_command))
     application.add_handler(CommandHandler("reports", reports_command))
     application.add_handler(CommandHandler("reportdetail", report_detail_command))
     application.add_handler(CommandHandler("reportresolve", report_resolve_command))
