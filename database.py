@@ -1454,3 +1454,53 @@ def resource_feedback_stats() -> dict[str, Any]:
         ).fetchone()
     return {**dict(feedback), **dict(reports)}
 
+# Phase 5-7: safe link-health history. A failed check never changes resource status.
+def record_resource_link_check(directory_id: str, checked_url: str, result: str,
+                               http_status: int | None = None,
+                               error_summary: str = "") -> None:
+    if result not in {"reachable", "unreachable", "unknown", "blocked", "error"}:
+        raise ValueError("Invalid link-check result.")
+    directory_text = str(directory_id).strip()
+    resource_id = None
+    if directory_text.isdigit():
+        with connect() as conn:
+            row = conn.execute(
+                "SELECT id FROM resources WHERE directory_id=%s LIMIT 1",
+                (int(directory_text),),
+            ).fetchone()
+            resource_id = row["id"] if row else None
+            conn.execute(
+                """INSERT INTO resource_link_checks
+                   (resource_id,directory_id,checked_url,result,http_status,error_summary)
+                   VALUES (%s,%s,%s,%s,%s,%s)""",
+                (resource_id, int(directory_text), checked_url, result,
+                 http_status, str(error_summary)[:240]),
+            )
+            if resource_id is not None:
+                conn.execute(
+                    """UPDATE resources SET link_last_checked_at=NOW(),link_health=%s
+                       WHERE id=%s""",
+                    (result, resource_id),
+                )
+    else:
+        with connect() as conn:
+            conn.execute(
+                """INSERT INTO resource_link_checks
+                   (checked_url,result,http_status,error_summary)
+                   VALUES (%s,%s,%s,%s)""",
+                (checked_url, result, http_status, str(error_summary)[:240]),
+            )
+
+
+def list_recent_resource_link_checks(limit: int = 30) -> list[dict[str, Any]]:
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT DISTINCT ON (directory_id,checked_url)
+                      directory_id,checked_url,result,http_status,error_summary,checked_at
+               FROM resource_link_checks
+               ORDER BY directory_id,checked_url,checked_at DESC
+               LIMIT %s""",
+            (max(1, min(int(limit), 100)),),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
