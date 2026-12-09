@@ -124,3 +124,14 @@ CI 曾发现并修复测试脚本的换行语法问题；后续提交已通过�
 - `scripts/validate_phase_5_7_test.py` 在导入数据库模块和建立连接前执行上述校验。
 - 新增 `tests/test_database_target_guard.py`，覆盖正确测试端点、其他 Neon endpoint、错误数据库名、非 PostgreSQL scheme、空值和畸形 URL。
 - 此保护仅用于测试脚本；生产数据库未被访问或修改。本次代码变更仅提交到开发分支，尚未合并或部署。
+
+
+### 2026-12-10 启动目录同步一致性补充
+
+- 启动目录恢复改为读取 PostgreSQL 中的已审核资源，以及带有正式目录编号的已下架/软移除资源状态。
+- 启动时仅恢复 approved 资源；disabled/rejected 资源按稳定 directory_id 从 JSON 公开目录移除，避免重启后重新显示。
+- 静态 JSON 目录项不会仅因数据库中存在其他资源而被清理；分配目录编号时同时避开 JSON 已占用编号和数据库已有编号。
+- 数据库读取失败时保留现有 data.json，不执行清空或覆盖。
+- 新增 `tests/test_directory_startup_reconciliation.py`，检查启动快照状态范围、下架/移除清理、编号冲突防护及数据库异常保留策略。
+- 当前开发分支最新 CI run #46：Python 编译通过，25 项单元测试通过。
+- 本次改动只在 `feature/phase-5-7-platform-upgrade`；未合并 main、未部署 Render、未连接或修改生产数据库。
