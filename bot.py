@@ -43,6 +43,45 @@ logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     level=logging.INFO,
 )
+
+
+class SecretRedactionFilter(logging.Filter):
+    """Redact the configured Telegram bot token from messages and tracebacks."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        secret = BOT_TOKEN
+        if not secret:
+            return True
+
+        def redact(value: str) -> str:
+            return value.replace(secret, "[REDACTED]")
+
+        try:
+            record.msg = redact(record.getMessage())
+            record.args = ()
+        except Exception:
+            record.msg = "[LOG MESSAGE REDACTED]"
+            record.args = ()
+
+        if record.exc_info:
+            try:
+                record.exc_text = redact(logging.Formatter().formatException(record.exc_info))
+            finally:
+                record.exc_info = None
+        if record.exc_text:
+            record.exc_text = redact(record.exc_text)
+        return True
+
+
+# HTTPX logs full request URLs at INFO, which include /bot<TOKEN>/.
+# Keep request diagnostics quiet and apply a final redaction layer to all
+# records handled by the root logger.
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
+_secret_redaction_filter = SecretRedactionFilter()
+for _handler in logging.getLogger().handlers:
+    _handler.addFilter(_secret_redaction_filter)
+
 logger = logging.getLogger(__name__)
 data_lock = Lock()
 
