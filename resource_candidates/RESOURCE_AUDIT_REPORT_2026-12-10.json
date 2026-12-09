@@ -358,9 +358,11 @@
           "https://t.me/s/confirmgood",
           "https://tg.me/confirmgood",
           "https://www.teleadda.com/channel/confirmgood",
-          "https://tgfind.io/en/channels/466111"
+          "https://tgfind.io/en/channels/466111",
+          "https://tgchannelradar.com/en/channel/confirmgood",
+          "https://www.telegram.org/verify/it?setln=en"
         ],
-        "finding": "补充复核：当前@confirmgood频道公开简介仍列出confirmgood.com及品牌联系邮箱，第三方目录记录约77.2K订阅者；这些资料支持当前品牌定位，但不能独立证明账号历史连续性。此前第三方历史监测记录2026-10-08用户名/主题变化及2026-10-20 reincarnation 迹象，仍构成受众和内容连续性风险。维持keep_third_party；在人工检查频道最早存续帖、改名/重生记录、现时内容与运营方直接确认前，不纳入生产索引。"
+        "finding": "补充复核（2026-12-10）：ConfirmGood官网About页确认其为新加坡生活方式媒体，并说明其经营多个关联Telegram频道，但该页面未直接列出当前@confirmgood入口；官网首页在2026-12-04至12-09仍有新文章，证明网站本身近期活跃，不能替代Telegram频道活跃证据。TG.ME第三方历史页记录频道创建日期为2020-05-12，并记录2026-10-08名称变化及2026-10-20 reincarnation/主题变化事件；这是账号连续性风险信号，但属于第三方监测记录，不能单独证明账号已转手或运营者变化。TGChannelRadar仅自2026-11-25开始跟踪并称其跟踪期内未记录名称变化，观察窗口较短，不能反驳此前事件。当前目录约77.2K订阅者及近期监测只能说明当前频道存在，不能证明原运营方持续控制或受众连续性。Telegram官方说明，认证标记代表其审核通过的官方频道身份，但认证频道若要改名或改短链接，需先移除认证再重新申请；本轮未取得足以确认该频道认证状态与历史变更过程的官方材料。维持keep_third_party；不升级为优先推荐、不作最终生产批准。纳入生产索引前需由ConfirmGood运营方通过官网可验证联系方式确认当前@confirmgood归属，并人工检查2026-10前后频道历史、内容连续性及改名/重生记录。"
       },
       {
         "candidate_id": "R044",
