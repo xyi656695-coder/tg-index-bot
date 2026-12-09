@@ -340,6 +340,55 @@ async def show_home(update: Update, edit: bool = False) -> None:
         await update.effective_message.reply_text(text, reply_markup=home_keyboard(admin=is_admin(update)))
 
 
+GROUP_RULES_TEXT = (
+    "📜 搜搜｜官方交流群群规\n\n"
+    "1️⃣ 友好交流：尊重每位成员，禁止辱骂、骚扰、人身攻击。\n"
+    "2️⃣ 禁止刷屏：不要连续发送无意义内容、恶意刷屏或频繁重复消息。\n"
+    "3️⃣ 广告须授权：未经管理员允许，不得发布广告、推广链接或拉人信息。\n"
+    "4️⃣ 禁止诈骗：不得冒充客服、管理员或他人，不得诱导转账。\n"
+    "5️⃣ 保护隐私：不要公开他人个人资料，也不要索取验证码、密码或钱包助记词。\n"
+    "6️⃣ 内容合规：禁止违法、欺诈、侵权及其他违反 Telegram 规则的内容。\n"
+    "7️⃣ 服从管理：管理员可对违规内容进行删除、警告或移出群组。\n\n"
+    "如需商家合作或广告推广，请通过机器人内的「商家入驻 / 广告推广」入口申请。"
+)
+
+
+async def show_group_rules(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    if update.effective_message:
+        await update.effective_message.reply_text(GROUP_RULES_TEXT, disable_web_page_preview=True)
+
+
+async def pin_group_rules(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Publish and pin the official group rules when invoked by the superadmin in a group."""
+    if not await require_admin(update):
+        return
+    message = update.effective_message
+    chat = update.effective_chat
+    if not message or not chat or chat.type not in ("group", "supergroup"):
+        if message:
+            await message.reply_text("请在「搜搜｜官方交流群」群内发送 /pinrules。")
+        return
+    try:
+        rules_message = await context.bot.send_message(
+            chat_id=chat.id,
+            text=GROUP_RULES_TEXT,
+            disable_web_page_preview=True,
+        )
+        await context.bot.pin_chat_message(
+            chat_id=chat.id,
+            message_id=rules_message.message_id,
+            disable_notification=True,
+        )
+        await message.reply_text("✅ 群规已发布并置顶。新成员可发送 /rules 随时查看。")
+        logger.info("管理员在群组 %s 发布并置顶群规。", chat.id)
+    except Exception:
+        logger.exception("发布或置顶群规失败：chat_id=%s", chat.id)
+        await message.reply_text(
+            "❌ 群规发布或置顶失败。请确认机器人是群管理员，并拥有「置顶消息」权限。"
+        )
+
+
 async def welcome_new_members(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Welcome new human members in groups and supergroups."""
     message = update.effective_message
@@ -359,7 +408,8 @@ async def welcome_new_members(update: Update, context: ContextTypes.DEFAULT_TYPE
             "🔎 资源导航：使用 @bqyc_bot 打开导航目录、搜索资源\n"
             "💬 友好交流：欢迎分享经验、提出建议\n"
             "🎧 问题反馈：遇到使用问题请联系平台客服\n"
-            "🏪 商家合作：请通过机器人内的「商家入驻 / 广告推广」入口申请\n\n"
+            "🏪 商家合作：请通过机器人内的「商家入驻 / 广告推广」入口申请\n"
+            "📜 完整群规：发送 /rules 查看，群内置顶消息也可查看\n\n"
             "📌 温馨提醒：请遵守群规，不刷屏、不发布未经允许的广告；"
             "不要向陌生人转账或泄露验证码、密码等敏感信息。\n\n"
             "祝你在搜搜玩得愉快！"
@@ -2421,6 +2471,7 @@ async def post_init(application: Application) -> None:
         BotCommand("list", "查看全部索引"),
         BotCommand("search", "搜索关键词"),
         BotCommand("help", "使用帮助"),
+        BotCommand("rules", "查看官方群规"),
         BotCommand("advertise", "商家推广申请"),
         BotCommand("myorders", "查看我的订单"),
         BotCommand("submitresource", "提交资源收录申请"),
@@ -2430,6 +2481,7 @@ async def post_init(application: Application) -> None:
         if ADMIN_USER_ID is not None:
             admin_commands = public_commands + [
                 BotCommand("adminhelp", "管理员命令说明"),
+                BotCommand("pinrules", "发布并置顶官方群规"),
                 BotCommand("groups", "查看全部索引"),
                 BotCommand("setfeatured", "设置首页热门推荐"),
                 BotCommand("unfeature", "取消首页热门推荐"),
@@ -2517,6 +2569,8 @@ def main() -> None:
     application = Application.builder().token(BOT_TOKEN).post_init(post_init).build()
 
     application.add_handler(CommandHandler("start", start))
+    application.add_handler(CommandHandler("rules", show_group_rules))
+    application.add_handler(CommandHandler("pinrules", pin_group_rules))
     application.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, welcome_new_members))
     application.add_handler(CommandHandler("index", index_command))
     application.add_handler(CommandHandler("help", help_command))
