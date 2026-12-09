@@ -1965,7 +1965,13 @@ async def commerce_text_handler(update: Update, context: ContextTypes.DEFAULT_TY
     if await handle_resource_submission_text(update, context):
         return
     form = context.user_data.get("commerce_form")
-    if not form or not update.effective_message or not update.effective_message.text:
+    if not form:
+        # Ordinary text messages must reach search here: python-telegram-bot
+        # only runs the first matching handler in a handler group.
+        if update.effective_message and update.effective_message.text:
+            await search_keyword(update, context)
+        return
+    if not update.effective_message or not update.effective_message.text:
         return
     value = update.effective_message.text.strip()
     step = form.get("step")
