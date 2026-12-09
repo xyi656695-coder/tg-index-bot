@@ -357,11 +357,37 @@ class AutoModerationCommandTests(unittest.IsolatedAsyncioTestCase):
         )
         context = SimpleNamespace(
             args=["threshold", "2"],
-            application=SimpleNamespace(bot_data={}),
+            application=SimpleNamespace(bot_data={"antispam_settings": {
+                -100123: {"enabled": False, "threshold": 4}
+            }}),
         )
         with patch.dict("os.environ", {"ADMIN_USER_ID": "8617445556"}):
             await am.antispam_command(update, context)
         self.assertIn("3 至 10", reply.await_args.args[0])
+
+
+    async def test_enable_setting_is_persisted_before_cache_update(self):
+        import group_auto_moderation as am
+        reply = AsyncMock()
+        update = SimpleNamespace(
+            effective_message=SimpleNamespace(reply_text=reply),
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+            effective_user=SimpleNamespace(id=8617445556),
+        )
+        context = SimpleNamespace(
+            args=["on"],
+            application=SimpleNamespace(bot_data={"antispam_settings": {
+                -100123: {"enabled": False, "threshold": 4}
+            }}),
+        )
+        saved = {"enabled": True, "threshold": 4}
+        with patch.dict("os.environ", {"ADMIN_USER_ID": "8617445556"}), patch.object(
+            am.db, "set_group_antispam_settings", return_value=saved
+        ) as persist:
+            await am.antispam_command(update, context)
+        persist.assert_called_once_with(-100123, 8617445556, saved)
+        self.assertTrue(context.application.bot_data["antispam_settings"][-100123]["enabled"])
+        self.assertIn("已保存", reply.await_args.args[0])
 
     async def test_non_admin_cannot_enable_antispam(self):
         import group_auto_moderation as am
