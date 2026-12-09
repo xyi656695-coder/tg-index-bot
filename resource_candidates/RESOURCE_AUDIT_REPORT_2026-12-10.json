@@ -6,15 +6,47 @@
   "audit_scope": "48条候选资源逐条初审",
   "review_summary": {
     "candidate_records": 48,
-    "preliminary_keep": 44,
-    "pending_supplemental_review": 4,
+    "preliminary_keep": 46,
+    "pending_supplemental_review": 2,
     "pending_ids": [
       "R008",
-      "R036",
-      "R054",
-      "R055"
+      "R036"
     ],
-    "production_approval": false
+    "production_approval": false,
+    "last_supplemental_review": "2026-12-10",
+    "supplemental_evidence": [
+      {
+        "candidate_id": "R054",
+        "sources": [
+          "https://nus.edu.sg/docs/default-source/corporate-files/social-media-guidelines.pdf",
+          "https://t.me/s/nusbuzz"
+        ],
+        "finding": "NUS official social-media guidelines list @nusbuzz; Telegram public page displays 2026 activity."
+      },
+      {
+        "candidate_id": "R055",
+        "sources": [
+          "https://t.me/s/NTUSU",
+          "https://tgcn.you/en/t/JlytzRBjRHx/ntusu"
+        ],
+        "finding": "NTUSU public page links its own official web/social/feedback channels and displays 2026 posts; activity tracker reports recent posts."
+      },
+      {
+        "candidate_id": "R008",
+        "sources": [
+          "https://t.me/s/PHLNews"
+        ],
+        "finding": "Channel content is visible but no independent operator identity evidence found."
+      },
+      {
+        "candidate_id": "R036",
+        "sources": [
+          "https://milelion.com/2017/12/02/join-milelions-telegram-group/",
+          "https://telegram.me/milelion"
+        ],
+        "finding": "MileLion confirms it launched the group; current in-group moderation and content quality remain unverified."
+      }
+    ]
   },
   "review_decisions": [
     {
@@ -40,7 +72,7 @@
     {
       "candidate_id": "R008",
       "decision": "pending",
-      "reason": "第三方新闻聚合频道，运营主体未独立确认。"
+      "reason": "频道持续转发菲律宾新闻内容，但尚未找到可独立确认运营主体的官方或组织网站链接。"
     },
     {
       "candidate_id": "R012",
@@ -155,7 +187,7 @@
     {
       "candidate_id": "R036",
       "decision": "pending",
-      "reason": "MileLion官方社区身份有依据，但群内近期内容及管理质量尚未完成审核。"
+      "reason": "MileLion官网确认该群组由其发起，但公开资料无法验证群内当前管理质量、垃圾信息控制及近期实际讨论情况。"
     },
     {
       "candidate_id": "R037",
@@ -244,13 +276,13 @@
     },
     {
       "candidate_id": "R054",
-      "decision": "pending",
-      "reason": "NUS官方身份有依据，但近期活跃状态需重新核对。"
+      "decision": "preliminary_keep",
+      "reason": "NUS官方社交媒体指南明确列出@nusbuzz；Telegram页面有2026年活动内容，身份与近期活跃度得到补充支持。"
     },
     {
       "candidate_id": "R055",
-      "decision": "pending",
-      "reason": "NTU学生会身份有依据，但近期活跃状态需复核。"
+      "decision": "keep_with_caveat",
+      "reason": "NTUSU自己的Telegram页面列出官网、社交账号及反馈邮箱，并有2026年活动内容；这是学生会自主组织，不是NTU行政部门。"
     },
     {
       "candidate_id": "R056",
