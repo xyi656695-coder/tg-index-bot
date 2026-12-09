@@ -1,0 +1,583 @@
+{
+  "project": "搜搜综合导航平台资源扩充",
+  "version": 1,
+  "generated_from": [
+    "resource_candidates/phase_1.json",
+    "resource_candidates/phase_2.json",
+    "resource_candidates/phase_3.json",
+    "resource_candidates/phase_4.json",
+    "resource_candidates/phase_5.json",
+    "resource_candidates/phase_6.json",
+    "resource_candidates/phase_7.json",
+    "resource_candidates/phase_8.json",
+    "resource_candidates/phase_9.json",
+    "resource_candidates/phase_10.json",
+    "resource_candidates/phase_11.json",
+    "resource_candidates/phase_12.json"
+  ],
+  "purpose": "前12批资源研究结果的集中审核总表。此文件仅用于研究、复核和审核，不是生产资源清单。",
+  "scope": {
+    "preserve_existing_production_resources": true,
+    "production_data_changed": false,
+    "production_database_changed": false,
+    "production_orders_changed": false,
+    "environment_variables_changed": false,
+    "deployment_requested": false
+  },
+  "summary": {
+    "target_count": 48,
+    "qualified_candidates": 14,
+    "pending_review_unique": 18,
+    "pending_review_raw_occurrences": 21,
+    "excluded_total": 2,
+    "remaining_candidate_slots": 34,
+    "note": "待核实项按Telegram链接去重。历史各批进度字段的待核实累计数存在重复计数，本总表以唯一链接数量为准；排除项和安全冻结项单独列出，不混入合格候选。"
+  },
+  "candidates": [
+    {
+      "candidate_id": "R001",
+      "name": "Telegram News",
+      "link": "https://t.me/telegram",
+      "category": "新闻资讯",
+      "source_type": "官方",
+      "verification_status": "公开预览已核查；官方身份有Telegram认证标记",
+      "content_summary": "Telegram官方产品公告、功能更新和平台资讯。",
+      "verification_notes": "公开频道预览显示认证标记及官方频道说明；近期可见内容为Telegram产品功能更新。",
+      "evidence_urls": [
+        "https://t.me/s/telegram",
+        "https://telegram.org/"
+      ],
+      "safety_notes": "本条仅指Telegram官方公告频道，不代表其他相似名称频道均为官方。",
+      "source_batch": 1
+    },
+    {
+      "candidate_id": "R002",
+      "name": "BotNews",
+      "link": "https://t.me/BotNews",
+      "category": "实用工具",
+      "source_type": "官方",
+      "verification_status": "公开预览已核查；官方身份有Telegram认证标记",
+      "content_summary": "Telegram Bot API官方新闻、开发者功能和接口更新。",
+      "verification_notes": "公开预览显示认证标记，并明确说明是Telegram Bot API官方消息来源；简介链接指向core.telegram.org/bots。",
+      "evidence_urls": [
+        "https://t.me/s/BotNews",
+        "https://core.telegram.org/bots"
+      ],
+      "safety_notes": "适合机器人开发者；不属于普通生活服务频道。",
+      "source_batch": 1
+    },
+    {
+      "candidate_id": "R003",
+      "name": "gov.sg",
+      "link": "https://t.me/govsg",
+      "category": "海外生活",
+      "source_type": "官方",
+      "verification_status": "公开预览已核查；频道显示认证标记及政府公告说明",
+      "content_summary": "新加坡政府公告、公共服务、政策及防诈骗提醒。",
+      "verification_notes": "Telegram公开预览显示认证标记，简介为接收政府重要公告和更新；可见内容链接到gov.sg相关政府服务页面。",
+      "evidence_urls": [
+        "https://t.me/s/govsg",
+        "https://www.gov.sg/"
+      ],
+      "safety_notes": "新加坡政府信息源；非菲律宾政府服务入口。",
+      "source_batch": 1
+    },
+    {
+      "candidate_id": "R004",
+      "name": "澳門特區政府新聞局－政府新聞頻道",
+      "link": "https://t.me/macaogcs",
+      "category": "新闻资讯",
+      "source_type": "官方",
+      "verification_status": "公开预览及政府网站关联已核查",
+      "content_summary": "澳门特区政府新闻、公共卫生、交通、文体及公共服务公告。",
+      "verification_notes": "Telegram公开预览持续发布带有政府部门来源标记的新闻；此前核查到澳门政府新闻局官网社交媒体目录列出该Telegram频道。",
+      "evidence_urls": [
+        "https://t.me/s/macaogcs",
+        "https://www.gcs.gov.mo/"
+      ],
+      "safety_notes": "澳门特区政府官方新闻渠道。",
+      "source_batch": 1
+    },
+    {
+      "candidate_id": "R005",
+      "name": "Chinese language (self-study)",
+      "link": "https://t.me/ChineseLanguageSelfStudy",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "verification_status": "公开预览及频道简介已核查；非官方教育资源",
+      "content_summary": "语言自学资料分享，面向自主学习者。",
+      "verification_notes": "Telegram公开页面可访问，简介说明频道用于语言自学；不宣称由学校或政府运营。",
+      "evidence_urls": [
+        "https://t.me/ChineseLanguageSelfStudy"
+      ],
+      "safety_notes": "第三方学习资料频道；收录前建议抽查近期帖文和外链。",
+      "source_batch": 1
+    },
+    {
+      "candidate_id": "R006",
+      "name": "Learn Chinese Mandarin",
+      "link": "https://t.me/Learn_Mandarin",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "verification_status": "公开预览及频道简介已核查；非官方教育资源",
+      "content_summary": "普通话学习内容、词汇和基础语言练习。",
+      "verification_notes": "Telegram公开页面可访问，简介为中文学习用途；频道同时出现推广联系信息，因此按第三方商业/推广频道处理，不标为官方。",
+      "evidence_urls": [
+        "https://t.me/Learn_Mandarin"
+      ],
+      "safety_notes": "需持续抽查推广内容和外链；如出现高风险导流则剔除。",
+      "source_batch": 1
+    },
+    {
+      "candidate_id": "R007",
+      "name": "Chinese Grammar 语法",
+      "link": "https://t.me/ChineseGrammar_YuFa",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "verification_status": "公开预览及频道简介已核查；非官方教育资源",
+      "content_summary": "中文语法学习及语言练习内容。",
+      "verification_notes": "Telegram公开页面可访问，频道名称和简介指向中文语法学习；不宣称官方身份。",
+      "evidence_urls": [
+        "https://t.me/ChineseGrammar_YuFa"
+      ],
+      "safety_notes": "第三方学习频道；建议在正式收录前抽查近期帖文质量。",
+      "source_batch": 1
+    },
+    {
+      "candidate_id": "R008",
+      "name": "Philippine News",
+      "link": "https://t.me/PHLNews",
+      "category": "新闻资讯",
+      "source_type": "第三方",
+      "verification_status": "公开预览及样本内容已核查；运营主体未独立确认",
+      "content_summary": "菲律宾新闻聚合，公开帖文可见引用GMA News、Philstar等媒体报道。",
+      "verification_notes": "Telegram公开预览可访问，频道简介称汇集可信及官方来源新闻；抽样可见帖文链接至菲律宾主流新闻媒体。频道本身不是政府官方频道。",
+      "evidence_urls": [
+        "https://t.me/s/PHLNews",
+        "https://www.gmanetwork.com/news/",
+        "https://www.philstar.com/"
+      ],
+      "safety_notes": "第三方新闻聚合；不得将频道自身的“trusted and official sources”描述等同于政府背书。",
+      "source_batch": 1
+    },
+    {
+      "candidate_id": "R009",
+      "name": "Chinese Basic + HSK1 (Self Study)",
+      "link": "https://t.me/chineselanguagebasic",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "verification_status": "Telegram公开预览可访问；简介与学习定位已核对，近期内容仍需抽样复查",
+      "content_summary": "中文基础和HSK1自学内容，并提供配套学习群入口。",
+      "verification_notes": "公开预览显示频道名称、订阅信息及自学用途；未发现官方学校或政府背书声明。",
+      "evidence_urls": [
+        "https://t.me/chineselanguagebasic",
+        "https://t.me/chineselanguagebasicselfstudy"
+      ],
+      "safety_notes": "第三方教育资源；上线前抽查近期帖文、配套群内容及外链。",
+      "source_batch": 2
+    },
+    {
+      "candidate_id": "R010",
+      "name": "Learn Chinese With Me / HSK学习",
+      "link": "https://t.me/HSK_Chinese_Learning",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "verification_status": "Telegram公开预览可访问；学习内容结构已核对，近期内容仍需抽样复查",
+      "content_summary": "HSK分级学习资源，公开简介列出各级别学习频道及语法、口语等辅助频道。",
+      "verification_notes": "公开预览显示HSK1至HSK7-9等分级学习入口；不宣称官方教育机构运营。",
+      "evidence_urls": [
+        "https://t.me/HSK_Chinese_Learning"
+      ],
+      "safety_notes": "第三方学习资源；不应暗示其为HSK考试官方机构。",
+      "source_batch": 2
+    },
+    {
+      "candidate_id": "R011",
+      "name": "WTS Travel",
+      "link": "https://t.me/wtstravel",
+      "category": "海外生活",
+      "source_type": "第三方商业机构",
+      "verification_status": "公开频道预览可访问；频道指向企业官网，企业归属仍需官网联系方式交叉核实",
+      "content_summary": "新加坡旅游企业发布旅游产品、出行资讯和旅行优惠。",
+      "verification_notes": "公开频道说明为WTS Travel官方Telegram频道，并指向wtstravel.com.sg；公开近期帖文包含新马及东南亚旅行产品。",
+      "evidence_urls": [
+        "https://t.me/s/wtstravel",
+        "https://www.wtstravel.com.sg/"
+      ],
+      "safety_notes": "商业旅游资讯，不是政府旅游部门；推广价格和优惠需以商家官网实时条款为准。",
+      "source_batch": 2
+    },
+    {
+      "candidate_id": "R012",
+      "name": "NUS News",
+      "link": "https://t.me/nusnews",
+      "category": "学习教育",
+      "source_type": "官方",
+      "verification_status": "NUS官方渠道交叉确认；Telegram公开预览及近期内容已抽查",
+      "content_summary": "新加坡国立大学新闻、研究成果、校园活动及教育资讯。",
+      "verification_notes": "NUS官方社交媒体政策PDF明确列出Telegram频道https://t.me/nusnews；Telegram公开预览可访问，频道简介链接至news.nus.edu.sg及nus.edu.sg，近期可见内容为NUS研究、毕业生、校园与学术新闻。",
+      "evidence_urls": [
+        "https://nus.edu.sg/docs/default-source/corporate-files/social-media-guidelines.pdf",
+        "https://t.me/s/nusnews",
+        "https://news.nus.edu.sg/"
+      ],
+      "safety_notes": "大学官方新闻频道；内容以英文为主，面向东南亚教育资讯用户。",
+      "source_batch": 5
+    },
+    {
+      "candidate_id": "R013",
+      "name": "LTASingapore",
+      "link": "https://t.me/LTASingapore",
+      "category": "海外生活",
+      "source_type": "官方",
+      "verification_status": "官方材料交叉确认；认证频道及2026年近期内容已抽查",
+      "content_summary": "新加坡陆路交通管理局发布公共交通、道路、车辆管理、交通安全及交通政策资讯。",
+      "verification_notes": "LTA官方ERP 2.0资料列出Telegram账号@LTASingapore；LTA官方网页及近期官方材料也重复列出该账号。Telegram公开频道显示认证标记，简介注明由Land Transport Authority发布，近期内容包括2026年公共交通、安全执法及交通项目更新。",
+      "evidence_urls": [
+        "https://onemotoring.lta.gov.sg/content/dam/onemotoring/Driving/ERP/ERP_2/LTA_OBU_Starter_Kit_TML.pdf",
+        "https://www.lta.gov.sg/content/dam/ltagov/Interactive_map/pdf/CCL_Service_Adjustment_Brochure_Chinese.pdf",
+        "https://t.me/s/LTASingapore",
+        "https://t.me/s/LTASingapore/3330"
+      ],
+      "safety_notes": "新加坡政府交通信息源；适合海外生活/交通资讯分类，不是实时交通导航或紧急救援替代品。",
+      "source_batch": 6
+    },
+    {
+      "id": 14,
+      "name": "AGOS - Pasig City Scholarship",
+      "link": "https://t.me/pasigscholarship",
+      "category": "学习教育",
+      "source_type": "菲律宾地方政府官方",
+      "description": "Pasig City Scholarships and Awards Section官方奖学金资讯频道，发布奖学金申请、续期、材料提交、名单及说明会通知。适用于Pasig City相关学生和奖学金申请者，并非全国通用奖学金频道。",
+      "verification": {
+        "official_cross_link": "Pasig City政府官网页面直接列出Telegram频道链接。",
+        "recent_content_checked": true,
+        "content_samples": [
+          "2026-2027学年奖学金续期及申请通知",
+          "2026年12月9日至10日奖学金说明会通知",
+          "申请材料、提交安排及奖学金办公室联系方式"
+        ],
+        "channel_subscribers_observed": 20700,
+        "safety_notes": [
+          "频道内容涉及奖学金申请与个人材料；用户应通过pasigcity.gov.ph及官方办公室再次确认申请要求。",
+          "不得向未经核实的个人账号转账或提供OTP、银行密码。",
+          "资源描述需明确其服务范围为Pasig City。"
+        ]
+      },
+      "evidence_urls": [
+        "https://pasigcity.gov.ph/news-and-releases/renewal-application-para-sa-pasig-city-scholarship-program-core-academic-para-sa-ay-2026-2027-magbubukas-na-158",
+        "https://pasigcity.gov.ph/news-and-releases/schedule-para-sa-renewal-college-core-academic-program-858",
+        "https://t.me/s/pasigscholarship"
+      ],
+      "source_batch": 8
+    }
+  ],
+  "pending_review": [
+    {
+      "name": "Wisma Putra / MFA Malaysia",
+      "link": "https://t.me/MOFAMalaysia",
+      "category": "海外生活",
+      "source_type": "待核实",
+      "reason": "Telegram简介自称马来西亚外交部官方频道，但本轮尚未找到足以独立确认该Telegram链接的马来西亚外交部官网交叉链接。",
+      "source_batch": 1
+    },
+    {
+      "name": "Kementerian Pendidikan Malaysia",
+      "link": "https://t.me/moeKPM",
+      "category": "学习教育",
+      "source_type": "待核实",
+      "reason": "Telegram页面描述为马来西亚教育部频道；仍需从教育部官方网站交叉确认。",
+      "source_batch": 1
+    },
+    {
+      "name": "Anwar Ibrahim (official)",
+      "link": "https://t.me/anwaribrahim_official",
+      "category": "新闻资讯",
+      "source_type": "待核实",
+      "reason": "Telegram页面显示认证标记及本人社交媒体链接，但考虑到平台以实用导航为主，暂不纳入本批通用资源候选；后续可评估是否单设公共人物资讯分类。",
+      "source_batch": 1
+    },
+    {
+      "name": "菲律宾华人交流群",
+      "link": "https://t.me/cn2ph",
+      "category": "交流群",
+      "source_type": "待核实",
+      "reason": "公开简介列出禁止色情、黑灰产、诈骗类推广等群规，但尚未抽查近期群内实际内容及管理执行情况；不能仅凭群规认定群内安全。",
+      "source_batch": 2
+    },
+    {
+      "name": "马卡蒂 6789/PBCOM 华人闲聊群",
+      "link": "https://t.me/PBCOM_6789",
+      "category": "海外生活",
+      "source_type": "待核实",
+      "reason": "公开简介定位为马卡蒂本地生活互助群，含外卖、餐饮、超市等信息；需进一步抽查商家真实性、近期内容和管理员审核情况。",
+      "source_batch": 2
+    },
+    {
+      "name": "马尼拉实用频道汇总",
+      "link": "https://t.me/pindao_manila",
+      "category": "海外生活",
+      "source_type": "待核实",
+      "reason": "公开页面显示频道汇总及管理员联系方式，但本轮尚未核查其所收录商家和频道的质量控制机制。",
+      "source_batch": 2
+    },
+    {
+      "name": "菲律宾华人圈",
+      "link": "https://t.me/huarenquan08",
+      "category": "交流群",
+      "source_type": "待核实",
+      "reason": "简介涉及招聘、换汇、工作及其他社区信息，风险面较广；需重点核查是否存在博彩、招聘诈骗、非法换汇或灰产导流。",
+      "source_batch": 2
+    },
+    {
+      "name": "DLSU / De La Salle University",
+      "link": "https://t.me/DeLaSalleUniversity",
+      "category": "学习教育",
+      "source_type": "待核实",
+      "reason": "Telegram公开预览自称德拉萨大学官方频道，提供学校新闻和公告；但本轮未找到DLSU官网页面直接链接该Telegram频道，官网列出的社交媒体渠道也未能交叉确认此链接。暂不标为官方、不计入合格候选。",
+      "evidence_urls": [
+        "https://t.me/DeLaSalleUniversity",
+        "https://www.dlsu.edu.ph/"
+      ],
+      "source_batch": 3
+    },
+    {
+      "name": "DLSU USG",
+      "link": "https://t.me/usg_dlsu",
+      "category": "学习教育",
+      "source_type": "待核实",
+      "reason": "公开预览自称由DLSU学生政府办公室管理，内容包括校内通知和学生服务；但本轮未取得学校或学生政府官网对该Telegram链接的直接交叉确认。需核实管理主体及近期内容。",
+      "evidence_urls": [
+        "https://t.me/usg_dlsu",
+        "https://telegram.me/s/usg_dlsu"
+      ],
+      "risk_update": "2026-12-10复查发现第三方Telegram频道监测页面标示该频道曾被Telegram标记为Scam、Fake并显示Blocked状态；这不是平台方直接页面证据，但属于重大风险信号。暂时冻结该条，不得上线；需由DLSU USG官网/官方社交账号确认频道真实性及当前可用状态后才能重新评估。",
+      "risk_evidence_urls": [
+        "https://telemetr.io/en/channels/1623438746-usg_dlsu/about",
+        "https://telemetr.io/en/channels/1623438746-usg_dlsu/posts"
+      ],
+      "source_batch": 3
+    },
+    {
+      "name": "Russian Embassy in the Philippines",
+      "link": "https://t.me/Russian_Embassy_in_Philippines",
+      "category": "新闻资讯",
+      "source_type": "待核实",
+      "reason": "Telegram公开页面自称俄罗斯驻菲律宾大使馆官方频道，并关联使馆Facebook页面；但本轮未找到使馆官网直接链接该Telegram频道。鉴于官方身份需独立确认，暂不标为官方、不计入合格候选。",
+      "evidence_urls": [
+        "https://t.me/Russian_Embassy_in_Philippines",
+        "https://m.facebook.com/rusembassy.manila/"
+      ],
+      "source_batch": 3
+    },
+    {
+      "name": "DLSU College of Computer Studies Government",
+      "link": "https://t.me/DLSU_CSG",
+      "category": "学习教育",
+      "source_type": "待核实",
+      "reason": "公开Telegram帖子可见学生服务、选课、校内通知和官方校内资源链接，具有一定实用价值；但本轮尚未找到DLSU官网或该学院官方页面直接交叉链接此Telegram入口，且需确认当前学年运营主体。暂不作为官方或合格候选。",
+      "evidence_urls": [
+        "https://t.me/s/DLSU_CSG",
+        "https://www.dlsu.edu.ph/"
+      ],
+      "source_batch": 4
+    },
+    {
+      "name": "NUS Alumni",
+      "link": "https://t.me/NUSAlumni",
+      "category": "学习教育",
+      "source_type": "待核实",
+      "reason": "NUS校友官网明确引导用户通过此Telegram接收校友故事、活动与新闻，官方入口证据充分；但本轮Telegram公开预览无法成功读取，近期频道内容未完成抽查，因此暂不计入合格候选。",
+      "evidence_urls": [
+        "https://www.nus.edu.sg/alumnet/publications/social-media",
+        "https://t.me/NUSAlumni"
+      ],
+      "source_batch": 5
+    },
+    {
+      "name": "NEA Singapore",
+      "link": "https://t.me/neasingapore",
+      "category": "海外生活",
+      "source_type": "待核实",
+      "reason": "新加坡国家环境局官方材料列出Telegram账号@NEASingapore，官方身份交叉证据较强；但本轮未能读取Telegram公开预览并检查近期帖子，暂不计入合格候选。",
+      "evidence_urls": [
+        "https://www.nea.gov.sg/docs/default-source/itm/obc-guides/guide-on-tender-evaluation-for-outcome-based-cleaning-contracts-2021.pdf",
+        "https://t.me/neasingapore"
+      ],
+      "source_batch": 5
+    },
+    {
+      "name": "Cambodia Tourism Board",
+      "link": "https://t.me/CTB_Cambodia",
+      "category": "海外生活",
+      "source_type": "待核实",
+      "reason": "Telegram公开预览自称由Cambodia Tourism Board管理，近期内容涉及柬埔寨旅游目的地和旅游资讯；但本轮未找到柬埔寨旅游主管机构官网直接链接此Telegram入口，不能仅凭频道自述认证官方身份。",
+      "evidence_urls": [
+        "https://t.me/s/CTB_Cambodia",
+        "https://tourismcambodia.org/"
+      ],
+      "source_batch": 5
+    },
+    {
+      "name": "REACH Singapore",
+      "link": "https://t.me/reachsg",
+      "category": "新闻资讯",
+      "source_type": "待核实",
+      "reason": "REACH官方.gov.sg网站的联系页面直接链接该Telegram账号，官方身份交叉证据充分；但目前可检索到的公开帖文样本较旧，尚未确认近期是否持续运营及频道内容是否更新，故先待核实，不计入合格候选。",
+      "evidence_urls": [
+        "https://www.reach.gov.sg/contact-us/",
+        "https://t.me/s/reachsg"
+      ],
+      "source_batch": 6
+    },
+    {
+      "name": "SGMinistryofManpower",
+      "link": "https://t.me/SGMinistryofManpower",
+      "category": "海外生活",
+      "source_type": "待核实",
+      "reason": "新加坡政府公开材料列出MOM Telegram账号SGMinistryofManpower，官方身份线索较强；但本轮没有获得可验证的频道近期公开帖子，无法确认目前更新活跃度，暂不计入合格候选。",
+      "evidence_urls": [
+        "https://www.police.gov.sg/docs/spf/spf/files/e-services/sace/sace-resources/webinar-on-sace-presentation-materials-on-22-march-2022/mom-elective-for-webinar_for-publishing.pdf",
+        "https://www.mom.gov.sg/"
+      ],
+      "source_batch": 7
+    },
+    {
+      "name": "WSG Jobs & Career Advice",
+      "link": "https://t.me/WSGJobs_CareerAdvice",
+      "category": "海外生活",
+      "source_type": "待核实",
+      "reason": "新加坡政府官方材料曾通过go.gov.sg/tg-ec引导订阅该就业资讯频道，内容定位为全职/兼职岗位、招聘活动和求职建议；但当前官方入口是否仍有效、频道近期更新是否持续，尚未核实，暂不计入合格候选。",
+      "evidence_urls": [
+        "https://file.go.gov.sg/ec-wsg-20apr23.pdf",
+        "https://www.wsg.gov.sg/"
+      ],
+      "source_batch": 7
+    },
+    {
+      "name": "Kolehiyo Updates - College & Scholarship Applications 2027-2028",
+      "link": "https://t.me/collegeapplications2027",
+      "category": "学习教育",
+      "source_type": "第三方（待核实）",
+      "reason": "公开频道有约5.16万订阅者并持续发布菲律宾大学招生、奖学金和申请截止日期资讯，近期帖子可见；但属于第三方聚合频道，不是政府或大学官方账号。部分帖子含外部表单、短链接或申请入口，尚未逐条核验来源和链接安全，暂不计入合格候选。",
+      "evidence_urls": [
+        "https://t.me/s/collegeapplications2027",
+        "https://t.me/s/collegeapplications2027?before=475"
+      ],
+      "safety_notes": [
+        "用户必须回到对应大学或奖学金机构官网核对申请日期、资格与费用。",
+        "不得将第三方整理内容描述为官方公告。",
+        "对短链接、Google Forms及要求提交个人文件的链接逐条核验后才可考虑收录。"
+      ],
+      "source_batch": 9
+    }
+  ],
+  "excluded_or_frozen": [
+    {
+      "name": "菲龙网新闻频道",
+      "link": "https://t.me/feilongwang",
+      "status": "排除",
+      "reason": "公开可见内容出现博彩/赌场推广，不符合平台收录标准。"
+    },
+    {
+      "name": "DLSU USG",
+      "link": "https://t.me/usg_dlsu",
+      "status": "安全冻结",
+      "reason": "第三方监测页面曾显示Scam、Fake、Blocked风险标记，且未获得学校官方对频道及风险标签的正式确认；不得上线。"
+    }
+  ],
+  "research_batches": [
+    {
+      "batch": 1,
+      "file": "resource_candidates/phase_1.json",
+      "qualified_added": 8,
+      "pending_entries": 3,
+      "purpose": "仅供人工审核的候选资源清单，不是生产索引数据。"
+    },
+    {
+      "batch": 2,
+      "file": "resource_candidates/phase_2.json",
+      "qualified_added": 3,
+      "pending_entries": 4,
+      "purpose": "第二批研究候选清单；独立于生产索引，仅供审核。"
+    },
+    {
+      "batch": 3,
+      "file": "resource_candidates/phase_3.json",
+      "qualified_added": 0,
+      "pending_entries": 3,
+      "purpose": "第三批研究记录；本批新增资源均未达到独立交叉核验标准，暂不计入合格候选。"
+    },
+    {
+      "batch": 4,
+      "file": "resource_candidates/phase_4.json",
+      "qualified_added": 0,
+      "pending_entries": 1,
+      "purpose": "第四批菲律宾高校与公共资讯线索筛查记录；仅保留待核实线索，不降低官方认证标准。"
+    },
+    {
+      "batch": 5,
+      "file": "resource_candidates/phase_5.json",
+      "qualified_added": 1,
+      "pending_entries": 3,
+      "purpose": "第五批新增经过官方来源交叉确认的教育资讯候选，并记录其他官方渠道线索的核验状态。"
+    },
+    {
+      "batch": 6,
+      "file": "resource_candidates/phase_6.json",
+      "qualified_added": 1,
+      "pending_entries": 1,
+      "purpose": "第六批新加坡公共服务与交通资讯频道核查记录。"
+    },
+    {
+      "batch": 7,
+      "file": "resource_candidates/phase_7.json",
+      "qualified_added": 0,
+      "pending_entries": 3,
+      "purpose": "第七批新加坡官方就业及公共资讯Telegram线索核查；仅将官方来源与近期频道内容均可验证的资源列为候选。"
+    },
+    {
+      "batch": 8,
+      "file": "resource_candidates/phase_8.json",
+      "qualified_added": 1,
+      "pending_entries": 1,
+      "purpose": "菲律宾本地教育与奖学金资源核验，优先收录政府官网直接链接且Telegram频道近期持续发布实用信息的资源。"
+    },
+    {
+      "batch": 9,
+      "file": "resource_candidates/phase_9.json",
+      "qualified_added": 0,
+      "pending_entries": 2,
+      "purpose": "菲律宾教育、大学资讯、旅游与马尼拉公共交通Telegram资源核查；仅将官网交叉确认且内容安全的频道列为合格候选。"
+    },
+    {
+      "batch": 10,
+      "file": "resource_candidates/phase_10.json",
+      "qualified_added": 0,
+      "pending_entries": 0,
+      "purpose": "菲律宾正规银行、电子支付、金融监管与政府就业资源的Telegram入口核查；仅收录由机构官网直接确认且内容安全的Telegram频道。"
+    },
+    {
+      "batch": 11,
+      "file": "resource_candidates/phase_11.json",
+      "qualified_added": 0,
+      "pending_entries": 0,
+      "purpose": "菲律宾官方医疗资讯、医疗保险、医院求助与紧急救援资源的Telegram入口核查；仅收录由机构官网直接确认且内容安全的Telegram频道。"
+    },
+    {
+      "batch": 12,
+      "file": "resource_candidates/phase_12.json",
+      "qualified_added": 0,
+      "pending_entries": 0,
+      "purpose": "菲律宾官方交通、机场、航空公司及铁路公共交通资讯Telegram入口核查；仅收录由机构官网直接确认且内容安全的Telegram频道或官方服务入口。"
+    }
+  ],
+  "next_review_rules": [
+    "逐条打开Telegram公开预览，确认链接仍有效及近期内容仍符合平台定位。",
+    "官方资源必须由机构官网或经官网确认的社交媒体入口直接交叉验证。",
+    "第三方资源需标注第三方身份，并检查外链、广告、博彩、诈骗、投资及招聘风险。",
+    "确认分类、服务地区、语言、更新频率和用户实际价值。",
+    "待核实与安全冻结项目不得进入生产资源列表。",
+    "只有经用户明确批准后，才另行准备生产资源变更；本总表本身不触发上线或部署。"
+  ]
+}
