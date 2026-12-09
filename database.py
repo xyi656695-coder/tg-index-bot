@@ -881,7 +881,7 @@ def submit_resource(*, category: str, name: str, link: str, description: str,
             """INSERT INTO resources
                (category_id,name,link,description,status,created_by)
                VALUES (%s,%s,%s,%s,'pending',%s)
-               RETURNING id,category_id,name,link,description,status,created_by,created_at""",
+               RETURNING id,category_id,directory_id,name,link,description,status,created_by,created_at""",
             (category_row["id"], name, link, description, user_id),
         ).fetchone()
         conn.execute(
