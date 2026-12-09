@@ -367,6 +367,38 @@ async def unban_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         await message.reply_text("❌ 解除封禁失败，请确认用户 ID 和 Bot 管理权限。")
 
 
+
+async def group_audit(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show the latest successful group moderation actions to the superadmin."""
+    del context
+    if not await _require_group_admin(update):
+        return
+    try:
+        rows = db.list_recent_group_moderation_actions(limit=20)
+    except Exception:
+        logger.exception("读取群管理审计记录失败")
+        await update.effective_message.reply_text("❌ 读取管理操作记录失败，请检查 PostgreSQL 和 Render Logs。")
+        return
+    if not rows:
+        await update.effective_message.reply_text("📭 暂无群管理操作记录。")
+        return
+    labels = {
+        "group_warn": "警告", "group_mute": "禁言", "group_unmute": "解除禁言",
+        "group_ban": "封禁", "group_unban": "解除封禁",
+    }
+    lines = ["📋 最近群管理操作（最多20条）", ""]
+    for index, item in enumerate(rows, start=1):
+        created = item.get("created_at")
+        time_text = created.strftime("%Y-%m-%d %H:%M UTC") if created else "时间未知"
+        details = item.get("details") or {}
+        lines.append(
+            f"{index}. {labels.get(item.get('action'), item.get('action'))}\n"
+            f"目标用户：{item.get('target_id')}｜管理员：{item.get('actor_user_id')}\n"
+            f"群组：{details.get('chat_id', '未知')}｜时间：{time_text}"
+        )
+    await update.effective_message.reply_text("\n\n".join(lines))
+
+
 async def group_notice(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not await _require_group_admin(update):
         return
