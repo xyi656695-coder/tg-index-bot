@@ -38,7 +38,7 @@
           "https://telemetr.io/en/channels/1221035451-phlnews/about",
           "https://telemetr.io/en/channels/1221035451-phlnews/posts?cursor=IBQ%3D"
         ],
-        "finding": "2026-12-08公开帖子持续发布菲律宾新闻并链接Philstar、GMA News及Inquirer等媒体，支持频道近期活跃和新闻聚合用途；仍未找到可独立确认运营主体的官网或组织交叉链接。第三方追踪页面的标签呈现不足以确认具体风险标签是否适用于该频道。"
+        "finding": "2026-12-08公开帖子持续发布菲律宾新闻并链接Philstar、GMA News及Inquirer等媒体，支持频道近期活跃和新闻聚合用途；Telemetrio频道页明确显示其被该平台标记为“Cheater”（该平台解释为存在虚假浏览量）。同页列出的Telegram Scam/Fake/Blocked为标签说明，不能据此认定这些状态适用于该频道。未找到可独立确认运营主体的官网或组织交叉链接；运营者身份及流量真实性仍待核实。"
       },
       {
         "candidate_id": "R036",
@@ -79,7 +79,7 @@
     {
       "candidate_id": "R008",
       "decision": "pending",
-      "reason": "2026-12-08公开帖子持续发布菲律宾新闻并链接Philstar、GMA News及Inquirer等媒体，支持频道近期活跃和新闻聚合用途；但未找到可独立确认运营主体的官网或组织交叉链接。第三方追踪页面的标签呈现不足以确认具体风险标签是否适用于该频道；不得据此直接认定诈骗、仿冒或封禁，继续待核实运营者身份。"
+      "reason": "2026-12-08公开帖子持续发布菲律宾新闻并链接Philstar、GMA News及Inquirer等媒体，支持频道近期活跃和新闻聚合用途；但未找到可独立确认运营主体的官网或组织交叉链接。Telemetrio频道页明确显示其被该平台标记为“Cheater”（该平台解释为存在虚假浏览量）；同页列出的Telegram Scam/Fake/Blocked为标签说明，不能据此认定这些状态适用于该频道。继续待核实运营者身份及流量真实性，不得标为官方或直接定性为诈骗。"
     },
     {
       "candidate_id": "R012",
