@@ -34,17 +34,18 @@
       {
         "candidate_id": "R008",
         "sources": [
-          "https://t.me/s/PHLNews"
+          "https://t.me/s/PHLNews",
+          "https://telemetr.io/en/channels/1221035451-phlnews/about"
         ],
-        "finding": "Channel content is visible but no independent operator identity evidence found."
+        "finding": "Public channel page shows Philippine news posts and links to mainstream media. Telemetrio page contains a channel-tag glossary/section, but the rendered page does not reliably establish which risk tags are actually applied; no operator identity cross-link found. Keep pending; do not label as scam/fake/banned without direct confirmation."
       },
       {
         "candidate_id": "R036",
         "sources": [
           "https://milelion.com/2017/12/02/join-milelions-telegram-group/",
-          "https://telegram.me/milelion"
+          "https://milelion.com/2018/03/26/introducing-the-milelions-den-a-happy-place-to-be/"
         ],
-        "finding": "MileLion confirms it launched the group; current in-group moderation and content quality remain unverified."
+        "finding": "MileLion founder publicly announced the Telegram group and its purpose. Current in-group moderation and content quality remain unverified, so keep pending."
       }
     ]
   },
@@ -72,7 +73,7 @@
     {
       "candidate_id": "R008",
       "decision": "pending",
-      "reason": "频道持续转发菲律宾新闻内容，但尚未找到可独立确认运营主体的官方或组织网站链接。"
+      "reason": "频道公开页面持续发布菲律宾新闻并引用主流媒体，但未找到可独立确认运营主体的官网或组织交叉链接。Telemetrio页面存在风险标签说明区，但页面呈现不足以确认哪些标签实际适用于该频道；不得据此直接认定诈骗、仿冒或封禁，需进一步核验频道内实际Telegram状态及运营者身份。"
     },
     {
       "candidate_id": "R012",
@@ -187,7 +188,7 @@
     {
       "candidate_id": "R036",
       "decision": "pending",
-      "reason": "MileLion官网确认该群组由其发起，但公开资料无法验证群内当前管理质量、垃圾信息控制及近期实际讨论情况。"
+      "reason": "MileLion创办者官网文章明确宣布建立该Telegram群组并说明其社区用途，运营来源得到独立确认；但公开网页无法验证群内当前管理质量、垃圾信息控制及近期实际讨论，因此暂不解除待核实。"
     },
     {
       "candidate_id": "R037",
