@@ -176,6 +176,17 @@ CREATE INDEX IF NOT EXISTS idx_orders_user_created ON orders(user_id, created_at
 CREATE INDEX IF NOT EXISTS idx_ads_status_expiry ON advertisements(status, expires_at);
 CREATE INDEX IF NOT EXISTS idx_resources_category_status ON resources(category_id, status);
 
+CREATE TABLE IF NOT EXISTS group_member_warnings (
+    id BIGSERIAL PRIMARY KEY,
+    chat_id BIGINT NOT NULL,
+    member_user_id BIGINT NOT NULL,
+    actor_user_id BIGINT NOT NULL,
+    reason TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_group_member_warnings_member_created
+    ON group_member_warnings (chat_id, member_user_id, created_at DESC);
+
 CREATE TABLE IF NOT EXISTS resource_feedback (
     id BIGSERIAL PRIMARY KEY,
     directory_id TEXT NOT NULL,
@@ -268,6 +279,46 @@ def init_db() -> None:
             raise RuntimeError(
                 f"PostgreSQL default plan seeding failed: {type(exc).__name__}: {exc}"
             ) from exc
+
+
+
+def record_group_warning(chat_id: int, member_user_id: int, actor_user_id: int,
+                         reason: str) -> dict[str, Any]:
+    """Persist one group warning and return the member's lifetime warning count."""
+    clean_reason = str(reason or "").strip()[:300] or "未填写原因"
+    with connect() as conn:
+        row = conn.execute(
+            """INSERT INTO group_member_warnings
+               (chat_id, member_user_id, actor_user_id, reason)
+               VALUES (%s, %s, %s, %s)
+               RETURNING id, chat_id, member_user_id, actor_user_id, reason, created_at""",
+            (chat_id, member_user_id, actor_user_id, clean_reason),
+        ).fetchone()
+        count_row = conn.execute(
+            """SELECT COUNT(*) AS warning_count
+               FROM group_member_warnings
+               WHERE chat_id=%s AND member_user_id=%s""",
+            (chat_id, member_user_id),
+        ).fetchone()
+    result = dict(row)
+    result["warning_count"] = int(count_row["warning_count"])
+    return result
+
+
+def list_group_warnings(chat_id: int, member_user_id: int,
+                        limit: int = 10) -> list[dict[str, Any]]:
+    """Return the most recent persistent warnings for one member in one group."""
+    safe_limit = max(1, min(int(limit), 20))
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT id, actor_user_id, reason, created_at
+               FROM group_member_warnings
+               WHERE chat_id=%s AND member_user_id=%s
+               ORDER BY created_at DESC, id DESC
+               LIMIT %s""",
+            (chat_id, member_user_id, safe_limit),
+        ).fetchall()
+    return [dict(row) for row in rows]
 
 
 def upsert_user(user_id: int, username: str | None, first_name: str | None) -> None:
