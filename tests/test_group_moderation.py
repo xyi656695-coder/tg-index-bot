@@ -133,6 +133,43 @@ class GroupNoticeOutcomeTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("发送失败", reply)
 
 
+class GroupModerationAuditTests(unittest.IsolatedAsyncioTestCase):
+    async def test_successful_mute_is_audited(self):
+        update = SimpleNamespace(
+            effective_message=SimpleNamespace(reply_text=AsyncMock(), reply_to_message=SimpleNamespace(
+                from_user=SimpleNamespace(id=777, is_bot=False, full_name="Member")
+            )),
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+            effective_user=SimpleNamespace(id=12345),
+        )
+        context = SimpleNamespace(args=["15", "刷屏"], bot=SimpleNamespace(
+            restrict_chat_member=AsyncMock()
+        ))
+        with patch.object(gm, "_is_superadmin", new=AsyncMock(return_value=True)), \
+             patch.object(gm.db, "record_group_moderation_action") as audit:
+            await gm.mute_member(update, context)
+        audit.assert_called_once()
+        self.assertEqual(audit.call_args.kwargs["action"], "mute")
+        self.assertEqual(audit.call_args.kwargs["target_user_id"], 777)
+
+    async def test_audit_failure_does_not_reverse_successful_mute(self):
+        update = SimpleNamespace(
+            effective_message=SimpleNamespace(reply_text=AsyncMock(), reply_to_message=SimpleNamespace(
+                from_user=SimpleNamespace(id=777, is_bot=False, full_name="Member")
+            )),
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+            effective_user=SimpleNamespace(id=12345),
+        )
+        context = SimpleNamespace(args=["15"], bot=SimpleNamespace(
+            restrict_chat_member=AsyncMock()
+        ))
+        with patch.object(gm, "_is_superadmin", new=AsyncMock(return_value=True)), \
+             patch.object(gm.db, "record_group_moderation_action", side_effect=RuntimeError("db down")):
+            await gm.mute_member(update, context)
+        context.bot.restrict_chat_member.assert_awaited_once()
+        self.assertIn("已禁言", update.effective_message.reply_text.await_args.args[0])
+
+
 if __name__ == "__main__":
     unittest.main()
 
