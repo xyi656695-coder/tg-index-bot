@@ -342,6 +342,65 @@
           "https://tgcn.you/en/t/LGm9LwTKc4R/confirmgood"
         ],
         "finding": "ConfirmGood官网About页面确认其为新加坡生活方式与消费媒体，公开列出hello@confirmgood.com等品牌联系信息，并说明其运营多个关联Telegram频道；Telegram公开频道简介与官网品牌定位一致，列出相同品牌邮箱，第三方频道监测显示约77.1K订阅者并于2026-12近期持续发布本地活动、优惠和生活资讯。现有证据支持其为第三方商业生活媒体，但官网About页未直接列出@confirmgood这一具体用户名，故不标为政府或官方机构频道；保留keep_third_party。涉及购买、预订和优惠时应回到商家或官方票务网站核对条款。"
+      },
+      {
+        "candidate_id": "R044",
+        "sources": [
+          "https://linktr.ee/telegramco",
+          "https://t.me/s/sgweekend"
+        ],
+        "finding": "Telegram Collective的Linktree目录明确列出SG Weekend Plans为其活动频道；Telegram公开页面显示@sgweekend、约86K订阅者、频道简介指向tco.sg/sgweekendform及Telegram Collective目录，近期可见新加坡展览、周末活动、景点优惠及亲子活动内容。支持该频道与Telegram Collective运营目录的关联及持续更新迹象，但属于第三方活动聚合，不是官方活动主办方；活动时间、票价、名额和报名入口应回主办方官网核实。"
+      },
+      {
+        "candidate_id": "R045",
+        "sources": [
+          "https://linktr.ee/telegramco",
+          "https://t.me/s/sgfooddeals",
+          "https://tg.me/sgfooddeals"
+        ],
+        "finding": "Telegram Collective的Linktree目录明确列出SG Food Deals；Telegram公开页面显示@sgfooddeals、约134K订阅者，简介链接TCO反馈表和运营目录，公开内容包括餐饮优惠、兑换活动及商户促销。TG.ME第三方统计显示其数据最后测量日期为2026-12-01，且说明此后未再采集；但Telegram频道公开预览仍可见2026-12-08及12-10附近帖子，因此不能把第三方统计日期当作频道最后活跃日期。保留第三方优惠聚合定位；优惠条款、名额和付款须经商家官方App/网站核验。"
+      },
+      {
+        "candidate_id": "R046",
+        "sources": [
+          "https://linktr.ee/telegramco",
+          "https://t.me/s/techngames"
+        ],
+        "finding": "Telegram Collective的Linktree目录明确列出SG Tech & Games；Telegram公开页面显示@techngames、约18K订阅者，简介链接TCO反馈表及运营目录，内容覆盖新加坡科技数码、游戏折扣、展会及应用工具。公开预览可见2026年11月至12月活动和科技资讯，支持频道用途与近期活动。该频道为第三方资讯聚合；软件下载须核验官方开发者，避免未知APK和仿冒下载链接。"
+      },
+      {
+        "candidate_id": "R047",
+        "sources": [
+          "https://linktr.ee/telegramco",
+          "https://t.me/s/sgtravelpromos"
+        ],
+        "finding": "Telegram Collective的Linktree目录明确列出SG Travel Promos；Telegram公开页面显示@sgtravelpromos、约66.5K订阅者，简介链接TCO反馈表及运营目录，频道定位为新加坡出发机票、旅游活动及海外住宿优惠。公开预览可见旅行促销内容。属于第三方旅游优惠聚合，不是航空公司或酒店官方渠道；票价、行李、退改、保险及付款条款须在航空公司/酒店/邮轮官网确认。"
+      },
+      {
+        "candidate_id": "R048",
+        "sources": [
+          "https://milelion.com/2018/10/07/announcing-milelion-roars-all-the-updates-in-one-place/",
+          "https://t.me/s/milelionroars"
+        ],
+        "finding": "The MileLion创办者官网文章明确介绍MileLion Roars为其官方Telegram广播频道并直接链接该频道；Telegram公开页面显示@milelionroars、约36.6K订阅者，频道说明用于推送The MileLion新文章，公开预览可见2026-12-04至12-09的里程、酒店、信用卡和旅行促销文章。支持其作为The MileLion第三方旅行积分媒体官方频道及近期活跃。文章含联盟推广链接；信用卡申请、积分购买和旅行预订应核对银行及航空公司官方条款。"
+      },
+      {
+        "candidate_id": "R049",
+        "sources": [
+          "https://linktr.ee/telegramco",
+          "https://t.me/s/sgstudentpromos"
+        ],
+        "finding": "Telegram Collective的Linktree目录明确列出SG Students Promos；Telegram公开页面显示@sgstudentpromos、约51.9K订阅者，简介称面向学生提供优惠并链接TCO反馈表及运营目录，公开内容包含学生餐饮折扣、活动和消费优惠。支持其与Telegram Collective目录的关联及频道用途，属于第三方学生优惠聚合而非学校官方福利；使用前核对学生证要求、适用门店、期限和最低消费，只通过商家官方渠道兑换。"
+      },
+      {
+        "candidate_id": "R050",
+        "sources": [
+          "https://content.bmkg.go.id/wp-content/uploads/03.-ENG_Large-Print-A4.pdf",
+          "https://www.bmkg.go.id/gempabumi/20261207003648",
+          "https://t.me/s/InaTEWS_BMKG",
+          "https://t.me/InaTEWS_BMKG"
+        ],
+        "finding": "BMKG官方地震与海啸安全手册及BMKG官方地震通报列出的预警频道用户名为单下划线@InaTEWS_BMKG；Telegram公开页面同名频道显示约23.2K订阅者，说明其用于BMKG地震信息和海啸预警，并可见2026-12-09地震通报。需要注意：该公开频道的帖文在“官方渠道”说明中出现双下划线链接@InaTEWS__BMKG，与BMKG手册及官网通报列出的单下划线账号不一致。本轮仅将单下划线@InaTEWS_BMKG列为候选入口；双下划线近似链接未获独立官方确认，不应收录或点击。灾害信息以BMKG官网及其明确公布的官方渠道为准。"
       }
     ],
     "keep_with_caveat": 6,
