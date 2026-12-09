@@ -35,17 +35,20 @@
         "candidate_id": "R008",
         "sources": [
           "https://t.me/s/PHLNews",
-          "https://telemetr.io/en/channels/1221035451-phlnews/about"
+          "https://telemetr.io/en/channels/1221035451-phlnews/about",
+          "https://telemetr.io/en/channels/1221035451-phlnews/posts?cursor=IBQ%3D"
         ],
-        "finding": "Public channel page shows Philippine news posts and links to mainstream media. Telemetrio page contains a channel-tag glossary/section, but the rendered page does not reliably establish which risk tags are actually applied; no operator identity cross-link found. Keep pending; do not label as scam/fake/banned without direct confirmation."
+        "finding": "2026-12-08公开帖子持续发布菲律宾新闻并链接Philstar、GMA News及Inquirer等媒体，支持频道近期活跃和新闻聚合用途；仍未找到可独立确认运营主体的官网或组织交叉链接。第三方追踪页面的标签呈现不足以确认具体风险标签是否适用于该频道。"
       },
       {
         "candidate_id": "R036",
         "sources": [
           "https://milelion.com/2017/12/02/join-milelions-telegram-group/",
-          "https://milelion.com/2018/03/26/introducing-the-milelions-den-a-happy-place-to-be/"
+          "https://milelion.com/2018/03/26/introducing-the-milelions-den-a-happy-place-to-be/",
+          "https://telegram.me/milelion",
+          "https://tgmarket.io/c/milelion"
         ],
-        "finding": "MileLion founder publicly announced the Telegram group and its purpose. Current in-group moderation and content quality remain unverified, so keep pending."
+        "finding": "MileLion创办者官网文章确认群组由其创建；公开Telegram页面显示约35.5K成员并提示阅读群规。第三方追踪页标注数据截至2026-11-10，过去30天约170条帖子、最后采集到的帖子为2026-11-06。该数据支持群组曾有近期活动，但不能验证当前群内管理质量、垃圾信息控制及实际讨论内容，因此继续待核实。"
       }
     ]
   },
@@ -73,7 +76,7 @@
     {
       "candidate_id": "R008",
       "decision": "pending",
-      "reason": "频道公开页面持续发布菲律宾新闻并引用主流媒体，但未找到可独立确认运营主体的官网或组织交叉链接。Telemetrio页面存在风险标签说明区，但页面呈现不足以确认哪些标签实际适用于该频道；不得据此直接认定诈骗、仿冒或封禁，需进一步核验频道内实际Telegram状态及运营者身份。"
+      "reason": "2026-12-08公开帖子持续发布菲律宾新闻并链接Philstar、GMA News及Inquirer等媒体，支持频道近期活跃和新闻聚合用途；但未找到可独立确认运营主体的官网或组织交叉链接。第三方追踪页面的标签呈现不足以确认具体风险标签是否适用于该频道；不得据此直接认定诈骗、仿冒或封禁，继续待核实运营者身份。"
     },
     {
       "candidate_id": "R012",
@@ -188,7 +191,7 @@
     {
       "candidate_id": "R036",
       "decision": "pending",
-      "reason": "MileLion创办者官网文章明确宣布建立该Telegram群组并说明其社区用途，运营来源得到独立确认；但公开网页无法验证群内当前管理质量、垃圾信息控制及近期实际讨论，因此暂不解除待核实。"
+      "reason": "MileLion创办者官网文章确认群组由其创建；公开Telegram页面显示约35.5K成员并提示阅读群规。第三方追踪页标注数据截至2026-11-10，过去30天约170条帖子、最后采集到的帖子为2026-11-06。该数据支持群组曾有近期活动，但不能验证当前群内管理质量、垃圾信息控制及实际讨论内容，因此继续待核实。"
     },
     {
       "candidate_id": "R037",
