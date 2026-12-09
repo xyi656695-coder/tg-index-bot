@@ -1,0 +1,109 @@
+{
+  "project": "搜搜综合导航平台资源库扩充",
+  "target_count": 48,
+  "batch": 12,
+  "purpose": "菲律宾官方交通、机场、航空公司及铁路公共交通资讯Telegram入口核查；仅收录由机构官网直接确认且内容安全的Telegram频道或官方服务入口。",
+  "scope": {
+    "audience": "菲律宾本地用户及关注菲律宾交通、机场和航空出行的中文用户",
+    "preserve_existing_resources": true,
+    "production_data_changed": false,
+    "production_orders_changed": false,
+    "production_database_changed": false,
+    "deployment_requested": false
+  },
+  "candidates": [],
+  "pending_review": [],
+  "excluded_or_not_found": [
+    {
+      "name": "Manila International Airport Authority (MIAA) / NAIA",
+      "category": "海外生活",
+      "result": "MIAA官网列出的官方社交媒体为Facebook、Instagram、X、TikTok及YouTube；NAIA新运营方NNIC官网/机场页面列出Facebook、X、TikTok、Instagram及YouTube。未发现官网直接确认的Telegram频道。MIAA建议乘客通过航空公司官网/应用查询航班状态，并提供NAIA热线。",
+      "evidence_urls": [
+        "https://www.miaa.gov.ph/index.php/faq",
+        "https://newnaia.com.ph/about-us/contact-us"
+      ]
+    },
+    {
+      "name": "Department of Transportation (DOTr) Philippines",
+      "category": "海外生活",
+      "result": "本轮未找到DOTr官网直接确认的Telegram频道。政府交通部门及其附属机构公开渠道和官方热线可通过DOTr官网、政府目录及官方社交媒体核对；不要仅凭Telegram用户名或头像判断官方身份。",
+      "evidence_urls": [
+        "https://dotr.gov.ph/",
+        "https://caraga.dotr.gov.ph/the-secretary/",
+        "https://www.dbm.gov.ph/wp-content/uploads/AboutDBM/2026-Government-Directory.pdf"
+      ]
+    },
+    {
+      "name": "Light Rail Transit Authority (LRTA) / LRT-2",
+      "category": "海外生活",
+      "result": "LRTA官网近期列出的乘客资讯渠道为Facebook、X、Instagram、TikTok、Email及电话；未列出Telegram入口。官网提供列车运营和票价公告，可作为后续网站资源，而非Telegram候选。",
+      "evidence_urls": [
+        "https://www.lrta.gov.ph/",
+        "https://www.lrta.gov.ph/railway-operations/",
+        "https://www.lrta.gov.ph/tickets-and-fares/"
+      ]
+    },
+    {
+      "name": "DOTr-MRT3",
+      "category": "海外生活",
+      "result": "本轮未找到官网确认的Telegram频道。官方材料曾明确提示MRT-3只有一个官方Facebook页面，并警告公众防范冒充账号；不收录第三方目录中无法交叉确认的Telegram账号。",
+      "evidence_urls": [
+        "https://facts.gov.ph/dotr-fake-news-alert/",
+        "https://www.dotrmrt3.gov.ph/dotrmrt3-citizen-charter-handbook-2025-1st-edition.pdf"
+      ]
+    },
+    {
+      "name": "Philippine Airlines (PAL)",
+      "category": "海外生活",
+      "result": "PAL官方AI服务条款列出Telegram为其可能支持的消息平台之一，但本轮未核实到PAL官网直接链接的具体Telegram官方账号、机器人或频道地址。因此不生成或猜测Telegram链接，也不将其计入候选；后续需确认具体官方入口及功能范围。",
+      "evidence_urls": [
+        "https://staging-aem.philippineairlines.com/us/en/mabuhay/about-us/legal-notices/AIPoweredServices.html",
+        "https://www.philippineairlines.com/ph/en/home.html"
+      ]
+    },
+    {
+      "name": "AirAsia Philippines",
+      "category": "海外生活",
+      "result": "AirAsia官方于2026年3月发布诈骗警示，明确提醒假冒客服会通过Telegram等消息平台传播；建议仅通过AirAsia官方平台和已验证渠道办理订票、退款及改签。本轮未找到官网确认的菲律宾AirAsia Telegram频道。",
+      "evidence_urls": [
+        "https://newsroom.airasia.com/stories/2026/3/17/airasia-philippines-warns-filipino-travelers-against-fraudulent-customer-service-scams",
+        "https://www.airasia.com/flights/philippines/"
+      ]
+    },
+    {
+      "name": "Cebu Pacific",
+      "category": "海外生活",
+      "result": "本轮未找到Cebu Pacific官网直接确认的Telegram频道或客服账号。机场官方乘客指引建议通过所乘航空公司官网或官方应用确认航班状态及旅行要求；不收录未经官网交叉验证的客服账号。",
+      "evidence_urls": [
+        "https://www.cebupacificair.com/en-PH/",
+        "https://www.miaa.gov.ph/index.php/faq"
+      ]
+    },
+    {
+      "name": "Civil Aeronautics Board (CAB) / Passenger Rights Action Desk",
+      "category": "海外生活",
+      "result": "CAB官方页面提供24/7乘客援助热线165-66及各机场Passenger Rights Action Desk联系方式；本轮未发现官网确认的Telegram入口。可考虑后续将CAB官方投诉/热线页面作为网站类资源研究。",
+      "evidence_urls": [
+        "https://cab.gov.ph/dotc-sectoral-and-attached-agencies/category/civil-aviation",
+        "https://cab.gov.ph/"
+      ]
+    }
+  ],
+  "safety_notes": [
+    "航班状态、改签、退款及行李问题优先通过航空公司官网或官方App处理。",
+    "不要向Telegram陌生客服发送护照照片、订位代码、银行卡资料、OTP或密码。",
+    "AirAsia已警告假冒客服会利用Telegram等消息平台行骗；任何要求通过私人账户转账的客服均需高度警惕。",
+    "MIAA/NAIA机场资讯应以MIAA、NNIC及实际承运航空公司官方渠道为准。",
+    "CAB乘客援助热线165-66可用于乘客权益求助；拨打前可在CAB官网核对号码。",
+    "PAL条款提及Telegram作为可能的消息平台，不代表已确认某个具体Telegram账号或频道；不得猜测链接。"
+  ],
+  "progress": {
+    "previous_qualified_candidates": 14,
+    "batch_12_qualified_candidates": 0,
+    "candidates_total": 14,
+    "pending_review_total": 20,
+    "excluded_total": 2,
+    "remaining_to_research": 34,
+    "note": "本批未发现可由交通部门、机场管理机构、铁路运营机构或航空公司官网直接确认的Telegram频道。PAL条款提及Telegram消息平台，但具体账号/入口尚未核实，因此只记录为未确认线索，不计入待核实频道或合格候选。"
+  }
+}
