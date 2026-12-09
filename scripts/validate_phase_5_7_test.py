@@ -89,7 +89,15 @@ def main() -> None:
             raise RuntimeError("资源下架流程失败。")
         if not db.set_resource_status_by_link(updated_link, "approved", 0):
             raise RuntimeError("资源恢复流程失败。")
-        print("资源提交、要求修改、申请人重提、审核、下架及恢复：通过")
+        if not db.delete_resource_by_link(updated_link, 0):
+            raise RuntimeError("资源永久移出公开目录流程失败。")
+        with db.connect() as conn:
+            removed = conn.execute(
+                "SELECT status FROM resources WHERE id=%s", (resource_id,)
+            ).fetchone()
+        if not removed or removed["status"] != "rejected":
+            raise RuntimeError("资源移出公开目录后未保留为 rejected 历史记录。")
+        print("资源提交、要求修改、申请人重提、审核、下架、恢复及保留历史移除：通过")
         category_id = int(submitted["category_id"])
     finally:
         if resource_id is not None:
