@@ -168,16 +168,16 @@
           "https://www.ntu.edu.sg/alumni/contact-us",
           "https://t.me/s/ntualumniofficialchannel"
         ],
-        "finding": "复核NTU Office of Alumni Engagement官网Contact Us页面，页面明确提供Telegram入口；公开频道页面名称为NTU Alumni Official Channel，约3.36K订阅者，简介称用于校友活动更新，并链接NTU Social Media Community Guidelines。公开预览含2026年校友活动、AI学习项目、校友职业发展及Homecoming等内容，支持官方身份与校友学习资讯用途。样本帖中存在短链接，报名仍应优先核对ntu.edu.sg或event.ntu.edu.sg官方域名。公开页面抓取样本不能证明每天更新。"
+        "finding": "NTU Office of Alumni Engagement官网Contact Us页面明确提供Telegram入口，直接支持该频道的官方关联；频道公开页名称、简介与校友活动用途一致，约3.36K订阅者。公开预览包含2026年校友活动、职业发展、终身学习、AI课程及Homecoming等内容，说明内容与校友服务分类匹配。当前可见样本涉及2026年9月至11月活动，但抓取预览不能证明每日更新或12月持续活跃。报名时优先使用ntu.edu.sg或event.ntu.edu.sg官方域名，短链接须逐项核验。"
       },
       {
         "candidate_id": "R023",
         "sources": [
           "https://www.pmo.gov.my/wp-content/uploads/2021/05/Buletin-Perdana-1-2021-Final-SQuality.pdf",
-          "https://t.me/PejabatPerdanaMenteri",
+          "https://t.me/s/PejabatPerdanaMenteri",
           "https://telemetr.io/en/channels/1403491111-pejabatperdanamenteri"
         ],
-        "finding": "首相署官网托管的2021年《Buletin Perdana》列出Telegram官方社交媒体链接t.me/PejabatPerdanaMenteri；当前Telegram公开页显示PMO Info Channel，认证标记及首相署一般资讯频道简介。第三方Telemetr于2026-12-07显示频道统计并列出近期政府公告样本，包括2027预算案相关资讯；第三方统计只作活跃度辅助，不取代官方身份来源。官方链接证据较早，但当前频道认证及内容相互支持。福利、补助或申请信息应回到pmo.gov.my及相关政府官网核验。"
+        "finding": "首相署官网托管的2021年《Buletin Perdana》明确将t.me/PejabatPerdanaMenteri列为官方Telegram社交账号；当前Telegram频道显示PMO Info Channel及首相署一般资讯简介，并带Telegram认证标记。Telemetr于2026-12-07仍记录频道统计，公开样本涉及2027预算案和政府公告；但可见帖文日期样本并非12月，第三方统计不能替代近期内容核验。官方身份有历史官方链接及当前认证相互支持，近期发布频率仍不宜夸大。补助、福利及申请事项应回到pmo.gov.my或对应政府机构官网确认。"
       },
       {
         "candidate_id": "R024",
@@ -186,7 +186,7 @@
           "https://t.me/s/cprckkm",
           "https://tgregister.com/channel/cprckkm"
         ],
-        "finding": "卫生部官方新闻稿直接列出CPRC Telegram频道，支持其与卫生部危机准备及响应中心的官方关联。Telegram公开频道名称及简介与该部门一致。Telegram Register页面记录该频道于2026-12-08仍在线，并显示截至2026-11-30的近30天帖子样本及公开互动测量；该站为第三方监测，活跃度数据仅作辅助。内容涉及传染病、热浪、烟霾及季风洪灾等公共卫生风险提示。适合公共卫生资讯，不可替代医生诊断、现场警报或紧急服务。"
+        "finding": "马来西亚卫生部2020年官方新闻稿直接列出CPRC Telegram频道，支持其与卫生部危机准备及响应中心的官方关联。当前频道名称及简介与该部门一致并显示Telegram认证。Telegram Register于2026-12-08确认频道仍在线；其记录的近30天样本截至2026-11-30有43条帖子，包含洪灾健康风险、Ebola跨境风险访谈及季风洪灾准备内容。第三方统计仅作为活跃度辅助，帖子内容与公共卫生风险提醒用途相符。适合作为信息参考，不替代医生诊断、政府现场警报或紧急服务。"
       },
       {
         "candidate_id": "R025",
@@ -195,7 +195,7 @@
           "https://t.me/MOHMalaysia",
           "https://tgregister.com/channel/MOHMalaysia"
         ],
-        "finding": "当前@MOHMalaysia公开频道显示Telegram认证标记，频道名称及简介均指向马来西亚卫生部；公开预览可见2026-11-25、26的卫生政策与公共卫生内容。Telegram Register于2026-11-27记录频道仍在线及近30天帖子样本。重要限制：卫生部2024年年报记录的Telegram用户名为@OfficialKementerianKesihatanMalaysia，与当前@MOHMalaysia不同；本轮未找到卫生部官网明确说明改名或迁移关系。保留keep_with_caveat，不将认证标记等同于历史账号连续性已证实；上线前应取得卫生部现行官网对当前用户名的直接链接。"
+        "finding": "当前@MOHMalaysia公开频道名称为OFFICIAL KEMENTERIAN KESIHATAN MALAYSIA，显示Telegram认证标记，简介称其为马来西亚卫生部官方Telegram；第三方Telegram Register最近记录其于2026-11-27仍在线。关键限制仍未解决：卫生部2024年年报列出的历史Telegram用户名为@OfficialKementerianKesihatanMalaysia，与当前@MOHMalaysia不同；本轮未找到卫生部官网明确说明改名、迁移或账号连续性。故维持keep_with_caveat，不将Telegram认证视为历史账号连续性的证明。上线前应取得卫生部现行官网对@MOHMalaysia的直接链接。"
       },
       {
         "candidate_id": "R026",
@@ -204,18 +204,18 @@
           "https://infosihat.moh.gov.my/",
           "https://t.me/s/sihatmilikbersama"
         ],
-        "finding": "卫生部InfoSihat官方刊物说明健康教育司使用Telegram传播健康资讯，并列出一个旧Telegram用户名；该用户名文字与当前@sihatmilikbersama不完全一致，不能直接认定账号连续性。当前公开频道名称为Sihat Milikku - Kementerian Kesihatan Malaysia @MyHEALTHKKM，简介称其用于卫生部健康教育司向公众分享健康教育，公开样本帖注明部门来源；可见样本包含2026-08公共卫生宣传。当前证据支持用途及部门关联线索，但旧链接与现用户名对应关系仍需谨慎表述，且本轮未取得足够新鲜的12月帖文样本来确认近期活跃。维持现有preliminary_keep，不提升为最终批准。"
+        "finding": "卫生部InfoSihat官方刊物可支持卫生部健康教育司使用Telegram传播健康资讯，但刊物列出的旧Telegram用户名与当前@sihatmilikbersama并不完全一致，无法单凭旧链接确认账号连续性。当前频道名称为Sihat Milikku - Kementerian Kesihatan Malaysia @MyHEALTHKKM，简介称由卫生部健康教育司向公众分享健康教育；公开帖文注明Bahagian Pendidikan Kesihatan, KKM来源，样本涉及2026年8月至9月健康宣传。当前公开样本较旧，本轮未取得足够新鲜的12月帖子证据，故不宣称近期持续活跃。维持现有preliminary_keep，不提升为最终批准。"
       },
       {
         "candidate_id": "R028",
         "sources": [
           "https://www.hdb.gov.sg/-/media/about-us/our-role/plan-and-design-towns/town-design-guides/Tengah-Town-Design-Guide.pdf#page=89",
           "https://www.hdb.gov.sg/-/media/hip/eOptingGuideMar2023.pdf",
-          "https://t.me/SingaporeHDB",
           "https://t.me/s/SingaporeHDB",
+          "https://t.me/SingaporeHDB",
           "https://www.hdb.gov.sg/hdb-pulse/news"
         ],
-        "finding": "HDB官方文件中的社交媒体资料列出Telegram账号SingaporeHDB；当前Telegram公开频道显示认证标记，名称为HDB，简介明确说明HDB是新加坡公共住房主管机构，约51.6K订阅者。公开频道预览与住房机构资讯用途一致。本轮公开搜索样本抓取时间较旧，未取得可独立核实的2026-12最新Telegram帖文，因此不把官网新闻页更新等同于Telegram近期更新。官方身份和住房资讯分类有较强支持；购房、贷款、付款及Singpass操作应只经hdb.gov.sg官方入口办理。"
+        "finding": "HDB官方文件列出Telegram账号SingaporeHDB，当前Telegram公开频道名称为HDB，显示认证标记，简介明确说明HDB是新加坡公共住房主管机构；公开资料约51.5K订阅者。官方身份和住房资讯分类有较强支持。但本轮检索到的频道预览样本中有2025年旧帖，未取得可独立核实的2026年12月最新Telegram帖文；不能把HDB官网新闻页更新等同于Telegram频道更新。购房、贷款、付款及Singpass操作应只经hdb.gov.sg官方入口办理。"
       },
       {
         "candidate_id": "R029",
