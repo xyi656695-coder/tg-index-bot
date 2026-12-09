@@ -288,10 +288,10 @@
         "candidate_id": "R037",
         "sources": [
           "https://t.me/s/mothershipsg",
-          "https://t.me/s/mothershipsg/30996",
-          "https://mothership.sg/2023/02/carpooling-telegram-chat-groups-not-allowed/"
+          "https://mothership.sg/2023/02/carpooling-telegram-chat-groups-not-allowed/",
+          "https://telemoon.app/channel/mothershipsg"
         ],
-        "finding": "Telegram公开频道显示认证标记、名称Mothership、用户名@mothershipsg及“Official Telegram channel for Mothership SG”说明，约247K订阅者；2026-12近期公开帖子仍有新加坡本地及国际新闻内容。Mothership官网文章亦直接链接该Telegram频道。支持第三方新加坡数字媒体官方频道身份和新闻资讯用途。频道包含商业推广及短链接，重要事实、政策与法律事项应回到原始机构或政府来源核实。"
+        "finding": "Mothership官网文章直接链接@mothershipsg；Telegram频道公开资料显示其为Mothership SG官方数字媒体频道，约247K订阅者。第三方频道监测显示12月9日仍有新闻帖，内容涵盖新加坡本地、国际新闻与娱乐，支持频道身份及新闻资讯用途。但本轮最新可独立核验帖子为12月9日，不应写成12月10日当天已核实；帖子包含bit.ly等短链接和商业推广，重大事实应回到原始来源核验。"
       },
       {
         "candidate_id": "R038",
@@ -299,35 +299,37 @@
           "https://mustsharenews.com/telegram-channels-singapore/",
           "https://mustsharenews.com/",
           "https://t.me/s/mustsharenews",
-          "https://tgadsspy.com/channels/mustsharenews"
+          "https://tgcn.you/en/t/H6bsC8LPKpu/ms-news"
         ],
-        "finding": "MS News官网2019年Telegram专题列出其Telegram频道；官网当前仍持续发布新加坡新闻，2025年及2026年文章继续提示读者通过Telegram关注更新。公开Telegram频道显示认证标记、约55K订阅者并链接mustsharenews.com；第三方频道监测记录更新至2026-12-09。支持其为MS News第三方媒体频道。Telegram公开预览本次抓取内容较旧，故近期频道帖文的独立抽样证据较弱；上线前应再复查频道实时内容与外链。"
+        "finding": "MS News官网Telegram专题直接列出其Telegram频道，TheSmartLocal旗下品牌介绍亦将MS News列为集团新闻品牌；当前Telegram频道显示认证标记并链接mustsharenews.com。第三方公开监测页近期仍记录频道在线并更新，但本轮没有抓取到足够完整的最新帖子时间序列，故不夸大具体日更情况。支持第三方新加坡新闻媒体身份和新闻资讯分类；阅读新闻可回到mustsharenews.com，政策与法律信息应核对原始机构。"
       },
       {
         "candidate_id": "R039",
         "sources": [
-          "https://support.shopback.sg/hc/en-gb/articles/40794154919827-Important-Notice-Stay-safe-from-scams",
-          "https://t.me/s/SBMoolahSavers"
+          "https://support.shopback.co.th/hc/th/articles/40794518669331-%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8%E0%B8%AA%E0%B8%B3%E0%B8%84%E0%B8%B1%E0%B8%8D-%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%9B%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B8%A0%E0%B8%B1%E0%B8%A2%E0%B8%88%E0%B8%B2%E0%B8%81%E0%B8%A1%E0%B8%B4%E0%B8%88%E0%B8%89%E0%B8%B2%E0%B8%8A%E0%B8%B5%E0%B8%พหลอกลวง",
+          "https://t.me/s/SBMoolahSavers",
+          "https://teletop.org/en/c/sbmoolahsavers"
         ],
-        "finding": "ShopBack Singapore官方Help Centre的“Official Social Media Platforms”清单直接列出t.me/SBMoolahSavers，明确支持ShopBack官方商业优惠频道身份；公开Telegram预览显示约23.6K订阅者及近期ShopBack返现、商户折扣与活动内容。优惠受地区、时限、名额及条款限制；账号操作、付款和客服核验只通过ShopBack官方App或shopback.sg，ShopBack明确提醒不要向冒充客服的私聊对象提供密码/OTP或转账。"
+        "finding": "ShopBack官方安全帮助中心的官方社交媒体平台清单明确列出t.me/SBMoolahSavers，直接支持该频道为ShopBack官方商业优惠频道。第三方频道监测显示约23.6K订阅者，12月8日有返现及12.12优惠帖子，频道内容与新加坡优惠福利分类匹配。优惠受条款、地区、时限和名额限制；付款、账号操作及客服核验只通过ShopBack官方App或shopback.sg，警惕冒充客服私聊、索取密码或OTP。"
       },
       {
         "candidate_id": "R040",
         "sources": [
           "https://www.klook.com/en-SG/blog/klook-promo-codes-singapore/",
-          "https://telegram.me/s/klooktravelsg"
+          "https://t.me/s/klooktravelsg"
         ],
-        "finding": "Klook Singapore官方博客（2026-12-03更新）直接邀请读者订阅@KlookTravelSG以获取Telegram独家优惠；Telegram公开频道显示约31.5K订阅者，并有2026-12-10附近的12.12促销、景点活动及跨境交通优惠内容。支持Klook新加坡官方商业频道身份和旅游优惠用途。优惠受地区、日期、名额及条款限制，预订与付款只通过Klook官方App或klook.com。"
+        "finding": "Klook Singapore官方博客于2026-12-03更新，明确邀请读者订阅@KlookTravelSG获取Telegram独家优惠；Telegram公开频道候选样本显示约31.5K订阅者及12月10日前后12.12促销、景点活动和跨境交通优惠。官方品牌入口与频道内容相互支持，适合新加坡旅游优惠资讯。折扣受地区、日期、名额及条款限制，预订和付款只通过Klook官方App或klook.com。"
       },
       {
         "candidate_id": "R041",
         "sources": [
-          "https://t.me/TSLMedia",
+          "https://thesmartlocal.com/aboutus/",
+          "https://thesmartlocal.com/read/telegram-channels-bots/",
           "https://t.me/s/TSLMedia",
-          "https://www.thesmartlocal.com/",
+          "https://telemoon.app/channel/tslmedia/posts",
           "https://www.teleadda.com/channel/TSLMedia"
         ],
-        "finding": "Telegram公开频道显示认证标记、名称TheSmartLocal及用户名@TSLMedia，简介链接thesmartlocal.com并介绍新加坡本地活动与生活内容；第三方监测记录约46.3K订阅者，最新抓取帖子为2026-12-05，日均发帖约2.2条。该第三方数据支持近期活跃，但与候选资料所述2026-12-10当天更新不完全一致；本轮不把12-10作为已独立核实的最新帖日期。建议保留为第三方新加坡生活媒体/活动资讯频道，活动日期与门票以主办方为准。"
+        "finding": "TheSmartLocal官网自有文章直接推荐@TSLMedia作为其新加坡活动及生活资讯频道；官网About Us确认TheSmartLocal为集团旗下超本地生活媒体品牌。Telegram频道资料显示认证标记并链接thesmartlocal.com。第三方监测记录最后可见帖子为2026-12-09，内容包括JB动物咖啡馆、双子座流星雨观赏及新加坡活动；另一监测源最新可见为12月5日，故将12月9日作为本轮可见样本而不声称12月10日当天更新。建议归类为第三方生活媒体/活动资讯，门票及时间以主办方为准。"
       },
       {
         "candidate_id": "R042",
@@ -337,7 +339,7 @@
           "https://t.me/s/eatbooksg",
           "https://www.teleadda.com/channel/eatbooksg"
         ],
-        "finding": "Eatbook官网About Us明确说明其通过网站、社交媒体、YouTube及Telegram发布新加坡美食内容，并介绍品牌评测原则；Telegram公开频道显示认证标记、约51.7K订阅者，第三方监测记录2026-12-07仍有餐厅开业及美食资讯帖子，日均约1.6条。支持Eatbook第三方美食媒体身份及近期活动。频道内容包含推广/合作内容，餐厅营业时间、价格与优惠应向商户核实；推广文章不等同独立评测。"
+        "finding": "Eatbook官网About Us明确说明其通过网站、社交媒体、YouTube及Telegram传播新加坡美食内容，并公开其评测及商业合作披露原则。Telegram频道显示认证标记并与Eatbook品牌关联；第三方监测记录2026-12-07仍有餐厅开业及节庆餐饮内容，约51.7K订阅者、日均约1.6条帖子。支持第三方美食媒体身份及近期活跃。内容含推广或合作文章，营业时间、价格及优惠应向商户核实，合作内容不等同独立评测。"
       },
       {
         "candidate_id": "R043",
@@ -345,9 +347,10 @@
           "https://confirmgood.com/about/",
           "https://confirmgood.com/",
           "https://t.me/s/confirmgood",
-          "https://tgcn.you/en/t/LGm9LwTKc4R/confirmgood"
+          "https://tg.me/confirmgood",
+          "https://www.teleadda.com/channel/confirmgood"
         ],
-        "finding": "ConfirmGood官网About页面确认其为新加坡生活方式与消费媒体，公开列出hello@confirmgood.com等品牌联系信息，并说明其运营多个关联Telegram频道；Telegram公开频道简介与官网品牌定位一致，列出相同品牌邮箱，第三方频道监测显示约77.1K订阅者并于2026-12近期持续发布本地活动、优惠和生活资讯。现有证据支持其为第三方商业生活媒体，但官网About页未直接列出@confirmgood这一具体用户名，故不标为政府或官方机构频道；保留keep_third_party。涉及购买、预订和优惠时应回到商家或官方票务网站核对条款。"
+        "finding": "ConfirmGood官网About页确认其为新加坡生活方式与消费媒体，并说明其运营多个关联Telegram频道；当前频道简介与品牌定位及公开联系邮箱一致，约77.2K订阅者。但第三方频道历史监测发现该Telegram账号在2026-10-20发生“reincarnation”记录，且账号名称于10-08由@confirmgood变更为ConfirmGood Singapore风格名称、主题发生变化；这构成账号受众/内容连续性风险。官网About页未直接列出当前@confirmgood具体用户名，因此当前品牌关联有线索但历史账号连续性未被独立确认。保留keep_third_party但明确标注需人工核验频道历史和当前内容后才能考虑纳入生产索引；不将其描述为官方机构资源。"
       },
       {
         "candidate_id": "R044",
