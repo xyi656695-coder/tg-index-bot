@@ -32,11 +32,11 @@
   "summary": {
     "target_count": 48,
     "qualified_candidates": 10,
-    "pending_review_unique": 27,
+    "pending_review_unique": 26,
     "pending_review_raw_occurrences": 29,
     "excluded_total": 2,
     "remaining_candidate_slots": 38,
-    "note": "本轮按严格复核标准调整：6条原合格候选因公开内容/归属/近期活跃度证据不足降为待核实；MFA Malaysia与Singapore MOM各有官方来源交叉链接及近期公开内容，升为合格候选。待核实按唯一Telegram链接去重；不为凑数收录可疑资源。",
+    "note": "本轮按严格复核标准调整：6条原合格候选因公开内容/归属/近期活跃度证据不足降为待核实；MFA Malaysia与Singapore MOM各有官方来源交叉链接及近期公开内容，升为合格候选。待核实按唯一Telegram链接去重，已移除重复的MOM官方频道链接；不为凑数收录可疑资源。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 10,
     "latest_reaudit_unretrieved": 4,
@@ -386,18 +386,6 @@
         "https://t.me/s/reachsg"
       ],
       "source_batch": 6
-    },
-    {
-      "name": "SGMinistryofManpower",
-      "link": "https://t.me/SGMinistryofManpower",
-      "category": "海外生活",
-      "source_type": "待核实",
-      "reason": "新加坡政府公开材料列出MOM Telegram账号SGMinistryofManpower，官方身份线索较强；但本轮没有获得可验证的频道近期公开帖子，无法确认目前更新活跃度，暂不计入合格候选。",
-      "evidence_urls": [
-        "https://www.police.gov.sg/docs/spf/spf/files/e-services/sace/sace-resources/webinar-on-sace-presentation-materials-on-22-march-2022/mom-elective-for-webinar_for-publishing.pdf",
-        "https://www.mom.gov.sg/"
-      ],
-      "source_batch": 7
     },
     {
       "name": "WSG Jobs & Career Advice",
