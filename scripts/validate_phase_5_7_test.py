@@ -225,7 +225,8 @@ def main() -> None:
                 )
             for code in temporary_plans:
                 conn.execute("DELETE FROM plans WHERE code=%s", (code,))
-\n    print("测试夹具清理：完成")
+
+    print("测试夹具清理：完成")
     print("注意：仅创建零金额测试订单和数据库广告记录；不收款、不发送 Telegram 消息、不发布真实广告。")
 
 
