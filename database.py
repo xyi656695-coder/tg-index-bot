@@ -1273,7 +1273,9 @@ def save_resource_feedback(directory_id: str, telegram_user_id: int,
                    (directory_id,telegram_user_id,rating,comment)
                VALUES (%s,%s,%s,%s)
                ON CONFLICT (directory_id,telegram_user_id) DO UPDATE SET
-                   rating=EXCLUDED.rating, comment=EXCLUDED.comment,
+                   rating=EXCLUDED.rating,
+                   comment=CASE WHEN EXCLUDED.comment <> '' THEN EXCLUDED.comment
+                                ELSE resource_feedback.comment END,
                    updated_at=NOW()
                RETURNING id,directory_id,telegram_user_id,rating,comment,created_at,updated_at""",
             (str(directory_id), int(telegram_user_id), int(rating), str(comment)[:500]),
