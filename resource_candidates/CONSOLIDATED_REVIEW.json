@@ -31,11 +31,11 @@
   },
   "summary": {
     "target_count": 48,
-    "qualified_candidates": 43,
+    "qualified_candidates": 44,
     "pending_review_unique": 40,
     "pending_review_raw_occurrences": 43,
-    "excluded_total": 11,
-    "remaining_candidate_slots": 5,
+    "excluded_total": 13,
+    "remaining_candidate_slots": 4,
     "note": "严格复核已排除迁移离开Telegram、长期不活跃、未验证冒名账号及涉及博彩/灰产招聘/换汇的频道；不为凑数收录风险资源。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 10,
@@ -767,6 +767,23 @@
       ],
       "safety_notes": "新北市教育局官方资讯；招生、报名、缴费和学生资料操作应通过ntpc.edu.tw及教育局官方平台，避免在私聊提供学生个人资料。",
       "source_batch": 32
+    },
+    {
+      "candidate_id": "R052",
+      "name": "公視新聞網 PTS News",
+      "link": "https://t.me/PTS_TW_NEWS",
+      "category": "新闻资讯",
+      "source_type": "臺灣公共電視新聞部官方",
+      "verification_status": "公視新聞網官方節目頁及最新影音頁直接列出Telegram入口；公開頻道約2.67K訂閱者，持續發布2026-12-04新聞精選。",
+      "content_summary": "臺灣公共電視新聞部官方新聞推播，提供每日即時新聞、深度報導、原生影音和新聞議題分析。",
+      "verification_notes": "公視新聞網官方節目頁與最新影音頁直接列出t.me/PTS_TW_NEWS；Telegram頻道自述由臺灣公共電視新聞部設立，公開預覽顯示2026-11-27至12-04每日新聞精選。",
+      "evidence_urls": [
+        "https://news.pts.org.tw/program/8%E9%BB%9E%E6%96%B0%E4%B8%96%E7%95%8C",
+        "https://news.pts.org.tw/video/",
+        "https://t.me/s/PTS_TW_NEWS"
+      ],
+      "safety_notes": "公共媒體新聞來源；重大政策、法律與突發事件仍應交叉核對政府公告及其他可信媒體。",
+      "source_batch": 33
     }
   ],
   "pending_review": [
@@ -1145,18 +1162,6 @@
       ]
     },
     {
-      "name": "臺北市水利工程處 Taipei HEO",
-      "link": "https://t.me/taipeiheo",
-      "category": "实用工具",
-      "source_type": "臺北市政府工務局水利工程處官方（待核实活跃度）",
-      "reason": "臺北市政府官方文件直接列出该Telegram账号，但本轮公开预览无法读取，尚不能确认最近30天更新与当前内容，暂列待核实。",
-      "source_batch": 32,
-      "evidence_urls": [
-        "https://orgws.kcg.gov.tw/001/KcgOrgUploadFiles/199/relfile/13010/211960/36ff249d-9975-4ff2-a68e-c310bfc3eb45.pdf",
-        "https://t.me/taipeiheo"
-      ]
-    },
-    {
       "name": "高雄市立社會教育館 KMSEH",
       "link": "https://t.me/kmseh",
       "category": "活动专区",
@@ -1202,6 +1207,18 @@
       "evidence_urls": [
         "https://nas.cyes.ntpc.edu.tw/2019nCoV/Telegram新北學Bar資訊站操作步驟.pdf",
         "https://t.me/youmego"
+      ]
+    },
+    {
+      "name": "恒毅中學 HCHSNTPC Official Telegram",
+      "link": "https://t.me/hchsntpc",
+      "category": "学习教育",
+      "source_type": "新北市恒毅中學官方（待核实活跃度）",
+      "reason": "學校官方PDF明確公告啟用Telegram官方頻道，但本輪公開預覽無法讀取，未確認目前內容與近期活躍度，暫列待核實。",
+      "source_batch": 33,
+      "evidence_urls": [
+        "https://www.hchs.ntpc.edu.tw/var/file/0/1000/img/6/468748844.pdf",
+        "https://t.me/hchsntpc"
       ]
     }
   ],
@@ -1271,6 +1288,18 @@
       "link": "https://t.me/HKFIGHTCOVID19",
       "status": "排除（历史疫情频道，已过时）",
       "reason": "香港政府官方频道于2020年为COVID-19疫情信息设立；本轮未发现近期更新，疫情专项内容已过时，不作为当前活跃资源推荐。政府曾多次提醒警惕仿冒频道，若保留历史链接必须通过政府原始公告访问。"
+    },
+    {
+      "name": "中央社 CNA Telegram",
+      "link": "https://t.me/cnanewstw",
+      "status": "排除（已停止更新）",
+      "reason": "中央社官方Telegram频道明确公告因经营策略调整已停止更新，建议用户改用中央社App及LINE；不作为当前活跃资源。"
+    },
+    {
+      "name": "戀戀水綠 臺北水利",
+      "link": "https://t.me/taipeiheo",
+      "status": "排除（长期不活跃）",
+      "reason": "臺北市政府官方文件曾列出该频道，但公开预览最新可见内容主要为2021年，当前已不具备活跃推荐价值。"
     }
   ],
   "research_batches": [
@@ -1912,6 +1941,25 @@
       "新北市教育局官方新媒体家族网站和学校官网直接链接@ntpcedu，频道近期发布教育政策与校园活动。",
       "臺北水利、高雄社教馆、僑務委員會及新北运动/幼教频道有官方来源链接，但本轮公开预览无法读取，继续待核实。",
       "香港抗疫频道为2020年COVID专项信息源，当前无近期内容，排除为过时资源。"
+    ]
+  },
+  "latest_research_round_33": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R052 公視新聞網 PTS News"
+    ],
+    "pending_added": [
+      "恒毅中學 HCHSNTPC Official Telegram"
+    ],
+    "excluded_added": [
+      "中央社 CNA Telegram",
+      "戀戀水綠 臺北水利"
+    ],
+    "evidence_and_review": [
+      "公視新聞網官方节目页及最新影音页直接列出@PTS_TW_NEWS，频道公开预览显示2026-11-27至12-04持续更新。",
+      "中央社Telegram频道明确公告已停止更新，排除。",
+      "臺北水利频道虽为官方账号，但公开内容主要停留在2021年，排除为不活跃资源。",
+      "恒毅中学官方PDF列出Telegram频道，但本轮无法读取公开预览，待核实。"
     ]
   }
 }
