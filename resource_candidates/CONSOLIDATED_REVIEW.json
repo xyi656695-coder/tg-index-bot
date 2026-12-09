@@ -31,12 +31,12 @@
   },
   "summary": {
     "target_count": 48,
-    "qualified_candidates": 27,
-    "pending_review_unique": 35,
-    "pending_review_raw_occurrences": 38,
+    "qualified_candidates": 26,
+    "pending_review_unique": 36,
+    "pending_review_raw_occurrences": 39,
     "excluded_total": 2,
-    "remaining_candidate_slots": 21,
-    "note": "截至2026-12-10，已纳入有官方交叉链接、可读取公开内容及近期更新证据的政府、高校和行业机构频道；待核实、过期或入口归属不明资源继续保留，不为凑数降低门槛。",
+    "remaining_candidate_slots": 22,
+    "note": "截至2026-12-10，严格按官方来源精确链接匹配；NUS官方页面链接的是@NUSAlumni，公开预览不可读，列待核实；@NUS_Alumni未获官方交叉确认，冻结，不得标为NUS官方频道。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 10,
     "latest_reaudit_unretrieved": 4,
@@ -379,22 +379,6 @@
       ],
       "safety_notes": "官方健康教育信息源，不替代个人诊疗；所有健康建议应结合医生意见。",
       "source_batch": 20
-    },
-    {
-      "candidate_id": "R027",
-      "name": "NUS Alumni",
-      "link": "https://t.me/NUS_Alumni",
-      "category": "学习教育",
-      "source_type": "新加坡国立大学校友关系官方",
-      "verification_status": "NUS校友官网直接链接该Telegram频道；公开预览可见2026-12近期校友活动和大学资讯。",
-      "content_summary": "新加坡国立大学校友故事、活动、社区公益、职业发展和校友资讯。",
-      "verification_notes": "NUS Alumni官网链接跳转至@NUS_Alumni；Telegram公开预览显示2026-11至2026-12近期活动内容，包含2026-12校友活动。",
-      "evidence_urls": [
-        "https://alumni.nus.edu.sg/TheAlumNUS",
-        "https://t.me/s/NUS_Alumni"
-      ],
-      "safety_notes": "校友活动与大学资讯；报名优先使用nus.edu.sg及event.ntu.edu.sg等官方域名，外部短链接需逐项核验。",
-      "source_batch": 21
     },
     {
       "candidate_id": "R028",
@@ -877,6 +861,18 @@
         "https://www.wipers.gov.my/wp-content/uploads/2023/08/Wilayahku%2012-18Mei2023.pdf",
         "https://t.me/wilayahku"
       ]
+    },
+    {
+      "name": "NUS_Alumni (unverified alternate handle)",
+      "link": "https://t.me/NUS_Alumni",
+      "category": "学习教育",
+      "source_type": "未验证第三方账号（冻结待核实）",
+      "reason": "本轮曾找到该账号的近期内容，但NUS官方校友网站明确链接的是@NUSAlumni（无下划线），没有找到官方来源将@NUS_Alumni与NUS关联；不得作为NUS官方资源推荐，先冻结待核实。",
+      "source_batch": 21,
+      "evidence_urls": [
+        "https://www.nus.edu.sg/alumnet/publications/social-media",
+        "https://t.me/NUS_Alumni"
+      ]
     }
   ],
   "excluded_or_frozen": [
@@ -1328,13 +1324,13 @@
   "latest_research_round_21": {
     "date": "2026-12-10",
     "qualified_added": [
-      "R027",
-      "R028",
-      "R029",
-      "R030"
+      "R028 HDB Singapore",
+      "R029 Jabatan Imigresen Malaysia",
+      "R030 CIDB Malaysia"
     ],
     "evidence_and_review": [
-      "NUS Alumni：NUS官网直接链接@NUS_Alumni，公开预览显示2026-12校友活动。",
+      "NUS官方校友网站实际链接@NUSAlumni（无下划线），但该账号公开预览无法读取，降为待核实。",
+      "先前发现的@NUS_Alumni账号并非NUS官网所链接账号，未获官方交叉确认，冻结待核实。",
       "HDB Singapore：HDB官方指南列出SingaporeHDB，认证频道有2026-12住房政策更新。",
       "JIM Malaysia：移民局官方宣传册列出t.me/imigresen，认证频道有2026年护照、签证和服务公告。",
       "CIDB Malaysia：CIDB官网直接链接t.me/cidbmy，频道发布2026-11至12行业和培训资讯。"
@@ -1383,5 +1379,12 @@
       "UiTM招生官网首页和FAQ直接列出Telegram入口；公开预览显示2026-12-04面试通知、2026年12月MUET报名及2027年3月入学申请。",
       "频道帖子中的短链接和表单不作为官方主入口；用户办理申请应返回UiTM及UPU官方门户。"
     ]
+  },
+  "latest_correction_2026_12_10": {
+    "date": "2026-12-10",
+    "correction": "NUS alumni Telegram handle mismatch",
+    "official_link": "https://t.me/NUSAlumni",
+    "unverified_alternate": "https://t.me/NUS_Alumni",
+    "action": "Both handles are excluded from qualified count; official handle pending public-preview check; alternate handle frozen pending ownership proof."
   }
 }
