@@ -502,6 +502,12 @@ async def announce_group(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
             text="📢 搜搜｜官方群公告\n\n" + announcement,
             disable_web_page_preview=True,
         )
+        # Persist ownership so edit/delete can only target announcements created
+        # by this bot through this command, not arbitrary group messages.
+        db.record_group_announcement(
+            chat_id=chat.id, actor_user_id=update.effective_user.id,
+            message_id=posted.message_id,
+        )
         await context.bot.pin_chat_message(
             chat_id=chat.id,
             message_id=posted.message_id,
@@ -529,6 +535,10 @@ async def edit_group_announcement(update: Update, context: ContextTypes.DEFAULT_
         if message:
             await message.reply_text("请在官方群内使用此命令。")
         return
+    configured_group_id = os.getenv("INDEX_GROUP_ID", "").strip()
+    if configured_group_id and str(chat.id) != configured_group_id:
+        await message.reply_text("⛔ 公告管理仅允许在指定官方群中使用。")
+        return
     if "|" not in raw:
         await message.reply_text("用法：/announce_edit 消息ID|新公告内容")
         return
@@ -541,6 +551,15 @@ async def edit_group_announcement(update: Update, context: ContextTypes.DEFAULT_
         return
     if not new_text or len(new_text) > 4000:
         await message.reply_text("新公告内容不能为空，且不能超过 4000 个字符。")
+        return
+    try:
+        owned = db.is_group_announcement(chat_id=chat.id, message_id=message_id)
+    except Exception:
+        logger.exception("验证公告归属失败：chat_id=%s message_id=%s", chat.id, message_id)
+        await message.reply_text("❌ 暂时无法验证公告归属，请检查 PostgreSQL。")
+        return
+    if not owned:
+        await message.reply_text("⛔ 只能修改机器人通过 /announce 发布的公告。")
         return
     try:
         await context.bot.edit_message_text(
@@ -567,10 +586,23 @@ async def delete_group_announcement(update: Update, context: ContextTypes.DEFAUL
         if message:
             await message.reply_text("请在官方群内使用此命令。")
         return
+    configured_group_id = os.getenv("INDEX_GROUP_ID", "").strip()
+    if configured_group_id and str(chat.id) != configured_group_id:
+        await message.reply_text("⛔ 公告管理仅允许在指定官方群中使用。")
+        return
     try:
         message_id = int(raw)
     except ValueError:
         await message.reply_text("用法：/announce_delete 消息ID")
+        return
+    try:
+        owned = db.is_group_announcement(chat_id=chat.id, message_id=message_id)
+    except Exception:
+        logger.exception("验证公告归属失败：chat_id=%s message_id=%s", chat.id, message_id)
+        await message.reply_text("❌ 暂时无法验证公告归属，请检查 PostgreSQL。")
+        return
+    if not owned:
+        await message.reply_text("⛔ 只能删除机器人通过 /announce 发布的公告。")
         return
     try:
         try:
@@ -595,8 +627,9 @@ async def welcome_new_members(update: Update, context: ContextTypes.DEFAULT_TYPE
     try:
         settings = db.get_group_welcome_settings(chat.id)
     except Exception:
-        logger.exception("读取群欢迎设置失败，使用默认欢迎语：chat_id=%s", chat.id)
-        settings = {"enabled": True, "rules_enabled": True, "welcome_text": ""}
+        # Fail closed: a database outage must not bypass a saved welcome opt-out.
+        logger.exception("读取群欢迎设置失败，跳过欢迎消息：chat_id=%s", chat.id)
+        return
     if not settings.get("enabled", True):
         return
     new_members = message.new_chat_members or []
