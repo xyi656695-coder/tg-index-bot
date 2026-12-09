@@ -370,6 +370,31 @@ async def unban_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 
 
 
+
+def build_welcome_message(settings: dict, display_name: str) -> str:
+    """Render a welcome message from validated group settings."""
+    name = (display_name or "新朋友").strip() or "新朋友"
+    custom_text = str(settings.get("welcome_text") or "").strip()
+    if custom_text:
+        return custom_text.replace("{name}", name)
+    rules_line = (
+        "📜 完整群规：发送 /rules 查看，群内置顶消息也可查看\\n\\n"
+        if settings.get("rules_enabled", True) else ""
+    )
+    return (
+        f"🐺 欢迎 {name} 加入「搜搜｜官方交流群」！\\n\\n"
+        "🎉 很高兴认识你！这里是搜搜综合导航交流社区。\\n\\n"
+        "🔎 资源导航：使用 @bqyc_bot 打开导航目录、搜索资源\\n"
+        "💬 友好交流：欢迎分享经验、提出建议\\n"
+        "🎧 问题反馈：遇到使用问题请联系平台客服\\n"
+        "🏪 商家合作：请通过机器人内的「商家入驻 / 广告推广」入口申请\\n"
+        + rules_line
+        + "📌 温馨提醒：请遵守群规，不刷屏、不发布未经允许的广告；"
+        "不要向陌生人转账或泄露验证码、密码等敏感信息。\\n\\n"
+        "祝你在搜搜玩得愉快！"
+    )
+
+
 async def welcome_settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     del context
     if not await _require_group_admin(update):
