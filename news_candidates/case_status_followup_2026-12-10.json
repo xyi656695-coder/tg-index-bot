@@ -33,7 +33,16 @@
       "status": "截至核查日未发现足以确认正式起诉、法院审理或判决的新公开资料；仍按待调查记录。",
       "details": "本轮未检索到可独立确认50名中国公民后续身份分类、主要嫌疑人归案或正式司法程序的可靠公开更新。不得将被控制或接受身份核查的人员统称为嫌疑人。",
       "next_step": "继续关注PNP/CIDG、BI及Cavite地方检察机关公告。",
-      "sources": []
+      "sources": [
+        {
+          "publisher": "澎湃新闻",
+          "published": "2026-12-08",
+          "url": "https://www.thepaper.cn/newsDetail_forward_34651480",
+          "source_type": "中国媒体转述菲律宾警方及当地媒体信息",
+          "source_role": "baseline_case_reporting_only"
+        }
+      ],
+      "source_note": "所列链接仅用于回溯原始案件报道；本轮未发现可确认的后续公开更新。"
     },
     {
       "case_id": "PHCN-2026-1205-01",
@@ -41,7 +50,23 @@
       "status": "截至核查日未发现可确认的正式起诉、法院判决或后续遣返执行更新；嫌疑人国籍报道差异仍未解决。",
       "details": "本轮未找到能够消除不同媒体对6名被捕人员国籍描述差异的警方原始资料。继续使用“6名外籍嫌疑人”，不将台湾籍身份自动归为中国公民。",
       "next_step": "等待PNP、CIDG或BI发布被捕人员身份及司法程序资料。",
-      "sources": []
+      "sources": [
+        {
+          "publisher": "Manila Bulletin",
+          "published": "2026-12-07",
+          "url": "https://mb.com.ph/2026/12/07/malaysian-rescued-from-captivity-in-cavite-6-foreigners-nabbed",
+          "source_type": "菲律宾主流媒体，报道5名中国籍及1名台湾籍",
+          "source_role": "baseline_case_reporting_only"
+        },
+        {
+          "publisher": "澎湃新闻",
+          "published": "2026-12-08",
+          "url": "https://www.thepaper.cn/newsDetail_forward_34651480",
+          "source_type": "中国媒体转述警方通报，报道6名中国公民",
+          "source_role": "baseline_case_reporting_only"
+        }
+      ],
+      "source_note": "所列链接仅用于回溯原始案件报道；本轮未发现可确认的后续公开更新。"
     },
     {
       "case_id": "PHCN-2026-1103-01",
@@ -63,7 +88,16 @@
       "status": "仍可确认的程序节点为NBI逮捕及移送inquest；未发现正式起诉书受理、审判或判决的可靠公开更新。",
       "details": "本轮定向检索未发现可确认的Parañaque检察机关或法院后续公开文件。",
       "next_step": "继续追踪Parañaque City Prosecutor及法院资料。",
-      "sources": []
+      "sources": [
+        {
+          "publisher": "National Bureau of Investigation (NBI)",
+          "published": "2026-04-08",
+          "url": "https://nbi.gov.ph/press_releases/2026/04082026/9797/",
+          "source_type": "菲律宾国家调查局官方新闻稿",
+          "source_role": "baseline_case_reporting_only"
+        }
+      ],
+      "source_note": "所列链接仅用于回溯原始案件报道；本轮未发现可确认的后续公开更新。"
     },
     {
       "case_id": "PHCN-2026-0905-01",
@@ -155,7 +189,16 @@
       "status": "本轮未发现可确认的法院判决或最终处理结果；继续按涉嫌抢劫案件追踪。",
       "details": "当前公开资料为媒体转述警方逮捕和投诉信息，尚未找到可核实的检察官决定或法院裁判。",
       "next_step": "继续关注Pasay及Parañaque警方、检察机关公开信息。",
-      "sources": []
+      "sources": [
+        {
+          "publisher": "Manila Bulletin",
+          "published": "2026-11-04",
+          "url": "https://mb.com.ph/2026/11/04/chinese-man-ties-up-robs-2-filipinos-in-pasay-condo",
+          "source_type": "菲律宾主流媒体，转述警方调查信息",
+          "source_role": "baseline_case_reporting_only"
+        }
+      ],
+      "source_note": "所列链接仅用于回溯原始案件报道；本轮未发现可确认的后续公开更新。"
     }
   ],
   "methodology": [
