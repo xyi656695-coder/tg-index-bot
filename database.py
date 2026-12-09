@@ -187,6 +187,14 @@ CREATE TABLE IF NOT EXISTS group_member_warnings (
 CREATE INDEX IF NOT EXISTS idx_group_member_warnings_member_created
     ON group_member_warnings (chat_id, member_user_id, created_at DESC);
 
+CREATE TABLE IF NOT EXISTS group_warning_settings (
+    chat_id BIGINT PRIMARY KEY,
+    warning_threshold INTEGER NOT NULL DEFAULT 3 CHECK (warning_threshold BETWEEN 2 AND 10),
+    auto_mute BOOLEAN NOT NULL DEFAULT FALSE,
+    mute_minutes INTEGER NOT NULL DEFAULT 10 CHECK (mute_minutes BETWEEN 1 AND 1440),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS resource_feedback (
     id BIGSERIAL PRIMARY KEY,
     directory_id TEXT NOT NULL,
@@ -319,6 +327,42 @@ def list_group_warnings(chat_id: int, member_user_id: int,
             (chat_id, member_user_id, safe_limit),
         ).fetchall()
     return [dict(row) for row in rows]
+
+
+def get_group_warning_settings(chat_id: int) -> dict[str, Any]:
+    """Return the group's warning policy or safe defaults."""
+    with connect() as conn:
+        row = conn.execute(
+            """SELECT warning_threshold, auto_mute, mute_minutes
+               FROM group_warning_settings WHERE chat_id=%s""",
+            (chat_id,),
+        ).fetchone()
+    return dict(row) if row else {
+        "warning_threshold": 3, "auto_mute": False, "mute_minutes": 10
+    }
+
+
+def set_group_warning_settings(chat_id: int, warning_threshold: int,
+                               auto_mute: bool, mute_minutes: int) -> dict[str, Any]:
+    """Persist the group's warning policy."""
+    if not 2 <= int(warning_threshold) <= 10:
+        raise ValueError("警告阈值必须在 2 至 10 次之间。")
+    if not 1 <= int(mute_minutes) <= 1440:
+        raise ValueError("自动禁言时长必须在 1 至 1440 分钟之间。")
+    with connect() as conn:
+        row = conn.execute(
+            """INSERT INTO group_warning_settings
+               (chat_id, warning_threshold, auto_mute, mute_minutes, updated_at)
+               VALUES (%s, %s, %s, %s, NOW())
+               ON CONFLICT (chat_id) DO UPDATE SET
+                 warning_threshold=EXCLUDED.warning_threshold,
+                 auto_mute=EXCLUDED.auto_mute,
+                 mute_minutes=EXCLUDED.mute_minutes,
+                 updated_at=NOW()
+               RETURNING warning_threshold, auto_mute, mute_minutes""",
+            (chat_id, int(warning_threshold), bool(auto_mute), int(mute_minutes)),
+        ).fetchone()
+    return dict(row)
 
 
 def upsert_user(user_id: int, username: str | None, first_name: str | None) -> None:

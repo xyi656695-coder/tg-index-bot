@@ -1267,6 +1267,8 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/groupstats - 查看交流群人数和管理员状态\n"
         "/warn（回复成员）原因 - 永久记录警告（PostgreSQL）\n"
         "/warnings（回复成员） - 查看最近10条警告记录\n"
+        "/warnsettings - 查看群警告规则\\n"
+        "/setwarnrule 次数 on/off 分钟 - 设置警告阈值与自动禁言\\n"
         "/mute（回复成员）分钟 原因 - 临时禁言\n"
         "/unmute（回复成员） - 解除禁言\n"
         "/ban（回复成员）原因 - 封禁成员\n"
@@ -3335,6 +3337,8 @@ async def post_init(application: Application) -> None:
                 BotCommand("adminhelp", "管理员命令说明"),
                 BotCommand("groupstats", "查看交流群状态"),
                 BotCommand("warn", "警告群成员（回复消息）"),
+                BotCommand("warnsettings", "查看群警告规则"),
+                BotCommand("setwarnrule", "设置警告阈值和自动禁言"),
                 BotCommand("mute", "禁言群成员（回复消息）"),
                 BotCommand("unmute", "解除群成员禁言"),
                 BotCommand("ban", "封禁群成员（回复消息）"),
@@ -3449,6 +3453,8 @@ def main() -> None:
     application.add_handler(CommandHandler("groupstats", gm.group_stats))
     application.add_handler(CommandHandler("warn", gm.warn_member))
     application.add_handler(CommandHandler("warnings", gm.warnings_member))
+    application.add_handler(CommandHandler("warnsettings", gm.warn_settings))
+    application.add_handler(CommandHandler("setwarnrule", gm.set_warn_rule))
     application.add_handler(CommandHandler("mute", gm.mute_member))
     application.add_handler(CommandHandler("unmute", gm.unmute_member))
     application.add_handler(CommandHandler("ban", gm.ban_member))
