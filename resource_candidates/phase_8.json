@@ -1,0 +1,67 @@
+{
+  "project": "搜搜综合导航平台资源库扩充",
+  "target_count": 48,
+  "batch": 8,
+  "purpose": "菲律宾本地教育与奖学金资源核验，优先收录政府官网直接链接且Telegram频道近期持续发布实用信息的资源。",
+  "scope": {
+    "audience": "菲律宾本地用户及关注菲律宾教育、奖学金信息的中文用户",
+    "preserve_existing_resources": true,
+    "production_data_changed": false,
+    "production_orders_changed": false,
+    "production_database_changed": false,
+    "deployment_requested": false
+  },
+  "candidates": [
+    {
+      "id": 14,
+      "name": "AGOS - Pasig City Scholarship",
+      "link": "https://t.me/pasigscholarship",
+      "category": "学习教育",
+      "source_type": "菲律宾地方政府官方",
+      "description": "Pasig City Scholarships and Awards Section官方奖学金资讯频道，发布奖学金申请、续期、材料提交、名单及说明会通知。适用于Pasig City相关学生和奖学金申请者，并非全国通用奖学金频道。",
+      "verification": {
+        "official_cross_link": "Pasig City政府官网页面直接列出Telegram频道链接。",
+        "recent_content_checked": true,
+        "content_samples": [
+          "2026-2027学年奖学金续期及申请通知",
+          "2026年12月9日至10日奖学金说明会通知",
+          "申请材料、提交安排及奖学金办公室联系方式"
+        ],
+        "channel_subscribers_observed": 20700,
+        "safety_notes": [
+          "频道内容涉及奖学金申请与个人材料；用户应通过pasigcity.gov.ph及官方办公室再次确认申请要求。",
+          "不得向未经核实的个人账号转账或提供OTP、银行密码。",
+          "资源描述需明确其服务范围为Pasig City。"
+        ]
+      },
+      "evidence_urls": [
+        "https://pasigcity.gov.ph/news-and-releases/renewal-application-para-sa-pasig-city-scholarship-program-core-academic-para-sa-ay-2026-2027-magbubukas-na-158",
+        "https://pasigcity.gov.ph/news-and-releases/schedule-para-sa-renewal-college-core-academic-program-858",
+        "https://t.me/s/pasigscholarship"
+      ]
+    }
+  ],
+  "pending_review": [
+    {
+      "name": "DLSU USG",
+      "link": "https://t.me/usg_dlsu",
+      "category": "学习教育",
+      "source_type": "待复核（冻结）",
+      "reason": "Telegram公开预览显示频道仍持续发布大学学生政府资讯，近期内容可见；但前期第三方监测页面曾标示Scam、Fake、Blocked风险标签。当前缺少DLSU官方域名对该Telegram链接的直接确认，也未取得学校对风险标签的正式说明。保持冻结，不计入合格候选，不得上线。",
+      "evidence_urls": [
+        "https://t.me/s/usg_dlsu",
+        "https://www.dlsu.edu.ph/"
+      ]
+    }
+  ],
+  "excluded": [],
+  "progress": {
+    "previous_qualified_candidates": 13,
+    "batch_8_qualified_candidates": 1,
+    "candidates_total": 14,
+    "pending_review_total": 18,
+    "excluded_total": 2,
+    "remaining_to_research": 34,
+    "note": "本批新增1条合格候选（Pasig City Scholarship）；DLSU USG虽有近期公开内容，但风险标签及官方交叉确认问题未解决，继续冻结并沿用待核实计数，不重复计数。"
+  }
+}
