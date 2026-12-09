@@ -31,11 +31,11 @@
   },
   "summary": {
     "target_count": 48,
-    "qualified_candidates": 26,
-    "pending_review_unique": 30,
-    "pending_review_raw_occurrences": 33,
-    "excluded_total": 8,
-    "remaining_candidate_slots": 22,
+    "qualified_candidates": 28,
+    "pending_review_unique": 32,
+    "pending_review_raw_occurrences": 35,
+    "excluded_total": 9,
+    "remaining_candidate_slots": 20,
     "note": "严格复核已排除迁移离开Telegram、长期不活跃、未验证冒名账号及涉及博彩/灰产招聘/换汇的频道；不为凑数收录风险资源。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 10,
@@ -492,6 +492,39 @@
       ],
       "safety_notes": "招生和录取信息只通过pengambilan.uitm.edu.my、upu.mohe.gov.my和mpm.edu.my核实；帖子中的短链接先在官方门户确认，不向个人账号付款。",
       "source_batch": 24
+    },
+    {
+      "candidate_id": "R035",
+      "name": "The Straits Times",
+      "link": "https://t.me/TheStraitsTimes",
+      "category": "新闻资讯",
+      "source_type": "新加坡主流媒体官方",
+      "verification_status": "The Straits Times官网直接提供Telegram频道链接；认证频道公开预览显示2026-12-10持续更新新加坡及国际新闻。",
+      "content_summary": "新加坡主流英文新闻媒体的官方Telegram频道，发布本地、国际、商业、社会和生活新闻。",
+      "verification_notes": "The Straits Times官网订阅说明直接链接t.me/TheStraitsTimes；Telegram公开预览显示认证标记、约270K订阅者及2026-12-10当天持续更新的新闻内容。",
+      "evidence_urls": [
+        "https://www.straitstimes.com/singapore/get-st-news-on-whatsapp-and-telegram",
+        "https://t.me/s/TheStraitsTimes"
+      ],
+      "safety_notes": "媒体新闻来源，不等同政府公告；重大政策、法律和紧急事项应回到政府原始来源核实。",
+      "source_batch": 26
+    },
+    {
+      "candidate_id": "R036",
+      "name": "The MileLion Telegram Group",
+      "link": "https://t.me/milelion",
+      "category": "交流群",
+      "source_type": "第三方旅行积分社区（The MileLion官方运营）",
+      "verification_status": "The MileLion官网直接链接Telegram群组；群组公开信息显示约35,720名成员及约1,837人在线，官方文章在2026-10仍引用该群。",
+      "content_summary": "新加坡航空里程、信用卡积分、酒店会员、机票优惠、旅行促销和常旅客策略讨论社区。",
+      "verification_notes": "The MileLion官网2017年创建群组公告直接链接t.me/milelion，并说明由创办人及编辑团队参与；2026-10官网文章仍引用该群，Telegram公开信息显示群组活跃规模。",
+      "evidence_urls": [
+        "https://milelion.com/2017/12/02/join-milelions-telegram-group/",
+        "https://milelion.com/2026/10/29/world-of-hyatt-offering-elite-qualifying-nights-or-cat-1-4-free-night-award-for-hotel-dining/",
+        "https://t.me/milelion"
+      ],
+      "safety_notes": "第三方旅行积分讨论群，群内用户经验不保证准确；信用卡、里程兑换及促销条款以银行、航空公司和酒店官方规则为准，谨慎对待私聊推销。",
+      "source_batch": 26
     }
   ],
   "pending_review": [
@@ -808,6 +841,31 @@
         "https://www.wipers.gov.my/wp-content/uploads/2023/08/Wilayahku%2012-18Mei2023.pdf",
         "https://t.me/wilayahku"
       ]
+    },
+    {
+      "name": "The MileLion article-alert channel",
+      "link": "https://t.me/MileLionRoars",
+      "category": "新闻资讯",
+      "source_type": "第三方旅行媒体官方（待核实）",
+      "reason": "The MileLion官方群组说明指向@MileLionRoars作为文章推送频道，但本轮无法读取该频道公开预览，暂不计入合格候选。",
+      "source_batch": 26,
+      "evidence_urls": [
+        "https://t.me/milelion",
+        "https://t.me/MileLionRoars"
+      ]
+    },
+    {
+      "name": "Ministry of Finance Singapore (MOFSpore)",
+      "link": "https://t.me/MOFSpore",
+      "category": "新闻资讯",
+      "source_type": "新加坡财政部官方（待核实）",
+      "reason": "新加坡政府REACH官方材料列出该Telegram账号，但本轮无法读取公开预览，且新加坡警方公开提醒财政部没有Telegram频道；在官方身份与账号归属彻底澄清前，不得作为财政部官方频道推荐。",
+      "source_batch": 26,
+      "evidence_urls": [
+        "https://www.reach.gov.sg/docs/default-source/default-document-library/press-room/reach-announces-the-launch-of-the-reach-website-and-telegram-channel.pdf",
+        "https://www.8world.com/singapore/police-advisory-fraudulent-telegram-messages-gstv-cash-medisave-3219316",
+        "https://t.me/MOFSpore"
+      ]
     }
   ],
   "excluded_or_frozen": [
@@ -858,6 +916,12 @@
       "link": "https://t.me/NUS_Alumni",
       "status": "安全冻结",
       "reason": "NUS官网明确链接的是@NUSAlumni（无下划线）；未找到官方来源将@NUS_Alumni与NUS关联，严禁作为NUS官方资源推荐。"
+    },
+    {
+      "name": "TODAY Telegram",
+      "link": "https://t.me/todayonlinesg",
+      "status": "排除（频道已停止更新）",
+      "reason": "TODAY频道公告称账号自2026-12-01起停止更新，并引导用户改用CNA网站及其他社交媒体；不作为当前活跃Telegram资源。"
     }
   ],
   "research_batches": [
@@ -1377,6 +1441,27 @@
       "华语社区PH：实际帖子涉及狗推/博彩灰产从业内容、招聘及换汇。",
       "菲律宾华人圈：公开简介涉及狗推、灰产招聘和换汇。",
       "NUS_Alumni：NUS官方页面链接的是@NUSAlumni而非@NUS_Alumni，后者冻结。"
+    ]
+  },
+  "latest_research_round_26": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R035",
+      "R036"
+    ],
+    "pending_added": [
+      "The MileLion article-alert channel",
+      "Ministry of Finance Singapore (MOFSpore)"
+    ],
+    "excluded_added": [
+      "TODAY Telegram"
+    ],
+    "evidence_and_review": [
+      "The Straits Times：官网直接链接认证Telegram频道，公开预览显示2026-12-10持续更新。",
+      "The MileLion：官网直接链接Telegram旅行积分群，群组公开资料显示约35,720成员及约1,837人在线，官网2026-10文章仍引用群组。",
+      "MileLionRoars：官网群组资料提及该文章推送频道，但公开预览未能读取，待核实。",
+      "MOFSpore：政府旧材料列出该账号，但新加坡警方明确提醒财政部没有Telegram频道；在身份矛盾解决前冻结待核实。",
+      "TODAY Telegram：频道公告自2026-12-01停止更新，排除。"
     ]
   }
 }
