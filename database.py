@@ -1402,6 +1402,40 @@ def resolve_resource_report(report_id: int, reviewer_id: int,
     return dict(row)
 
 
+def list_resource_feedback(directory_id: str | None = None,
+                            limit: int = 30) -> list[dict[str, Any]]:
+    with connect() as conn:
+        if directory_id is None:
+            rows = conn.execute(
+                """SELECT directory_id,telegram_user_id,rating,comment,created_at,updated_at
+                   FROM resource_feedback ORDER BY updated_at DESC LIMIT %s""",
+                (max(1, min(int(limit), 100)),),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """SELECT directory_id,telegram_user_id,rating,comment,created_at,updated_at
+                   FROM resource_feedback WHERE directory_id=%s
+                   ORDER BY updated_at DESC LIMIT %s""",
+                (str(directory_id), max(1, min(int(limit), 100))),
+            ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def list_resource_feedback_summary(limit: int = 30) -> list[dict[str, Any]]:
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT directory_id,COUNT(*)::BIGINT AS rating_count,
+                      ROUND(AVG(rating)::NUMERIC,2) AS average_rating,
+                      COUNT(*) FILTER (WHERE rating <= 2)::BIGINT AS low_ratings
+               FROM resource_feedback
+               GROUP BY directory_id
+               ORDER BY average_rating DESC,rating_count DESC,directory_id
+               LIMIT %s""",
+            (max(1, min(int(limit), 100)),),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
 def resource_feedback_stats() -> dict[str, Any]:
     with connect() as conn:
         feedback = conn.execute(
