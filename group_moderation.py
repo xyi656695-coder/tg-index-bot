@@ -12,6 +12,8 @@ from datetime import datetime, timedelta, timezone
 from telegram import ChatPermissions, Update
 from telegram.ext import ContextTypes
 
+import database as db
+
 
 def _admin_id() -> int | None:
     raw = os.getenv("ADMIN_USER_ID", "").strip()
@@ -96,14 +98,60 @@ async def warn_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if not target:
         await message.reply_text("用法：回复违规成员的消息后发送 /warn 原因")
         return
+    if not os.getenv("DATABASE_URL", "").strip():
+        await message.reply_text("❌ PostgreSQL 尚未配置，无法永久保存警告记录。请检查 Render 的 DATABASE_URL。")
+        return
     reason = " ".join(context.args).strip() or "未填写原因"
-    warns = context.chat_data.setdefault("member_warns", {})
-    count = int(warns.get(str(target.id), 0)) + 1
-    warns[str(target.id)] = count
+    try:
+        record = db.record_group_warning(
+            chat_id=update.effective_chat.id,
+            member_user_id=target.id,
+            actor_user_id=update.effective_user.id,
+            reason=reason,
+        )
+    except Exception:
+        await message.reply_text("❌ 警告记录保存失败，请检查 Render Logs 和 PostgreSQL 连接。")
+        return
     await message.reply_text(
-        f"⚠️ 已记录对 {target.full_name} 的第 {count} 次警告。\n原因：{reason[:300]}\n"
-        "警告记录暂存在当前运行实例中；如需长期留存，后续接入 PostgreSQL。"
+        f"⚠️ 已记录对 {target.full_name} 的第 {record['warning_count']} 次警告。\n"
+        f"原因：{record['reason']}\n"
+        "✅ 已保存至 PostgreSQL，机器人重启后仍会保留。"
     )
+
+
+async def warnings_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await _require_group_admin(update):
+        return
+    message = update.effective_message
+    target = _replied_member(update)
+    if not target:
+        await message.reply_text("用法：回复成员的消息后发送 /warnings")
+        return
+    if not os.getenv("DATABASE_URL", "").strip():
+        await message.reply_text("❌ PostgreSQL 尚未配置，无法读取警告记录。")
+        return
+    try:
+        records = db.list_group_warnings(
+            chat_id=update.effective_chat.id,
+            member_user_id=target.id,
+            limit=10,
+        )
+    except Exception:
+        await message.reply_text("❌ 读取警告记录失败，请检查 Render Logs 和 PostgreSQL 连接。")
+        return
+    if not records:
+        await message.reply_text(f"📭 {target.full_name} 暂无警告记录。")
+        return
+    lines = [f"📋 {target.full_name} 的最近警告记录（共显示 {len(records)} 条）：", ""]
+    for index, item in enumerate(records, start=1):
+        created_at = item.get("created_at")
+        time_text = created_at.strftime("%Y-%m-%d %H:%M UTC") if created_at else "时间未知"
+        lines.append(
+            f"{index}. {time_text}\n"
+            f"原因：{item.get('reason') or '未填写原因'}\n"
+            f"记录编号：#{item['id']}｜管理员 ID：{item['actor_user_id']}"
+        )
+    await message.reply_text("\n\n".join(lines))
 
 
 async def mute_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
