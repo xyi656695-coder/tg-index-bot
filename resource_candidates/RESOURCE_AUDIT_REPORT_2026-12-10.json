@@ -201,6 +201,17 @@
           "https://telemoon.app/channel/sihatmilikbersama/posts"
         ],
         "finding": "马来西亚卫生部健康教育司官方InfoSihat网站托管的《Resolusi Sihat 2019》刊物明确说明该部门通过Telegram发布健康资讯，并在页面列出Telegram链接（网页提取文本显示的旧链接字样为sihatmilikk(u)，与当前用户名@sihatmilikbersama并非完全一致，不能直接推定账号连续性）。当前Telegram公开频道名称为“Sihat Milikku - Kementerian Kesihatan Malaysia @MyHEALTHKKM”，简介称用于Bahagian Pendidikan Kesihatan, KKM向公众分享健康教育；公开帖文反复标注来源为该部门。第三方Telemoon统计页显示2026-12-09仍有更新，近7天平均每帖约1,754次浏览，约40,352订阅者；此数据仅作活跃度辅助。证据支持其健康教育用途及与卫生部健康教育司的关联线索，但官方旧刊物所列用户名与当前用户名的对应关系仍需谨慎表述。保留preliminary_keep，分类建议标注为马来西亚卫生部健康教育资讯；不得将一般健康教育内容当作个体诊断或治疗建议。"
+      },
+      {
+        "candidate_id": "R028",
+        "sources": [
+          "https://www.hdb.gov.sg/-/media/about-us/our-role/plan-and-design-towns/town-design-guides/Tengah-Town-Design-Guide.pdf#page=89",
+          "https://www.hdb.gov.sg/-/media/hip/eOptingGuideMar2023.pdf",
+          "https://t.me/SingaporeHDB",
+          "https://t.me/s/SingaporeHDB",
+          "https://www.hdb.gov.sg/hdb-pulse/news"
+        ],
+        "finding": "HDB官方Tengah Town Design Guide的社交媒体图示明确列出Telegram账号SingaporeHDB；候选资料所附HDB e-Opting指南亦列出该账号。当前Telegram公开频道显示认证标记，用户名@SingaporeHDB，简介说明HDB为新加坡公共住房主管机构；公开频道预览显示住房规划、BTO、公共住房服务及防冒充诈骗提醒等内容。HDB官网新闻页于2026-12持续发布住房政策及项目公告，Telegram预览内容与官方住房资讯用途一致。支持官方身份、近期内容和海外生活/住房资讯分类。购房申请、贷款、付款及Singpass操作应只经hdb.gov.sg官方入口办理，警惕冒充HDB的私聊。"
       }
     ],
     "keep_with_caveat": 6,
