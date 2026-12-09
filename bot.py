@@ -1313,7 +1313,8 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/unmute（回复成员） - 解除禁言\n"
         "/ban（回复成员）原因 - 封禁成员\n"
         "/unban 用户ID - 解除封禁\n"
-        "/groupnotice 公告内容 - 发布并置顶群公告"
+        "/groupnotice 公告内容 - 发布并置顶群公告\n"
+        "/groupaudit - 查看最近20条群管理操作记录"
     )
 
 
@@ -3384,6 +3385,7 @@ async def post_init(application: Application) -> None:
                 BotCommand("ban", "封禁群成员（回复消息）"),
                 BotCommand("unban", "解除成员封禁"),
                 BotCommand("groupnotice", "发布并置顶群公告"),
+                BotCommand("groupaudit", "查看群管理操作记录"),
                 BotCommand("pinrules", "发布并置顶官方群规"),
                 BotCommand("announce", "发布并置顶群公告"),
                 BotCommand("announce_edit", "修改群公告"),
@@ -3505,6 +3507,7 @@ def main() -> None:
     application.add_handler(CommandHandler("ban", gm.ban_member))
     application.add_handler(CommandHandler("unban", gm.unban_member))
     application.add_handler(CommandHandler("groupnotice", gm.group_notice))
+    application.add_handler(CommandHandler("groupaudit", gm.group_audit))
     application.add_handler(CommandHandler("list", list_command))
     application.add_handler(CommandHandler("submitresource", submit_resource_command))
     application.add_handler(CommandHandler("pendingresources", pending_resources_command))
