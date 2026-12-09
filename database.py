@@ -1485,8 +1485,12 @@ def record_resource_link_check(directory_id: str, checked_url: str, result: str,
     if directory_text.isdigit():
         with connect() as conn:
             row = conn.execute(
-                "SELECT id FROM resources WHERE directory_id=%s LIMIT 1",
-                (int(directory_text),),
+                """SELECT id FROM resources
+                   WHERE directory_id=%s
+                      OR (directory_id IS NULL AND LOWER(BTRIM(link))=LOWER(BTRIM(%s)))
+                   ORDER BY CASE WHEN directory_id=%s THEN 0 ELSE 1 END
+                   LIMIT 1""",
+                (int(directory_text), checked_url, int(directory_text)),
             ).fetchone()
             resource_id = row["id"] if row else None
             conn.execute(
