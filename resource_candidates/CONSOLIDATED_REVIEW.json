@@ -31,11 +31,11 @@
   },
   "summary": {
     "target_count": 48,
-    "qualified_candidates": 42,
-    "pending_review_unique": 35,
-    "pending_review_raw_occurrences": 38,
-    "excluded_total": 10,
-    "remaining_candidate_slots": 6,
+    "qualified_candidates": 43,
+    "pending_review_unique": 40,
+    "pending_review_raw_occurrences": 43,
+    "excluded_total": 11,
+    "remaining_candidate_slots": 5,
     "note": "严格复核已排除迁移离开Telegram、长期不活跃、未验证冒名账号及涉及博彩/灰产招聘/换汇的频道；不为凑数收录风险资源。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 10,
@@ -750,6 +750,23 @@
       ],
       "safety_notes": "仅将单下划线账号@InaTEWS_BMKG视为官方入口；频道帖子中出现的双下划线近似账号@InaTEWS__BMKG未获BMKG官方文件确认，不要点击或推荐该近似账号。灾害预警以BMKG官网和当地主管部门最新公告为准。",
       "source_batch": 31
+    },
+    {
+      "candidate_id": "R051",
+      "name": "新北學Bar資訊站",
+      "link": "https://t.me/ntpcedu",
+      "category": "学习教育",
+      "source_type": "新北市政府教育局官方",
+      "verification_status": "新北市政府教育局官方新媒体家族网站及学校官网直接列出该Telegram频道；公开预览显示2.25K订阅者和近期教育政策、活动与校园资讯。",
+      "content_summary": "新北市教育局官方教育政策、学校活动、家庭教育、校园资源、教育新闻及学生/家长服务信息。",
+      "verification_notes": "新北教育新媒体家族官方页面直接链接@ntpcedu；多所新北市立学校官网同步列出该Telegram入口；公开预览显示2026年12月最新教育活动和校园内容。",
+      "evidence_urls": [
+        "https://docs.ntpc.edu.tw/newmedia/",
+        "https://www.zcjh.ntpc.edu.tw/p/404-1000-9503.php?Lang=zh-tw",
+        "https://t.me/s/ntpcedu"
+      ],
+      "safety_notes": "新北市教育局官方资讯；招生、报名、缴费和学生资料操作应通过ntpc.edu.tw及教育局官方平台，避免在私聊提供学生个人资料。",
+      "source_batch": 32
     }
   ],
   "pending_review": [
@@ -1126,6 +1143,66 @@
         "https://kemlu.go.id/files/repositori/74487/1734183308675d898c5801b_7__Investing_in_Indonesia.pdf",
         "https://t.me/indonesiainmoskow"
       ]
+    },
+    {
+      "name": "臺北市水利工程處 Taipei HEO",
+      "link": "https://t.me/taipeiheo",
+      "category": "实用工具",
+      "source_type": "臺北市政府工務局水利工程處官方（待核实活跃度）",
+      "reason": "臺北市政府官方文件直接列出该Telegram账号，但本轮公开预览无法读取，尚不能确认最近30天更新与当前内容，暂列待核实。",
+      "source_batch": 32,
+      "evidence_urls": [
+        "https://orgws.kcg.gov.tw/001/KcgOrgUploadFiles/199/relfile/13010/211960/36ff249d-9975-4ff2-a68e-c310bfc3eb45.pdf",
+        "https://t.me/taipeiheo"
+      ]
+    },
+    {
+      "name": "高雄市立社會教育館 KMSEH",
+      "link": "https://t.me/kmseh",
+      "category": "活动专区",
+      "source_type": "高雄市政府社教馆官方（待核实活跃度）",
+      "reason": "高雄市政府官网直接提供该Telegram频道加入说明，但本轮公开预览无法读取，未确认当前活动内容和近期更新，暂列待核实。",
+      "source_batch": 32,
+      "evidence_urls": [
+        "https://www.kmseh.gov.tw/01_news/01_main.php?bull_id=13226",
+        "https://t.me/kmseh"
+      ]
+    },
+    {
+      "name": "僑務委員會-僑商機頻道",
+      "link": "https://t.me/OCACbusiness",
+      "category": "海外生活",
+      "source_type": "臺灣僑務委員會官方（待核实活跃度）",
+      "reason": "僑務委員會官方文件直接列出该Telegram频道，但本轮公开预览无法读取，暂不计入合格候选。",
+      "source_batch": 32,
+      "evidence_urls": [
+        "https://www.ocac.gov.tw/OCAC/file/attach/46964527/file_354638.pdf",
+        "https://t.me/OCACbusiness"
+      ]
+    },
+    {
+      "name": "新北運動聚點",
+      "link": "https://t.me/ntpsport",
+      "category": "活动专区",
+      "source_type": "新北市政府教育局体育资讯官方（待核实）",
+      "reason": "新北市政府教育局官方Telegram加入指南列出@ntpsport，但本轮公开预览无法读取，尚未核验近期内容，暂列待核实。",
+      "source_batch": 32,
+      "evidence_urls": [
+        "https://nas.cyes.ntpc.edu.tw/2019nCoV/Telegram新北學Bar資訊站操作步驟.pdf",
+        "https://t.me/ntpsport"
+      ]
+    },
+    {
+      "name": "新北幼! YOUMEGO!",
+      "link": "https://t.me/youmego",
+      "category": "学习教育",
+      "source_type": "新北市政府教育局幼教家庭资讯官方（待核实）",
+      "reason": "新北市政府教育局官方Telegram加入指南列出@youmego，但本轮公开预览无法读取，尚未核验近期内容，暂列待核实。",
+      "source_batch": 32,
+      "evidence_urls": [
+        "https://nas.cyes.ntpc.edu.tw/2019nCoV/Telegram新北學Bar資訊站操作步驟.pdf",
+        "https://t.me/youmego"
+      ]
     }
   ],
   "excluded_or_frozen": [
@@ -1188,6 +1265,12 @@
       "link": "https://t.me/MOFSpore",
       "status": "安全冻结（疑似冒名/官方身份冲突）",
       "reason": "虽有旧政府文件曾列出该Telegram账号，但新加坡警方2026年官方提醒明确表示财政部没有Telegram频道；官方身份冲突未解决前，禁止作为财政部官方资源推荐。"
+    },
+    {
+      "name": "Hong Kong Anti-epidemic Information Channel",
+      "link": "https://t.me/HKFIGHTCOVID19",
+      "status": "排除（历史疫情频道，已过时）",
+      "reason": "香港政府官方频道于2020年为COVID-19疫情信息设立；本轮未发现近期更新，疫情专项内容已过时，不作为当前活跃资源推荐。政府曾多次提醒警惕仿冒频道，若保留历史链接必须通过政府原始公告访问。"
     }
   ],
   "research_batches": [
@@ -1808,6 +1891,27 @@
       "BMKG官方安全手册及2026-12地震通报重复列出@InaTEWS_BMKG单下划线账号，公开预览显示12月9-10日实时地震/海啸信息。",
       "该频道帖子中有双下划线近似账号@InaTEWS__BMKG，未获官方确认，已在安全说明中明确警示。",
       "印尼驻莫斯科使馆账号由外交部官方指南列出，但本轮公开预览无法读取，保留待核实。"
+    ]
+  },
+  "latest_research_round_32": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R051 新北學Bar資訊站"
+    ],
+    "pending_added": [
+      "臺北市水利工程處 Taipei HEO",
+      "高雄市立社會教育館 KMSEH",
+      "僑務委員會-僑商機頻道",
+      "新北運動聚點",
+      "新北幼! YOUMEGO!"
+    ],
+    "excluded_added": [
+      "Hong Kong Anti-epidemic Information Channel"
+    ],
+    "evidence_and_review": [
+      "新北市教育局官方新媒体家族网站和学校官网直接链接@ntpcedu，频道近期发布教育政策与校园活动。",
+      "臺北水利、高雄社教馆、僑務委員會及新北运动/幼教频道有官方来源链接，但本轮公开预览无法读取，继续待核实。",
+      "香港抗疫频道为2020年COVID专项信息源，当前无近期内容，排除为过时资源。"
     ]
   }
 }
