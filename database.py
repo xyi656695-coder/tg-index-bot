@@ -420,7 +420,7 @@ def record_group_moderation_action(*, chat_id: int, actor_user_id: int,
         )
 
 
-def list_recent_group_moderation_actions(limit: int = 20) -> list[dict[str, Any]]:
+def list_recent_group_moderation_actions(chat_id: int, limit: int = 20) -> list[dict[str, Any]]:
     """Return recent group moderation audit entries without exposing unrelated audits."""
     safe_limit = max(1, min(int(limit), 50))
     with connect() as conn:
