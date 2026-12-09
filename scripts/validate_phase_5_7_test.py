@@ -6,18 +6,15 @@ It never reads .env, never falls back to DATABASE_URL, and never contacts Telegr
 from __future__ import annotations
 
 import os
-from urllib.parse import urlsplit
 from uuid import uuid4
 
 from dotenv import load_dotenv
 
+from database_target_guard import validate_test_database_url
+
 load_dotenv(".env.test", override=True)
 test_url = os.getenv("TEST_DATABASE_URL", "").strip()
-if not test_url:
-    raise RuntimeError("缺少 TEST_DATABASE_URL；拒绝继续。")
-parsed = urlsplit(test_url)
-if "neon.tech" not in (parsed.hostname or "") or parsed.path.strip("/") != "neondb":
-    raise RuntimeError("安全保护：只允许 Neon neondb 测试库；没有执行任何数据库操作。")
+validate_test_database_url(test_url)
 
 # database.py deliberately uses DATABASE_URL; set it only inside this test process
 # after validating the dedicated test DSN. No production .env is loaded.
