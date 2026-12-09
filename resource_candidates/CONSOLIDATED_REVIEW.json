@@ -17,9 +17,10 @@
     "resource_candidates/phase_13.json",
     "resource_candidates/phase_14.json",
     "resource_candidates/phase_15.json",
-    "resource_candidates/phase_16.json"
+    "resource_candidates/phase_16.json",
+    "resource_candidates/phase_17.json"
   ],
-  "purpose": "第1至15批资源研究结果的集中审核总表。此文件仅用于研究、复核和审核，不是生产资源清单。",
+  "purpose": "第1至17批资源研究结果的集中审核总表。此文件仅用于研究、复核和审核，不是生产资源清单。",
   "scope": {
     "preserve_existing_production_resources": true,
     "production_data_changed": false,
@@ -35,16 +36,16 @@
     "pending_review_raw_occurrences": 25,
     "excluded_total": 2,
     "remaining_candidate_slots": 34,
-    "note": "待核实项按Telegram链接去重。历史各批进度字段的待核实累计数存在重复计数，本总表以唯一链接数量为准；排除项和安全冻结项单独列出，不混入合格候选。第十六批新增合格0、待核实0，复核官方机构4家及第三方/地方就业门户2项。",
+    "note": "待核实项按Telegram链接去重。历史各批进度字段的待核实累计数存在重复计数，本总表以唯一链接数量为准；排除项和安全冻结项单独列出，不混入合格候选。第十七批新增合格0、待核实0，核查官方医疗机构/公共服务机构7家，并整理医院预约、医疗机构名录及公共卫生热线网页替代入口。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 9,
     "latest_reaudit_unretrieved": 5,
-    "latest_research_batch": 16,
+    "latest_research_batch": 17,
     "latest_research_date": "2026-12-10",
     "latest_batch_qualified_added": 0,
     "latest_batch_pending_added": 0,
     "latest_batch_reassessed": 2,
-    "latest_batch_official_institutions_checked": 4
+    "latest_batch_official_institutions_checked": 7
   },
   "candidates": [
     {
@@ -640,6 +641,13 @@
       "qualified_added": 0,
       "pending_entries": 0,
       "purpose": "菲律宾学校、大学、政府教育机构及奖学金Telegram入口核查；复核既有DLSU、Kolehiyo Updates和Pasig City Scholarship资源，不重复计数。"
+    },
+    {
+      "batch": 17,
+      "file": "resource_candidates/phase_17.json",
+      "qualified_added": 0,
+      "pending_entries": 0,
+      "purpose": "菲律宾正规医疗、医院预约、公共卫生热线及医疗保险Telegram入口核查；整理DOH、PhilHealth、PCMC、PGH、QCGH及NCMH官方网页/电话替代入口，不降低官方认证标准。"
     }
   ],
   "next_review_rules": [
@@ -795,12 +803,12 @@
     ]
   },
   "latest_batch_review": {
-    "batch": 15,
+    "batch": 17,
     "qualified_added": 0,
     "new_pending": 0,
-    "existing_items_reassessed": 4,
-    "official_institutions_checked": 4,
-    "note": "未发现新增达到官网交叉确认、近期内容可核验及外链安全门槛的Telegram候选。DLSU USG保持安全冻结；Pasig City Scholarship维持既有合格候选R014。"
+    "existing_items_reassessed": 2,
+    "official_institutions_checked": 7,
+    "note": "未发现达到官网直接交叉确认标准的新医疗类Telegram入口。已整理官方医院预约、DOH医疗机构名录、PhilHealth会员服务及公共卫生热线作为非Telegram替代资源；不修改既有候选或待核实项。"
   },
   "latest_education_review": {
     "date": "2026-12-10",
@@ -823,6 +831,36 @@
       "https://helpdesk.sei.dost.gov.ph/",
       "https://ched.gov.ph/wp-content/uploads/Full_2025-UAQTEA-Trifold-Brochure-04.03.25-Approved-Version.pdf",
       "https://psa.gov.ph/content/public-advisory-108"
+    ]
+  },
+  "latest_medical_review": {
+    "date": "2026-12-10",
+    "institutions_checked": [
+      "DOH/HFSRB",
+      "PhilHealth",
+      "Philippine Children’s Medical Center (PCMC)",
+      "UP Philippine General Hospital (PGH)",
+      "Quezon City General Hospital (QCGH)",
+      "DOH One Hospital Command Center",
+      "National Center for Mental Health (NCMH)"
+    ],
+    "findings": [
+      "本批未找到由上述机构官网直接确认的新医疗类Telegram频道或预约账号。",
+      "DOH HFSRB及National Health Facility Registry可用于查询医疗机构名录/资质。",
+      "PCMC、PGH及QCGH均有官方网页预约/咨询入口，具体适用科室与预约条件以医院网站为准。",
+      "PhilHealth通过官网Member Portal及Action Center提供会员服务；官方警告仿冒网站和索取敏感资料的诈骗。",
+      "公共卫生紧急求助应使用911、DOH One Hospital Command Center及NCMH官方热线，不等待Telegram私信。"
+    ],
+    "evidence_urls": [
+      "https://hfsrb.doh.gov.ph/list-of-licensed-health-facilities/",
+      "https://nhfr.doh.gov.ph/VActivefacilitiesList",
+      "https://www.philhealth.gov.ph/services/",
+      "https://eappointment.pcmc.gov.ph/",
+      "https://pgh.gov.ph/",
+      "https://quezoncity.gov.ph/departments/quezon-city-general-hospital/",
+      "https://caro.doh.gov.ph/doh-hospital-hotlines/",
+      "https://ncmh.gov.ph/images/pdf/docs/ncmhcovid19publicadvise5.pdf",
+      "https://ehotlines.e.gov.ph/"
     ]
   }
 }
