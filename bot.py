@@ -637,7 +637,7 @@ async def list_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 async def search_keyword(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not update.effective_message:
         return
-    keyword = " ".join(context.args).strip()
+    keyword = " ".join(context.args or []).strip()
     if not keyword and update.effective_message.text:
         keyword = update.effective_message.text.strip()
     if not keyword:
