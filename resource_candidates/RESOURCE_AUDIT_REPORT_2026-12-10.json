@@ -151,6 +151,15 @@
           "https://t.me/s/MKNRasmi"
         ],
         "finding": "马来西亚国家安全理事会（MKN）官网托管的官方防诈骗公告明确列出t.me/MKNRasmi，并说明官方信息通过该组官方社交账号发布；NACSA官网同一安全公告再次列出该Telegram链接。Telegram公开频道显示认证标记，简介与MKN职能相符，公开预览可见2026年国家安全、公共秩序及政府安全声明内容。支持官方身份、近期内容及新闻资讯/公共安全信息用途。"
+      },
+      {
+        "candidate_id": "R022",
+        "sources": [
+          "https://www.ntu.edu.sg/alumni/contact-us",
+          "https://t.me/ntualumniofficialchannel",
+          "https://t.me/s/ntualumniofficialchannel"
+        ],
+        "finding": "NTU Singapore Office of Alumni Engagement官方Contact Us页面明确提供Telegram入口，点击后直接跳转至@ntualumniofficialchannel；Telegram公开页面名称为NTU Alumni Official Channel，约3,460名订阅者，简介说明用于发布校友活动更新，并链接NTU Social Media Community Guidelines。公开频道预览可见2026年校友活动、职业发展及终身学习内容，支持官方身份及学习教育/校友资讯用途。频道样本包含外部短链接，活动报名应优先回到ntu.edu.sg或event.ntu.edu.sg核验。"
       }
     ],
     "keep_with_caveat": 6,
