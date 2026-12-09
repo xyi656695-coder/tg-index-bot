@@ -18,7 +18,8 @@
     "resource_candidates/phase_14.json",
     "resource_candidates/phase_15.json",
     "resource_candidates/phase_16.json",
-    "resource_candidates/phase_17.json"
+    "resource_candidates/phase_17.json",
+    "resource_candidates/phase_18.json"
   ],
   "purpose": "第1至17批资源研究结果的集中审核总表。此文件仅用于研究、复核和审核，不是生产资源清单。",
   "scope": {
@@ -31,18 +32,18 @@
   },
   "summary": {
     "target_count": 48,
-    "qualified_candidates": 45,
+    "qualified_candidates": 48,
     "pending_review_unique": 39,
     "pending_review_raw_occurrences": 42,
     "excluded_total": 13,
-    "remaining_candidate_slots": 3,
+    "remaining_candidate_slots": 0,
     "note": "严格复核已排除迁移离开Telegram、长期不活跃、未验证冒名账号及涉及博彩/灰产招聘/换汇的频道；不为凑数收录风险资源。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 10,
     "latest_reaudit_unretrieved": 4,
-    "latest_research_batch": 17,
+    "latest_research_batch": 18,
     "latest_research_date": "2026-12-10",
-    "latest_batch_qualified_added": 0,
+    "latest_batch_qualified_added": 3,
     "latest_batch_pending_added": 0,
     "latest_batch_reassessed": 2,
     "latest_batch_official_institutions_checked": 7,
@@ -801,6 +802,56 @@
       ],
       "safety_notes": "政治人物个人官方信息源，不代表独立新闻或政府法律公告；政策细节应回到相关部会和PMO官网核实。",
       "source_batch": 34
+    },
+    {
+      "candidate_id": "R054",
+      "name": "NUS’ Official Telegram Channel (NUS Buzz)",
+      "link": "https://t.me/nusbuzz",
+      "category": "学习教育",
+      "source_type": "新加坡国立大学官方",
+      "verification_status": "NUS官方社交媒体指南直接列出Telegram入口；公开频道预览显示约5.8K订阅及2026年近期校园资讯。",
+      "content_summary": "NUS官方校园新闻、活动、学生生活、招生与全球交流信息。",
+      "verification_notes": "NUS官方Social Media Guidelines PDF明确列出@nusnews及@nusbuzz；@nusnews已作为R012收录，本条是独立的第二个官方频道。Telegram公开预览可见2026年校园生活、活动、职业发展与海外学习内容。",
+      "evidence_urls": [
+        "https://nus.edu.sg/docs/default-source/corporate-files/social-media-guidelines.pdf",
+        "https://t.me/s/nusbuzz"
+      ],
+      "safety_notes": "大学官方校园资讯；活动报名、招生和学籍事项仍以NUS官网及官方门户为准。",
+      "source_batch": 18
+    },
+    {
+      "candidate_id": "R055",
+      "name": "NTU Students’ Union (NTUSU)",
+      "link": "https://t.me/ntusu",
+      "category": "学习教育",
+      "source_type": "南洋理工大学学生会官方（学生自治组织）",
+      "verification_status": "NTUSU官网及新生手册可确认学生会身份与Telegram入口；公开频道显示2026年近期校园活动与学生服务。",
+      "content_summary": "NTU学生会公告、校园活动、学生服务、权益反馈和学生生活信息。",
+      "verification_notes": "NTU官网将NTUSU描述为代表学生利益的学生组织；NTUSU官网及官方新生手册提供其组织信息和Telegram入口@ntusu。公开频道预览显示2026年校园活动、学生服务及学生参与信息。",
+      "evidence_urls": [
+        "https://www.ntususg.org/",
+        "https://www.ntu.edu.sg/about-us/sustainability/green-campus/student-groups",
+        "https://t.me/s/ntusu"
+      ],
+      "safety_notes": "学生会发布的校园资讯，不等同NTU行政部门正式通知；政策、学籍和行政事项以学校官网为准。",
+      "source_batch": 18
+    },
+    {
+      "candidate_id": "R056",
+      "name": "NUS Pharmaceutical Society",
+      "link": "https://t.me/nusps",
+      "category": "学习教育",
+      "source_type": "NUS Pharmaceutical Society（注册学生社团，独立自治，非NUS法人）",
+      "verification_status": "NUS Pharmacy官方页面直接链接Telegram入口；社团官网说明其为NUS学生组成的自治社团；公开频道显示2026年12月近期内容。",
+      "content_summary": "药学与药物科学学生社团公告、专业活动、学术竞赛、志愿服务及学生生活。",
+      "verification_notes": "NUS Pharmacy官方页面直接链接https://t.me/nusps。NUSPS官网说明该社团由NUS学生组成并注册为社团，同时明确其自主管理、不是NUS法人实体。Telegram公开预览显示约1.7K订阅及2026年12月的近期活动与专业资讯。",
+      "evidence_urls": [
+        "https://pharmacy.nus.edu.sg/newsletter/pharmconnect-0724-a03/",
+        "https://nusps.org/",
+        "https://t.me/s/nusps"
+      ],
+      "safety_notes": "独立自治学生社团，不得标注为NUS行政部门或学校本体官方频道；活动资格和报名细节以社团正式公告为准。",
+      "source_batch": 18
     }
   ],
   "pending_review": [
@@ -1982,6 +2033,25 @@
     "evidence_and_review": [
       "Telegram页面显示官方认证标记，账号简介链接安华官方Facebook、Instagram和X账号；公开预览显示2026-12-10当天外交访问和政策动态。",
       "资源分类为首相个人官方频道，不标注为政府公文或独立新闻来源。"
+    ]
+  },
+  "latest_research_round_35": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R054 NUS’ Official Telegram Channel (NUS Buzz)",
+      "R055 NTU Students’ Union (NTUSU)",
+      "R056 NUS Pharmaceutical Society"
+    ],
+    "promoted_from_pending": [],
+    "evidence_and_review": [
+      "R054 NUS Buzz：NUS官方Social Media Guidelines直接列出@nusbuzz；公开频道可见2026年校园活动、学生生活、职业发展及海外学习内容。与既有R012 @nusnews为不同频道。",
+      "R055 NTUSU：NTUSU官网和新生手册可确认学生会身份及@ntusu入口；NTU官网将NTUSU描述为代表学生利益的学生组织；公开频道可见2026年校园活动及学生服务。",
+      "R056 NUS Pharmaceutical Society：NUS Pharmacy官方页面直接链接@nusps；社团官网明确其为自治注册学生社团、非NUS法人；公开频道可见2026年12月专业活动与社团资讯。"
+    ],
+    "safety_notes": [
+      "学生会/学生社团资源与大学行政部门分开标注。",
+      "报名、资格、政策及学籍信息以相应机构官网为准。",
+      "不修改生产data.json、数据库、订单、环境变量或Render配置。"
     ]
   }
 }
