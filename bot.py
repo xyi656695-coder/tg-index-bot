@@ -429,10 +429,20 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             await query.answer("该资源链接暂不可用。", show_alert=True)
             return
         try:
-            db.record_resource_click(group_id, record_name(group, 0), str(group.get("category") or "未分类"))
+            recorded = db.record_resource_click(
+                group_id,
+                record_name(group, 0),
+                str(group.get("category") or "未分类"),
+                query.from_user.id,
+            )
+            if recorded:
+                answer_text = "已记录访问，正在为你打开资源。"
+            else:
+                answer_text = "你在10分钟内已访问过此资源，本次不重复计入热度。"
         except Exception:
             logger.exception("记录资源点击量失败；不影响用户打开资源。")
-        await query.answer("已记录访问，正在为你打开资源。")
+            answer_text = "暂时无法记录访问热度，但你仍可正常打开资源。"
+        await query.answer(answer_text)
         await context.bot.send_message(
             chat_id=query.message.chat_id,
             text=f"🔗 {record_name(group, 0)}\\n点击下方按钮进入：",
