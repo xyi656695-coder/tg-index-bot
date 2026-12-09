@@ -198,6 +198,34 @@ class AutoModerationClassifierTests(unittest.TestCase):
         )
 
 
+class WelcomeMessageRenderingTests(unittest.TestCase):
+    def test_custom_welcome_replaces_name(self):
+        from group_moderation import build_welcome_message
+        text = build_welcome_message(
+            {"welcome_text": "你好，{name}！", "rules_enabled": True},
+            "小明",
+        )
+        self.assertEqual(text, "你好，小明！")
+
+    def test_default_welcome_can_hide_rules_entry(self):
+        from group_moderation import build_welcome_message
+        text = build_welcome_message(
+            {"welcome_text": "", "rules_enabled": False},
+            "新成员",
+        )
+        self.assertIn("欢迎 新成员", text)
+        self.assertNotIn("完整群规：发送 /rules", text)
+        self.assertIn("不要向陌生人转账", text)
+
+    def test_empty_name_uses_safe_fallback(self):
+        from group_moderation import build_welcome_message
+        text = build_welcome_message(
+            {"welcome_text": "欢迎 {name}", "rules_enabled": True},
+            "",
+        )
+        self.assertEqual(text, "欢迎 新朋友")
+
+
 class WelcomeConfigurationTests(unittest.IsolatedAsyncioTestCase):
     def make_update(self, text="/welcometoggle off"):
         message = SimpleNamespace(text=text, reply_text=AsyncMock())
