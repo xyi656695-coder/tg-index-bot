@@ -13,7 +13,8 @@
     "resource_candidates/phase_9.json",
     "resource_candidates/phase_10.json",
     "resource_candidates/phase_11.json",
-    "resource_candidates/phase_12.json"
+    "resource_candidates/phase_12.json",
+    "resource_candidates/phase_13.json"
   ],
   "purpose": "前12批资源研究结果的集中审核总表。此文件仅用于研究、复核和审核，不是生产资源清单。",
   "scope": {
@@ -573,6 +574,13 @@
       "qualified_added": 0,
       "pending_entries": 0,
       "purpose": "菲律宾官方交通、机场、航空公司及铁路公共交通资讯Telegram入口核查；仅收录由机构官网直接确认且内容安全的Telegram频道或官方服务入口。"
+    },
+    {
+      "batch": 13,
+      "file": "resource_candidates/phase_13.json",
+      "qualified_added": 0,
+      "pending_entries": 0,
+      "purpose": "菲律宾官方旅游、签证、移民、外交及领事服务Telegram入口核查。只将官网直接确认且近期内容可核验的Telegram入口列为候选。"
     }
   ],
   "next_review_rules": [
@@ -725,6 +733,19 @@
       "R005-R007、R009-R010需人工打开Telegram链接，检查频道是否存在、近30天是否更新、外链和推广内容是否安全。",
       "R006、R011为第三方商业/推广属性，需特别检查广告与导流；R008为第三方新闻聚合，需持续检查新闻来源。",
       "R014只面向Pasig City相关奖学金对象，描述中必须保留地区限制，并提醒通过pasigcity.gov.ph官方渠道核验申请。"
+    ]
+  },
+  "latest_batch_review": {
+    "batch": 13,
+    "qualified_added": 0,
+    "pending_added": 0,
+    "result": "未发现官网确认的菲律宾官方旅游、移民、外交或领事Telegram频道；已记录官方替代网站、热线及社交媒体渠道。",
+    "source_urls": [
+      "https://immigration.gov.ph/contacts/",
+      "https://immigration.gov.ph/wp-content/uploads/2024/05/qmsManual2024May03.pdf",
+      "https://dfa.gov.ph/images/2024/transparency/DFA_Citizens_Charter_2024_1st_Edition.pdf",
+      "https://pia.gov.ph/news/dot-assures-support-to-tourists-and-tourism-stakeholders-lines-remain-open-amid-weather-disruptions/",
+      "https://www.pna.gov.ph/articles/1248116"
     ]
   }
 }
