@@ -13,8 +13,8 @@ import time
 from collections import deque
 from typing import Any
 
-URL_RE = re.compile(r"https?://\\S+|t\\.me/\\S+", re.IGNORECASE)
-SPACE_RE = re.compile(r"\\s+")
+URL_RE = re.compile(r"https?://\S+|t\.me/\S+", re.IGNORECASE)
+SPACE_RE = re.compile(r"\s+")
 logger = logging.getLogger(__name__)
 
 
