@@ -179,6 +179,17 @@
           "https://tgregister.com/channel/cprckkm"
         ],
         "finding": "马来西亚卫生部官方新闻稿直接列出国家CPRC Telegram频道链接t.me/cprckkm，支持该频道与卫生部危机准备及响应中心的官方关联。Telegram公开页面显示频道名称为CPRC Kementerian Kesihatan Malaysia、简介为卫生部危机准备与响应中心，约337K订阅者；公开帖文包含结核病、热浪、烟霾及季风洪灾等公共卫生风险提示。第三方Telegram Register于2026-12-08记录该频道仍在线，并显示近30天发布活动数据；第三方数据仅作活跃度辅助，不替代官方来源。适合公共卫生风险资讯/工具类资源，但健康内容不可替代专业诊断或紧急警报。"
+      },
+      {
+        "candidate_id": "R025",
+        "sources": [
+          "https://www.moh.gov.my/images/04-penerbitan/laporan-tahunan/MOH_Annual_Report2024.pdf",
+          "https://t.me/s/MOHMalaysia",
+          "https://t.me/MOHMalaysia",
+          "https://tgregister.com/channel/MOHMalaysia",
+          "https://www.moh.gov.my/images/04-penerbitan/laporan-tahunan/LAPORAN%20TAHUNAN%20KKM%202025%20PORTAL%20NEW.pdf"
+        ],
+        "finding": "马来西亚卫生部《2024年年报》官方社交媒体统计图将Telegram账号列为@OfficialKementerianKesihatanMalaysia（年报第320页），而当前公开频道用户名为@MOHMalaysia，频道名称为OFFICIAL KEMENTERIAN KESIHATAN MALAYSIA，显示Telegram认证标记，简介称为马来西亚卫生部官方Telegram。Telegram公开页面可见健康教育、传染病预防及洪灾防范等内容；第三方Telegram Register于2026-11-27记录该频道仍在线，近30天样本显示有17条帖子（第三方数据仅作活跃度辅助）。目前未找到卫生部官网明确说明旧用户名与@MOHMalaysia之间的改名/迁移关系；2025年年报文本检索未发现Telegram字样，不能据此推断官方账号变更。因此保留keep_with_caveat，官方关联线索较强，但账号历史连续性未完全证实；上线前应核实当前用户名是否由卫生部官方渠道直接链接。健康资讯不可替代医疗诊断或治疗建议。"
       }
     ],
     "keep_with_caveat": 6,
