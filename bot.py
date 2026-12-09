@@ -600,6 +600,195 @@ async def search_keyword(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     await reply_long_text(update, "\n".join(lines))
 
 
+RESOURCE_REPORT_REASONS = {
+    "broken_link": "链接失效 / 无法访问",
+    "scam": "诈骗 / 诱导转账",
+    "fake": "虚假信息 / 冒充他人",
+    "spam": "垃圾广告 / 恶意刷屏",
+    "illegal": "违法违规内容",
+    "other": "其他问题",
+}
+
+
+async def handle_resource_feedback_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
+    """Consume optional feedback/report details without interfering with other forms."""
+    message = update.effective_message
+    user = update.effective_user
+    if not message or not message.text or not user:
+        return False
+    value = message.text.strip()
+    skip = value.lower() in {"跳过", "无", "不需要", "skip", "none"}
+    feedback_state = context.user_data.get("resource_feedback_comment")
+    if feedback_state:
+        comment = "" if skip else value
+        if len(comment) > 500:
+            await message.reply_text("评价内容最多500字，请精简后重新发送，或发送「跳过」。")
+            return True
+        try:
+            db.update_resource_feedback_comment(
+                feedback_state["directory_id"], user.id, comment
+            )
+            context.user_data.pop("resource_feedback_comment", None)
+            await message.reply_text("✅ 感谢你的评价！你的评分和意见已保存。")
+        except Exception:
+            logger.exception("保存资源评价内容失败")
+            await message.reply_text("❌ 评价内容保存失败；你的星级评分已先行保存，请稍后再试。")
+        return True
+    report_state = context.user_data.get("resource_report_details")
+    if report_state:
+        details = "" if skip else value
+        if len(details) > 1000:
+            await message.reply_text("补充说明最多1000字，请精简后重新发送，或发送「跳过」。")
+            return True
+        try:
+            db.update_resource_report_details(
+                report_state["report_id"], user.id, details
+            )
+            context.user_data.pop("resource_report_details", None)
+            await message.reply_text(
+                f"✅ 举报已提交，编号：#{report_state['report_id']}。"
+                "管理员核查后会处理，感谢你帮助维护资源质量。"
+            )
+        except Exception:
+            logger.exception("保存资源举报补充说明失败")
+            await message.reply_text("❌ 补充说明保存失败；举报记录已提交，请稍后联系管理员。")
+        return True
+    return False
+
+
+async def reports_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    status = context.args[0].lower() if context.args else "pending"
+    labels = {
+        "pending": "待处理", "in_review": "处理中",
+        "resolved": "已处理", "dismissed": "不成立", "all": "全部",
+    }
+    if status not in labels:
+        await update.effective_message.reply_text(
+            "用法：/reports [pending|in_review|resolved|dismissed|all]"
+        )
+        return
+    try:
+        rows = db.list_resource_reports(status=status, limit=30)
+        if not rows:
+            await update.effective_message.reply_text(f"📭 当前没有「{labels[status]}」举报。")
+            return
+        lines = [f"🚩 资源举报列表｜{labels[status]}（最多30条）", ""]
+        for item in rows:
+            group = find_directory_resource(str(item["directory_id"]))
+            name = record_name(group, 0) if group else f"资源编号 {item['directory_id']}（当前不在目录）"
+            reason = RESOURCE_REPORT_REASONS.get(item["reason_code"], item["reason_code"])
+            created = item["created_at"].strftime("%Y-%m-%d %H:%M") if hasattr(item["created_at"], "strftime") else str(item["created_at"])
+            lines.append(
+                f"举报 #{item['id']}｜{item['status']}\n"
+                f"资源：{name}（编号 {item['directory_id']}）\n"
+                f"原因：{reason}｜提交者：{item['reporter_user_id']}\n"
+                f"时间：{created}\n详情：/reportdetail {item['id']}\n"
+            )
+        await reply_long_text(update, "\n".join(lines))
+    except Exception:
+        logger.exception("读取资源举报列表失败")
+        await update.effective_message.reply_text("❌ 读取举报失败，请检查 PostgreSQL 和 Render Logs。")
+
+
+async def report_detail_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    if not context.args or not context.args[0].isdigit():
+        await update.effective_message.reply_text("用法：/reportdetail 举报编号")
+        return
+    try:
+        item = db.get_resource_report(int(context.args[0]))
+        if not item:
+            await update.effective_message.reply_text("没有找到这条举报记录。")
+            return
+        group = find_directory_resource(str(item["directory_id"]))
+        name = record_name(group, 0) if group else "资源当前不在公开目录"
+        link = str(group.get("link") or "") if group else ""
+        reason = RESOURCE_REPORT_REASONS.get(item["reason_code"], item["reason_code"])
+        await update.effective_message.reply_text(
+            f"🚩 举报详情 #{item['id']}\n\n"
+            f"资源：{name}\n资源编号：{item['directory_id']}\n"
+            f"链接：{link or '暂无'}\n举报原因：{reason}\n"
+            f"补充说明：{item['details'] or '未填写'}\n"
+            f"举报用户：{item['reporter_user_id']}\n状态：{item['status']}\n"
+            f"处理管理员：{item['reviewed_by'] or '尚未处理'}\n"
+            f"处理备注：{item['review_note'] or '暂无'}\n\n"
+            f"处理命令：/reportresolve {item['id']} resolved 处理说明\n"
+            f"驳回命令：/reportresolve {item['id']} dismissed 驳回原因\n"
+            f"标记处理中：/reportresolve {item['id']} in_review 正在核查"
+        )
+    except Exception:
+        logger.exception("读取举报详情失败")
+        await update.effective_message.reply_text("❌ 读取举报详情失败，请稍后重试。")
+
+
+async def report_resolve_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    if len(context.args) < 2 or not context.args[0].isdigit():
+        await update.effective_message.reply_text(
+            "用法：/reportresolve 举报编号 resolved|dismissed|in_review 处理说明"
+        )
+        return
+    report_id = int(context.args[0])
+    status = context.args[1].lower()
+    note = " ".join(context.args[2:]).strip()
+    if status not in {"resolved", "dismissed", "in_review"}:
+        await update.effective_message.reply_text("状态只能是 resolved、dismissed 或 in_review。")
+        return
+    try:
+        result = db.resolve_resource_report(
+            report_id, update.effective_user.id, status, note
+        )
+        if not result:
+            await update.effective_message.reply_text(
+                "未更新：举报不存在，或已被处理。请使用 /reportdetail 查看最新状态。"
+            )
+            return
+        labels = {"resolved": "已处理", "dismissed": "不成立", "in_review": "处理中"}
+        await update.effective_message.reply_text(
+            f"✅ 举报 #{report_id} 已更新为「{labels[status]}」。\n"
+            f"处理备注：{note or '无'}\n管理员操作已写入审计日志。"
+        )
+        if status in {"resolved", "dismissed"}:
+            try:
+                await context.bot.send_message(
+                    chat_id=int(result["reporter_user_id"]),
+                    text=f"你提交的资源举报 #{report_id} 已有处理结果：{labels[status]}。"
+                         + (f"\n管理员备注：{note}" if note else ""),
+                )
+            except Exception:
+                logger.info("举报结果通知未能发送给用户：report_id=%s", report_id)
+    except Exception:
+        logger.exception("处理资源举报失败")
+        await update.effective_message.reply_text("❌ 举报处理失败，请检查数据库和 Render Logs。")
+
+
+async def feedback_stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    if not await require_admin(update):
+        return
+    try:
+        stats = db.resource_feedback_stats()
+        await update.effective_message.reply_text(
+            "📊 资源反馈与举报统计（仅管理员可见）\n\n"
+            f"累计评分数：{stats['total_feedback']}\n"
+            f"近7天新增评分：{stats['feedback_7d']}\n"
+            f"平均星级：{stats['average_rating']} / 5\n\n"
+            f"累计举报：{stats['total_reports']}\n"
+            f"待处理：{stats['pending_reports']}\n"
+            f"处理中：{stats['in_review_reports']}\n"
+            f"已处理：{stats['resolved_reports']}\n"
+            f"不成立：{stats['dismissed_reports']}\n\n"
+            "提示：用户评分仅反映体验反馈，不等同于安全认证。"
+        )
+    except Exception:
+        logger.exception("读取资源反馈统计失败")
+        await update.effective_message.reply_text("❌ 统计失败，请检查 PostgreSQL 和 Render Logs。")
+
+
 async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
     payload = query.data or ""
@@ -632,9 +821,113 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         await query.answer(answer_text)
         await context.bot.send_message(
             chat_id=query.message.chat_id,
-            text=f"🔗 {record_name(group, 0)}\n点击下方按钮进入：",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("立即打开", url=link)]]),
+            text=f"🔗 {record_name(group, 0)}\n点击下方按钮进入，也欢迎完成评价或反馈问题：",
+            reply_markup=InlineKeyboardMarkup([
+                [InlineKeyboardButton("立即打开", url=link)],
+                [
+                    InlineKeyboardButton("⭐ 评价资源", callback_data=f"rate|{group_id}"),
+                    InlineKeyboardButton("🚩 举报问题", callback_data=f"report|{group_id}"),
+                ],
+            ]),
         )
+    elif payload.startswith("rate|"):
+        parts = payload.split("|")
+        if len(parts) != 2 or not parts[1].isdigit():
+            await query.answer("资源编号无效。", show_alert=True)
+            return
+        resource_id = parts[1]
+        group = find_directory_resource(resource_id)
+        if not group:
+            await query.answer("该资源已下架或不存在。", show_alert=True)
+            return
+        rows = [[InlineKeyboardButton(f"{'⭐' * score}", callback_data=f"rateval|{resource_id}|{score}")]
+                for score in range(1, 6)]
+        rows.append([InlineKeyboardButton("取消", callback_data="feedbackcancel")])
+        await query.message.reply_text(
+            f"⭐ 请为「{record_name(group, 0)}」打分（1–5星）：",
+            reply_markup=InlineKeyboardMarkup(rows),
+        )
+    elif payload.startswith("rateval|"):
+        parts = payload.split("|")
+        if len(parts) != 3 or not parts[1].isdigit() or not parts[2].isdigit():
+            await query.answer("评分参数无效。", show_alert=True)
+            return
+        resource_id, rating = parts[1], int(parts[2])
+        if not 1 <= rating <= 5 or not find_directory_resource(resource_id):
+            await query.answer("资源不存在或评分无效。", show_alert=True)
+            return
+        try:
+            db.save_resource_feedback(resource_id, query.from_user.id, rating)
+            context.user_data["resource_feedback_comment"] = {"directory_id": resource_id}
+            await query.message.reply_text(
+                f"✅ 已记录 {rating} 星评分。\n"
+                "如果愿意，请补充一句使用体验（最多500字）；不想填写请发送「跳过」。\n"
+                "发送 /cancel 可取消补充说明，已保存的星级评分会保留。"
+            )
+        except Exception:
+            logger.exception("保存资源星级评分失败")
+            await query.message.reply_text("❌ 评分暂时无法保存，请稍后重试。")
+    elif payload.startswith("report|"):
+        parts = payload.split("|")
+        if len(parts) != 2 or not parts[1].isdigit() or not find_directory_resource(parts[1]):
+            await query.answer("该资源不存在或已下架。", show_alert=True)
+            return
+        resource_id = parts[1]
+        rows = [
+            [InlineKeyboardButton("🔗 链接失效", callback_data=f"reportreason|{resource_id}|broken_link")],
+            [InlineKeyboardButton("⚠️ 诈骗 / 诱导转账", callback_data=f"reportreason|{resource_id}|scam")],
+            [InlineKeyboardButton("🎭 虚假信息 / 冒充", callback_data=f"reportreason|{resource_id}|fake")],
+            [InlineKeyboardButton("📢 垃圾广告 / 刷屏", callback_data=f"reportreason|{resource_id}|spam")],
+            [InlineKeyboardButton("⛔ 违法违规内容", callback_data=f"reportreason|{resource_id}|illegal")],
+            [InlineKeyboardButton("其他问题", callback_data=f"reportreason|{resource_id}|other")],
+            [InlineKeyboardButton("取消", callback_data="feedbackcancel")],
+        ]
+        await query.message.reply_text(
+            "🚩 请选择举报原因。请勿提交无依据或恶意举报。",
+            reply_markup=InlineKeyboardMarkup(rows),
+        )
+    elif payload.startswith("reportreason|"):
+        parts = payload.split("|")
+        if len(parts) != 3 or not parts[1].isdigit() or parts[2] not in RESOURCE_REPORT_REASONS:
+            await query.answer("举报选项无效。", show_alert=True)
+            return
+        resource_id, reason_code = parts[1], parts[2]
+        if not find_directory_resource(resource_id):
+            await query.answer("该资源已下架或不存在。", show_alert=True)
+            return
+        try:
+            report = db.create_resource_report(resource_id, query.from_user.id, reason_code)
+            if report.get("duplicate"):
+                await query.message.reply_text(
+                    f"你已经提交过这条资源的待处理举报，编号：#{report['id']}。"
+                    "管理员处理后，如仍有新问题可以再次反馈。"
+                )
+                return
+            context.user_data["resource_report_details"] = {"report_id": int(report["id"])}
+            await query.message.reply_text(
+                f"✅ 举报已登记，编号：#{report['id']}。\n"
+                "如有截图说明或具体情况，请补充文字（最多1000字）；"
+                "没有补充请发送「跳过」。\n发送 /cancel 可取消补充说明，举报记录仍会保留。"
+            )
+            if ADMIN_USER_ID is not None:
+                try:
+                    group = find_directory_resource(resource_id)
+                    await context.bot.send_message(
+                        chat_id=ADMIN_USER_ID,
+                        text=f"🚩 收到新资源举报 #{report['id']}\n"
+                             f"资源：{record_name(group, 0) if group else resource_id}\n"
+                             f"编号：{resource_id}\n原因：{RESOURCE_REPORT_REASONS[reason_code]}\n"
+                             f"查看：/reportdetail {report['id']}",
+                    )
+                except Exception:
+                    logger.exception("发送新举报管理员通知失败")
+        except Exception:
+            logger.exception("创建资源举报失败")
+            await query.message.reply_text("❌ 举报提交失败，请稍后重试。")
+    elif payload == "feedbackcancel":
+        context.user_data.pop("resource_feedback_comment", None)
+        context.user_data.pop("resource_report_details", None)
+        await query.answer("已取消本次操作。")
     elif payload == "home":
         await show_home(update, edit=True)
     elif payload == "help":
@@ -715,6 +1008,10 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             "/topresources — 查看今日点击 TOP20\n"
             "/topresourcesall — 查看累计点击 TOP20\n"
             "/pendingresources — 待审核资源\n"
+            "/reports — 查看待处理举报\n"
+            "/reportdetail 编号 — 查看举报详情\n"
+            "/reportresolve 编号 状态 备注 — 处理举报\n"
+            "/feedbackstats — 反馈统计\n"
             "/approveresource 编号 — 通过资源申请\n"
             "/rejectresource 编号 原因 — 拒绝资源申请\n\n"
             "📢 频道管理\n"
@@ -810,7 +1107,11 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/featured - 查看当前热门推荐\n"
         "/topresources - 查看今日点击 TOP20\n"
         "/topresourcesall - 查看累计点击 TOP20\n"
-        "/clickalerts - 查看资源点击异常记录\n"        "/resourcequality - 查看近7天资源热度评分\n"        "/pendingresources 查看待审核资源\n"
+        "/clickalerts - 查看资源点击异常记录\n"        "/resourcequality - 查看近7天资源热度评分\n"
+        "/reports [状态] - 查看资源举报列表\n"
+        "/reportdetail 编号 - 查看举报详情\n"
+        "/reportresolve 编号 状态 备注 - 处理举报\n"
+        "/feedbackstats - 查看评分与举报统计\n"        "/pendingresources 查看待审核资源\n"
         "/approveresource 编号\n"
         "/rejectresource 编号 原因\n\n"
         "用户提交：/submitresource 或首页「提交资源」按钮\n"
@@ -1523,6 +1824,8 @@ async def reject_resource_command(update: Update, context: ContextTypes.DEFAULT_
 
 
 async def commerce_text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if await handle_resource_feedback_text(update, context):
+        return
     if await handle_resource_submission_text(update, context):
         return
     form = context.user_data.get("commerce_form")
@@ -1984,7 +2287,9 @@ async def cancel_commerce_command(update: Update, context: ContextTypes.DEFAULT_
     context.user_data.pop("commerce_form", None)
     context.user_data.pop("resource_form", None)
     context.user_data.pop("awaiting_proof_order_id", None)
-    await update.effective_message.reply_text("已取消当前申请/凭证上传流程。")
+    context.user_data.pop("resource_feedback_comment", None)
+    context.user_data.pop("resource_report_details", None)
+    await update.effective_message.reply_text("已取消当前申请/凭证上传/反馈补充流程；已提交的评分或举报记录会保留。")
 
 
 async def business_stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -2755,6 +3060,10 @@ def main() -> None:
     application.add_handler(CommandHandler("topresourcesall", top_resources_all_command))
     application.add_handler(CommandHandler("clickalerts", click_alerts_command))
     application.add_handler(CommandHandler("resourcequality", resource_quality_command))
+    application.add_handler(CommandHandler("reports", reports_command))
+    application.add_handler(CommandHandler("reportdetail", report_detail_command))
+    application.add_handler(CommandHandler("reportresolve", report_resolve_command))
+    application.add_handler(CommandHandler("feedbackstats", feedback_stats_command))
     application.add_handler(CommandHandler("channel", channel_command))
     application.add_handler(CommandHandler("post", post_channel))
     application.add_handler(CommandHandler("delete_post", delete_channel_post))
