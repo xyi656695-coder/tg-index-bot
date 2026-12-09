@@ -175,6 +175,37 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_payment_txid_unique
 CREATE INDEX IF NOT EXISTS idx_orders_user_created ON orders(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_ads_status_expiry ON advertisements(status, expires_at);
 CREATE INDEX IF NOT EXISTS idx_resources_category_status ON resources(category_id, status);
+
+CREATE TABLE IF NOT EXISTS resource_feedback (
+    id BIGSERIAL PRIMARY KEY,
+    directory_id TEXT NOT NULL,
+    telegram_user_id BIGINT NOT NULL,
+    rating SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    comment TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (directory_id, telegram_user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_resource_feedback_directory
+    ON resource_feedback (directory_id, updated_at DESC);
+CREATE TABLE IF NOT EXISTS resource_reports (
+    id BIGSERIAL PRIMARY KEY,
+    directory_id TEXT NOT NULL,
+    reporter_user_id BIGINT NOT NULL,
+    reason_code TEXT NOT NULL,
+    details TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'in_review', 'resolved', 'dismissed')),
+    reviewed_by BIGINT,
+    review_note TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    resolved_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_resource_reports_status_created
+    ON resource_reports (status, created_at ASC);
+CREATE INDEX IF NOT EXISTS idx_resource_reports_resource
+    ON resource_reports (directory_id, created_at DESC);
 """
 
 # Initial prices are rounded USDT equivalents of the earlier RMB price list.
@@ -1229,3 +1260,197 @@ def list_daily_popular_resources(limit: int = 20) -> list[dict[str, Any]]:
             (max(1, min(limit, 1000)),),
         ).fetchall()
     return [dict(row) for row in rows]
+
+# Phase 4: user feedback and resource reports. These tables are additive and do
+# not alter existing resource, click, order, or payment records.
+def save_resource_feedback(directory_id: str, telegram_user_id: int,
+                           rating: int, comment: str = "") -> dict[str, Any]:
+    if not 1 <= int(rating) <= 5:
+        raise ValueError("评分必须在1至5星之间。")
+    with connect() as conn:
+        row = conn.execute(
+            """INSERT INTO resource_feedback
+                   (directory_id,telegram_user_id,rating,comment)
+               VALUES (%s,%s,%s,%s)
+               ON CONFLICT (directory_id,telegram_user_id) DO UPDATE SET
+                   rating=EXCLUDED.rating,
+                   comment=CASE WHEN EXCLUDED.comment <> '' THEN EXCLUDED.comment
+                                ELSE resource_feedback.comment END,
+                   updated_at=NOW()
+               RETURNING id,directory_id,telegram_user_id,rating,comment,created_at,updated_at""",
+            (str(directory_id), int(telegram_user_id), int(rating), str(comment)[:500]),
+        ).fetchone()
+    return dict(row)
+
+
+def update_resource_feedback_comment(directory_id: str, telegram_user_id: int,
+                                     comment: str) -> bool:
+    with connect() as conn:
+        row = conn.execute(
+            """UPDATE resource_feedback SET comment=%s,updated_at=NOW()
+               WHERE directory_id=%s AND telegram_user_id=%s RETURNING id""",
+            (str(comment)[:500], str(directory_id), int(telegram_user_id)),
+        ).fetchone()
+    return bool(row)
+
+
+def create_resource_report(directory_id: str, reporter_user_id: int,
+                           reason_code: str) -> dict[str, Any]:
+    allowed = {"broken_link", "scam", "fake", "spam", "illegal", "other"}
+    if reason_code not in allowed:
+        raise ValueError("举报原因无效。")
+    with connect() as conn:
+        existing = conn.execute(
+            """SELECT id,directory_id,reporter_user_id,reason_code,details,status,created_at
+               FROM resource_reports
+               WHERE directory_id=%s AND reporter_user_id=%s
+                 AND status IN ('pending','in_review')
+               ORDER BY created_at DESC LIMIT 1""",
+            (str(directory_id), int(reporter_user_id)),
+        ).fetchone()
+        if existing:
+            result = dict(existing)
+            result["duplicate"] = True
+            return result
+        row = conn.execute(
+            """INSERT INTO resource_reports
+                   (directory_id,reporter_user_id,reason_code)
+               VALUES (%s,%s,%s)
+               RETURNING id,directory_id,reporter_user_id,reason_code,details,status,created_at""",
+            (str(directory_id), int(reporter_user_id), reason_code),
+        ).fetchone()
+        conn.execute(
+            """INSERT INTO audit_logs (actor_user_id,action,target_type,target_id,details)
+               VALUES (%s,'submit_resource_report','resource_report',%s,%s)""",
+            (int(reporter_user_id), str(row["id"]),
+             Jsonb({"directory_id": str(directory_id), "reason_code": reason_code})),
+        )
+    result = dict(row)
+    result["duplicate"] = False
+    return result
+
+
+def update_resource_report_details(report_id: int, reporter_user_id: int,
+                                   details: str) -> bool:
+    with connect() as conn:
+        row = conn.execute(
+            """UPDATE resource_reports SET details=%s,updated_at=NOW()
+               WHERE id=%s AND reporter_user_id=%s AND status='pending'
+               RETURNING id""",
+            (str(details)[:1000], int(report_id), int(reporter_user_id)),
+        ).fetchone()
+    return bool(row)
+
+
+def list_resource_reports(status: str = "pending", limit: int = 30) -> list[dict[str, Any]]:
+    allowed = {"pending", "in_review", "resolved", "dismissed", "all"}
+    if status not in allowed:
+        raise ValueError("举报状态筛选无效。")
+    with connect() as conn:
+        if status == "all":
+            rows = conn.execute(
+                """SELECT id,directory_id,reporter_user_id,reason_code,details,status,
+                          reviewed_by,review_note,created_at,updated_at,resolved_at
+                   FROM resource_reports ORDER BY created_at DESC LIMIT %s""",
+                (max(1, min(int(limit), 100)),),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """SELECT id,directory_id,reporter_user_id,reason_code,details,status,
+                          reviewed_by,review_note,created_at,updated_at,resolved_at
+                   FROM resource_reports WHERE status=%s
+                   ORDER BY created_at ASC LIMIT %s""",
+                (status, max(1, min(int(limit), 100))),
+            ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def get_resource_report(report_id: int) -> dict[str, Any] | None:
+    with connect() as conn:
+        row = conn.execute(
+            """SELECT id,directory_id,reporter_user_id,reason_code,details,status,
+                      reviewed_by,review_note,created_at,updated_at,resolved_at
+               FROM resource_reports WHERE id=%s""",
+            (int(report_id),),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def resolve_resource_report(report_id: int, reviewer_id: int,
+                            status: str, note: str = "") -> dict[str, Any] | None:
+    if status not in {"resolved", "dismissed", "in_review"}:
+        raise ValueError("处理状态无效。")
+    with connect() as conn:
+        row = conn.execute(
+            """UPDATE resource_reports
+               SET status=%s,reviewed_by=%s,review_note=%s,updated_at=NOW(),
+                   resolved_at=CASE WHEN %s IN ('resolved','dismissed') THEN NOW()
+                                    ELSE NULL END
+               WHERE id=%s AND status IN ('pending','in_review')
+               RETURNING id,directory_id,reporter_user_id,reason_code,details,status,
+                         reviewed_by,review_note,created_at,updated_at,resolved_at""",
+            (status, int(reviewer_id), str(note)[:500], status, int(report_id)),
+        ).fetchone()
+        if not row:
+            return None
+        conn.execute(
+            """INSERT INTO audit_logs (actor_user_id,action,target_type,target_id,details)
+               VALUES (%s,'review_resource_report','resource_report',%s,%s)""",
+            (int(reviewer_id), str(report_id),
+             Jsonb({"status": status, "note": str(note)[:500]})),
+        )
+    return dict(row)
+
+
+def list_resource_feedback(directory_id: str | None = None,
+                            limit: int = 30) -> list[dict[str, Any]]:
+    with connect() as conn:
+        if directory_id is None:
+            rows = conn.execute(
+                """SELECT directory_id,telegram_user_id,rating,comment,created_at,updated_at
+                   FROM resource_feedback ORDER BY updated_at DESC LIMIT %s""",
+                (max(1, min(int(limit), 100)),),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """SELECT directory_id,telegram_user_id,rating,comment,created_at,updated_at
+                   FROM resource_feedback WHERE directory_id=%s
+                   ORDER BY updated_at DESC LIMIT %s""",
+                (str(directory_id), max(1, min(int(limit), 100))),
+            ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def list_resource_feedback_summary(limit: int = 30) -> list[dict[str, Any]]:
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT directory_id,COUNT(*)::BIGINT AS rating_count,
+                      ROUND(AVG(rating)::NUMERIC,2) AS average_rating,
+                      COUNT(*) FILTER (WHERE rating <= 2)::BIGINT AS low_ratings
+               FROM resource_feedback
+               GROUP BY directory_id
+               ORDER BY average_rating DESC,rating_count DESC,directory_id
+               LIMIT %s""",
+            (max(1, min(int(limit), 100)),),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def resource_feedback_stats() -> dict[str, Any]:
+    with connect() as conn:
+        feedback = conn.execute(
+            """SELECT COUNT(*)::BIGINT AS total_feedback,
+                      COALESCE(ROUND(AVG(rating)::NUMERIC,2),0) AS average_rating,
+                      COUNT(*) FILTER (WHERE created_at >= NOW()-INTERVAL '7 days')::BIGINT AS feedback_7d
+               FROM resource_feedback"""
+        ).fetchone()
+        reports = conn.execute(
+            """SELECT COUNT(*)::BIGINT AS total_reports,
+                      COUNT(*) FILTER (WHERE status='pending')::BIGINT AS pending_reports,
+                      COUNT(*) FILTER (WHERE status='in_review')::BIGINT AS in_review_reports,
+                      COUNT(*) FILTER (WHERE status='resolved')::BIGINT AS resolved_reports,
+                      COUNT(*) FILTER (WHERE status='dismissed')::BIGINT AS dismissed_reports
+               FROM resource_reports"""
+        ).fetchone()
+    return {**dict(feedback), **dict(reports)}
+
