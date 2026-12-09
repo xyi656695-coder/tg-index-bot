@@ -142,6 +142,15 @@
           "https://t.me/s/PDRMsia_Official"
         ],
         "finding": "马来西亚皇家警察官网官方社交媒体页面直接列出t.me/PDRMsia_Official；官网2026-12-03文章再次链接该Telegram频道，支持官方身份及近期官方内容更新。Telegram公开频道可作为PDRM新闻、治安及反诈骗资讯来源。"
+      },
+      {
+        "candidate_id": "R021",
+        "sources": [
+          "https://www.mkn.gov.my/web/wp-content/uploads/sites/3/2020/04/Notis_Amaran_Penipuan_Aplikasi_Mudah_Alih_Perdana_Menteri_Malaysia.pdf",
+          "https://www.nacsa.gov.my/advisory3.php",
+          "https://t.me/s/MKNRasmi"
+        ],
+        "finding": "马来西亚国家安全理事会（MKN）官网托管的官方防诈骗公告明确列出t.me/MKNRasmi，并说明官方信息通过该组官方社交账号发布；NACSA官网同一安全公告再次列出该Telegram链接。Telegram公开频道显示认证标记，简介与MKN职能相符，公开预览可见2026年国家安全、公共秩序及政府安全声明内容。支持官方身份、近期内容及新闻资讯/公共安全信息用途。"
       }
     ],
     "keep_with_caveat": 6,
