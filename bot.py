@@ -354,14 +354,14 @@ async def welcome_new_members(update: Update, context: ContextTypes.DEFAULT_TYPE
             continue
         display_name = (member.full_name or "新朋友").strip()
         welcome_text = (
-            f"🐺 欢迎 {display_name} 加入「搜搜｜官方交流群」！\\n\\n"
-            "🎉 很高兴认识你！这里是搜搜综合导航交流社区。\\n\\n"
-            "🔎 资源导航：使用 @bqyc_bot 打开导航目录、搜索资源\\n"
-            "💬 友好交流：欢迎分享经验、提出建议\\n"
-            "🎧 问题反馈：遇到使用问题请联系平台客服\\n"
-            "🏪 商家合作：请通过机器人内的「商家入驻 / 广告推广」入口申请\\n\\n"
+            f"🐺 欢迎 {display_name} 加入「搜搜｜官方交流群」！\n\n"
+            "🎉 很高兴认识你！这里是搜搜综合导航交流社区。\n\n"
+            "🔎 资源导航：使用 @bqyc_bot 打开导航目录、搜索资源\n"
+            "💬 友好交流：欢迎分享经验、提出建议\n"
+            "🎧 问题反馈：遇到使用问题请联系平台客服\n"
+            "🏪 商家合作：请通过机器人内的「商家入驻 / 广告推广」入口申请\n\n"
             "📌 温馨提醒：请遵守群规，不刷屏、不发布未经允许的广告；"
-            "不要向陌生人转账或泄露验证码、密码等敏感信息。\\n\\n"
+            "不要向陌生人转账或泄露验证码、密码等敏感信息。\n\n"
             "祝你在搜搜玩得愉快！"
         )
         try:
@@ -384,7 +384,7 @@ async def myid_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     del context
     if update.effective_message and update.effective_user:
         await update.effective_message.reply_text(
-            f"你的 Telegram 用户 ID：{update.effective_user.id}\\n"
+            f"你的 Telegram 用户 ID：{update.effective_user.id}\n"
             "如需设置为唯一超级管理员，请把这个数字填入 Render 的 ADMIN_USER_ID。"
         )
 
@@ -475,7 +475,7 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         await query.answer(answer_text)
         await context.bot.send_message(
             chat_id=query.message.chat_id,
-            text=f"🔗 {record_name(group, 0)}\\n点击下方按钮进入：",
+            text=f"🔗 {record_name(group, 0)}\n点击下方按钮进入：",
             reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("立即打开", url=link)]]),
         )
     elif payload == "home":
@@ -665,12 +665,12 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/orders - 查看待审核订单\n"
         "/allorders - 查看全部真实订单（排除测试订单）\n"
         "/bizstats - 查看经营统计（仅管理员）\n"
-        "/order 编号 - 查看自己的订单详情\\n"
-        "/renew 已到期订单编号 - 创建续费订单（商家）\\n"
-        "/test_renew 测试订单编号 - 模拟续费（仅管理员）\\n"
-        "/test_renew_status 编号 - 查询模拟续费记录（仅管理员）\\n"
+        "/order 编号 - 查看自己的订单详情\n"
+        "/renew 已到期订单编号 - 创建续费订单（商家）\n"
+        "/test_renew 测试订单编号 - 模拟续费（仅管理员）\n"
+        "/test_renew_status 编号 - 查询模拟续费记录（仅管理员）\n"
         "/txid 订单编号 交易哈希 - 补充TXID（商家）\n"
-        "/cancel_order 编号 原因 - 取消待付款订单\\n"
+        "/cancel_order 编号 原因 - 取消待付款订单\n"
         "/create_reminder_test - 创建真实定时任务提醒测试（仅管理员）\n"
         "/cleanup_reminder_test - 清理提醒测试记录（仅管理员）\n"
         "/commerce_status - 商业系统配置状态"
@@ -789,7 +789,7 @@ async def edit_resource_command(update: Update, context: ContextTypes.DEFAULT_TY
     parts = parse_pipe_args(context)
     if len(parts) < 5:
         await update.effective_message.reply_text(
-            "用法：/editresource 编号|分类|名称|链接|介绍\\n"
+            "用法：/editresource 编号|分类|名称|链接|介绍\n"
             "示例：/editresource 3|资源专区|新名称|https://example.com/new|更新后的介绍"
         )
         return
@@ -825,7 +825,7 @@ async def edit_resource_command(update: Update, context: ContextTypes.DEFAULT_TY
         group.update({"category": category, "name": name, "link": link, "description": description})
         save_data()
         await update.effective_message.reply_text(
-            f"✅ 资源已更新。\\n正式索引编号：{resource_id}\\n分类：{category}\\n名称：{name}"
+            f"✅ 资源已更新。\n正式索引编号：{resource_id}\n分类：{category}\n名称：{name}"
         )
     except ValueError as exc:
         await update.effective_message.reply_text("⚠️ " + str(exc))
@@ -853,7 +853,7 @@ async def unpublish_resource_command(update: Update, context: ContextTypes.DEFAU
         DATA["groups"] = [g for g in DATA["groups"] if str(g.get("id")) != resource_id]
         save_data()
         await update.effective_message.reply_text(
-            f"⏸️ 资源已下架，不再出现在公开目录。\\n原索引编号：{resource_id}\\n可用 /publishresource {resource_id} 恢复。"
+            f"⏸️ 资源已下架，不再出现在公开目录。\n原索引编号：{resource_id}\n可用 /publishresource {resource_id} 恢复。"
         )
     except Exception:
         logger.exception("资源下架失败")
@@ -1453,7 +1453,7 @@ async def renew_order_command(update: Update, context: ContextTypes.DEFAULT_TYPE
     if not context.args or not context.args[0].isdigit():
         if update.effective_message:
             await update.effective_message.reply_text(
-                "用法：/renew 已到期订单编号\\n例如：/renew 12\\n"
+                "用法：/renew 已到期订单编号\n例如：/renew 12\n"
                 "目前只支持为已经到期的推广创建续费订单。"
             )
         return
