@@ -194,18 +194,20 @@
         "sources": [
           "https://www.moh.gov.my/images/04-penerbitan/laporan-tahunan/MOH_Annual_Report2024.pdf",
           "https://t.me/MOHMalaysia",
-          "https://tgregister.com/channel/MOHMalaysia"
+          "https://tgregister.com/channel/MOHMalaysia",
+          "https://t.me/s/MOHMalaysia?q=%23MySejahtera"
         ],
-        "finding": "当前@MOHMalaysia公开频道名称为OFFICIAL KEMENTERIAN KESIHATAN MALAYSIA，显示Telegram认证标记，简介称其为马来西亚卫生部官方Telegram；第三方Telegram Register最近记录其于2026-11-27仍在线。关键限制仍未解决：卫生部2024年年报列出的历史Telegram用户名为@OfficialKementerianKesihatanMalaysia，与当前@MOHMalaysia不同；本轮未找到卫生部官网明确说明改名、迁移或账号连续性。故维持keep_with_caveat，不将Telegram认证视为历史账号连续性的证明。上线前应取得卫生部现行官网对@MOHMalaysia的直接链接。"
+        "finding": "补充复核：当前@MOHMalaysia公开频道页面仍在线，抓取时约22.1K订阅者，内容包括MySejahtera官方健康服务提示；近期页面可见健康服务和应用操作信息，支持当前频道持续使用及卫生部健康公告定位。但卫生部2024年年报列出的历史账号为@OfficialKementerianKesihatanMalaysia，与当前用户名不同；本轮仍未找到卫生部官网明确说明改名/迁移或直接列出当前@MOHMalaysia链接。Telegram认证和近期内容不能单独证明历史账号连续性。维持keep_with_caveat；生产索引前须取得卫生部现行官网对当前用户名的直接确认。"
       },
       {
         "candidate_id": "R026",
         "sources": [
           "https://infosihat.moh.gov.my/images/media_sihat/emagazine/pdf/Edisi%20Resolusi%20Sihat.pdf#page=3",
           "https://infosihat.moh.gov.my/",
-          "https://t.me/s/sihatmilikbersama"
+          "https://t.me/s/sihatmilikbersama",
+          "https://telemoon.app/channel/sihatmilikbersama"
         ],
-        "finding": "卫生部InfoSihat官方刊物可支持卫生部健康教育司使用Telegram传播健康资讯，但刊物列出的旧Telegram用户名与当前@sihatmilikbersama并不完全一致，无法单凭旧链接确认账号连续性。当前频道名称为Sihat Milikku - Kementerian Kesihatan Malaysia @MyHEALTHKKM，简介称由卫生部健康教育司向公众分享健康教育；公开帖文注明Bahagian Pendidikan Kesihatan, KKM来源，样本涉及2026年8月至9月健康宣传。当前公开样本较旧，本轮未取得足够新鲜的12月帖子证据，故不宣称近期持续活跃。维持现有preliminary_keep，不提升为最终批准。"
+        "finding": "补充复核：当前@sihatmilikbersama频道简介明确称其由马来西亚卫生部健康教育司运营；Telemoon于2026-12-09记录到当天新帖，且12月8日有公共卫生及出行健康教育内容，补强了近期活跃证据。该第三方监测不是卫生部官方背书。历史官方刊物中的旧用户名与当前用户名不完全一致，账号连续性仍需进一步核实；维持preliminary_keep，不提升为最终批准。上线前应确认官方当前链接及内容归属。"
       },
       {
         "candidate_id": "R028",
@@ -349,9 +351,10 @@
           "https://confirmgood.com/",
           "https://t.me/s/confirmgood",
           "https://tg.me/confirmgood",
-          "https://www.teleadda.com/channel/confirmgood"
+          "https://www.teleadda.com/channel/confirmgood",
+          "https://tgfind.io/en/channels/466111"
         ],
-        "finding": "ConfirmGood官网About页确认其为新加坡生活方式与消费媒体，并说明其运营多个关联Telegram频道；当前频道简介与品牌定位及公开联系邮箱一致，约77.2K订阅者。但第三方频道历史监测发现该Telegram账号在2026-10-20发生“reincarnation”记录，且账号名称于10-08由@confirmgood变更为ConfirmGood Singapore风格名称、主题发生变化；这构成账号受众/内容连续性风险。官网About页未直接列出当前@confirmgood具体用户名，因此当前品牌关联有线索但历史账号连续性未被独立确认。保留keep_third_party但明确标注需人工核验频道历史和当前内容后才能考虑纳入生产索引；不将其描述为官方机构资源。"
+        "finding": "补充复核：当前@confirmgood频道公开简介仍列出confirmgood.com及品牌联系邮箱，第三方目录记录约77.2K订阅者；这些资料支持当前品牌定位，但不能独立证明账号历史连续性。此前第三方历史监测记录2026-10-08用户名/主题变化及2026-10-20 reincarnation 迹象，仍构成受众和内容连续性风险。维持keep_third_party；在人工检查频道最早存续帖、改名/重生记录、现时内容与运营方直接确认前，不纳入生产索引。"
       },
       {
         "candidate_id": "R044",
