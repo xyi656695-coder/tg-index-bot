@@ -6,7 +6,7 @@
   "audit_scope": "48条候选资源逐条初审",
   "review_summary": {
     "candidate_records": 48,
-    "preliminary_keep": 46,
+    "preliminary_keep": 34,
     "pending_supplemental_review": 2,
     "pending_ids": [
       "R008",
@@ -50,7 +50,10 @@
         ],
         "finding": "MileLion创办者官网文章确认群组由其创建；公开Telegram页面显示约35.5K成员并提示阅读群规。第三方追踪页标注数据截至2026-11-10，过去30天约170条帖子、最后采集到的帖子为2026-11-06。该数据支持群组曾有近期活动，但不能验证当前群内管理质量、垃圾信息控制及实际讨论内容，因此继续待核实。"
       }
-    ]
+    ],
+    "keep_with_caveat": 6,
+    "keep_third_party": 6,
+    "preliminary_keep_or_retain": 46
   },
   "review_decisions": [
     {
