@@ -1,0 +1,80 @@
+{
+  "project": "搜搜综合导航平台资源库扩充",
+  "target_count": 48,
+  "batch": 3,
+  "purpose": "第三批研究记录；本批新增资源均未达到独立交叉核验标准，暂不计入合格候选。",
+  "scope": {
+    "audience": "中文用户为主，兼顾菲律宾、东南亚生活与教育资讯",
+    "preserve_existing_resources": true,
+    "production_data_changed": false,
+    "production_orders_changed": false,
+    "production_database_changed": false,
+    "deployment_requested": false
+  },
+  "review_policy": [
+    "Telegram频道自我声明不能单独证明官方身份。",
+    "官方资源必须由机构官网或其已确认的官方社交账号交叉链接；仅有第三方目录或频道自述时标记待核实。",
+    "无法检查频道近期内容或群内实际管理情况时，不计入合格候选。",
+    "不为达到48条目标而降低安全与真实性标准。"
+  ],
+  "candidates": [],
+  "pending_review": [
+    {
+      "name": "DLSU / De La Salle University",
+      "link": "https://t.me/DeLaSalleUniversity",
+      "category": "学习教育",
+      "source_type": "待核实",
+      "reason": "Telegram公开预览自称德拉萨大学官方频道，提供学校新闻和公告；但本轮未找到DLSU官网页面直接链接该Telegram频道，官网列出的社交媒体渠道也未能交叉确认此链接。暂不标为官方、不计入合格候选。",
+      "evidence_urls": [
+        "https://t.me/DeLaSalleUniversity",
+        "https://www.dlsu.edu.ph/"
+      ]
+    },
+    {
+      "name": "DLSU USG",
+      "link": "https://t.me/usg_dlsu",
+      "category": "学习教育",
+      "source_type": "待核实",
+      "reason": "公开预览自称由DLSU学生政府办公室管理，内容包括校内通知和学生服务；但本轮未取得学校或学生政府官网对该Telegram链接的直接交叉确认。需核实管理主体及近期内容。",
+      "evidence_urls": [
+        "https://t.me/usg_dlsu",
+        "https://telegram.me/s/usg_dlsu"
+      ]
+    },
+    {
+      "name": "Russian Embassy in the Philippines",
+      "link": "https://t.me/Russian_Embassy_in_Philippines",
+      "category": "新闻资讯",
+      "source_type": "待核实",
+      "reason": "Telegram公开页面自称俄罗斯驻菲律宾大使馆官方频道，并关联使馆Facebook页面；但本轮未找到使馆官网直接链接该Telegram频道。鉴于官方身份需独立确认，暂不标为官方、不计入合格候选。",
+      "evidence_urls": [
+        "https://t.me/Russian_Embassy_in_Philippines",
+        "https://m.facebook.com/rusembassy.manila/"
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "name": "未核实的菲律宾政府Telegram账号",
+      "decision": "不建立候选条目",
+      "reason": "检索中发现菲律宾政府部门曾公开警示Telegram冒充账号及诈骗行为；在没有官方官网交叉链接前，不根据名称、头像或简介将任何账号认定为政府官方资源。",
+      "evidence_urls": [
+        "https://newsinfo.inquirer.net/1876557/dof-warns-public-on-proliferation-of-scammers-on-messaging-app-telegram",
+        "https://philembassy-seoul.com/announcements-advisories/advisory-fraudulent-telegram-account-impersonating-the-ambassador"
+      ]
+    }
+  ],
+  "progress": {
+    "batch_1_candidates": 8,
+    "batch_2_candidates": 3,
+    "batch_3_qualified_candidates": 0,
+    "candidates_total": 11,
+    "pending_review_batch_1": 3,
+    "pending_review_batch_2": 4,
+    "pending_review_batch_3": 3,
+    "pending_review_total": 10,
+    "excluded_batch_2": 1,
+    "remaining_to_research": 37,
+    "note": "第三批完成了线索筛查，但没有新增达到独立核验标准的合格候选；待核实项不计入11条候选总数。"
+  }
+}
