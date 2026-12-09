@@ -1,0 +1,165 @@
+{
+  "project": "搜搜综合导航平台",
+  "collection": "菲律宾中国公民及华人近期新闻追踪",
+  "batch": 3,
+  "generated_date": "2026-12-10",
+  "focus_areas": [
+    "Makati City",
+    "Manila City"
+  ],
+  "purpose": "补查马卡蒂与马尼拉市，并核对近期移民执法新闻；同一案件去重，来源不足者标为待核实。",
+  "items": [
+    {
+      "id": "PHCN-2026-0325-01",
+      "event_date": "2026-03-25",
+      "publication_dates": [
+        "2026-03-26"
+      ],
+      "location": "Makati City",
+      "category": [
+        "移民执法",
+        "逾期居留",
+        "外国通缉人员"
+      ],
+      "title": "菲律宾移民局在马卡蒂逮捕4名中国公民，其中一人被中国方面通缉",
+      "summary": "菲律宾移民局称，4名中国公民在马卡蒂被捕，原因包括无法出示有效护照或移民文件；其中一人被中国广东有关部门通缉，涉嫌电信诈骗。移民局当时称4人被羁押，等待遣返程序。另有警方调查线索涉及疑似为其中一人提供保护的武装人员，包括一名现役警员，但是否存在违法行为仍须独立调查。",
+      "status": "移民局曾确认逮捕及羁押待遣返；本次检索未找到4人实际遣返执行或相关刑事案件判决的可靠公开更新。",
+      "status_last_checked": "2026-12-10",
+      "sources": [
+        {
+          "publisher": "Manila Bulletin",
+          "published": "2026-03-26",
+          "url": "https://mb.com.ph/2026/03/26/4-foreigners-one-a-fugitive-arrested-in-makati-city-bi",
+          "source_type": "菲律宾主流媒体，转述BI信息"
+        },
+        {
+          "publisher": "Philippine News Agency",
+          "published": "2026-03-27",
+          "url": "https://www.pna.gov.ph/articles/1271924",
+          "source_type": "菲律宾国家通讯社，报道PNP调查疑似警员关联"
+        }
+      ],
+      "tags": [
+        "Makati",
+        "中国公民",
+        "移民局",
+        "电信诈骗指控",
+        "待遣返进展"
+      ]
+    },
+    {
+      "id": "PHCN-2026-0903-01",
+      "event_date": "2026-09-03",
+      "publication_dates": [
+        "2026-09-04"
+      ],
+      "location": "Makati City, Amorsolo Street",
+      "category": [
+        "治安案件",
+        "涉嫌抢劫",
+        "警方执法"
+      ],
+      "title": "马卡蒂警方逮捕3名涉嫌企图抢劫人员，其中包括一名中国公民",
+      "summary": "Manila Bulletin援引NCRPO信息称，警方逮捕3名男子，其中一名为中国籍；案件涉及一宗手机交易，受害者称有人冒充NBI人员并试图夺取约30万比索。警方称嫌疑人面临涉嫌企图抢劫、严重胁迫、冒充公职人员等投诉，并涉及其他指控。",
+      "status": "媒体报道警方已逮捕并提出相关投诉；本次检索未找到检察官正式起诉或法院判决的可靠公开更新。",
+      "status_last_checked": "2026-12-10",
+      "verification_notes": [
+        "目前依据为一家主流媒体对警方信息的报道。",
+        "未检索到可确认案件最终裁判结果的公开来源；不得描述为已定罪。"
+      ],
+      "sources": [
+        {
+          "publisher": "Manila Bulletin",
+          "published": "2026-09-04",
+          "url": "https://mb.com.ph/2026/09/04/chinese-2-others-arrested-over-makati-robbery-attempt",
+          "source_type": "菲律宾主流媒体，转述NCRPO信息"
+        }
+      ],
+      "tags": [
+        "Makati",
+        "中国公民",
+        "警方逮捕",
+        "涉嫌抢劫",
+        "案件待追踪"
+      ]
+    },
+    {
+      "id": "PHCN-2026-0930-PENDING",
+      "event_date": "2026-09-30",
+      "publication_dates": [
+        "2026-09-30"
+      ],
+      "location": "Makati City",
+      "category": [
+        "网络犯罪调查",
+        "疑似情感诈骗",
+        "待核实"
+      ],
+      "title": "媒体报道NBI在马卡蒂调查涉及逾120名中国公民的疑似情感诈骗行动",
+      "summary": "ABS-CBN报道NBI在马卡蒂开展一项疑似“lust scam”行动，涉及逾120名中国公民。当前可见报道摘要不足以确认每名人员的身份角色、是否被捕、是否属于受害者或证人，以及检察机关后续处理情况。因此本条仅作为待核实线索，不计入已确认案件数量，也不将所有相关人员标记为嫌疑人。",
+      "status": "待核实；需补充NBI原始公告、被控制人员身份角色及后续法律程序资料后再决定是否转为正式收录。",
+      "status_last_checked": "2026-12-10",
+      "sources": [
+        {
+          "publisher": "ABS-CBN News",
+          "published": "2026-09-30",
+          "url": "https://www.abs-cbn.com/news/nation/2026/9/30/nbi-arrests-over-120-chinese-nationals-in-alleged-lust-scam-operation-in-makati-city-1821",
+          "source_type": "菲律宾主流媒体；单一来源，细节待补"
+        }
+      ],
+      "tags": [
+        "Makati",
+        "中国公民",
+        "NBI",
+        "疑似情感诈骗",
+        "待核实"
+      ]
+    }
+  ],
+  "area_coverage": {
+    "makati": "本批找到3条线索，其中2条可作为报道候选收录，1条因人员身份角色及官方文件不足暂列待核实。",
+    "manila_city": "本轮检索未发现足以确认中国公民身份且有可靠来源的近期独立案件；不把Makati、Pasay或其他Metro Manila城市误标为Manila City。",
+    "next_search": "继续单独检索Manila City及Makati案件的NBI、PNP、BI、DOJ和法院后续公告。"
+  },
+  "excluded_or_not_misclassified": [
+    {
+      "event": "2026-12-01在Makati逮捕两名涉嫌洗钱的台湾籍通缉人员",
+      "reason": "PNA于2026-12-04报道，两名人员被描述为Taiwanese fugitives；没有依据将其归为中国公民案件，因此不纳入本栏目中国公民案件计数。",
+      "source_url": "https://www.pna.gov.ph/article/bi-nabs-2-foreigners-wanted-in-p358m-money-laundering-case"
+    }
+  ],
+  "existing_case_follow_up": [
+    {
+      "case_id": "PHCN-2026-1103-01",
+      "check_result": "本轮未发现可确认的后续起诉、判决或遣返公开更新。",
+      "next_action": "继续关注Pasay案件的PNP/CIDG后续公告。"
+    },
+    {
+      "case_id": "PHCN-2026-0331-01",
+      "check_result": "NBI原始公告确认5人被捕并移送inquest；本轮未发现可确认的正式起诉或法院判决更新。",
+      "next_action": "继续检索Parañaque Prosecutor及法院公开资料。"
+    },
+    {
+      "case_id": "PHCN-2026-0905-01",
+      "check_result": "NBI原始公告表示将正式提出刑事指控；本轮未发现可确认的起诉书受理或判决公开更新。",
+      "next_action": "继续关注NBI及Pasay法院公开信息。"
+    },
+    {
+      "case_id": "PHCN-2026-1014-01",
+      "check_result": "BI原始公告确认Chen Yongzhou在Parañaque被捕，并说明遣返程序与当地谋杀案程序分别进行；本轮未发现遣返执行确认。",
+      "next_action": "继续关注BI遣返执行及Parañaque Regional Trial Court独立案件进展。"
+    },
+    {
+      "case_id": "PHCN-2026-1106-01",
+      "check_result": "PNA已报道115人于2026-11-06从NAIA执行遣返；本轮未发现该批次后续刑事判决资料。",
+      "next_action": "如有需要，按原始执法案件分别追踪，避免将行政遣返写成刑事定罪。"
+    }
+  ],
+  "editorial_notes": [
+    "台湾籍人员不自动归类为中国公民；新闻分类须依来源明确身份表述。",
+    "案件发生在Metro Manila不代表地点就是Manila City；必须保留实际城市。",
+    "只有媒体单一来源且人员角色不清楚时，列入pending_review，不进入已确认新闻计数。",
+    "本批未把2026-12-04 Makati逮捕的两名台湾籍人士作为中国公民案件收录。"
+  ],
+  "note": "本文件为研究分支候选资料，不修改生产数据库、机器人资源索引或Render部署。"
+}
