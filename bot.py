@@ -3057,6 +3057,43 @@ async def recommendation_weights_command(update: Update, context: ContextTypes.D
         await update.effective_message.reply_text("❌ 推荐权重操作失败，请检查数据库和日志。")
 
 
+async def request_resource_changes_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await require_admin(update):
+        return
+    if len(context.args) < 2 or not context.args[0].isdigit():
+        await update.effective_message.reply_text("用法：/requestchanges 申请编号 修改要求")
+        return
+    resource_id = int(context.args[0])
+    note = " ".join(context.args[1:]).strip()
+    try:
+        item = db.request_resource_changes(resource_id, update.effective_user.id, note)
+        if not item:
+            await update.effective_message.reply_text("没有找到待审核申请，或它已被处理。")
+            return
+        message = (
+            f"📝 资源申请 #{resource_id} 已标记为需要修改。\n"
+            f"资源：{item['name']}\n要求：{note}\n"
+            "申请仍保留在待审核队列中，修改后由管理员再次审核。"
+        )
+        await update.effective_message.reply_text(message)
+        if item.get("created_by"):
+            try:
+                await context.bot.send_message(
+                    chat_id=int(item["created_by"]),
+                    text=(
+                        f"你的资源收录申请 #{resource_id} 需要补充或修改：\n"
+                        f"{note}\n\n请根据要求联系管理员修改，当前申请尚未通过。"
+                    ),
+                )
+            except Exception:
+                logger.info("资源修改要求通知未能发送：resource_id=%s", resource_id)
+    except ValueError as exc:
+        await update.effective_message.reply_text("❌ " + str(exc))
+    except Exception:
+        logger.exception("记录资源修改要求失败")
+        await update.effective_message.reply_text("❌ 操作失败，请检查数据库和日志。")
+
+
 async def check_links_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Admin-only bounded Telegram-link check; never removes or disables resources."""
     if not await require_admin(update):
@@ -3184,6 +3221,7 @@ async def post_init(application: Application) -> None:
                 BotCommand("pendingresources", "查看待审核资源"),
                 BotCommand("approveresource", "审核通过资源申请"),
                 BotCommand("rejectresource", "拒绝资源申请"),
+                BotCommand("requestchanges", "要求资源申请修改"),
                 BotCommand("editresource", "编辑已提交资源"),
                 BotCommand("unpublishresource", "下架已提交资源"),
                 BotCommand("publishresource", "重新上架资源"),
@@ -3260,6 +3298,7 @@ def main() -> None:
     application.add_handler(CommandHandler("pendingresources", pending_resources_command))
     application.add_handler(CommandHandler("approveresource", approve_resource_command))
     application.add_handler(CommandHandler("rejectresource", reject_resource_command))
+    application.add_handler(CommandHandler("requestchanges", request_resource_changes_command))
     application.add_handler(CommandHandler("search", search_keyword))
     application.add_handler(CommandHandler("adminhelp", admin_help))
     application.add_handler(CommandHandler("addcategory", add_category))
