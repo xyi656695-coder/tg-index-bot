@@ -1,0 +1,171 @@
+{
+  "project": "搜搜综合导航平台资源库扩充",
+  "target_count": 48,
+  "batch": 17,
+  "purpose": "菲律宾正规医疗、医院预约、公共卫生热线及医疗保险服务入口核查；优先核验官方Telegram链接，并整理可由政府或医院官网确认的网页替代入口。",
+  "scope": {
+    "audience": "菲律宾本地居民、患者、家属及需要查询正规医疗服务的用户",
+    "preserve_existing_resources": true,
+    "production_data_changed": false,
+    "production_orders_changed": false,
+    "production_database_changed": false,
+    "deployment_requested": false
+  },
+  "review_policy": [
+    "医疗机构或公共卫生机构的Telegram账号必须由其官网直接链接或官方社交媒体目录明确列出；不根据名称猜测账号。",
+    "医院预约、医疗机构名录及热线可作为非Telegram官方替代资源记录，但不计入Telegram合格候选数。",
+    "医院资质优先以DOH Health Facilities and Services Regulatory Bureau或National Health Facility Registry核验；单一医院官网仅证明其自有预约入口。",
+    "紧急医疗情况应使用官方急救电话或直接前往急诊，不应等待Telegram私信回复。",
+    "不得收录售卖未经核准药品、虚假医疗咨询、未经许可诊所、索取OTP/银行资料或要求通过个人账户转账的账号。"
+  ],
+  "candidates": [],
+  "pending_review": [],
+  "official_channels_checked": [
+    {
+      "institution": "Department of Health (DOH) / Health Facilities and Services Regulatory Bureau (HFSRB)",
+      "result": "核查DOH及其监管/区域门户的医疗机构名录与联系入口。可通过HFSRB licensed health facilities及National Health Facility Registry查询医疗机构；本轮未发现可由DOH官网直接确认的Telegram医疗资讯或预约频道。",
+      "official_alternative_urls": [
+        "https://doh.gov.ph/",
+        "https://hfsrb.doh.gov.ph/list-of-licensed-health-facilities/",
+        "https://nhfr.doh.gov.ph/VActivefacilitiesList",
+        "https://ncroffice.doh.gov.ph/RLED/Details"
+      ],
+      "evidence_urls": [
+        "https://www.foi.gov.ph/agencies/doh/health-statistics-and-list-of-health-facilities/",
+        "https://www.foi.gov.ph/agencies/doh/dedd/",
+        "https://ncroffice.doh.gov.ph/RLED/Details"
+      ]
+    },
+    {
+      "institution": "PhilHealth",
+      "result": "PhilHealth官网提供Member Portal、在线缴费、MDR查询、YAKAP Clinic选择及官方Action Center联络方式。其官方服务说明列出的社交媒体/客服入口不包括Telegram；未找到官网直接确认的Telegram频道或客服账号。",
+      "official_alternative_urls": [
+        "https://www.philhealth.gov.ph/",
+        "https://www.philhealth.gov.ph/services/"
+      ],
+      "evidence_urls": [
+        "https://www.philhealth.gov.ph/",
+        "https://www.philhealth.gov.ph/services/",
+        "https://www.philhealth.gov.ph/news/up/article/2026/news_697c3fea7b458.php",
+        "https://www.philhealth.gov.ph/news/up/article/2025/news_68fb16bbcf30a.php"
+      ]
+    },
+    {
+      "institution": "Philippine Children’s Medical Center (PCMC)",
+      "result": "PCMC官方eAppointment门户提供患者账户、门诊/服务组选择、预约日期及提交流程；页面说明平台由DOH下属PCMC运营。该入口是医院官方网页服务，不是Telegram资源。",
+      "official_alternative_urls": [
+        "https://eappointment.pcmc.gov.ph/",
+        "https://pcmc.gov.ph/"
+      ],
+      "evidence_urls": [
+        "https://eappointment.pcmc.gov.ph/"
+      ]
+    },
+    {
+      "institution": "UP Philippine General Hospital (PGH)",
+      "result": "PGH官网提供OCRA在线咨询申请与预约入口，可用于申请门诊咨询；本轮未发现官网直接确认的PGH Telegram预约或医疗服务频道。",
+      "official_alternative_urls": [
+        "https://pgh.gov.ph/"
+      ],
+      "evidence_urls": [
+        "https://pgh.gov.ph/"
+      ]
+    },
+    {
+      "institution": "Quezon City General Hospital (QCGH)",
+      "result": "Quezon City政府官网说明QCGH提供24小时OPD在线登记服务，并由医院联系患者告知咨询安排；该服务是地方政府医院官方网页入口，不是Telegram。",
+      "official_alternative_urls": [
+        "https://quezoncity.gov.ph/departments/quezon-city-general-hospital/",
+        "https://quezoncity.gov.ph/qcitizen-guides/government-owned-hospitals-in-quezon-city/"
+      ],
+      "evidence_urls": [
+        "https://quezoncity.gov.ph/departments/quezon-city-general-hospital/",
+        "https://quezoncity.gov.ph/qcitizen-guides/government-owned-hospitals-in-quezon-city/"
+      ]
+    },
+    {
+      "institution": "DOH One Hospital Command Center / public hospital hotline directory",
+      "result": "DOH CAR官方页面公布One Hospital Command Center热线1555及(02) 8865-0500，并链接全国DOH医院热线目录及DOH Telemedicine Service Providers。紧急情况不应等待社交媒体或Telegram回复。",
+      "official_alternative_urls": [
+        "https://caro.doh.gov.ph/doh-hospital-hotlines/",
+        "https://ehotlines.e.gov.ph/"
+      ],
+      "evidence_urls": [
+        "https://caro.doh.gov.ph/doh-hospital-hotlines/",
+        "https://ehotlines.e.gov.ph/"
+      ]
+    },
+    {
+      "institution": "National Center for Mental Health (NCMH)",
+      "result": "NCMH官方材料列出24小时Crisis Hotline，包括Luzon toll-free 1553及手机号码；本轮未找到官网直接确认的Telegram危机热线。危机求助应拨打官方热线，不通过陌生Telegram账号提交个人资料。",
+      "official_alternative_urls": [
+        "https://ncmh.gov.ph/"
+      ],
+      "evidence_urls": [
+        "https://ncmh.gov.ph/images/pdf/docs/ncmhcovid19publicadvise5.pdf",
+        "https://ncmh.gov.ph/images/pdf/iso/2024-6TH-EDITION-05012024.pdf"
+      ]
+    }
+  ],
+  "third_party_or_scope_notes": [
+    {
+      "name": "非官方PhilHealth仿冒网站/社交账号",
+      "url": "https://www.philhealth.gov.ph/news/up/article/2026/news_697c3fea7b458.php",
+      "status": "安全警示，不收录",
+      "reason": "PhilHealth于2026年1月29日警告存在仿冒官方会员服务的网站，提醒公众只使用philhealth.gov.ph及其官方渠道，不向非官方网页提供登录凭据或付款。"
+    },
+    {
+      "name": "DOH licensed facilities directory / National Health Facility Registry",
+      "url": "https://nhfr.doh.gov.ph/VActivefacilitiesList",
+      "status": "官方网页替代资源，不计Telegram候选",
+      "reason": "用于查询医疗机构登记/许可信息；用户仍应核对具体设施的当前许可状态、服务项目及联系方式。"
+    }
+  ],
+  "safety_alerts": [
+    {
+      "topic": "PhilHealth仿冒网站与个人资料盗取",
+      "status": "高风险提醒",
+      "reason": "PhilHealth官方警告仿冒注册及会员服务网站，强调官方交易应通过philhealth.gov.ph及安全的Member Portal；非官方网页不得要求直接付款、银行转账或索取敏感登录凭据。",
+      "evidence_urls": [
+        "https://www.philhealth.gov.ph/news/up/article/2026/news_697c3fea7b458.php",
+        "https://www.philhealth.gov.ph/news/up/article/2025/news_68fb16bbcf30a.php"
+      ]
+    },
+    {
+      "topic": "医疗紧急情况",
+      "status": "高优先级提醒",
+      "reason": "全国紧急热线为911；DOH One Hospital Command Center热线可参考1555及(02) 8865-0500。心理健康危机可拨NCMH 1553。热线信息可能调整，使用前以机构官网最新公告为准。",
+      "evidence_urls": [
+        "https://ehotlines.e.gov.ph/",
+        "https://caro.doh.gov.ph/doh-hospital-hotlines/",
+        "https://ncmh.gov.ph/images/pdf/docs/ncmhcovid19publicadvise5.pdf"
+      ]
+    },
+    {
+      "topic": "医疗机构资质核验",
+      "status": "核验要求",
+      "reason": "查找医院、诊所或实验室时，优先使用DOH HFSRB licensed facilities及National Health Facility Registry核验；不要仅凭Telegram群组、广告或自称“官方”的页面判断资质。",
+      "evidence_urls": [
+        "https://hfsrb.doh.gov.ph/list-of-licensed-health-facilities/",
+        "https://nhfr.doh.gov.ph/VActivefacilitiesList"
+      ]
+    }
+  ],
+  "summary": {
+    "new_qualified_candidates": 0,
+    "new_pending": 0,
+    "official_institutions_checked": 7,
+    "official_web_alternatives_checked": 8,
+    "third_party_or_safety_items_reassessed": 2,
+    "note": "本批未发现达到官网直接交叉确认标准的医疗类Telegram入口。已整理DOH医疗机构名录、PhilHealth官方会员服务、PCMC/PGH/QCGH预约入口、DOH医院热线及NCMH危机热线作为网页/电话替代资源，不计入Telegram候选。"
+  },
+  "progress": {
+    "previous_qualified_candidates": 14,
+    "batch_17_qualified_candidates": 0,
+    "candidates_total": 14,
+    "pending_review_unique": 22,
+    "excluded_or_frozen_total": 2,
+    "remaining_candidate_slots": 34,
+    "note": "本批新增合格候选0、待核实0；累计统计不变。所有新增医疗服务均作为官方网页/热线替代入口记录，不作为Telegram候选。"
+  }
+}
