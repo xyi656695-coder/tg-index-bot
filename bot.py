@@ -1308,7 +1308,7 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/ban（回复成员）原因 - 封禁成员\n"
         "/unban 用户ID - 解除封禁\n"
         "/groupnotice 公告内容 - 发布并置顶群公告\n"
-        "/groupaudit - 查看最近20条群管理操作记录"\n"
+        "/groupaudit - 查看最近20条群管理操作记录\n"
         "/welcomesettings - 查看欢迎语设置\n"
         "/welcometoggle on|off - 开关新成员欢迎\n"
         "/welcomerulestoggle on|off - 开关欢迎语中的群规入口\n"
