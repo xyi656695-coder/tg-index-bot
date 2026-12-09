@@ -31,21 +31,23 @@
   },
   "summary": {
     "target_count": 48,
-    "qualified_candidates": 14,
-    "pending_review_unique": 22,
-    "pending_review_raw_occurrences": 25,
+    "qualified_candidates": 10,
+    "pending_review_unique": 27,
+    "pending_review_raw_occurrences": 29,
     "excluded_total": 2,
-    "remaining_candidate_slots": 34,
-    "note": "待核实项按Telegram链接去重。历史各批进度字段的待核实累计数存在重复计数，本总表以唯一链接数量为准；排除项和安全冻结项单独列出，不混入合格候选。第十七批新增合格0、待核实0，核查官方医疗机构/公共服务机构7家，并整理医院预约、医疗机构名录及公共卫生热线网页替代入口。",
+    "remaining_candidate_slots": 38,
+    "note": "本轮按严格复核标准调整：6条原合格候选因公开内容/归属/近期活跃度证据不足降为待核实；MFA Malaysia与Singapore MOM各有官方来源交叉链接及近期公开内容，升为合格候选。待核实按唯一Telegram链接去重；不为凑数收录可疑资源。",
     "latest_reaudit_date": "2026-12-10",
-    "latest_reaudit_accessible": 9,
-    "latest_reaudit_unretrieved": 5,
+    "latest_reaudit_accessible": 10,
+    "latest_reaudit_unretrieved": 4,
     "latest_research_batch": 17,
     "latest_research_date": "2026-12-10",
     "latest_batch_qualified_added": 0,
     "latest_batch_pending_added": 0,
     "latest_batch_reassessed": 2,
-    "latest_batch_official_institutions_checked": 7
+    "latest_batch_official_institutions_checked": 7,
+    "latest_reaudit_promoted": 2,
+    "latest_reaudit_downgraded": 6
   },
   "candidates": [
     {
@@ -113,51 +115,6 @@
       "source_batch": 1
     },
     {
-      "candidate_id": "R005",
-      "name": "Chinese language (self-study)",
-      "link": "https://t.me/ChineseLanguageSelfStudy",
-      "category": "学习教育",
-      "source_type": "第三方",
-      "verification_status": "公开预览及频道简介已核查；非官方教育资源",
-      "content_summary": "语言自学资料分享，面向自主学习者。",
-      "verification_notes": "Telegram公开页面可访问，简介说明频道用于语言自学；不宣称由学校或政府运营。",
-      "evidence_urls": [
-        "https://t.me/ChineseLanguageSelfStudy"
-      ],
-      "safety_notes": "第三方学习资料频道；收录前建议抽查近期帖文和外链。",
-      "source_batch": 1
-    },
-    {
-      "candidate_id": "R006",
-      "name": "Learn Chinese Mandarin",
-      "link": "https://t.me/Learn_Mandarin",
-      "category": "学习教育",
-      "source_type": "第三方",
-      "verification_status": "公开预览及频道简介已核查；非官方教育资源",
-      "content_summary": "普通话学习内容、词汇和基础语言练习。",
-      "verification_notes": "Telegram公开页面可访问，简介为中文学习用途；频道同时出现推广联系信息，因此按第三方商业/推广频道处理，不标为官方。",
-      "evidence_urls": [
-        "https://t.me/Learn_Mandarin"
-      ],
-      "safety_notes": "需持续抽查推广内容和外链；如出现高风险导流则剔除。",
-      "source_batch": 1
-    },
-    {
-      "candidate_id": "R007",
-      "name": "Chinese Grammar 语法",
-      "link": "https://t.me/ChineseGrammar_YuFa",
-      "category": "学习教育",
-      "source_type": "第三方",
-      "verification_status": "公开预览及频道简介已核查；非官方教育资源",
-      "content_summary": "中文语法学习及语言练习内容。",
-      "verification_notes": "Telegram公开页面可访问，频道名称和简介指向中文语法学习；不宣称官方身份。",
-      "evidence_urls": [
-        "https://t.me/ChineseGrammar_YuFa"
-      ],
-      "safety_notes": "第三方学习频道；建议在正式收录前抽查近期帖文质量。",
-      "source_batch": 1
-    },
-    {
       "candidate_id": "R008",
       "name": "Philippine News",
       "link": "https://t.me/PHLNews",
@@ -173,53 +130,6 @@
       ],
       "safety_notes": "第三方新闻聚合；不得将频道自身的“trusted and official sources”描述等同于政府背书。",
       "source_batch": 1
-    },
-    {
-      "candidate_id": "R009",
-      "name": "Chinese Basic + HSK1 (Self Study)",
-      "link": "https://t.me/chineselanguagebasic",
-      "category": "学习教育",
-      "source_type": "第三方",
-      "verification_status": "Telegram公开预览可访问；简介与学习定位已核对，近期内容仍需抽样复查",
-      "content_summary": "中文基础和HSK1自学内容，并提供配套学习群入口。",
-      "verification_notes": "公开预览显示频道名称、订阅信息及自学用途；未发现官方学校或政府背书声明。",
-      "evidence_urls": [
-        "https://t.me/chineselanguagebasic",
-        "https://t.me/chineselanguagebasicselfstudy"
-      ],
-      "safety_notes": "第三方教育资源；上线前抽查近期帖文、配套群内容及外链。",
-      "source_batch": 2
-    },
-    {
-      "candidate_id": "R010",
-      "name": "Learn Chinese With Me / HSK学习",
-      "link": "https://t.me/HSK_Chinese_Learning",
-      "category": "学习教育",
-      "source_type": "第三方",
-      "verification_status": "Telegram公开预览可访问；学习内容结构已核对，近期内容仍需抽样复查",
-      "content_summary": "HSK分级学习资源，公开简介列出各级别学习频道及语法、口语等辅助频道。",
-      "verification_notes": "公开预览显示HSK1至HSK7-9等分级学习入口；不宣称官方教育机构运营。",
-      "evidence_urls": [
-        "https://t.me/HSK_Chinese_Learning"
-      ],
-      "safety_notes": "第三方学习资源；不应暗示其为HSK考试官方机构。",
-      "source_batch": 2
-    },
-    {
-      "candidate_id": "R011",
-      "name": "WTS Travel",
-      "link": "https://t.me/wtstravel",
-      "category": "海外生活",
-      "source_type": "第三方商业机构",
-      "verification_status": "公开频道预览可访问；频道指向企业官网，企业归属仍需官网联系方式交叉核实",
-      "content_summary": "新加坡旅游企业发布旅游产品、出行资讯和旅行优惠。",
-      "verification_notes": "公开频道说明为WTS Travel官方Telegram频道，并指向wtstravel.com.sg；公开近期帖文包含新马及东南亚旅行产品。",
-      "evidence_urls": [
-        "https://t.me/s/wtstravel",
-        "https://www.wtstravel.com.sg/"
-      ],
-      "safety_notes": "商业旅游资讯，不是政府旅游部门；推广价格和优惠需以商家官网实时条款为准。",
-      "source_batch": 2
     },
     {
       "candidate_id": "R012",
@@ -293,17 +203,41 @@
         "不得向未经核实的个人账号转账或提供OTP、银行密码。",
         "资源描述需明确其服务范围为Pasig City。"
       ]
-    }
-  ],
-  "pending_review": [
+    },
     {
+      "candidate_id": "R015",
       "name": "Wisma Putra / MFA Malaysia",
       "link": "https://t.me/MOFAMalaysia",
       "category": "海外生活",
-      "source_type": "待核实",
-      "reason": "Telegram简介自称马来西亚外交部官方频道，但本轮尚未找到足以独立确认该Telegram链接的马来西亚外交部官网交叉链接。",
-      "source_batch": 1
+      "source_type": "马来西亚政府官方",
+      "verification_status": "马来西亚外交部驻巴林使馆官网直接链接该Telegram频道；频道近期内容可见，2026-12-02发布官方外交活动信息。",
+      "content_summary": "马来西亚外交部官方频道，发布外交政策、领事与马来西亚海外事务信息。",
+      "verification_notes": "马来西亚外交部驻巴林使馆官网2020-06-30公告明确链接https://t.me/MOFAMalaysia并称其为官方Telegram频道；本轮Telegram公开预览可见2026-12-02及近期外交活动更新。",
+      "evidence_urls": [
+        "https://www.kln.gov.my/web/bhr_manama/post/new-ministry-s-social-media-telegram",
+        "https://t.me/s/MOFAMalaysia"
+      ],
+      "safety_notes": "政府官方信息渠道；签证、领事及转账事项仍须通过外交部或使馆官网公布的正规流程核实。",
+      "source_batch": 18
     },
+    {
+      "candidate_id": "R016",
+      "name": "SG Ministry of Manpower",
+      "link": "https://t.me/sgministryofmanpower",
+      "category": "海外生活",
+      "source_type": "新加坡政府官方",
+      "verification_status": "MOM官方文件列出Telegram频道；Telegram公开预览显示认证标记及2026-12近期内容。",
+      "content_summary": "新加坡人力部就业、工作准证、劳工权益、职业发展与政策资讯。",
+      "verification_notes": "新加坡MOM官方CheckSafe指南PDF列出Telegram频道名称；本轮Telegram公开预览显示认证标记，且有2026-12有关职业发展及政策的近期帖子。",
+      "evidence_urls": [
+        "https://www.mom.gov.sg/-/media/mom/documents/safety-health/checksafe/checksafe-guide.pdf",
+        "https://t.me/s/sgministryofmanpower"
+      ],
+      "safety_notes": "政府就业与劳工信息渠道；求职者仍须通过MOM官网核验雇主、工作准证及招聘费用，不向陌生账号提供OTP或银行资料。",
+      "source_batch": 18
+    }
+  ],
+  "pending_review": [
     {
       "name": "Kementerian Pendidikan Malaysia",
       "link": "https://t.me/moeKPM",
@@ -529,6 +463,54 @@
       "source_type": "第三方资讯频道（自称官方）",
       "reason": "近期华社和生活资讯可见，但发布者组织身份缺少官网交叉确认。",
       "source_batch": 14
+    },
+    {
+      "name": "Chinese language (self-study)",
+      "link": "https://t.me/ChineseLanguageSelfStudy",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "reason": "本轮Telegram公开预览抓取失败，无法独立核验最近30天帖子、内容质量及外链；先降为待核实，不据频道简介单独保留合格状态。",
+      "source_batch": 1
+    },
+    {
+      "name": "Learn Chinese Mandarin",
+      "link": "https://t.me/Learn_Mandarin",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "reason": "本轮Telegram公开预览抓取失败。第三方目录虽显示近期活动，但不足以替代对原频道帖子、推广内容和外链的直接安全抽查；先降为待核实。",
+      "source_batch": 1
+    },
+    {
+      "name": "Chinese Grammar 语法",
+      "link": "https://t.me/ChineseGrammar_YuFa",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "reason": "本轮Telegram公开预览抓取失败。第三方目录虽显示近期活动，但不足以替代对原频道帖子、推广内容和外链的直接安全抽查；先降为待核实。",
+      "source_batch": 1
+    },
+    {
+      "name": "Chinese Basic + HSK1 (Self Study)",
+      "link": "https://t.me/chineselanguagebasic",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "reason": "本轮Telegram公开预览抓取失败，现有索引信息不足以确认最近30天持续更新及近期内容质量；先降为待核实。",
+      "source_batch": 2
+    },
+    {
+      "name": "Learn Chinese With Me / HSK学习",
+      "link": "https://t.me/HSK_Chinese_Learning",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "reason": "公开预览解析为Learn Chinese With Me的分级频道入口页，未能直接确认该入口本身的近期帖子和维护状态；先降为待核实。",
+      "source_batch": 2
+    },
+    {
+      "name": "WTS Travel",
+      "link": "https://t.me/wtstravel",
+      "category": "海外生活",
+      "source_type": "第三方商业机构",
+      "reason": "Telegram预览可见近期旅游推广并链接WTS官网，但本轮在企业官网未找到反向列出的Telegram入口，尚不足以独立确认账号归属；先列为第三方商业资源待核实。",
+      "source_batch": 2
     }
   ],
   "excluded_or_frozen": [
@@ -870,6 +852,71 @@
       "https://caro.doh.gov.ph/doh-hospital-hotlines/",
       "https://ncmh.gov.ph/images/pdf/docs/ncmhcovid19publicadvise5.pdf",
       "https://ehotlines.e.gov.ph/"
+    ]
+  },
+  "latest_reaudit_details": {
+    "date": "2026-12-10",
+    "accessible_telegram_previews": 10,
+    "direct_preview_fetch_failed": 4,
+    "promoted_from_pending": [
+      {
+        "candidate_id": "R015",
+        "name": "Wisma Putra / MFA Malaysia",
+        "reason": "官方使馆网站直接列出Telegram链接，且频道近期公开内容可见。",
+        "evidence_urls": [
+          "https://www.kln.gov.my/web/bhr_manama/post/new-ministry-s-social-media-telegram",
+          "https://t.me/s/MOFAMalaysia"
+        ]
+      },
+      {
+        "candidate_id": "R016",
+        "name": "SG Ministry of Manpower",
+        "reason": "MOM官方文件列出频道，且Telegram公开预览显示认证标记及2026年12月近期内容。",
+        "evidence_urls": [
+          "https://www.mom.gov.sg/-/media/mom/documents/safety-health/checksafe/checksafe-guide.pdf",
+          "https://t.me/s/sgministryofmanpower"
+        ]
+      }
+    ],
+    "downgraded_to_pending": [
+      {
+        "name": "Chinese language (self-study)",
+        "link": "https://t.me/ChineseLanguageSelfStudy",
+        "reason": "本轮Telegram公开预览抓取失败，无法独立核验最近30天帖子、内容质量及外链；先降为待核实，不据频道简介单独保留合格状态。"
+      },
+      {
+        "name": "Learn Chinese Mandarin",
+        "link": "https://t.me/Learn_Mandarin",
+        "reason": "本轮Telegram公开预览抓取失败。第三方目录虽显示近期活动，但不足以替代对原频道帖子、推广内容和外链的直接安全抽查；先降为待核实。"
+      },
+      {
+        "name": "Chinese Grammar 语法",
+        "link": "https://t.me/ChineseGrammar_YuFa",
+        "reason": "本轮Telegram公开预览抓取失败。第三方目录虽显示近期活动，但不足以替代对原频道帖子、推广内容和外链的直接安全抽查；先降为待核实。"
+      },
+      {
+        "name": "Chinese Basic + HSK1 (Self Study)",
+        "link": "https://t.me/chineselanguagebasic",
+        "reason": "本轮Telegram公开预览抓取失败，现有索引信息不足以确认最近30天持续更新及近期内容质量；先降为待核实。"
+      },
+      {
+        "name": "Learn Chinese With Me / HSK学习",
+        "link": "https://t.me/HSK_Chinese_Learning",
+        "reason": "公开预览解析为Learn Chinese With Me的分级频道入口页，未能直接确认该入口本身的近期帖子和维护状态；先降为待核实。"
+      },
+      {
+        "name": "WTS Travel",
+        "link": "https://t.me/wtstravel",
+        "reason": "Telegram预览可见近期旅游推广并链接WTS官网，但本轮在企业官网未找到反向列出的Telegram入口，尚不足以独立确认账号归属；先列为第三方商业资源待核实。"
+      }
+    ],
+    "additional_notes": [
+      "Kementerian Pendidikan Malaysia官方社交媒体目录未列Telegram；频道自述不足以认证。",
+      "WSG Jobs旧公开频道页面提示已迁移至新频道，旧链接不应作为有效入口。",
+      "NUS Alumni官网直接提供Telegram链接，但本轮未能读取Telegram公开预览，暂不计入合格候选。",
+      "REACH官网直接列出Telegram链接，但本轮无法确认频道近期活跃内容，继续待核实。",
+      "DLSU USG有近期内容及学生政府自述，但历史第三方风险标签尚未由学校正式解释，继续冻结。",
+      "Kolehiyo Updates近期活跃，但外部表单和短链接尚未逐项回到学校/机构官网核验，继续待核实。"
     ]
   }
 }
