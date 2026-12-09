@@ -1063,23 +1063,30 @@ def set_resource_status_by_link(link: str, status: str, reviewer_id: int) -> boo
 
 
 def delete_resource_by_link(link: str, reviewer_id: int) -> bool:
-    """Permanently remove a submitted resource after recording an audit entry."""
+    """Remove a resource from public use while retaining its review/audit history."""
     with connect() as conn:
         row = conn.execute(
-            """SELECT id,name FROM resources
+            """UPDATE resources
+               SET status='rejected',review_note='管理员从公开目录永久移除',
+                   reviewed_by=%s,reviewed_at=NOW(),updated_at=NOW()
                WHERE LOWER(BTRIM(link))=LOWER(BTRIM(%s))
                  AND status IN ('approved','disabled')
-               LIMIT 1""",
-            (link,),
+               RETURNING id,name,directory_id""",
+            (reviewer_id, link),
         ).fetchone()
         if not row:
             return False
         conn.execute(
             """INSERT INTO audit_logs (actor_user_id,action,target_type,target_id,details)
                VALUES (%s,'delete_resource','resource',%s,%s)""",
-            (reviewer_id, str(row["id"]), Jsonb({"link": link, "name": row["name"]})),
+            (reviewer_id, str(row["id"]), Jsonb({"link": link, "name": row["name"], "soft_removed": True})),
         )
-        conn.execute("DELETE FROM resources WHERE id=%s", (row["id"],))
+        conn.execute(
+            """INSERT INTO resource_review_events
+               (resource_id,directory_id,actor_user_id,action,note)
+               VALUES (%s,%s,%s,'rejected','管理员从公开目录永久移除')""",
+            (row["id"], row["directory_id"], reviewer_id),
+        )
     return True
 
 
