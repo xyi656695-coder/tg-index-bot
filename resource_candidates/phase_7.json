@@ -1,0 +1,77 @@
+{
+  "project": "搜搜综合导航平台资源库扩充",
+  "target_count": 48,
+  "batch": 7,
+  "purpose": "第七批新加坡官方就业及公共资讯Telegram线索核查；仅将官方来源与近期频道内容均可验证的资源列为候选。",
+  "scope": {
+    "audience": "中文用户为主，兼顾东南亚就业、公共服务与生活资讯",
+    "preserve_existing_resources": true,
+    "production_data_changed": false,
+    "production_orders_changed": false,
+    "production_database_changed": false,
+    "deployment_requested": false
+  },
+  "review_policy": [
+    "官方身份必须由政府或机构官网、官方发布材料直接列出Telegram链接。",
+    "官方材料过旧或缺少近期频道内容样本时，保持待核实，不计入合格候选。",
+    "已在前批收录的频道不重复计数。",
+    "对政府就业、福利等信息需提醒用户以官方网页为准，谨防假招聘和收费中介。"
+  ],
+  "candidates": [],
+  "pending_review": [
+    {
+      "name": "SGMinistryofManpower",
+      "link": "https://t.me/SGMinistryofManpower",
+      "category": "海外生活",
+      "source_type": "待核实",
+      "reason": "新加坡政府公开材料列出MOM Telegram账号SGMinistryofManpower，官方身份线索较强；但本轮没有获得可验证的频道近期公开帖子，无法确认目前更新活跃度，暂不计入合格候选。",
+      "evidence_urls": [
+        "https://www.police.gov.sg/docs/spf/spf/files/e-services/sace/sace-resources/webinar-on-sace-presentation-materials-on-22-march-2022/mom-elective-for-webinar_for-publishing.pdf",
+        "https://www.mom.gov.sg/"
+      ]
+    },
+    {
+      "name": "WSG Jobs & Career Advice",
+      "link": "https://t.me/WSGJobs_CareerAdvice",
+      "category": "海外生活",
+      "source_type": "待核实",
+      "reason": "新加坡政府官方材料曾通过go.gov.sg/tg-ec引导订阅该就业资讯频道，内容定位为全职/兼职岗位、招聘活动和求职建议；但当前官方入口是否仍有效、频道近期更新是否持续，尚未核实，暂不计入合格候选。",
+      "evidence_urls": [
+        "https://file.go.gov.sg/ec-wsg-20apr23.pdf",
+        "https://www.wsg.gov.sg/"
+      ]
+    },
+    {
+      "name": "REACH Telegram Chat Group",
+      "link": "https://t.me/reachsg",
+      "category": "交流群",
+      "source_type": "待核实",
+      "reason": "REACH政府官网确认提供Telegram群组注册入口，但群组为按议题开放的政策意见交流，未核实可直接加入的稳定公开邀请链接及实际群内内容。需使用官网注册入口，不直接把猜测的固定群链接收录。",
+      "evidence_urls": [
+        "https://www.reach.gov.sg/latest-happenings/telegram-chat-group/",
+        "https://www.reach.gov.sg/contact-us/"
+      ]
+    }
+  ],
+  "duplicate_or_already_reviewed": [
+    {
+      "name": "gov.sg",
+      "link": "https://t.me/govsg",
+      "result": "第一批R003已收录，不重复计数；MDDI官网当前仍列出该Telegram频道，并说明如何核验蓝色认证标记。",
+      "evidence_urls": [
+        "https://www.mddi.gov.sg/what-we-do/public-comms-and-engagement/public-communications/",
+        "https://ask.gov.sg/govsg/questions/cm1kchz4v001mx0ww995wyrf3"
+      ]
+    }
+  ],
+  "excluded": [],
+  "progress": {
+    "previous_qualified_candidates": 13,
+    "batch_7_qualified_candidates": 0,
+    "candidates_total": 13,
+    "pending_review_total": 18,
+    "excluded_total": 2,
+    "remaining_to_research": 35,
+    "note": "第七批没有新增合格候选；新增3条待核实线索。gov.sg已在第一批收录，故不重复计数。"
+  }
+}

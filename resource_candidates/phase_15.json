@@ -1,0 +1,123 @@
+{
+  "project": "搜搜综合导航平台资源库扩充",
+  "target_count": 48,
+  "batch": 15,
+  "purpose": "菲律宾学校、大学、政府教育机构及奖学金Telegram入口核查；优先官网直接交叉确认，检查近期内容与奖学金申请安全。",
+  "scope": {
+    "audience": "菲律宾本地学生、家长及关注菲律宾教育与奖学金信息的用户",
+    "preserve_existing_resources": true,
+    "production_data_changed": false,
+    "production_orders_changed": false,
+    "production_database_changed": false,
+    "deployment_requested": false
+  },
+  "review_policy": [
+    "官方身份必须由学校、政府机构或奖学金主管单位官网直接链接Telegram入口；频道自述、第三方目录和订阅人数不能替代认证。",
+    "近期帖子涉及奖学金申请时，必须核验申请入口是否回到学校/政府官方域名；短链接和表单不能自动视为安全。",
+    "已有候选或待核实链接只更新复核状态，不重复计数。",
+    "没有找到官网确认的Telegram入口时，记录官方网页或官方社交账号作为替代信息，不虚构Telegram链接。"
+  ],
+  "candidates": [],
+  "pending_review": [],
+  "duplicate_or_reassessed": [
+    {
+      "name": "DLSU USG",
+      "link": "https://t.me/usg_dlsu",
+      "result": "重复复核，不新增待核实计数。Telegram公开预览本轮可访问，近期可见学生服务、校园活动、学费援助及PhilDev奖学金资讯；但历史第三方监测页面曾标示Scam/Fake/Blocked风险标签，尚未获得DLSU官网或官方社交账号对Telegram链接及风险标签的正式确认。维持安全冻结，不得上线。",
+      "evidence_urls": [
+        "https://t.me/s/usg_dlsu",
+        "https://www.dlsu.edu.ph/",
+        "https://telemetr.io/en/channels/1623438746-usg_dlsu/about"
+      ]
+    },
+    {
+      "name": "De La Salle University (DLSU)主频道",
+      "link": "https://t.me/DeLaSalleUniversity",
+      "result": "重复复核，不新增待核实计数。Telegram公开预览仍自称官方，但当前可见历史招生与奖学金帖子主要为2023-2024学年，未发现本轮足够的近期运营证据；官网直接交叉确认仍未完成。继续待核实，不标为官方。",
+      "evidence_urls": [
+        "https://t.me/s/DeLaSalleUniversity",
+        "https://www.dlsu.edu.ph/"
+      ]
+    },
+    {
+      "name": "Kolehiyo Updates - College & Scholarship Applications 2027-2028",
+      "link": "https://t.me/collegeapplications2027",
+      "result": "重复复核，不新增待核实计数。近期公开内容持续发布大学招生和奖学金线索，包括DOST-SEI及OWWA等项目；该频道仍为第三方聚合，不能替代学校或机构官方公告。外链和申请表须逐项回到主管机构官网核验。",
+      "evidence_urls": [
+        "https://t.me/s/collegeapplications2027"
+      ]
+    },
+    {
+      "name": "AGOS - Pasig City Scholarship",
+      "link": "https://t.me/pasigscholarship",
+      "result": "复核既有合格候选R014，不重复计数。Pasig City官网仍直接列出该Telegram入口；保留Pasig City地区限定。官方公告还列出官方邮箱、电话和Scholarship Portal，申请人应以这些官方渠道核验。",
+      "evidence_urls": [
+        "https://pasigcity.gov.ph/news-and-releases/renewal-application-para-sa-pasig-city-scholarship-program-core-academic-para-sa-ay-2026-2027-magbubukas-na-158",
+        "https://pasigcity.gov.ph/news-and-releases/schedule-para-sa-renewal-college-core-academic-program-858",
+        "https://t.me/s/pasigscholarship"
+      ]
+    }
+  ],
+  "official_channels_checked": [
+    {
+      "institution": "Department of Education (DepEd)",
+      "result": "本轮检索到的DepEd官方社交媒体清单列出Facebook、X、Instagram、YouTube和TikTok，未列出Telegram；不创建猜测频道。",
+      "evidence_urls": [
+        "https://depedcalabarzon.ph/wp-content/uploads/2021/10/PAS-OD-2021-051.pdf",
+        "https://www.deped.gov.ph/"
+      ]
+    },
+    {
+      "institution": "Technical Education and Skills Development Authority (TESDA)",
+      "result": "TESDA 2024年年报官方社交媒体清单列出Facebook、X和YouTube；未列出Telegram。保留官网和官方联系方式作为替代入口。",
+      "evidence_urls": [
+        "https://www.tesda.gov.ph/Uploads/File/Resources/%5BFINAL%5D%20TESDA%202024%20ANNUAL%20REPORT.pdf",
+        "https://www.tesda.gov.ph/"
+      ]
+    },
+    {
+      "institution": "Department of Science and Technology - Science Education Institute (DOST-SEI)",
+      "result": "本轮未找到DOST-SEI官网直接确认的Telegram频道。官方奖学金公告及帮助台应从SEI官网进入；第三方Kolehiyo Updates转发不构成官方Telegram入口。",
+      "evidence_urls": [
+        "https://sei.dost.gov.ph/",
+        "https://helpdesk.sei.dost.gov.ph/",
+        "https://www.youtube.com/@DOSTScienceEducationInstitute"
+      ]
+    },
+    {
+      "institution": "Commission on Higher Education (CHED) / UniFAST",
+      "result": "本轮未找到CHED或UniFAST官网直接确认的Telegram频道。UniFAST官方材料提供官网、官方社交媒体账号及区域邮箱，申请与补助信息应以官方页面为准。",
+      "evidence_urls": [
+        "https://ched.gov.ph/",
+        "https://unifast.gov.ph/",
+        "https://ched.gov.ph/wp-content/uploads/Full_2025-UAQTEA-Trifold-Brochure-04.03.25-Approved-Version.pdf"
+      ]
+    }
+  ],
+  "safety_alerts": [
+    {
+      "name": "菲律宾奖学金诈骗警示",
+      "status": "安全提醒",
+      "reason": "Philippine Statistics Authority于2026年3月25日发布公告，明确表示其不提供社交媒体流传的每周现金津贴类奖学金，并警告不要通过非官方链接提交个人资料。资源平台不得收录未经主管机构确认的奖学金广告或收费申请入口。",
+      "evidence_urls": [
+        "https://psa.gov.ph/content/public-advisory-108"
+      ]
+    }
+  ],
+  "summary": {
+    "new_qualified_candidates": 0,
+    "new_pending": 0,
+    "existing_items_reassessed": 4,
+    "official_institutions_checked": 4,
+    "note": "第十五批没有新增达到官网交叉确认及近期内容安全门槛的Telegram候选。已复核4条既有资源，不重复计数；DLSU USG继续安全冻结。"
+  },
+  "progress": {
+    "previous_qualified_candidates": 14,
+    "batch_15_qualified_candidates": 0,
+    "candidates_total": 14,
+    "pending_review_unique": 22,
+    "excluded_or_frozen_total": 2,
+    "remaining_candidate_slots": 34,
+    "note": "待核实唯一Telegram链接保持22条；本批复核的既有项目不重复计数。"
+  }
+}

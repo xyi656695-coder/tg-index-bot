@@ -1,0 +1,207 @@
+{
+  "project": "搜搜综合导航平台",
+  "collection": "菲律宾中国公民及华人近期新闻追踪",
+  "batch": 2,
+  "generated_date": "2026-12-10",
+  "purpose": "补充马尼拉大都会、帕赛、马卡蒂、甲美地及周边涉中国公民案件；与48条Telegram资源候选分开管理。",
+  "scope": {
+    "date_window": "2026-03-31至2026-11-06，补充近期案件背景与后续执法信息",
+    "target_areas": [
+      "Manila",
+      "Pasay",
+      "Makati",
+      "Cavite",
+      "Parañaque",
+      "Quezon City"
+    ],
+    "production_data_changed": false,
+    "production_database_changed": false,
+    "deployment_requested": false
+  },
+  "items": [
+    {
+      "id": "PHCN-2026-1103-01",
+      "event_date": "2026-11-03",
+      "publication_dates": [
+        "2026-11-05"
+      ],
+      "location": "Metro Manila, Pasay City, KE Tower Building C, Cuneta Avenue",
+      "category": [
+        "警方执法",
+        "疑似网络诈骗窝点",
+        "疑似强迫劳动受害者"
+      ],
+      "title": "帕赛警方查处包裹诈骗窝点，166名外籍人员获救并接受身份核查",
+      "summary": "菲律宾国家通讯社报道，警方在帕赛市查处一处疑似包裹诈骗窝点，救出并登记166名外籍人员，其中包括10名中国公民、138名印尼公民、16名越南公民及2名马来西亚公民。警方称这些人员疑似被胁迫参与网络诈骗；调查重点还包括招募者、资金方及协助人员。收录时应将中国籍人员列为被救援/接受调查的外籍人员，不得写成中国籍犯罪嫌疑人。",
+      "status": "警方调查仍在进行；本次来源报道尚未给出后续起诉或法院判决结果。",
+      "status_last_checked": "2026-12-10",
+      "sources": [
+        {
+          "publisher": "Philippine News Agency",
+          "published": "2026-11-05",
+          "url": "https://www.pna.gov.ph/article/pnp-probes-local-connections-of-foreigners-operating-raided-scam-hub-in-pasay",
+          "source_type": "菲律宾国家通讯社，引用PNP及CIDG调查信息"
+        }
+      ],
+      "tags": [
+        "Pasay",
+        "中国公民",
+        "网络诈骗受害者",
+        "强迫劳动",
+        "警方调查"
+      ]
+    },
+    {
+      "id": "PHCN-2026-0331-01",
+      "event_date": "2026-03-31",
+      "publication_dates": [
+        "2026-04-08"
+      ],
+      "location": "Parañaque City（NBI公告发布地为Pasay City）",
+      "category": [
+        "非法拘禁",
+        "网络情感诈骗",
+        "警方营救"
+      ],
+      "title": "NBI逮捕5名中国籍嫌疑人，营救一名被拘禁的中国公民",
+      "summary": "菲律宾国家调查局（NBI）称，调查人员于3月31日在Parañaque一处住宅营救一名中国籍受害者，并逮捕5名中国籍嫌疑人。NBI称受害者疑遭限制自由，并被迫参与网络恋爱诈骗。被捕者被移送Parañaque市检察官办公室进行inquest程序。",
+      "status": "官方公告确认逮捕及移送inquest；截至本次检索，未找到可确认的正式起诉书、审判或判决公开更新。",
+      "status_last_checked": "2026-12-10",
+      "sources": [
+        {
+          "publisher": "National Bureau of Investigation (NBI)",
+          "published": "2026-04-08",
+          "url": "https://nbi.gov.ph/press_releases/2026/04082026/9797/",
+          "source_type": "菲律宾国家调查局官方新闻稿"
+        }
+      ],
+      "tags": [
+        "Parañaque",
+        "中国公民",
+        "非法拘禁",
+        "NBI",
+        "inquest"
+      ]
+    },
+    {
+      "id": "PHCN-2026-0905-01",
+      "event_date": "2026-09-05",
+      "publication_dates": [
+        "2026-09-05"
+      ],
+      "location": "Pasay City，一处餐厅",
+      "category": [
+        "签证代办诈骗",
+        "护照扣押",
+        "勒索"
+      ],
+      "title": "NBI在帕赛逮捕一名涉签证代办诈骗及勒索的中国籍人员",
+      "summary": "NBI称，调查人员在帕赛一处餐厅实施诱捕行动，逮捕一名中国籍嫌疑人，并取回被扣留的外国护照。NBI称该嫌疑人涉嫌以代办签证为由取得受害者信任，扣留护照后索要费用。官方公告称将就Robbery-Extortion、Estafa、Grave Coercion等罪名推进刑事追诉。",
+      "status": "NBI公告称将正式提出刑事指控；截至本次检索，未找到可确认的法院判决或最终处理结果。",
+      "status_last_checked": "2026-12-10",
+      "verification_notes": [
+        "NBI原文称取回22本护照，涉及中国、越南和台湾受害者；数字表述应按原文保留并在进一步核对前避免自行修正。",
+        "新闻中应称“涉嫌”而非“已定罪”。"
+      ],
+      "sources": [
+        {
+          "publisher": "National Bureau of Investigation (NBI)",
+          "published": "2026-09-05",
+          "url": "https://nbi.gov.ph/press_releases/2026/09052026/11070/",
+          "source_type": "菲律宾国家调查局官方新闻稿"
+        }
+      ],
+      "tags": [
+        "Pasay",
+        "中国公民",
+        "签证诈骗",
+        "护照",
+        "勒索"
+      ]
+    },
+    {
+      "id": "PHCN-2026-1014-01",
+      "event_date": "2026-10-14",
+      "publication_dates": [
+        "2026-11月（BI公告，具体网页发布日期待进一步确认）"
+      ],
+      "location": "Parañaque City",
+      "category": [
+        "移民执法",
+        "跨国电信诈骗指控",
+        "遣返程序"
+      ],
+      "title": "菲律宾移民局逮捕一名中国籍通缉人员，涉及中国电信诈骗指控",
+      "summary": "菲律宾移民局称，一名39岁中国籍人员于10月14日在Parañaque被捕。中方通报其涉嫌参与跨境电信诈骗，菲方称其在菲律宾长期逾期停留；其同时涉及Parañaque当地一宗未结谋杀案程序。移民局说明，遣返程序与当地法院的独立案件分别处理。",
+      "status": "移民局确认逮捕并说明相关程序；本次来源未确认已完成遣返，亦未提供当地谋杀案的裁判结果。",
+      "status_last_checked": "2026-12-10",
+      "sources": [
+        {
+          "publisher": "Bureau of Immigration Philippines",
+          "published": "2026-11月（页面未显示明确发布日期）",
+          "url": "https://immigration.gov.ph/bi-nabs-chinese-fugitive-wanted-for-telecommunications-fraud/",
+          "source_type": "菲律宾移民局官方新闻稿"
+        }
+      ],
+      "tags": [
+        "Parañaque",
+        "中国公民",
+        "通缉",
+        "移民局",
+        "遣返程序"
+      ]
+    },
+    {
+      "id": "PHCN-2026-1106-01",
+      "event_date": "2026-11-06",
+      "publication_dates": [
+        "2026-11-06"
+      ],
+      "location": "NAIA Terminal 3, Pasay City（遣返登机地点）；原逮捕地点包括Quezon City Cubao及Zamboanga Sibugay",
+      "category": [
+        "移民执法",
+        "遣返",
+        "非法POGO及诈骗窝点整治"
+      ],
+      "title": "菲律宾移民局将115名涉诈骗窝点案件的中国公民遣返回中国",
+      "summary": "菲律宾国家通讯社援引移民局消息称，移民局于11月6日遣返115名此前在不同执法行动中被捕的中国公民，其中62人来自Zamboanga Sibugay案件、53人来自Quezon City Cubao案件。移民局称相关人员已收到移民委员会简易遣返令，并从NAIA 3号航站楼搭乘包机返回中国。",
+      "status": "移民局及PNA确认已执行遣返；该行政遣返信息不等同于所有人员均已在刑事法院被定罪。",
+      "status_last_checked": "2026-12-10",
+      "sources": [
+        {
+          "publisher": "Philippine News Agency",
+          "published": "2026-11-06",
+          "url": "https://www.pna.gov.ph/article/bi-deports-over-100-chinese-linked-to-scam-hubs",
+          "source_type": "菲律宾国家通讯社，引用移民局通报"
+        }
+      ],
+      "tags": [
+        "Pasay",
+        "NAIA",
+        "中国公民",
+        "遣返",
+        "移民执法"
+      ]
+    }
+  ],
+  "coverage_gaps": [
+    {
+      "area": "Makati",
+      "result": "本轮未找到足以确认中国公民身份且与具体案件直接相关的最新官方通报；检索到的Makati投资诈骗案件报道未明确涉案人员国籍，因此不纳入中国公民案件统计。",
+      "action": "继续监测NBI、PNP、BI及主流媒体；不以地点或姓名推断国籍。"
+    },
+    {
+      "area": "Manila City",
+      "result": "本轮未找到可直接确认的近期独立案件；不把发生在Metro Manila其他城市的案件错误标注为Manila City。",
+      "action": "后续按Manila City单独检索。"
+    }
+  ],
+  "case_tracking_rules": [
+    "每个独立事件分配固定case_id；同一案件的多家媒体报道合并在同一条记录。",
+    "status只允许使用：报道/警方调查/移送检察官或inquest/正式起诉/审理中/判决/遣返执行/撤案或释放/待核实。",
+    "每次更新增加status_history记录，保留旧状态、更新日期、证据链接和更新说明，不覆盖历史。",
+    "行政遣返与刑事定罪分开记录；被捕、被控制、被调查均不代表有罪。",
+    "没有找到后续资料时标注“截至核查日未发现公开更新”，不得推断案件停滞或已结案。"
+  ],
+  "note": "本批是新闻追踪候选，不是法律意见；不计入48条Telegram资源目标，不修改生产数据或部署。"
+}

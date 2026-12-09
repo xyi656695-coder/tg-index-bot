@@ -1,0 +1,149 @@
+{
+  "project": "搜搜综合导航平台资源扩充",
+  "target_count": 48,
+  "batch": 14,
+  "purpose": "菲律宾华人本地生活、互助、二手交易、美食外卖和社区资讯Telegram资源筛查。",
+  "scope": {
+    "production_data_changed": false,
+    "production_database_changed": false,
+    "production_orders_changed": false,
+    "deployment_requested": false,
+    "preserve_existing_resources": true
+  },
+  "findings": [
+    {
+      "name": "菲律宾华人交流群",
+      "link": "https://t.me/cn2ph",
+      "status": "继续待核实（正面规则线索）",
+      "members_snapshot": 2642,
+      "online_snapshot": 21,
+      "observed": "公开简介明确禁止广告、招聘、推广、色情、黑产、灰产、过激言论、作弊及有偿任务。群规方向较好，但公开页面无法证明群内实际执行情况，尚未检查群内近期消息。",
+      "source": "https://t.me/cn2ph",
+      "source_ref": "turn548117search11"
+    },
+    {
+      "name": "马卡蒂 6789/PBCOM 大楼华人闲聊群",
+      "link": "https://t.me/PBCOM_6789",
+      "status": "继续待核实（正面规则线索）",
+      "members_snapshot": 116,
+      "online_snapshot": 2,
+      "observed": "公开简介覆盖外卖、餐厅、超市、医疗等本地生活信息，并禁止硬广告、色情和病毒文件；需要实际检查近期消息、管理执行和外链。",
+      "source": "https://t.me/PBCOM_6789",
+      "source_ref": "turn548117search0"
+    },
+    {
+      "name": "Beacon makati 华人互助",
+      "link": "https://t.me/beacon_makadi",
+      "status": "新增待核实",
+      "members_snapshot": 194,
+      "observed": "简介涉及Makati本地生活信息，列有禁止硬广告、色情、病毒文件及侮辱猥亵内容等群规；需要核实近期群内内容及管理员可信度。",
+      "source": "https://t.me/beacon_makadi",
+      "source_ref": "turn548117search1"
+    },
+    {
+      "name": "双龙 NexGen 华人根据地",
+      "link": "https://t.me/shuanglong8",
+      "status": "新增待核实",
+      "members_snapshot": 197,
+      "observed": "简介涉及Double Dragon/马尼拉本地生活互助，列有禁硬广、色情及病毒文件规则；仍需检查群内近期内容及实际管理情况。",
+      "source": "https://t.me/shuanglong8",
+      "source_ref": "turn548117search6"
+    },
+    {
+      "name": "Lerato & RCBC 华人小组",
+      "link": "https://t.me/Lerato2",
+      "status": "新增待核实",
+      "members_snapshot": 774,
+      "online_snapshot": 21,
+      "observed": "简介涉及Makati本地外卖、餐厅、超市、医疗和衣食住行；需核查近期消息、群管理和推广链接。",
+      "source": "https://t.me/Lerato2",
+      "source_ref": "turn548117search2"
+    },
+    {
+      "name": "华语社区PH官方频道",
+      "link": "https://t.me/huayushequPH",
+      "status": "新增待核实",
+      "members_snapshot": 150,
+      "observed": "公开频道发布菲律宾华社、文化和生活资讯，但频道自称官方，尚未找到足够的机构官网证据确认其组织身份；近期帖子样本可见。",
+      "source": "https://t.me/s/huayushequPH",
+      "source_ref": "turn548117search16"
+    }
+  ],
+  "excluded_or_not_recommended": [
+    {
+      "name": "菲律宾二手交易《菲生活》",
+      "link": "https://t.me/phershou",
+      "reason": "公开简介将二手、美食、招聘、房源、旅游、换汇、母婴、宠物和广告混合，并明确声明群组不担保广告；当前无法确保商家及交易安全。",
+      "source": "https://t.me/phershou",
+      "source_ref": "turn548117search8"
+    },
+    {
+      "name": "菲律宾华人圈",
+      "link": "https://t.me/huarenquan08",
+      "reason": "简介混合招聘、换汇、签证、黑公司曝光及博彩推广从业者术语，风险面较高，不建议纳入普通生活导航。",
+      "source": "https://t.me/huarenquan08",
+      "source_ref": "turn548117search9"
+    },
+    {
+      "name": "菲律宾头条事件",
+      "link": "https://t.me/toutiaoph",
+      "reason": "频道聚焦电诈、博彩、跨境犯罪及社会事件，虽然有新闻价值，但内容敏感、争议较多，不适合作为普通生活服务推荐。",
+      "source": "https://t.me/s/toutiaoph",
+      "source_ref": "turn548117search12"
+    },
+    {
+      "name": "《今日新闻》",
+      "link": "https://t.me/cctvPH",
+      "reason": "频道规模较大，但公开帖子导流到招聘、金融换汇、交友等多个第三方群组，不能据此保证下游群组安全；暂不收录。",
+      "source": "https://t.me/s/cctvPH",
+      "source_ref": "turn548117search13"
+    },
+    {
+      "name": "马尼拉美食外卖广告群",
+      "link": "https://t.me/chifan0",
+      "reason": "群组定位为商家广告群，不能验证商家资质、食品安全或订单保障；不适合作为经过审核的便民资源。",
+      "source": "https://t.me/chifan0",
+      "source_ref": "turn548117search7"
+    },
+    {
+      "name": "马尼拉夜生活指南",
+      "link": "https://t.me/love_vips",
+      "reason": "主要聚焦酒吧、KTV和夜生活推广，非本批优先生活服务目标；发布者和商家资质未验证。",
+      "source": "https://t.me/love_vips",
+      "source_ref": "turn548117search3"
+    }
+  ],
+  "search_observations": [
+    {
+      "source": "Telegram.Exposed Philippines directory",
+      "url": "https://telegram.exposed/country/ph/jobs",
+      "note": "检索结果显示菲律宾招聘类中文群大量涉及推广、博彩、换汇等混杂内容，不能将目录活跃度当作可信度。",
+      "ref": "turn423124search0"
+    },
+    {
+      "source": "Telegram.Exposed Philippines directory",
+      "url": "https://telegram.exposed/country/ph",
+      "note": "本地生活类群涵盖美食、宠物、社区等，但目录描述不能替代对群内消息和管理员的人工核验。",
+      "ref": "turn423124search1"
+    },
+    {
+      "source": "Telegram Groups Chinese Philippines",
+      "url": "https://www.telegram-groups.com/topic/philippines/groups/zh/",
+      "note": "第三方目录提供中文群发现线索，不作为官方身份或安全背书。",
+      "ref": "turn423124search2"
+    }
+  ],
+  "summary": {
+    "new_qualified_candidates": 0,
+    "new_pending": 4,
+    "existing_pending_reassessed": 2,
+    "excluded_or_not_recommended": 6,
+    "note": "本批没有新增达到安全收录门槛的合格候选。四个新群和一个频道列为待核实；招聘、换汇、博彩混杂及不担保广告的资源不进入合格清单。"
+  },
+  "manual_checks_required": [
+    "进入cn2ph、PBCOM_6789、beacon_makadi、shuanglong8、Lerato2，抽查最近30天消息及管理执行情况。",
+    "重点检查是否存在博彩、投资、换汇、签证代办、招聘押金、刷单任务、私聊转账及可疑短链接。",
+    "核验华语社区PH发布者的组织身份及官网/协会交叉链接。",
+    "在未完成群内核查前，不把待核实项目加入生产资源。"
+  ]
+}

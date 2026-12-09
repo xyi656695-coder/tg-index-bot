@@ -1,0 +1,64 @@
+{
+  "project": "搜搜综合导航平台",
+  "collection": "菲律宾中国公民及华人近期新闻追踪",
+  "batch": 4,
+  "generated_date": "2026-12-10",
+  "purpose": "补充帕赛近期独立执法事件，并区分涉案嫌疑人、被救援人员及移民程序中的被拘留者。",
+  "items": [
+    {
+      "id": "PHCN-2026-1120-01",
+      "event_date": "2026-11-20",
+      "publication_dates": ["2026-11-23"],
+      "location": "Pasay City（行动地点）；Taguig City（移民局羁押地点）",
+      "category": ["移民执法", "疑似包裹诈骗", "跨国诈骗调查"],
+      "title": "帕赛查处疑似包裹诈骗窝点，17名外籍人员被捕，其中包括4名中国公民",
+      "summary": "菲律宾国家通讯社援引移民局消息称，移民局特别行动组于11月20日在帕赛一处疑似包裹诈骗窝点逮捕17名外籍人员，包括9名日本籍、2名台湾籍、4名中国籍及2名印度籍人员。移民局称相关人员被指涉嫌以快递公司员工及冒充警察等方式实施包裹诈骗；被捕人员被送往Taguig的移民局羁押设施，等待进一步调查及移民程序。报道未说明所有被捕人员是否均被刑事起诉，也未提供法院判决。",
+      "status": "移民局确认逮捕及羁押，调查和移民程序待进行；截至2026-12-10未发现可确认的正式起诉或法院判决公开更新。",
+      "status_last_checked": "2026-12-10",
+      "verification_notes": [
+        "来源明确区分4名中国籍与2名台湾籍人员；台湾籍人员不计入中国公民人数。",
+        "移民拘留不等同于刑事定罪。"
+      ],
+      "sources": [
+        {
+          "publisher": "Philippine News Agency",
+          "published": "2026-11-23",
+          "url": "https://www.pna.gov.ph/article/17-foreigners-nabbed-in-pasay-parcel-scam-hub-raid",
+          "source_type": "菲律宾国家通讯社，转述移民局官方通报"
+        }
+      ],
+      "tags": ["Pasay", "中国公民", "移民局", "包裹诈骗", "逮捕", "待调查"]
+    },
+    {
+      "id": "PHCN-2026-1103-02",
+      "event_date": "2026-11-03",
+      "publication_dates": ["2026-11-04"],
+      "location": "Pasay City（公寓案发地）；Parañaque City（嫌疑人被捕地）",
+      "category": ["治安案件", "涉嫌抢劫", "非法拘禁"],
+      "title": "一名中国籍男子因涉嫌在帕赛公寓绑缚并抢劫两名菲律宾人而被捕",
+      "summary": "Manila Bulletin报道，一名28岁中国籍男子于11月4日在Parañaque被捕。警方称，两名菲律宾受害者此前在帕赛一处公寓内遭绑缚并被抢走手机及现金；嫌疑人被捕后由受害者辨认。报道指其面临《修订刑法典》第294条相关抢劫指控，另一名被称为“Xian”的涉案人员仍在逃。案发地为Pasay，逮捕地为Parañaque，不能混为同一地点。",
+      "status": "媒体报道警方已逮捕嫌疑人并称其面临抢劫指控；截至2026-12-10未发现可确认的法院判决或最终处理结果。",
+      "status_last_checked": "2026-12-10",
+      "verification_notes": [
+        "本条是Pasay公寓抢劫案，与11月3日同日在Pasay查处的包裹诈骗窝点为不同事件。",
+        "嫌疑人被捕地点为Parañaque，案件发生地点为Pasay。"
+      ],
+      "sources": [
+        {
+          "publisher": "Manila Bulletin",
+          "published": "2026-11-04",
+          "url": "https://mb.com.ph/2026/11/04/chinese-man-ties-up-robs-2-filipinos-in-pasay-condo",
+          "source_type": "菲律宾主流媒体，转述警方调查信息"
+        }
+      ],
+      "tags": ["Pasay", "Parañaque", "中国公民", "涉嫌抢劫", "警方逮捕", "案件追踪"]
+    }
+  ],
+  "editorial_notes": [
+    "同一日期或同一城市发生的不同事件必须分别分配case_id，不得合并。",
+    "报道中的逮捕、羁押、移民调查或拟提出指控，不代表法院已判决有罪。",
+    "涉及中国公民人数时，按来源明确的国籍分类；不将台湾籍人员自动归入中国公民。",
+    "每次后续更新应保留status_history及原始证据链接；没有公开资料时注明截至核查日未发现公开更新。"
+  ],
+  "note": "本文件仅属于新闻研究候选，不计入48条Telegram资源目标；不修改生产索引、数据库、订单、环境变量或Render服务。"
+}
