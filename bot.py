@@ -587,30 +587,39 @@ async def delete_group_announcement(update: Update, context: ContextTypes.DEFAUL
 
 
 async def welcome_new_members(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Welcome new human members in groups and supergroups."""
+    """Welcome new human members using persisted per-group settings."""
     message = update.effective_message
     chat = update.effective_chat
     if not message or not chat or chat.type not in ("group", "supergroup"):
         return
-
+    try:
+        settings = db.get_group_welcome_settings(chat.id)
+    except Exception:
+        logger.exception("读取群欢迎设置失败，使用默认欢迎语：chat_id=%s", chat.id)
+        settings = {"enabled": True, "rules_enabled": True, "welcome_text": ""}
+    if not settings.get("enabled", True):
+        return
     new_members = message.new_chat_members or []
     for member in new_members:
-        # Do not greet the bot itself or other bot accounts.
         if member.is_bot:
             continue
         display_name = (member.full_name or "新朋友").strip()
-        welcome_text = (
-            f"🐺 欢迎 {display_name} 加入「搜搜｜官方交流群」！\n\n"
-            "🎉 很高兴认识你！这里是搜搜综合导航交流社区。\n\n"
-            "🔎 资源导航：使用 @bqyc_bot 打开导航目录、搜索资源\n"
-            "💬 友好交流：欢迎分享经验、提出建议\n"
-            "🎧 问题反馈：遇到使用问题请联系平台客服\n"
-            "🏪 商家合作：请通过机器人内的「商家入驻 / 广告推广」入口申请\n"
-            "📜 完整群规：发送 /rules 查看，群内置顶消息也可查看\n\n"
-            "📌 温馨提醒：请遵守群规，不刷屏、不发布未经允许的广告；"
-            "不要向陌生人转账或泄露验证码、密码等敏感信息。\n\n"
-            "祝你在搜搜玩得愉快！"
-        )
+        custom_text = str(settings.get("welcome_text") or "").strip()
+        if custom_text:
+            welcome_text = custom_text.replace("{name}", display_name)
+        else:
+            welcome_text = (
+                f"🐺 欢迎 {display_name} 加入「搜搜｜官方交流群」！\\n\\n"
+                "🎉 很高兴认识你！这里是搜搜综合导航交流社区。\\n\\n"
+                "🔎 资源导航：使用 @bqyc_bot 打开导航目录、搜索资源\\n"
+                "💬 友好交流：欢迎分享经验、提出建议\\n"
+                "🎧 问题反馈：遇到使用问题请联系平台客服\\n"
+                "🏪 商家合作：请通过机器人内的「商家入驻 / 广告推广」入口申请\\n"
+                + ("📜 完整群规：发送 /rules 查看，群内置顶消息也可查看\\n\\n" if settings.get("rules_enabled", True) else "")
+                + "📌 温馨提醒：请遵守群规，不刷屏、不发布未经允许的广告；"
+                "不要向陌生人转账或泄露验证码、密码等敏感信息。\\n\\n"
+                "祝你在搜搜玩得愉快！"
+            )
         try:
             await message.reply_text(welcome_text, disable_web_page_preview=True)
         except Exception:
@@ -1314,7 +1323,11 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/ban（回复成员）原因 - 封禁成员\n"
         "/unban 用户ID - 解除封禁\n"
         "/groupnotice 公告内容 - 发布并置顶群公告\n"
-        "/groupaudit - 查看最近20条群管理操作记录"
+        "/groupaudit - 查看最近20条群管理操作记录"\n"
+        "/welcomesettings - 查看欢迎语设置\n"
+        "/welcometoggle on|off - 开关新成员欢迎\n"
+        "/welcomerulestoggle on|off - 开关欢迎语中的群规入口\n"
+        "/welcometext 内容 - 设置自定义欢迎语"
     )
 
 
@@ -3386,6 +3399,10 @@ async def post_init(application: Application) -> None:
                 BotCommand("unban", "解除成员封禁"),
                 BotCommand("groupnotice", "发布并置顶群公告"),
                 BotCommand("groupaudit", "查看群管理操作记录"),
+                BotCommand("welcomesettings", "查看欢迎语设置"),
+                BotCommand("welcometoggle", "开关新成员欢迎"),
+                BotCommand("welcomerulestoggle", "开关欢迎语群规入口"),
+                BotCommand("welcometext", "设置自定义欢迎语"),
                 BotCommand("pinrules", "发布并置顶官方群规"),
                 BotCommand("announce", "发布并置顶群公告"),
                 BotCommand("announce_edit", "修改群公告"),
@@ -3508,6 +3525,10 @@ def main() -> None:
     application.add_handler(CommandHandler("unban", gm.unban_member))
     application.add_handler(CommandHandler("groupnotice", gm.group_notice))
     application.add_handler(CommandHandler("groupaudit", gm.group_audit))
+    application.add_handler(CommandHandler("welcomesettings", gm.welcome_settings))
+    application.add_handler(CommandHandler("welcometoggle", gm.welcome_toggle))
+    application.add_handler(CommandHandler("welcomerulestoggle", gm.welcome_rules_toggle))
+    application.add_handler(CommandHandler("welcometext", gm.set_welcome_text))
     application.add_handler(CommandHandler("list", list_command))
     application.add_handler(CommandHandler("submitresource", submit_resource_command))
     application.add_handler(CommandHandler("pendingresources", pending_resources_command))
