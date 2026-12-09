@@ -1,0 +1,168 @@
+{
+  "project": "搜搜综合导航平台",
+  "collection": "菲律宾中国公民及华人相关近期新闻",
+  "generated_date": "2026-12-10",
+  "purpose": "新闻栏目候选稿；按独立事件去重，供人工审核后决定是否展示。不是Telegram资源候选，不计入48条目标。",
+  "scope": {
+    "geography": "菲律宾",
+    "date_window": "2026-11-27至2026-12-08（按报道涉及事件及发布时间）",
+    "production_data_changed": false,
+    "production_database_changed": false,
+    "production_orders_changed": false,
+    "deployment_requested": false
+  },
+  "editorial_policy": [
+    "区分警方通报、媒体报道与已由法院认定的事实；嫌疑不等于定罪。",
+    "同一事件的多家媒体报道合并为一条，保留多个来源交叉核对。",
+    "对人数、国籍、案情存在报道差异时明确标注，不擅自统一。",
+    "优先采用菲律宾国家通讯社、主流媒体及警方公开信息；后续进展需更新原条目而非重复建档。",
+    "涉及普通外籍人员在场或使用电脑，不得据此推断其参与违法活动。"
+  ],
+  "items": [
+    {
+      "id": "PHCN-2026-1201-01",
+      "event_date": "2026-11-27",
+      "publication_dates": [
+        "2026-12-01"
+      ],
+      "location": "Cavite省 Tagaytay City，Sta. Rosa–Tagaytay Road一带",
+      "category": [
+        "人口贩运调查",
+        "疑似诈骗窝点",
+        "劳工权益"
+      ],
+      "title": "菲律宾警方在Tagaytay营救中国籍男子及5名越南女性，4名中国籍人士被捕",
+      "summary": "菲律宾刑事调查与侦查组称，行动源于一名中国女性求助，称其丈夫护照被扣、离职受阻并遭受伤害。警方称营救了该中国籍男子及5名越南女性，并逮捕4名中国籍嫌疑人；现场另有50余名外籍人员。警方明确表示，现场人员及电脑活动本身不能单独作为参与违法活动的证据，仍需进一步调查和依法取证。",
+      "status": "警方行动及逮捕已有官方通讯社报道；相关犯罪指控和电脑活动仍在调查，不代表定罪。",
+      "verification_notes": [
+        "菲律宾国家通讯社PNA报道行动发生于11月27日，发布于12月1日。",
+        "ABS-CBN及Manila Bulletin亦报道该行动，核心事件相符。",
+        "现场其他外籍人员的身份及是否涉及违法活动尚待核查，不能一概称为诈骗人员。"
+      ],
+      "sources": [
+        {
+          "publisher": "Philippine News Agency",
+          "published": "2026-12-01",
+          "url": "https://www.pna.gov.ph/article/4-chinese-nationals-arrested-for-human-trafficking-in-cavite",
+          "source_type": "菲律宾国家通讯社／警方发布会信息"
+        },
+        {
+          "publisher": "ABS-CBN News",
+          "published": "2026-12-01",
+          "url": "https://www.abs-cbn.com/news/regions/2026/12/1/chinese-national-rescued-from-suspected-scam-hub-in-tagaytay-1905",
+          "source_type": "菲律宾主流媒体"
+        },
+        {
+          "publisher": "Manila Bulletin",
+          "published": "2026-12-01",
+          "url": "https://mb.com.ph/2026/12/01/cidg-rescues-6-chinese-vietnamese-in-tagaytay-scam-hub-raid-four-foreign-operators-nabbed/",
+          "source_type": "菲律宾主流媒体"
+        }
+      ],
+      "tags": [
+        "中国公民",
+        "Tagaytay",
+        "Cavite",
+        "警方营救",
+        "人口贩运调查"
+      ]
+    },
+    {
+      "id": "PHCN-2026-1204-01",
+      "event_date": "2026-12-04",
+      "publication_dates": [
+        "2026-12-08"
+      ],
+      "location": "Cavite省 Silang镇 Maguyam地区",
+      "category": [
+        "警方执法",
+        "疑似网络诈骗窝点",
+        "移民与外籍人员执法"
+      ],
+      "title": "菲律宾警方突查Silang公寓，控制50名中国公民及2名缅甸公民",
+      "summary": "菲律宾媒体援引警方信息称，执法人员在Silang一处公寓楼发现多名外籍人员使用电脑，随后将50名中国公民和2名缅甸公民控制调查，并追查7名据称已逃离现场的主要嫌疑人。警方初步怀疑该场所与网络诈骗活动有关，但电脑用途及每名在场人员的具体角色仍需调查确认。",
+      "status": "媒体转述警方初步信息；主要嫌疑人仍在追查，案件性质和个人责任尚待调查。",
+      "verification_notes": [
+        "目前收录依据为澎湃新闻对菲律宾媒体及警方信息的转述。",
+        "不把被控制调查的全部人员直接描述为诈骗犯罪嫌疑人或罪犯。",
+        "后续应补充菲律宾警方、PNP-CIDG或菲律宾主流媒体的原始通报。"
+      ],
+      "sources": [
+        {
+          "publisher": "澎湃新闻",
+          "published": "2026-12-08",
+          "url": "https://www.thepaper.cn/newsDetail_forward_34651480",
+          "source_type": "中国媒体转述菲律宾警方及当地媒体信息"
+        }
+      ],
+      "tags": [
+        "中国公民",
+        "Silang",
+        "Cavite",
+        "网络诈骗调查",
+        "警方行动"
+      ]
+    },
+    {
+      "id": "PHCN-2026-1205-01",
+      "event_date": "2026-12-05",
+      "publication_dates": [
+        "2026-12-07",
+        "2026-12-08"
+      ],
+      "location": "Cavite省 Kawit市 Quartz Street一处餐厅",
+      "category": [
+        "治安案件",
+        "非法拘禁调查",
+        "外籍人员涉案"
+      ],
+      "title": "Kawit警方营救一名马来西亚籍男子，逮捕6名外籍嫌疑人",
+      "summary": "警方称，一名马来西亚籍男子疑似被限制人身自由并遭虐待，警方接报后在Kawit一处餐厅将其营救。警方扣押笔记本电脑和手机作进一步检查。媒体对被捕者国籍的报道存在差异：澎湃新闻称6人为中国公民；Manila Bulletin称其中5人为中国籍、1人为台湾籍。应暂以“6名外籍嫌疑人”表述，等待警方正式资料进一步确认。",
+      "status": "警方救援及逮捕行动有多家媒体报道；嫌疑人国籍报道不一致，相关指控及电子设备用途仍待调查。",
+      "verification_notes": [
+        "澎湃新闻12月8日报道称6名中国公民被捕。",
+        "Manila Bulletin 12月7日报道称5名中国籍及1名台湾籍人士被捕。",
+        "在官方原始资料确认前，不将国籍差异抹平，也不写成6名中国籍已被定罪。"
+      ],
+      "sources": [
+        {
+          "publisher": "Manila Bulletin",
+          "published": "2026-12-07",
+          "url": "https://mb.com.ph/2026/12/07/malaysian-rescued-from-captivity-in-cavite-6-foreigners-nabbed",
+          "source_type": "菲律宾主流媒体，报道5名中国籍及1名台湾籍"
+        },
+        {
+          "publisher": "澎湃新闻",
+          "published": "2026-12-08",
+          "url": "https://www.thepaper.cn/newsDetail_forward_34651480",
+          "source_type": "中国媒体转述警方通报，报道6名中国公民"
+        }
+      ],
+      "tags": [
+        "Kawit",
+        "Cavite",
+        "马来西亚公民",
+        "中国公民",
+        "警方营救",
+        "国籍待核实"
+      ]
+    }
+  ],
+  "excluded_duplicates": [
+    {
+      "subject": "Tagaytay疑似诈骗窝点营救行动",
+      "reason": "PNA、ABS-CBN和Manila Bulletin为同一事件的多家报道，合并为PHCN-2026-1201-01，不重复计数。"
+    },
+    {
+      "subject": "Kawit餐厅营救马来西亚籍男子事件",
+      "reason": "澎湃新闻和Manila Bulletin报道同一事件，合并为PHCN-2026-1205-01，并保留国籍信息差异。"
+    }
+  ],
+  "editorial_follow_up": [
+    "继续追踪三起案件是否有警方正式起诉、法院审理、遣返或释放等后续。",
+    "补充菲律宾警方原始通报或更多当地权威媒体来源。",
+    "对新闻设置发布时间和最后核查时间，过期后更新状态。",
+    "栏目建议显示“报道日期、地点、事件摘要、案件状态、来源链接”，并明确标注“涉嫌／调查中”。"
+  ],
+  "note": "本文件是新闻资料候选集，与resource_candidates/phase_1至phase_17的Telegram频道/群组资源研究分开管理；不计入48条目标。"
+}
