@@ -1444,7 +1444,7 @@ async def delete_resource_command(update: Update, context: ContextTypes.DEFAULT_
         DATA["featured_ids"] = [str(x) for x in DATA.get("featured_ids", []) if str(x) != resource_id]
         save_data()
         await update.effective_message.reply_text(
-            f"🗑️ 资源已永久删除。原正式索引编号：{resource_id}"
+            f"🗑️ 资源已从公开目录永久移除；审核历史保留。原正式索引编号：{resource_id}"
         )
     except Exception:
         logger.exception("永久删除资源失败")
