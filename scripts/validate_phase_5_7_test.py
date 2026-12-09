@@ -113,7 +113,107 @@ def main() -> None:
                     "DELETE FROM resource_link_checks WHERE checked_url=%s",
                     (check_url,),
                 )
-    print("测试夹具清理：完成")
+    # Zero-value merchant order review and expired-ad/renewal state checks.
+    temporary_plans = []
+    with db.connect() as conn:
+        if not conn.execute("SELECT 1 FROM plans WHERE is_active=TRUE LIMIT 1").fetchone():
+            conn.execute(
+                """INSERT INTO plans(code,name,amount_usdt,duration_days,description,sort_order)
+                   VALUES ('phase57_test_plan','Phase 5-7 TEST ONLY',0,7,'自动化测试套餐',-100)
+                   ON CONFLICT(code) DO NOTHING"""
+            )
+            temporary_plans.append("phase57_test_plan")
+        if not conn.execute("SELECT 1 FROM plans WHERE code='category_7d' AND is_active=TRUE").fetchone():
+            conn.execute(
+                """INSERT INTO plans(code,name,amount_usdt,duration_days,description,sort_order)
+                   VALUES ('category_7d','分类推荐 7天（测试专用）',0,7,'自动化测试套餐',-99)
+                   ON CONFLICT(code) DO NOTHING"""
+            )
+            temporary_plans.append("category_7d")
+
+    test_order_id = None
+    expiry_source_id = None
+    renewal_test_id = None
+    reminder_admin_id = uuid4().int % 1_000_000_000_000 + 1
+    try:
+        real_orders_before = int(db.business_stats().get("total_orders", 0))
+        test_order = db.create_admin_commerce_test_order(
+            user_id=0, username=None, merchant_name="PHASE57 TEST ONLY",
+            resource_link="https://t.me/phase57_commerce_test",
+            description="自动化测试订单；零金额，不收款，不发布。",
+        )
+        test_order_id = int(test_order["id"])
+        if not test_order.get("is_test_order") or float(test_order["amount_usdt"]) != 0:
+            raise RuntimeError("测试订单没有正确标记为零金额测试订单。")
+        reviewed = db.review_test_order(test_order_id, 0, True)
+        if not reviewed or reviewed["status"] != "approved":
+            raise RuntimeError("模拟订单审核流程失败。")
+        if int(db.business_stats().get("total_orders", 0)) != real_orders_before:
+            raise RuntimeError("测试订单错误计入真实订单统计。")
+        print("零金额测试订单、模拟审核及营收隔离：通过")
+
+        expiry_source_id = db.create_expiry_test_ad(
+            user_id=0, message_id=-1, duration_seconds=30
+        )
+        with db.connect() as conn:
+            conn.execute(
+                "UPDATE orders SET expires_at=NOW()-INTERVAL '1 second' WHERE id=%s AND is_test_order=TRUE",
+                (expiry_source_id,),
+            )
+            conn.execute(
+                "UPDATE advertisements SET expires_at=NOW()-INTERVAL '1 second' WHERE order_id=%s AND status='published'",
+                (expiry_source_id,),
+            )
+        due = [row for row in db.list_expired_ads(100) if int(row["order_id"]) == expiry_source_id]
+        if not due:
+            raise RuntimeError("到期广告查询没有找到测试记录。")
+        db.mark_ad_expired(expiry_source_id)
+        expired_order = db.get_order(expiry_source_id)
+        with db.connect() as conn:
+            ad_state = conn.execute(
+                "SELECT status FROM advertisements WHERE order_id=%s",
+                (expiry_source_id,),
+            ).fetchone()
+        if not expired_order or expired_order["status"] != "expired" or not ad_state or ad_state["status"] != "expired":
+            raise RuntimeError("广告到期状态更新失败。")
+        renewal = db.create_test_renewal_order(expiry_source_id, 0)
+        if not renewal:
+            raise RuntimeError("模拟续费记录创建失败。")
+        renewal_test_id = int(renewal["id"])
+        if not db.get_test_renewal_order(renewal_test_id):
+            raise RuntimeError("模拟续费记录读取失败。")
+        print("广告到期状态、模拟续费记录：通过")
+
+        reminder = db.create_reminder_test_case(reminder_admin_id)
+        if int(reminder["admin_user_id"]) != reminder_admin_id:
+            raise RuntimeError("提醒测试记录创建失败。")
+        db.cleanup_reminder_test_cases(reminder_admin_id)
+        print("商家到期提醒测试记录创建及清理：通过")
+    finally:
+        with db.connect() as conn:
+            if renewal_test_id is not None:
+                conn.execute(
+                    "DELETE FROM orders WHERE id=%s AND is_test_order=TRUE",
+                    (renewal_test_id,),
+                )
+            if expiry_source_id is not None:
+                conn.execute("DELETE FROM advertisements WHERE order_id=%s", (expiry_source_id,))
+                conn.execute(
+                    "DELETE FROM orders WHERE id=%s AND is_test_order=TRUE",
+                    (expiry_source_id,),
+                )
+            if test_order_id is not None:
+                conn.execute(
+                    "DELETE FROM audit_logs WHERE target_type='test_order' AND target_id=%s",
+                    (str(test_order_id),),
+                )
+                conn.execute(
+                    "DELETE FROM orders WHERE id=%s AND is_test_order=TRUE",
+                    (test_order_id,),
+                )
+            for code in temporary_plans:
+                conn.execute("DELETE FROM plans WHERE code=%s", (code,))
+\n    print("测试夹具清理：完成")
     print("注意：此脚本不创建订单、不触碰真实收款、不发布频道广告。")
 
 
