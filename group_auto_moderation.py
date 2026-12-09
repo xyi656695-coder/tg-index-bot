@@ -66,6 +66,15 @@ async def antispam_command(update: Any, context: Any) -> None:
         if message:
             await message.reply_text("请在交流群内使用 /antispam。")
         return
+    configured_group_id = os.getenv("INDEX_GROUP_ID", "").strip()
+    if configured_group_id:
+        try:
+            if chat.id != int(configured_group_id):
+                await message.reply_text("⛔ 防刷屏设置仅允许在指定的官方交流群中修改。")
+                return
+        except ValueError:
+            await message.reply_text("❌ INDEX_GROUP_ID 配置无效，请检查 Render 环境变量。")
+            return
     try:
         admin_id = int(os.getenv("ADMIN_USER_ID", "").strip())
     except ValueError:
