@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feature/phase-5-7-platform-upgrade
+      - release/phase-5-7-mainline
   pull_request:
     branches:
       - main
