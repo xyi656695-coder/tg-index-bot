@@ -5,6 +5,7 @@ on:
       - feature/phase-5-7-platform-upgrade
   pull_request:
     branches:
+      - main
       - feature/phase-5-7-platform-upgrade
 jobs:
   python-validation:
