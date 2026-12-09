@@ -31,11 +31,11 @@
   },
   "summary": {
     "target_count": 48,
-    "qualified_candidates": 31,
+    "qualified_candidates": 39,
     "pending_review_unique": 31,
     "pending_review_raw_occurrences": 34,
     "excluded_total": 10,
-    "remaining_candidate_slots": 17,
+    "remaining_candidate_slots": 9,
     "note": "严格复核已排除迁移离开Telegram、长期不活跃、未验证冒名账号及涉及博彩/灰产招聘/换汇的频道；不为凑数收录风险资源。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 10,
@@ -573,6 +573,134 @@
       ],
       "safety_notes": "官方商业促销频道；优惠受条款、名额和时限限制，付款及账号操作只通过ShopBack官方App或shopback.sg，谨防冒充客服私聊。",
       "source_batch": 27
+    },
+    {
+      "candidate_id": "R040",
+      "name": "Klook SG Deals & Travel Tips",
+      "link": "https://t.me/klooktravelsg",
+      "category": "海外生活",
+      "source_type": "Klook新加坡官方商业频道",
+      "verification_status": "Klook Singapore官方博客直接链接Telegram频道；认证频道约31.5K订阅者，公开预览显示2026-12-10旅行促销和活动更新。",
+      "content_summary": "Klook新加坡官方旅游优惠、景点门票、旅行产品、机票酒店促销及Telegram独家优惠。",
+      "verification_notes": "Klook Singapore 2026年12月促销博客直接邀请订阅@KlookTravelSG；Telegram频道显示认证标记，并于2026-12-10发布12.12促销、BTS THE CITY和跨境交通优惠。",
+      "evidence_urls": [
+        "https://www.klook.com/en-SG/blog/klook-promo-codes-singapore/",
+        "https://t.me/s/klooktravelsg"
+      ],
+      "safety_notes": "官方商业促销频道；折扣受地区、日期、名额和条款限制，预订与付款只通过Klook官方App或klook.com。",
+      "source_batch": 28
+    },
+    {
+      "candidate_id": "R041",
+      "name": "TheSmartLocal",
+      "link": "https://t.me/TSLMedia",
+      "category": "活动专区",
+      "source_type": "第三方新加坡生活媒体官方",
+      "verification_status": "认证Telegram频道链接TheSmartLocal官网；公开预览显示2026-12-10持续发布新加坡活动、美食、周末计划及本地生活内容。",
+      "content_summary": "新加坡本地生活、周末活动、景点、美食、购物优惠和旅游攻略。",
+      "verification_notes": "Telegram频道显示认证标记、约46.4K订阅者，并链接thesmartlocal.com；公开预览可见2026-12第一周活动、圣诞活动及本地生活更新。",
+      "evidence_urls": [
+        "https://thesmartlocal.com/",
+        "https://t.me/s/TSLMedia"
+      ],
+      "safety_notes": "第三方媒体及商业推广内容；活动时间、价格和门票以主办方官网为准，频道短链接仅作线索。",
+      "source_batch": 28
+    },
+    {
+      "candidate_id": "R042",
+      "name": "Eatbook",
+      "link": "https://t.me/eatbooksg",
+      "category": "新闻资讯",
+      "source_type": "第三方新加坡美食媒体（TSL Media）",
+      "verification_status": "认证Telegram频道链接Eatbook品牌内容并关联TSL Media；公开预览显示2026-12近期新餐厅、餐饮优惠和美食资讯。",
+      "content_summary": "新加坡餐厅开业、美食评测、餐饮优惠、咖啡馆和本地饮食指南。",
+      "verification_notes": "Telegram频道显示认证标记、约51.7K订阅者，内容聚焦新加坡美食并关联@TSLMedia；公开预览显示2026年12月新店和餐饮资讯。",
+      "evidence_urls": [
+        "https://eatbook.sg/",
+        "https://t.me/s/eatbooksg"
+      ],
+      "safety_notes": "第三方美食媒体；商户开业、营业时间和促销须向餐厅核实，推广内容不代表独立评测。",
+      "source_batch": 28
+    },
+    {
+      "candidate_id": "R043",
+      "name": "ConfirmGood Singapore",
+      "link": "https://t.me/confirmgood",
+      "category": "活动专区",
+      "source_type": "第三方新加坡生活与消费媒体",
+      "verification_status": "Telegram频道使用confirmgood.com品牌邮箱及网站身份信息；公开预览显示约77.1K订阅者和2026-12活动、消费与本地生活内容。",
+      "content_summary": "新加坡本地活动、餐饮、美容、购物、生活方式和消费优惠资讯。",
+      "verification_notes": "频道简介列出hello@confirmgood.com及content@confirmgood.com；公开预览显示2026年12月活动与本地消费资讯，内容链接至品牌文章。",
+      "evidence_urls": [
+        "https://confirmgood.com/",
+        "https://t.me/s/confirmgood"
+      ],
+      "safety_notes": "第三方商业生活媒体，含推广和短链接；涉及购买、预订和优惠时应回到商家或官方票务网站核对条款。",
+      "source_batch": 28
+    },
+    {
+      "candidate_id": "R044",
+      "name": "SG Weekend Plans",
+      "link": "https://t.me/sgweekend",
+      "category": "活动专区",
+      "source_type": "第三方活动资讯平台（Telegram Collective）",
+      "verification_status": "频道简介链接TCO官方报名表和网络主页；约86K订阅者，公开预览显示2026-12新加坡活动、景点和周末计划。",
+      "content_summary": "新加坡周末活动、展览、节庆、景点优惠、亲子活动和本地体验。",
+      "verification_notes": "Telegram频道链接tco.sg/sgweekendform及tco.sg/telegramcollective；公开预览显示86K订阅者和2026年12月持续更新的活动清单。",
+      "evidence_urls": [
+        "https://tco.sg/telegramcollective",
+        "https://t.me/s/sgweekend"
+      ],
+      "safety_notes": "第三方活动聚合平台；活动时间、门票、名额和主办方信息应在主办单位官网复核。",
+      "source_batch": 28
+    },
+    {
+      "candidate_id": "R045",
+      "name": "SG Food Deals",
+      "link": "https://t.me/sgfooddeals",
+      "category": "购物优惠",
+      "source_type": "第三方优惠资讯平台（Telegram Collective）",
+      "verification_status": "频道简介链接TCO官方表单及网络主页；约134K订阅者，公开预览显示2026-12餐饮折扣、免费兑换和美食活动。",
+      "content_summary": "新加坡餐饮优惠、限量兑换、餐饮活动、外卖折扣和餐厅促销。",
+      "verification_notes": "Telegram频道链接tco.sg/sgfooddealsform及tco.sg/telegramcollective；公开预览显示134K订阅者，近期包含7-Eleven、餐饮优惠和12月美食活动。",
+      "evidence_urls": [
+        "https://tco.sg/telegramcollective",
+        "https://t.me/s/sgfooddeals"
+      ],
+      "safety_notes": "第三方优惠聚合，优惠名额、时间和最低消费可能变化；兑换只使用商家官方App/网站，不向陌生账号付款。",
+      "source_batch": 28
+    },
+    {
+      "candidate_id": "R046",
+      "name": "SG Tech & Games",
+      "link": "https://t.me/techngames",
+      "category": "游戏娱乐",
+      "source_type": "第三方科技数码资讯平台（Telegram Collective）",
+      "verification_status": "频道简介链接TCO官方表单及网络主页；约18K订阅者，公开预览显示2026-11至12科技、游戏、电子产品和活动更新。",
+      "content_summary": "新加坡科技数码、游戏促销、电子产品展会、应用工具及游戏资讯。",
+      "verification_notes": "Telegram频道链接tco.sg/techngamesform及tco.sg/telegramcollective；公开预览显示18K订阅者及2026年11月至12月游戏折扣、科技展和AI工具内容。",
+      "evidence_urls": [
+        "https://tco.sg/telegramcollective",
+        "https://t.me/s/techngames"
+      ],
+      "safety_notes": "第三方科技与游戏资讯，商品折扣和软件下载须核验商家及官方开发者来源，避免未知APK和仿冒下载链接。",
+      "source_batch": 28
+    },
+    {
+      "candidate_id": "R047",
+      "name": "SG Travel Promos",
+      "link": "https://t.me/sgtravelpromos",
+      "category": "海外生活",
+      "source_type": "第三方旅游优惠平台（Telegram Collective）",
+      "verification_status": "频道简介链接TCO官方表单及网络主页；约66.5K订阅者，公开预览显示2026-12及2027年机票、住宿、邮轮和跨境旅行优惠。",
+      "content_summary": "新加坡出发机票、酒店、邮轮、旅游活动、海外住宿及跨境旅行促销。",
+      "verification_notes": "Telegram频道链接tco.sg/sgtravelpromosform及tco.sg/telegramcollective；公开预览显示66.5K订阅者，近期包含Scoot、AirAsia、Cathay Pacific和邮轮优惠。",
+      "evidence_urls": [
+        "https://tco.sg/telegramcollective",
+        "https://t.me/s/sgtravelpromos"
+      ],
+      "safety_notes": "第三方旅游优惠聚合；票价、行李、退改、旅行保险和付款条款必须在航空公司/酒店/邮轮官方页面确认。",
+      "source_batch": 28
     }
   ],
   "pending_review": [
@@ -1520,6 +1648,26 @@
       "MS News：官网专题直链，认证频道约55K订阅者，2026-12近期更新。",
       "ShopBack Moolah Savers：ShopBack官方帮助中心列为官方社交账号，频道持续发布ShopBack App内优惠。",
       "MOFSpore：因警方明确说明财政部没有Telegram频道，移出待核实并安全冻结，不能以旧文件作官方认证。"
+    ]
+  },
+  "latest_research_round_28": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R040",
+      "R041",
+      "R042",
+      "R043",
+      "R044",
+      "R045",
+      "R046",
+      "R047"
+    ],
+    "evidence_and_review": [
+      "Klook SG：Klook官方博客直接链接认证频道，2026-12-10发布当月旅行促销。",
+      "TheSmartLocal：认证频道链接品牌官网，2026-12持续更新本地活动和周末攻略。",
+      "Eatbook：认证频道关联TSL Media，2026-12更新餐厅开业与美食资讯。",
+      "ConfirmGood：频道列出品牌域名邮箱，2026-12更新活动、餐饮和消费资讯，按第三方媒体标注。",
+      "SG Weekend Plans、SG Food Deals、SG Tech & Games、SG Travel Promos：均链接TCO官方表单/网络主页，公开预览显示活跃内容及明确分类，作为第三方聚合平台收录。"
     ]
   }
 }
