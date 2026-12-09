@@ -942,6 +942,23 @@ def list_approved_resources(limit: int = 1000) -> list[dict[str, Any]]:
     return [dict(row) for row in rows]
 
 
+def list_directory_resources(limit: int = 5000) -> list[dict[str, Any]]:
+    """Return approved resources and previously published rows now disabled/removed."""
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT r.id,r.name,r.link,r.description,c.name AS category,
+                      r.directory_id::text AS directory_id,r.status
+               FROM resources r
+               JOIN categories c ON c.id=r.category_id
+               WHERE r.status='approved'
+                  OR (r.status IN ('disabled','rejected') AND r.directory_id IS NOT NULL)
+               ORDER BY r.created_at ASC
+               LIMIT %s""",
+            (max(1, min(limit, 5000)),),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
 def set_resource_directory_id_by_link(link: str, directory_id: int) -> None:
     with connect() as conn:
         conn.execute(
