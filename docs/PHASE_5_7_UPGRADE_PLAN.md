@@ -117,3 +117,10 @@
 
 CI 曾发现并修复测试脚本的换行语法问题；后续提交已通过编译与单元测试。生产数据库迁移和 Render 部署均未执行。
 
+### 2026-12-10 安全预检补充
+
+- 生产 Neon 与测试 Neon 都使用数据库名 `neondb`，因此仅检查 Neon 域名和数据库名不足以隔离环境。
+- 已在开发分支增加 `scripts/database_target_guard.py`，仅允许精确匹配已确认的测试项目主机名及 `neondb`；其他 Neon endpoint、其他数据库名、非 PostgreSQL URL 均 fail closed。
+- `scripts/validate_phase_5_7_test.py` 在导入数据库模块和建立连接前执行上述校验。
+- 新增 `tests/test_database_target_guard.py`，覆盖正确测试端点、其他 Neon endpoint、错误数据库名、非 PostgreSQL scheme、空值和畸形 URL。
+- 此保护仅用于测试脚本；生产数据库未被访问或修改。本次代码变更仅提交到开发分支，尚未合并或部署。
