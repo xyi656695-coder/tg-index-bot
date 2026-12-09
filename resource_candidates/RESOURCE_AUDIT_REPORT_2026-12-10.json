@@ -98,6 +98,23 @@
           "https://t.me/s/MOFAMalaysia"
         ],
         "finding": "马来西亚外交部驻Manama使馆官网于2020-06-30明确宣布Wisma Putra官方Telegram频道并直接链接t.me/MOFAMalaysia；可确认官方身份，但仍应复查频道当前内容与活跃状态。"
+      },
+      {
+        "candidate_id": "R013",
+        "sources": [
+          "https://onemotoring.lta.gov.sg/content/dam/onemotoring/Driving/ERP/ERP_2/LTA_OBU_Starter_Kit_TML.pdf",
+          "https://onemotoring.lta.gov.sg/content/dam/onemotoring/Driving/ERP/ERP_2/H257688_LTA_TR150_10ppBrochure_FA_CHN.pdf",
+          "https://t.me/s/LTASingapore"
+        ],
+        "finding": "LTA官方ERP 2.0指南及官方宣传册均在社交媒体/联系渠道中明确列出Telegram @LTASingapore；Telegram公开频道显示认证标记，简介注明由Land Transport Authority发布，且页面可见2026-12近期交通资讯。支持官方身份及当前内容用途。"
+      },
+      {
+        "candidate_id": "R016",
+        "sources": [
+          "https://www.mom.gov.sg/-/media/mom/documents/safety-health/checksafe/checksafe-guide.pdf",
+          "https://t.me/s/sgministryofmanpower/746"
+        ],
+        "finding": "MOM官方CheckSafe指南的社交媒体联系区列出“SGMinistryofManpower (Telegram)”；Telegram公开频道显示认证标记，频道简介称为MOM官方频道。支持官方身份。公开页面本次可见的样本帖文主要为2025年发布，未据此单独认定2026年持续活跃；上线前仍应复查最新帖文及频道内容。"
       }
     ],
     "keep_with_caveat": 6,
