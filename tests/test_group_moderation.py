@@ -135,3 +135,30 @@ class GroupNoticeOutcomeTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AutoModerationClassifierTests(unittest.TestCase):
+    def test_repeated_message_is_detected_after_threshold(self):
+        from group_auto_moderation import classify_spam, normalize_message
+        body = normalize_message("  Join   now! ")
+        recent = [(1.0, body), (2.0, body), (3.0, body)]
+        self.assertEqual(
+            classify_spam("Join now!", recent, 4.0, threshold=4),
+            "repeated_message",
+        )
+
+    def test_normal_conversation_is_not_flagged(self):
+        from group_auto_moderation import classify_spam
+        self.assertIsNone(classify_spam("大家好，欢迎交流", [], 10.0))
+
+    def test_three_links_are_flagged(self):
+        from group_auto_moderation import classify_spam
+        text = "https://a.example https://b.example https://c.example"
+        self.assertEqual(classify_spam(text, [], 10.0), "multiple_links")
+
+    def test_old_messages_do_not_count(self):
+        from group_auto_moderation import classify_spam
+        recent = [(1.0, "same"), (2.0, "same"), (3.0, "same")]
+        self.assertIsNone(
+            classify_spam("same", recent, 100.0, threshold=4, window_seconds=30)
+        )
