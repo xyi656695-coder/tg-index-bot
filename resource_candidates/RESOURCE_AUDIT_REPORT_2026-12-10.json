@@ -169,6 +169,16 @@
           "https://t.me/s/PejabatPerdanaMenteri"
         ],
         "finding": "马来西亚首相署官网托管的《Buletin Perdana》（2021年刊物）在“首相署官方社交媒体渠道”栏目明确列出Telegram链接t.me/PejabatPerdanaMenteri，支持该频道的首相署官方来源身份。Telegram公开页面显示频道名称PMO Info Channel、简介称其为首相署一般资讯沟通渠道，约8.68K订阅者；公开预览可见近期政府资讯内容。证据支持官方身份与新闻资讯用途，但上线前仍需复查近期帖文质量、外链安全及内容分类适配度。"
+      },
+      {
+        "candidate_id": "R024",
+        "sources": [
+          "https://www.moh.gov.my/images/kenyataan-media/2020/Kenyataan_Akhbar_KPK_COVID-19_28_Mac_2020.pdf",
+          "https://covid-19.moh.gov.my/terkini/032020/situasi-terkini-25-mac-2020/64Kenyataan%20Akhbar%20KPK%20COVID-19%20%2825%20Mac%202020%29.pdf",
+          "https://t.me/s/cprckkm",
+          "https://tgregister.com/channel/cprckkm"
+        ],
+        "finding": "马来西亚卫生部官方新闻稿直接列出国家CPRC Telegram频道链接t.me/cprckkm，支持该频道与卫生部危机准备及响应中心的官方关联。Telegram公开页面显示频道名称为CPRC Kementerian Kesihatan Malaysia、简介为卫生部危机准备与响应中心，约337K订阅者；公开帖文包含结核病、热浪、烟霾及季风洪灾等公共卫生风险提示。第三方Telegram Register于2026-12-08记录该频道仍在线，并显示近30天发布活动数据；第三方数据仅作活跃度辅助，不替代官方来源。适合公共卫生风险资讯/工具类资源，但健康内容不可替代专业诊断或紧急警报。"
       }
     ],
     "keep_with_caveat": 6,
