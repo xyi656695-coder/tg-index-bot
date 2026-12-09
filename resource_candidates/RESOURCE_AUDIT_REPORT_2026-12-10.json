@@ -277,6 +277,71 @@
           "https://t.me/s/TheStraitsTimes"
         ],
         "finding": "The Straits Times官网订阅页面直接邀请读者加入t.me/TheStraitsTimes接收新闻更新；Telegram公开频道显示认证标记，候选记录显示约270K订阅者并于2026-12-10持续更新新加坡及国际新闻。支持媒体官方频道身份和新闻资讯用途。该资源属于商业新闻媒体而非政府公告；政策、法律及紧急事项应回到政府原始来源核实。"
+      },
+      {
+        "candidate_id": "R037",
+        "sources": [
+          "https://t.me/s/mothershipsg",
+          "https://t.me/s/mothershipsg/30996",
+          "https://mothership.sg/2023/02/carpooling-telegram-chat-groups-not-allowed/"
+        ],
+        "finding": "Telegram公开频道显示认证标记、名称Mothership、用户名@mothershipsg及“Official Telegram channel for Mothership SG”说明，约247K订阅者；2026-12近期公开帖子仍有新加坡本地及国际新闻内容。Mothership官网文章亦直接链接该Telegram频道。支持第三方新加坡数字媒体官方频道身份和新闻资讯用途。频道包含商业推广及短链接，重要事实、政策与法律事项应回到原始机构或政府来源核实。"
+      },
+      {
+        "candidate_id": "R038",
+        "sources": [
+          "https://mustsharenews.com/telegram-channels-singapore/",
+          "https://mustsharenews.com/",
+          "https://t.me/s/mustsharenews",
+          "https://tgadsspy.com/channels/mustsharenews"
+        ],
+        "finding": "MS News官网2019年Telegram专题列出其Telegram频道；官网当前仍持续发布新加坡新闻，2025年及2026年文章继续提示读者通过Telegram关注更新。公开Telegram频道显示认证标记、约55K订阅者并链接mustsharenews.com；第三方频道监测记录更新至2026-12-09。支持其为MS News第三方媒体频道。Telegram公开预览本次抓取内容较旧，故近期频道帖文的独立抽样证据较弱；上线前应再复查频道实时内容与外链。"
+      },
+      {
+        "candidate_id": "R039",
+        "sources": [
+          "https://support.shopback.sg/hc/en-gb/articles/40794154919827-Important-Notice-Stay-safe-from-scams",
+          "https://t.me/s/SBMoolahSavers"
+        ],
+        "finding": "ShopBack Singapore官方Help Centre的“Official Social Media Platforms”清单直接列出t.me/SBMoolahSavers，明确支持ShopBack官方商业优惠频道身份；公开Telegram预览显示约23.6K订阅者及近期ShopBack返现、商户折扣与活动内容。优惠受地区、时限、名额及条款限制；账号操作、付款和客服核验只通过ShopBack官方App或shopback.sg，ShopBack明确提醒不要向冒充客服的私聊对象提供密码/OTP或转账。"
+      },
+      {
+        "candidate_id": "R040",
+        "sources": [
+          "https://www.klook.com/en-SG/blog/klook-promo-codes-singapore/",
+          "https://telegram.me/s/klooktravelsg"
+        ],
+        "finding": "Klook Singapore官方博客（2026-12-03更新）直接邀请读者订阅@KlookTravelSG以获取Telegram独家优惠；Telegram公开频道显示约31.5K订阅者，并有2026-12-10附近的12.12促销、景点活动及跨境交通优惠内容。支持Klook新加坡官方商业频道身份和旅游优惠用途。优惠受地区、日期、名额及条款限制，预订与付款只通过Klook官方App或klook.com。"
+      },
+      {
+        "candidate_id": "R041",
+        "sources": [
+          "https://t.me/TSLMedia",
+          "https://t.me/s/TSLMedia",
+          "https://www.thesmartlocal.com/",
+          "https://www.teleadda.com/channel/TSLMedia"
+        ],
+        "finding": "Telegram公开频道显示认证标记、名称TheSmartLocal及用户名@TSLMedia，简介链接thesmartlocal.com并介绍新加坡本地活动与生活内容；第三方监测记录约46.3K订阅者，最新抓取帖子为2026-12-05，日均发帖约2.2条。该第三方数据支持近期活跃，但与候选资料所述2026-12-10当天更新不完全一致；本轮不把12-10作为已独立核实的最新帖日期。建议保留为第三方新加坡生活媒体/活动资讯频道，活动日期与门票以主办方为准。"
+      },
+      {
+        "candidate_id": "R042",
+        "sources": [
+          "https://eatbook.sg/about-us/",
+          "https://eatbook.sg/",
+          "https://t.me/s/eatbooksg",
+          "https://www.teleadda.com/channel/eatbooksg"
+        ],
+        "finding": "Eatbook官网About Us明确说明其通过网站、社交媒体、YouTube及Telegram发布新加坡美食内容，并介绍品牌评测原则；Telegram公开频道显示认证标记、约51.7K订阅者，第三方监测记录2026-12-07仍有餐厅开业及美食资讯帖子，日均约1.6条。支持Eatbook第三方美食媒体身份及近期活动。频道内容包含推广/合作内容，餐厅营业时间、价格与优惠应向商户核实；推广文章不等同独立评测。"
+      },
+      {
+        "candidate_id": "R043",
+        "sources": [
+          "https://confirmgood.com/about/",
+          "https://confirmgood.com/",
+          "https://t.me/s/confirmgood",
+          "https://tgcn.you/en/t/LGm9LwTKc4R/confirmgood"
+        ],
+        "finding": "ConfirmGood官网About页面确认其为新加坡生活方式与消费媒体，公开列出hello@confirmgood.com等品牌联系信息，并说明其运营多个关联Telegram频道；Telegram公开频道简介与官网品牌定位一致，列出相同品牌邮箱，第三方频道监测显示约77.1K订阅者并于2026-12近期持续发布本地活动、优惠和生活资讯。现有证据支持其为第三方商业生活媒体，但官网About页未直接列出@confirmgood这一具体用户名，故不标为政府或官方机构频道；保留keep_third_party。涉及购买、预订和优惠时应回到商家或官方票务网站核对条款。"
       }
     ],
     "keep_with_caveat": 6,
