@@ -397,7 +397,7 @@ def create_renewal_order(order_id: int, user_id: int,
     with connect() as conn:
         source = conn.execute(
             """SELECT * FROM orders
-               WHERE id=%s AND user_id=%s AND status='expired'""",
+               WHERE id=%s AND user_id=%s AND status='expired' AND is_test_order=FALSE""",
             (order_id, user_id),
         ).fetchone()
         if not source:
@@ -646,16 +646,19 @@ def review_order(order_id: int, reviewer_id: int, approved: bool,
 
 def record_published_ad(order_id: int, message_id: int, duration_days: int) -> None:
     with connect() as conn:
-        conn.execute(
+        updated = conn.execute(
             """UPDATE orders SET channel_message_id=%s,starts_at=NOW(),
                  expires_at=CASE WHEN %s>0 THEN NOW()+(%s*INTERVAL '1 day') ELSE NULL END,
                  updated_at=NOW()
-               WHERE id=%s AND status='approved'""",
+               WHERE id=%s AND status='approved' AND is_test_order=FALSE""",
             (message_id, duration_days, duration_days, order_id),
         )
+        if updated.rowcount != 1:
+            raise ValueError("只有真实且已批准的订单才能发布正式广告。")
         conn.execute(
             """INSERT INTO advertisements (order_id,channel_message_id,status,starts_at,expires_at)
-               SELECT id,%s,'published',starts_at,expires_at FROM orders WHERE id=%s
+               SELECT id,%s,'published',starts_at,expires_at
+               FROM orders WHERE id=%s AND status='approved' AND is_test_order=FALSE
                ON CONFLICT (order_id) DO UPDATE SET channel_message_id=EXCLUDED.channel_message_id,
                  status='published',starts_at=EXCLUDED.starts_at,expires_at=EXCLUDED.expires_at""",
             (message_id, order_id),
@@ -711,6 +714,7 @@ def list_orders_due_for_reminder(limit: int = 100) -> list[dict[str, Any]]:
                FROM orders
                WHERE status='approved'
                  AND amount_usdt > 0
+                 AND NOT is_test_order
                  AND merchant_name <> '自动下架测试'
                  AND expires_at > NOW()
                  AND expires_at <= NOW() + INTERVAL '24 hours'
@@ -800,7 +804,7 @@ def list_expired_orders_pending_notice(limit: int = 50) -> list[dict[str, Any]]:
                FROM orders o
                JOIN advertisements a ON a.order_id=o.id
                WHERE o.status='expired' AND a.status='expired'
-                 AND o.amount_usdt > 0
+                 AND o.amount_usdt > 0 AND NOT o.is_test_order
                  AND o.expiry_notice_sent_at IS NULL
                ORDER BY o.updated_at ASC
                LIMIT %s""",
