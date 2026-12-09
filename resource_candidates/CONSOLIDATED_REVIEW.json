@@ -283,7 +283,16 @@
         "https://pasigcity.gov.ph/news-and-releases/schedule-para-sa-renewal-college-core-academic-program-858",
         "https://t.me/s/pasigscholarship"
       ],
-      "source_batch": 8
+      "source_batch": 8,
+      "candidate_id": "R014",
+      "verification_status": "Pasig City官网直接列出Telegram链接；近期公开内容已抽查；仅适用于Pasig City相关申请者",
+      "content_summary": "Pasig City Scholarships and Awards Section官方奖学金资讯频道，发布奖学金申请、续期、材料提交、名单及说明会通知。适用于Pasig City相关学生和奖学金申请者，并非全国通用奖学金频道。",
+      "verification_notes": "Pasig City政府官网页面直接列出Telegram频道链接。；已抽查近期公开内容，包括2026-2027学年奖学金续期及申请通知。",
+      "safety_notes": [
+        "频道内容涉及奖学金申请与个人材料；用户应通过pasigcity.gov.ph及官方办公室再次确认申请要求。",
+        "不得向未经核实的个人账号转账或提供OTP、银行密码。",
+        "资源描述需明确其服务范围为Pasig City。"
+      ]
     }
   ],
   "pending_review": [
