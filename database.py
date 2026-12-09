@@ -1590,3 +1590,15 @@ def update_recommendation_weights(actor_user_id: int, weights: dict[str, float])
             (actor_user_id, Jsonb(weights)),
         )
 
+def get_recommendation_weights() -> dict[str, float]:
+    defaults = {"click_7d": 1.0, "click_30d": 0.25, "rating_avg": 2.0,
+                "rating_count": 0.5, "featured": 10.0}
+    with connect() as conn:
+        row = conn.execute(
+            "SELECT setting_value FROM recommendation_settings WHERE setting_key='weights'"
+        ).fetchone()
+    if row and isinstance(row["setting_value"], dict):
+        defaults.update({key: float(value) for key, value in row["setting_value"].items()
+                         if key in defaults})
+    return defaults
+
