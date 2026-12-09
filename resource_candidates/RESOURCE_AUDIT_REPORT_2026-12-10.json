@@ -222,10 +222,11 @@
         "sources": [
           "https://sto.imi.gov.my/atase/jakarta/manual/BROUCHER%20IMIGRESEN.pdf",
           "https://t.me/s/imigresen",
+          "https://linktr.ee/imigresen",
           "https://www.imi.gov.my/",
           "https://malaysiavisa.imi.gov.my"
         ],
-        "finding": "马来西亚移民局官方社交媒体手册明确列出t.me/imigresen；Telegram公开频道显示名称Jabatan Imigresen Malaysia (JIM)、用户名@imigresen及官方说明，当前约12.7K订阅者。公开预览可见2026年10月之后的移民执法公告、MEV政策说明及JIM eQ预约流程信息，支持官方身份和近期活动。移民政策、签证申请及护照办理应回到imi.gov.my与malaysiavisa.imi.gov.my核验；不要向Telegram私聊账号付款或提交护照资料。"
+        "finding": "马来西亚移民局官方社交媒体宣传册直接列出t.me/imigresen；移民局官方Linktree也将Telegram列为其官方社交渠道，并链接移民局门户及相关服务。Telegram公开频道名称Jabatan Imigresen Malaysia (JIM)，约12.7K订阅者；可见近期签证政策、执法公告及JIM eQ预约服务内容。官方身份和近期使用均有较强支持。签证、入境及护照办理应回到imi.gov.my与malaysiavisa.imi.gov.my核验，绝不向私聊账号付款或发送护照资料。"
       },
       {
         "candidate_id": "R030",
@@ -233,9 +234,10 @@
           "https://www.cidb.gov.my/telegram-channel/",
           "https://www.cidb.gov.my/eng/telegram-channel/",
           "https://www.cidb.gov.my/eng/pemakluman-proses-kuiri-permohonan-bagi-pembaharuan-pendaftaran-kontraktor/",
-          "https://t.me/s/cidbmy"
+          "https://t.me/s/cidbmy",
+          "https://tg.me/cidbmy"
         ],
-        "finding": "CIDB官网Telegram Channel页面直接提供t.me/cidbmy，另一则CIDB官网公告亦明确称其为CIDB官方Telegram Malaysia频道。候选记录显示公开频道于2026-11-22、11-24及12-05发布行业公告、培训和活动信息。支持官方身份及建筑行业资讯/培训用途；承包商资格、招标、收费及培训报名须经cidb.gov.my或CIDB官方系统核实。"
+        "finding": "CIDB官网Telegram Channel页面直接提供t.me/cidbmy；CIDB官方刊物及政府建设行业公告亦直接称其为官方Telegram频道。公开频道约10.7K订阅者，近期样本包括2026-12-08行业合作和2027年活动资讯，以及12月3日招标公告。官方身份、内容分类和近期活跃均有支持。招标、承包商资格、收费及培训报名须通过cidb.gov.my或CIDB官方系统核实。"
       },
       {
         "candidate_id": "R031",
@@ -244,7 +246,7 @@
           "https://t.me/s/KelantanCareerCentre",
           "https://www.myfuturejobs.gov.my/"
         ],
-        "finding": "吉兰丹州政府土地与矿产局活动页面直接提供Kelantan Career Centre Telegram链接，并说明该频道用于MYFutureJobs招聘与面试资讯；频道简介称由PERKESO Negeri Kelantan官员监管。候选记录显示2026-12-07、12-10及12-16招聘活动与面试公告，并出现MYFutureJobs官方报名入口。官方关联线索明确，但所找到的州政府交叉链接原始活动页较早；建议归类为吉兰丹州地区就业服务，报名只使用myfuturejobs.gov.my或PERKESO官方中心。警惕押金、培训费及索取银行OTP的招聘诈骗。"
+        "finding": "吉兰丹州政府土地与矿产局活动页面直接提供Kelantan Career Centre Telegram链接，页面说明其用于MYFutureJobs招聘及面试资讯；频道简介称由PERKESO Negeri Kelantan官员监管。候选记录中的2026-12-07、12-10及12-16招聘活动属于近期内容，报名链接指向MYFutureJobs官方域名。官方关联线索存在，但交叉链接原始州政府活动页面较早，故建议限定为吉兰丹州地区就业服务，不将其泛化为全国就业频道。求职报名只使用myfuturejobs.gov.my或PERKESO官方中心，警惕押金、培训费和银行OTP诈骗。"
       },
       {
         "candidate_id": "R032",
@@ -253,7 +255,7 @@
           "https://t.me/s/jabatanpeneranganmalaysia",
           "https://www.penerangan.gov.my/"
         ],
-        "finding": "马来西亚政府出版的《Kod Etika Wartawan Malaysia 2024》在Jabatan Penerangan Malaysia官方社交媒体列表中明确列出t.me/jabatanpeneranganmalaysia。Telegram公开频道显示认证标记，内容涵盖政府政策、公共服务、经济民生、洪水安全和公共资讯。支持JAPEN官方身份及政府公共信息/新闻资讯分类；福利与补贴申请应回到相关部门官网核实。"
+        "finding": "马来西亚政府出版的《Kod Etika Wartawan Malaysia 2024》在Jabatan Penerangan Malaysia官方社交媒体列表中列出t.me/jabatanpeneranganmalaysia；当前Telegram公开频道有认证标记，内容涉及政府政策、公共服务、民生、洪水安全及公共资讯。支持JAPEN官方身份及新闻/公共信息分类。福利、补贴和申请事项仍应回到相关政府部门官网核实。"
       },
       {
         "candidate_id": "R033",
@@ -262,7 +264,7 @@
           "https://t.me/s/metmalaysia",
           "https://www.met.gov.my/en/"
         ],
-        "finding": "马来西亚国家广播电台RTM新闻报道将t.me/metmalaysia列为METMalaysia官方Telegram频道；Telegram公开频道简介称其为Jabatan Meteorologi Malaysia官方频道，候选记录显示2026-12-08至12-10连续发布雷暴及强降雨分地区预警。支持官方身份、近期活动和天气预警用途。天气预警可能快速变化，出行及防灾应同时查看met.gov.my及当地主管部门最新公告；不能仅依赖旧转发内容。"
+        "finding": "RTM新闻报道将t.me/metmalaysia列为METMalaysia官方Telegram频道，Telegram公开频道简介与Jabatan Meteorologi Malaysia官方气象机构身份一致。候选记录显示2026-12-08至12-10连续发布分地区雷暴和强降雨预警，支持近期活跃及天气预警分类。天气信息具时效性，出行与防灾应同步查看met.gov.my和当地主管部门最新公告，不依赖旧转发。"
       },
       {
         "candidate_id": "R034",
@@ -272,7 +274,7 @@
           "https://pengambilan.uitm.edu.my/index.php/faq",
           "https://t.me/s/bppuitm"
         ],
-        "finding": "UiTM学生招生部门官网当前页面明确列出Telegram频道t.me/bppuitm及招生Bot入口；官网显示2026年招生与面试公告。Telegram公开频道对应Bahagian Pengambilan Pelajar，候选记录显示2026-12-04面试通知、MUET报名及2027年3月入学申请信息。支持官方身份及大学招生/学习教育分类。录取、申请和缴费只通过pengambilan.uitm.edu.my、upu.mohe.gov.my及MPM官方入口核验，不向个人账号付款。"
+        "finding": "UiTM招生部门官网当前页面及FAQ直接列出Telegram频道t.me/bppuitm；官网亦发布2026招生和面试信息。Telegram频道对应Bahagian Pengambilan Pelajar，候选记录显示2026-12-04面试通知、MUET报名及2027年3月入学申请内容。官方身份、招生用途和近期更新有支持。录取、申请及缴费只通过pengambilan.uitm.edu.my、upu.mohe.gov.my及MPM官方入口核实，不向个人账号付款。"
       },
       {
         "candidate_id": "R035",
@@ -280,7 +282,7 @@
           "https://www.straitstimes.com/singapore/get-st-news-on-whatsapp-and-telegram",
           "https://t.me/s/TheStraitsTimes"
         ],
-        "finding": "The Straits Times官网订阅页面直接邀请读者加入t.me/TheStraitsTimes接收新闻更新；Telegram公开频道显示认证标记，候选记录显示约270K订阅者并于2026-12-10持续更新新加坡及国际新闻。支持媒体官方频道身份和新闻资讯用途。该资源属于商业新闻媒体而非政府公告；政策、法律及紧急事项应回到政府原始来源核实。"
+        "finding": "The Straits Times官网订阅页面直接链接t.me/TheStraitsTimes，支持其为媒体官方Telegram分发渠道；Telegram公开频道显示认证标记，候选记录显示约270K订阅者及2026-12-10当天持续发布新加坡和国际新闻。官方身份、近期活跃及新闻资讯分类均有支持。该资源属于商业媒体，不是政府公告来源；重大政策、法律及紧急事项应回到政府原始来源核实。"
       },
       {
         "candidate_id": "R037",
