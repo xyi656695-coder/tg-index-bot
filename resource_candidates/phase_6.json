@@ -1,0 +1,83 @@
+{
+  "project": "搜搜综合导航平台资源库扩充",
+  "target_count": 48,
+  "batch": 6,
+  "purpose": "第六批新加坡公共服务与交通资讯频道核查记录。",
+  "scope": {
+    "audience": "中文用户为主，兼顾东南亚公共服务、交通和生活资讯",
+    "preserve_existing_resources": true,
+    "production_data_changed": false,
+    "production_orders_changed": false,
+    "production_database_changed": false,
+    "deployment_requested": false
+  },
+  "review_policy": [
+    "官方Telegram入口须由机构官网或官方发布材料直接列出。",
+    "检查Telegram认证标记、公开预览与近期内容。",
+    "第三方目录仅用于发现线索，不作为官方认证依据。",
+    "若官方渠道公告迁移平台或停更，需标注当前实用性，不因官方身份而自动推荐。"
+  ],
+  "candidates": [
+    {
+      "candidate_id": "R013",
+      "name": "LTASingapore",
+      "link": "https://t.me/LTASingapore",
+      "category": "海外生活",
+      "source_type": "官方",
+      "verification_status": "官方材料交叉确认；认证频道及2026年近期内容已抽查",
+      "content_summary": "新加坡陆路交通管理局发布公共交通、道路、车辆管理、交通安全及交通政策资讯。",
+      "verification_notes": "LTA官方ERP 2.0资料列出Telegram账号@LTASingapore；LTA官方网页及近期官方材料也重复列出该账号。Telegram公开频道显示认证标记，简介注明由Land Transport Authority发布，近期内容包括2026年公共交通、安全执法及交通项目更新。",
+      "evidence_urls": [
+        "https://onemotoring.lta.gov.sg/content/dam/onemotoring/Driving/ERP/ERP_2/LTA_OBU_Starter_Kit_TML.pdf",
+        "https://www.lta.gov.sg/content/dam/ltagov/Interactive_map/pdf/CCL_Service_Adjustment_Brochure_Chinese.pdf",
+        "https://t.me/s/LTASingapore",
+        "https://t.me/s/LTASingapore/3330"
+      ],
+      "safety_notes": "新加坡政府交通信息源；适合海外生活/交通资讯分类，不是实时交通导航或紧急救援替代品。"
+    }
+  ],
+  "pending_review": [
+    {
+      "name": "REACH Singapore",
+      "link": "https://t.me/reachsg",
+      "category": "新闻资讯",
+      "source_type": "待核实",
+      "reason": "REACH官方.gov.sg网站的联系页面直接链接该Telegram账号，官方身份交叉证据充分；但目前可检索到的公开帖文样本较旧，尚未确认近期是否持续运营及频道内容是否更新，故先待核实，不计入合格候选。",
+      "evidence_urls": [
+        "https://www.reach.gov.sg/contact-us/",
+        "https://t.me/s/reachsg"
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "name": "NEA Singapore",
+      "link": "https://t.me/NEASingapore",
+      "status": "保留待核实；不建议作为活跃Telegram资源上线",
+      "reason": "频道公开预览近期内容出现迁移公告，提示将环境与可持续资讯转移至WhatsApp。虽然其官方身份可确认，Telegram仍可访问，但用户继续订阅Telegram的长期价值和更新频率需要重新评估。",
+      "evidence_urls": [
+        "https://t.me/s/neasingapore"
+      ]
+    },
+    {
+      "name": "NUS Alumni",
+      "link": "https://t.me/NUSAlumni",
+      "status": "继续待核实，不重复计数",
+      "reason": "NUS校友官网列出Telegram入口，但仍缺少本轮可读取的近期Telegram内容抽查。"
+    }
+  ],
+  "excluded": [],
+  "progress": {
+    "batch_1_candidates": 8,
+    "batch_2_candidates": 3,
+    "batch_3_qualified_candidates": 0,
+    "batch_4_qualified_candidates": 0,
+    "batch_5_qualified_candidates": 1,
+    "batch_6_qualified_candidates": 1,
+    "candidates_total": 13,
+    "pending_review_total": 15,
+    "excluded_total": 2,
+    "remaining_to_research": 35,
+    "note": "第六批新增1条合格候选（LTA Singapore）及1条待核实线索（REACH）；NEA官方频道出现迁移WhatsApp提示，保留待核实但不作为活跃Telegram推荐。"
+  }
+}
