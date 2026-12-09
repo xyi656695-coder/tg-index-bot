@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 from telegram import (BotCommand, BotCommandScopeChat, BotCommandScopeDefault, InlineKeyboardButton, InlineKeyboardMarkup, Update)
 from telegram.error import BadRequest
 import database as db
+import group_moderation as gm
 
 from telegram.ext import (
     Application,
@@ -1194,7 +1195,14 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/commerce_status - 商业系统配置状态\n"
         "/announce 公告内容 - 发布并置顶官方群公告\n"
         "/announce_edit 消息ID|新内容 - 修改公告\n"
-        "/announce_delete 消息ID - 删除公告"
+        "/announce_delete 消息ID - 删除公告\n"
+        "/groupstats - 查看本群人数\n"
+        "/warn（回复成员）原因 - 记录警告\n"
+        "/mute（回复成员）分钟 原因 - 临时禁言\n"
+        "/unmute（回复成员） - 解除禁言\n"
+        "/ban（回复成员）原因 - 封禁成员\n"
+        "/unban 用户ID - 解除封禁\n"
+        "/groupnotice 公告内容 - 发布群公告"
     )
 
 
@@ -3000,6 +3008,13 @@ async def post_init(application: Application) -> None:
                 BotCommand("announce", "发布并置顶群公告"),
                 BotCommand("announce_edit", "修改群公告"),
                 BotCommand("announce_delete", "删除群公告"),
+                BotCommand("groupstats", "查看本群人数"),
+                BotCommand("warn", "警告被回复成员"),
+                BotCommand("mute", "禁言被回复成员"),
+                BotCommand("unmute", "解除成员禁言"),
+                BotCommand("ban", "封禁被回复成员"),
+                BotCommand("unban", "解除成员封禁"),
+                BotCommand("groupnotice", "发布群公告"),
                 BotCommand("groups", "查看全部索引"),
                 BotCommand("setfeatured", "设置首页热门推荐"),
                 BotCommand("unfeature", "取消首页热门推荐"),
@@ -3092,6 +3107,13 @@ def main() -> None:
     application.add_handler(CommandHandler("announce", announce_group))
     application.add_handler(CommandHandler("announce_edit", edit_group_announcement))
     application.add_handler(CommandHandler("announce_delete", delete_group_announcement))
+    application.add_handler(CommandHandler("groupstats", gm.group_stats))
+    application.add_handler(CommandHandler("warn", gm.warn_member))
+    application.add_handler(CommandHandler("mute", gm.mute_member))
+    application.add_handler(CommandHandler("unmute", gm.unmute_member))
+    application.add_handler(CommandHandler("ban", gm.ban_member))
+    application.add_handler(CommandHandler("unban", gm.unban_member))
+    application.add_handler(CommandHandler("groupnotice", gm.group_notice))
     application.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, welcome_new_members))
     application.add_handler(CommandHandler("index", index_command))
     application.add_handler(CommandHandler("help", help_command))
