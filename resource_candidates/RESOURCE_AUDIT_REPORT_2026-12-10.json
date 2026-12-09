@@ -55,43 +55,46 @@
       {
         "candidate_id": "R002",
         "sources": [
-          "https://t.me/s/BotNews/117",
-          "https://core.telegram.org/bots/api"
+          "https://t.me/s/botnews",
+          "https://core.telegram.org/bots",
+          "https://core.telegram.org/bots/api-changelog"
         ],
-        "finding": "Telegram公开频道页面显示认证标记，简介将其描述为Bot API官方消息来源并链接core.telegram.org/bots；近期页面可见Bot API更新。支持官方开发者资讯来源身份及用途。"
+        "finding": "Telegram公开页@BotNews显示认证标记、约158K订阅者，频道简介明确为Telegram Bot API官方消息来源并链接core.telegram.org/bots。页面显示Bot API 10.5更新内容，官方API变更日志对应2026-11-22条目，支持频道用途与近期开发者更新。身份和内容定位明确，维持preliminary_keep。"
       },
       {
         "candidate_id": "R003",
         "sources": [
-          "https://t.me/s/Govsg?q=%23Didyouknow",
+          "https://t.me/s/govsg",
           "https://www.gov.sg/"
         ],
-        "finding": "Telegram公开页面显示认证标记、政府公告用途及近期内容；支持其作为新加坡政府公告频道。"
+        "finding": "Telegram公开页@govsg显示认证标记、约239K订阅者，频道简介明确用于接收新加坡政府重要公告与更新，公开内容引用总理办公室及政府部门政策资讯。官方身份与用途明确；这是新加坡政府频道，不是菲律宾政府服务入口。维持preliminary_keep。"
       },
       {
         "candidate_id": "R004",
         "sources": [
           "https://www.gov.mo/zh-hant/directory/social-media/",
-          "https://www.gov.mo/zh-hant/entity-page/entity-51/",
-          "https://www.gcs.gov.mo/news/detail/zh-hant/G26KZdvjzJ"
+          "https://www.gcs.gov.mo/",
+          "https://t.me/s/macaogcs"
         ],
-        "finding": "澳门政府入口网站的新闻局社交媒体目录列出Telegram政府新闻频道；新闻局2026-12-09官方新闻直接引导订阅t.me/macaogcs。支持该频道为新闻局官方政府新闻渠道。"
+        "finding": "澳门政府官网新闻局社交媒体目录列出该Telegram入口；Telegram公开频道@ macaogcs显示约5.1K订阅者，并在2026-12-10附近持续发布澳门各政府部门新闻，帖子链接回gcs.gov.mo。官方身份、链接和近期内容均得到支持。维持preliminary_keep。"
       },
       {
         "candidate_id": "R012",
         "sources": [
           "https://nus.edu.sg/docs/default-source/corporate-files/social-media-guidelines.pdf",
-          "https://t.me/s/nusnews"
+          "https://t.me/s/nusnews",
+          "https://news.nus.edu.sg/"
         ],
-        "finding": "NUS官方社交媒体指南明确列出https://t.me/nusnews，支持该频道的NUS官方身份；内容范围仍应限定为NUS新闻与校园资讯。"
+        "finding": "NUS官方社交媒体指南列出@nusnews；Telegram公开页链接news.nus.edu.sg及nus.edu.sg，显示约4.42K订阅者。近期样本包括2026-11-30至12-04的每周新闻摘要和研究/校园内容。官方身份、用途和近期活跃得到支持。维持preliminary_keep。"
       },
       {
         "candidate_id": "R014",
         "sources": [
           "https://pasigcity.gov.ph/news-and-releases/renewal-application-para-sa-pasig-city-scholarship-program-core-academic-para-sa-ay-2026-2027-magbubukas-na-158",
+          "https://pasigcity.gov.ph/news-and-releases/schedule-para-sa-renewal-college-core-academic-program-858",
           "https://t.me/s/pasigscholarship"
         ],
-        "finding": "Pasig City官网2026-08-14奖学金通知直接列出Telegram频道链接，并明确为Pasig City Scholarship Program资讯；适用范围仅限Pasig City相关申请者，不应标为全国性奖学金资源。"
+        "finding": "Pasig City政府官网的奖学金申请与续期页面直接列出https://t.me/pasigscholarship，官方关联及地方奖学金资讯用途得到确认。官网样本页面所示申请安排主要为2026年8月至9月；本轮未能从公开网页独立核实候选资料所称2026-12-09至10的说明会帖文，因此不将其视为已验证的近期活跃证据。维持keep_with_caveat：仅适用于Pasig City相关申请者；申请开放时间、材料、报名链接必须回到Pasig City官网和官方奖学金办公室确认，避免将过期申请信息当作仍可报名。"
       },
       {
         "candidate_id": "R015",
@@ -105,10 +108,10 @@
         "candidate_id": "R013",
         "sources": [
           "https://onemotoring.lta.gov.sg/content/dam/onemotoring/Driving/ERP/ERP_2/LTA_OBU_Starter_Kit_TML.pdf",
-          "https://onemotoring.lta.gov.sg/content/dam/onemotoring/Driving/ERP/ERP_2/H257688_LTA_TR150_10ppBrochure_FA_CHN.pdf",
+          "https://www.lta.gov.sg/",
           "https://t.me/s/LTASingapore"
         ],
-        "finding": "LTA官方ERP 2.0指南及官方宣传册均在社交媒体/联系渠道中明确列出Telegram @LTASingapore；Telegram公开频道显示认证标记，简介注明由Land Transport Authority发布，且页面可见2026-12近期交通资讯。支持官方身份及当前内容用途。"
+        "finding": "LTA官方资料列出@LTASingapore；Telegram公开页显示认证标记、约35.9K订阅者，简介明确由Land Transport Authority发布并链接LTA官方社交账号。公开内容包括2026-11-26交通更新及2026-12的ERP/交通安排信息，支持官方身份与近期活跃。维持preliminary_keep。"
       },
       {
         "candidate_id": "R016",
@@ -440,6 +443,15 @@
           "https://tgmarket.io/c/nusps"
         ],
         "finding": "NUS Pharmacy官方内容曾直接链接@nusps；NUSPS官网将其定位为代表药学与药物科学本科生的学生组织，社团自行管理。Telegram公开频道约1.71K订阅者；第三方近况索引显示2026-11-03近期活动帖及近30天发帖记录，但该第三方统计并非实时官方数据。应归类为大学关联自治学生社团，不可标注为NUS行政官方频道；维持keep_with_caveat。"
+      },
+      {
+        "candidate_id": "R001",
+        "sources": [
+          "https://t.me/s/telegram",
+          "https://telegram.org/",
+          "https://telegram.org/blog/"
+        ],
+        "finding": "Telegram公开频道@telegram显示认证标记、约8.98M订阅者，并自述为Telegram官方频道；频道公开页包含产品功能介绍与官方博客链接。官方身份与产品公告用途明确。当前公开页顶部的“December Features”等内容属于频道展示样本，不能仅凭页面抓取时间认定为2026-12最新发布；后续展示时不承诺实时更新频率。维持preliminary_keep。"
       }
     ],
     "keep_with_caveat": 6,
