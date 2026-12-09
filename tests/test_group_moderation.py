@@ -306,7 +306,7 @@ class GroupAuditViewerTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), \
              patch.object(gm.db, "list_recent_group_moderation_actions", return_value=rows) as fetch:
             await gm.group_audit(update, SimpleNamespace())
-        fetch.assert_called_once_with(limit=20)
+        fetch.assert_called_once_with(chat_id=-100123, limit=20)
         self.assertIn("禁言", update.effective_message.reply_text.await_args.args[0])
 
 
