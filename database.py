@@ -889,6 +889,12 @@ def submit_resource(*, category: str, name: str, link: str, description: str,
                VALUES (%s,'submit_resource','resource',%s,%s)""",
             (user_id, str(row["id"]), Jsonb({"category": category, "name": name, "link": link})),
         )
+        conn.execute(
+            """INSERT INTO resource_review_events
+               (resource_id,directory_id,actor_user_id,action,note)
+               VALUES (%s,NULL,%s,'submitted','用户提交待审核')""",
+            (row["id"], user_id),
+        )
     result = dict(row)
     result["category"] = category
     return result
@@ -931,6 +937,13 @@ def review_resource_submission(resource_id: int, reviewer_id: int, approved: boo
                VALUES (%s,%s,'resource',%s,%s)""",
             (reviewer_id, "approve_resource" if approved else "reject_resource",
              str(resource_id), Jsonb({"status": status, "reason": reason[:500]})),
+        )
+        conn.execute(
+            """INSERT INTO resource_review_events
+               (resource_id,directory_id,actor_user_id,action,note)
+               VALUES (%s,%s,%s,%s,%s)""",
+            (resource_id, row.get("directory_id"), reviewer_id,
+             "approved" if approved else "rejected", reason[:500]),
         )
     result = dict(row)
     result["category"] = category["name"] if category else "未分类"
@@ -1038,6 +1051,13 @@ def set_resource_status_by_link(link: str, status: str, reviewer_id: int) -> boo
                VALUES (%s,%s,'resource',%s,%s)""",
             (reviewer_id, "publish_resource" if status == "approved" else "unpublish_resource",
              str(row["id"]), Jsonb({"link": link, "status": status})),
+        )
+        conn.execute(
+            """INSERT INTO resource_review_events
+               (resource_id,directory_id,actor_user_id,action,note)
+               SELECT id,directory_id,%s,%s,%s FROM resources WHERE id=%s""",
+            (reviewer_id, "restored" if status == "approved" else "disabled",
+             "管理员调整资源上架状态", row["id"]),
         )
     return True
 
@@ -1601,4 +1621,32 @@ def get_recommendation_weights() -> dict[str, float]:
         defaults.update({key: float(value) for key, value in row["setting_value"].items()
                          if key in defaults})
     return defaults
+
+def request_resource_changes(resource_id: int, reviewer_id: int, note: str) -> dict[str, Any] | None:
+    """Keep a submission pending while recording a change request for its owner."""
+    clean_note = str(note).strip()[:500]
+    if not clean_note:
+        raise ValueError("请填写需要修改的具体内容。")
+    with connect() as conn:
+        row = conn.execute(
+            """UPDATE resources SET review_note=%s,reviewed_by=%s,reviewed_at=NOW(),
+                      updated_at=NOW()
+               WHERE id=%s AND status='pending'
+               RETURNING id,created_by,name,link,status""",
+            (clean_note, reviewer_id, resource_id),
+        ).fetchone()
+        if not row:
+            return None
+        conn.execute(
+            """INSERT INTO resource_review_events
+               (resource_id,actor_user_id,action,note)
+               VALUES (%s,%s,'needs_changes',%s)""",
+            (resource_id, reviewer_id, clean_note),
+        )
+        conn.execute(
+            """INSERT INTO audit_logs(actor_user_id,action,target_type,target_id,details)
+               VALUES (%s,'request_resource_changes','resource',%s,%s)""",
+            (reviewer_id, str(resource_id), Jsonb({"note": clean_note})),
+        )
+    return dict(row)
 
