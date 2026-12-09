@@ -1195,7 +1195,14 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/commerce_status - 商业系统配置状态\n"
         "/announce 公告内容 - 发布并置顶官方群公告\n"
         "/announce_edit 消息ID|新内容 - 修改公告\n"
-        "/announce_delete 消息ID - 删除公告"
+        "/announce_delete 消息ID - 删除公告\n"
+        "/groupstats - 查看本群人数\n"
+        "/warn（回复成员）原因 - 记录警告\n"
+        "/mute（回复成员）分钟 原因 - 临时禁言\n"
+        "/unmute（回复成员） - 解除禁言\n"
+        "/ban（回复成员）原因 - 封禁成员\n"
+        "/unban 用户ID - 解除封禁\n"
+        "/groupnotice 公告内容 - 发布群公告"
     )
 
 
