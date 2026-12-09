@@ -1,0 +1,20 @@
+name: Phase 4 Python syntax check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, phase4-resource-feedback]
+
+jobs:
+  syntax-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile bot modules
+        run: python -m py_compile bot.py database.py
