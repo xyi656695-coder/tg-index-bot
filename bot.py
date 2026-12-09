@@ -3447,6 +3447,7 @@ def main() -> None:
     application.add_handler(CommandHandler("chatid", chatid_command))
     application.add_handler(CommandHandler("groupstats", gm.group_stats))
     application.add_handler(CommandHandler("warn", gm.warn_member))
+    application.add_handler(CommandHandler("warnings", gm.warnings_member))
     application.add_handler(CommandHandler("mute", gm.mute_member))
     application.add_handler(CommandHandler("unmute", gm.unmute_member))
     application.add_handler(CommandHandler("ban", gm.ban_member))
