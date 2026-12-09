@@ -13,6 +13,8 @@ import time
 from collections import deque
 from typing import Any
 
+import database as db
+
 URL_RE = re.compile(r"https?://\S+|t\.me/\S+", re.IGNORECASE)
 SPACE_RE = re.compile(r"\s+")
 logger = logging.getLogger(__name__)
@@ -42,9 +44,18 @@ def classify_spam(text: str, recent: list[tuple[float, str]], now: float,
     return None
 
 
-def _settings(context: Any, chat_id: int) -> dict[str, Any]:
+def _settings(context: Any, chat_id: int) -> dict[str, Any] | None:
+    """Return cached settings or load the persisted policy; None means DB unavailable."""
     all_settings = context.application.bot_data.setdefault("antispam_settings", {})
-    return all_settings.setdefault(chat_id, {"enabled": False, "threshold": 4})
+    if chat_id in all_settings:
+        return all_settings[chat_id]
+    try:
+        settings = db.get_group_antispam_settings(chat_id)
+    except Exception:
+        logger.exception("读取群组防刷屏配置失败：chat_id=%s", chat_id)
+        return None
+    all_settings[chat_id] = settings
+    return settings
 
 
 async def antispam_command(update: Any, context: Any) -> None:
@@ -65,6 +76,9 @@ async def antispam_command(update: Any, context: Any) -> None:
         return
 
     settings = _settings(context, chat.id)
+    if settings is None:
+        await message.reply_text("❌ 无法读取防刷屏设置，系统已保持关闭，请检查 PostgreSQL。")
+        return
     args = list(getattr(context, "args", []) or [])
     if not args or args[0].lower() == "status":
         await message.reply_text(
@@ -77,10 +91,17 @@ async def antispam_command(update: Any, context: Any) -> None:
         return
     action = args[0].lower()
     if action in ("on", "off") and len(args) == 1:
-        settings["enabled"] = action == "on"
+        updated = {**settings, "enabled": action == "on"}
+        try:
+            settings = db.set_group_antispam_settings(chat.id, user.id, updated)
+        except Exception:
+            logger.exception("保存群组防刷屏设置失败：chat_id=%s", chat.id)
+            await message.reply_text("❌ 保存失败，防刷屏设置未更改。")
+            return
+        context.application.bot_data.setdefault("antispam_settings", {})[chat.id] = settings
         await message.reply_text(
-            "✅ 防刷屏已开启。系统只会处理重复消息、短时刷屏和单条含多个链接的消息。"
-            if settings["enabled"] else "已关闭自动防刷屏，不影响现有群组管理功能。"
+            "✅ 防刷屏已开启，设置已保存。系统只会处理重复消息、短时刷屏和单条含多个链接的消息。"
+            if settings["enabled"] else "已关闭自动防刷屏，设置已保存，不影响现有群组管理功能。"
         )
         return
     if action == "threshold" and len(args) == 2:
@@ -91,8 +112,15 @@ async def antispam_command(update: Any, context: Any) -> None:
         if not 3 <= threshold <= 10:
             await message.reply_text("阈值必须是 3 至 10 之间的整数。")
             return
-        settings["threshold"] = threshold
-        await message.reply_text(f"✅ 防刷屏阈值已调整为 {threshold}。")
+        updated = {**settings, "threshold": threshold}
+        try:
+            settings = db.set_group_antispam_settings(chat.id, user.id, updated)
+        except Exception:
+            logger.exception("保存防刷屏阈值失败：chat_id=%s", chat.id)
+            await message.reply_text("❌ 保存失败，防刷屏阈值未更改。")
+            return
+        context.application.bot_data.setdefault("antispam_settings", {})[chat.id] = settings
+        await message.reply_text(f"✅ 防刷屏阈值已调整为 {threshold}，设置已保存。")
         return
     await message.reply_text("用法：/antispam on｜off｜status 或 /antispam threshold 3")
 
@@ -107,7 +135,7 @@ async def moderate_group_message(update: Any, context: Any) -> None:
     if user.is_bot:
         return
     settings = _settings(context, chat.id)
-    if not settings.get("enabled", False):
+    if settings is None or not settings.get("enabled", False):
         return
     # Fail closed: if admin status cannot be checked, do not delete.
     try:
