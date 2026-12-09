@@ -31,11 +31,11 @@
   },
   "summary": {
     "target_count": 48,
-    "qualified_candidates": 26,
+    "qualified_candidates": 27,
     "pending_review_unique": 35,
     "pending_review_raw_occurrences": 38,
     "excluded_total": 2,
-    "remaining_candidate_slots": 22,
+    "remaining_candidate_slots": 21,
     "note": "截至2026-12-10，已纳入有官方交叉链接、可读取公开内容及近期更新证据的政府、高校和行业机构频道；待核实、过期或入口归属不明资源继续保留，不为凑数降低门槛。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 10,
@@ -491,6 +491,23 @@
       ],
       "safety_notes": "天气预警可能快速变化；出行和防灾应同时参考met.gov.my及当地主管部门的最新公告。",
       "source_batch": 23
+    },
+    {
+      "candidate_id": "R034",
+      "name": "Bahagian Pengambilan Pelajar UiTM",
+      "link": "https://t.me/bppuitm",
+      "category": "学习教育",
+      "source_type": "马来西亚玛拉工艺大学招生部门官方",
+      "verification_status": "UiTM招生部门官网直接列出该Telegram频道；公开预览显示2026-12-04最新招生与面试信息。",
+      "content_summary": "UiTM官方招生通知、UPUOnline录取结果、课程申请、面试、注册及入学流程。",
+      "verification_notes": "UiTM Bahagian Pengambilan Pelajar官网首页和FAQ直接链接t.me/bppuitm；Telegram频道公开预览显示认证官方招生部门账号，并有2026-12-04面试通知、2026年12月MUET报名及2027年3月入学申请信息。",
+      "evidence_urls": [
+        "https://pengambilan.uitm.edu.my/index.php/mengenai-kami",
+        "https://pengambilan.uitm.edu.my/index.php/faq",
+        "https://t.me/s/bppuitm"
+      ],
+      "safety_notes": "招生和录取信息只通过pengambilan.uitm.edu.my、upu.mohe.gov.my和mpm.edu.my核实；帖子中的短链接先在官方门户确认，不向个人账号付款。",
+      "source_batch": 24
     }
   ],
   "pending_review": [
@@ -1355,6 +1372,16 @@
       "METMalaysia：RTM报道直接引用官方Telegram入口，频道公开预览显示2026-12-08至12-10连续发布天气预警。",
       "Pejabat Pasport：RTM曾列出官方入口，但当前公开预览无法读取，保留待核实。",
       "Wilayah Ku：联邦直辖区官方出版物列出频道，但近期活跃度未核实，保留待核实。"
+    ]
+  },
+  "latest_research_round_24": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R034 Bahagian Pengambilan Pelajar UiTM"
+    ],
+    "evidence_and_review": [
+      "UiTM招生官网首页和FAQ直接列出Telegram入口；公开预览显示2026-12-04面试通知、2026年12月MUET报名及2027年3月入学申请。",
+      "频道帖子中的短链接和表单不作为官方主入口；用户办理申请应返回UiTM及UPU官方门户。"
     ]
   }
 }
