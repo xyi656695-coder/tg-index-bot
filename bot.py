@@ -16,6 +16,7 @@ from telegram.error import BadRequest
 import database as db
 from link_checker import check_telegram_link
 import group_moderation as gm
+import group_auto_moderation as gam
 
 from telegram.ext import (
     Application,
@@ -3485,11 +3486,16 @@ def main() -> None:
     application.add_handler(CommandHandler("announce_edit", edit_group_announcement))
     application.add_handler(CommandHandler("announce_delete", delete_group_announcement))
     application.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, welcome_new_members))
+    application.add_handler(MessageHandler(
+        filters.ChatType.GROUPS & (filters.TEXT | filters.CAPTION) & ~filters.COMMAND,
+        gam.moderate_group_message,
+    ))
     application.add_handler(CommandHandler("index", index_command))
     application.add_handler(CommandHandler("help", help_command))
     application.add_handler(CommandHandler("myid", myid_command))
     application.add_handler(CommandHandler("chatid", chatid_command))
     application.add_handler(CommandHandler("groupstats", gm.group_stats))
+    application.add_handler(CommandHandler("antispam", gam.antispam_command))
     application.add_handler(CommandHandler("warn", gm.warn_member))
     application.add_handler(CommandHandler("warnings", gm.warnings_member))
     application.add_handler(CommandHandler("warnsettings", gm.warn_settings))
