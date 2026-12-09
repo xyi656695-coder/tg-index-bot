@@ -3150,27 +3150,43 @@ async def check_links_command(update: Update, context: ContextTypes.DEFAULT_TYPE
     """Admin-only bounded Telegram-link check; never removes or disables resources."""
     if not await require_admin(update):
         return
-    raw_limit = context.args[0] if context.args else "10"
-    if not raw_limit.isdigit() or not 1 <= int(raw_limit) <= 20:
-        await update.effective_message.reply_text("用法：/checklinks [1-20]，默认检查10条。")
+    if len(context.args) > 2:
+        await update.effective_message.reply_text("用法：/checklinks [数量1-20] [起始序号]")
         return
-    items = DATA.get("groups", [])[:int(raw_limit)]
+    raw_limit = context.args[0] if context.args else "10"
+    raw_start = context.args[1] if len(context.args) > 1 else "1"
+    if not raw_limit.isdigit() or not 1 <= int(raw_limit) <= 20 or not raw_start.isdigit() or int(raw_start) < 1:
+        await update.effective_message.reply_text("用法：/checklinks [数量1-20] [起始序号]")
+        return
+    start_index = int(raw_start)
+    items = DATA.get("groups", [])[start_index - 1:start_index - 1 + int(raw_limit)]
     if not items:
-        await update.effective_message.reply_text("当前目录没有可检查的资源。")
+        await update.effective_message.reply_text("指定范围内没有资源。")
         return
     await update.effective_message.reply_text(
-        f"🔎 开始检查前 {len(items)} 条目录资源。仅检查 Telegram 公共链接；"
-        "其他域名会标记为 blocked，不会自动下架或删除。"
+        f"🔎 开始检查目录第 {start_index}–{start_index + len(items) - 1} 条资源。"
+        "仅检查 Telegram 公共链接；其他域名会标记为 blocked，不会自动下架或删除。"
     )
+    semaphore = asyncio.Semaphore(4)
+
+    async def run_check(item: dict[str, Any], index: int) -> tuple[dict[str, Any], str, dict[str, Any]]:
+        link = str(item.get("link") or item.get("链接") or "").strip()
+        if not link:
+            return item, str(item.get("directory_id") or item.get("id") or index), {
+                "result": "blocked", "http_status": None, "error_summary": "没有填写链接"
+            }
+        async with semaphore:
+            result = await asyncio.to_thread(check_telegram_link, link)
+        return item, str(item.get("directory_id") or item.get("id") or index), result
+
+    checked = await asyncio.gather(*[
+        run_check(item, start_index + offset)
+        for offset, item in enumerate(items)
+    ])
     counts = {"reachable": 0, "unreachable": 0, "blocked": 0, "error": 0, "unknown": 0}
     lines = ["🔎 资源链接检查结果", ""]
-    for index, item in enumerate(items, start=1):
+    for offset, (item, directory_id, result) in enumerate(checked):
         link = str(item.get("link") or item.get("链接") or "").strip()
-        directory_id = str(item.get("directory_id") or item.get("id") or index)
-        if not link:
-            result = {"result": "blocked", "http_status": None, "error_summary": "没有填写链接"}
-        else:
-            result = await asyncio.to_thread(check_telegram_link, link)
         try:
             db.record_resource_link_check(
                 directory_id, link or "(empty)", result["result"],
@@ -3186,17 +3202,17 @@ async def check_links_command(update: Update, context: ContextTypes.DEFAULT_TYPE
             "blocked": "已阻止/不支持", "error": "检查错误", "unknown": "未知",
         }
         lines.append(
-            f"{index}. {record_name(item, index)}（编号 {directory_id}）\n"
+            f"{start_index + offset}. {record_name(item, start_index + offset)}（编号 {directory_id}）\\n"
             f"结果：{labels.get(result['result'], result['result'])}"
             + (f"｜HTTP {result['http_status']}" if result.get("http_status") else "")
-            + (f"\n说明：{result['error_summary']}" if result.get("error_summary") else "")
+            + (f"\\n说明：{result['error_summary']}" if result.get("error_summary") else "")
         )
     lines.extend([
         "",
         "汇总：" + "｜".join(f"{key} {value}" for key, value in counts.items()),
         "注意：链接检查只是技术信号；不会自动认定诈骗、不会自动删除或下架资源。"
     ])
-    await reply_long_text(update, "\n\n".join(lines))
+    await reply_long_text(update, "\\n\\n".join(lines))
 
 
 async def link_health_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
