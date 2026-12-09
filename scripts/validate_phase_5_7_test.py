@@ -124,6 +124,11 @@ def main() -> None:
     # Zero-value merchant order review and expired-ad/renewal state checks.
     temporary_plans = []
     with db.connect() as conn:
+        category_plan = conn.execute(
+            "SELECT is_active FROM plans WHERE code='category_7d'"
+        ).fetchone()
+        if category_plan and not category_plan["is_active"]:
+            raise RuntimeError("category_7d 套餐已停用；为避免更改现有设置，测试停止。")
         active_plan = conn.execute("SELECT 1 FROM plans WHERE is_active=TRUE LIMIT 1").fetchone()
         if not active_plan:
             existing = conn.execute(
@@ -138,13 +143,7 @@ def main() -> None:
                        VALUES ('phase57_test_plan','Phase 5-7 TEST ONLY',0,7,'自动化测试套餐',-100)"""
                 )
                 temporary_plans.append("phase57_test_plan")
-        category_plan = conn.execute(
-            "SELECT is_active FROM plans WHERE code='category_7d'"
-        ).fetchone()
-        if category_plan:
-            if not category_plan["is_active"]:
-                raise RuntimeError("category_7d 套餐已停用；为避免更改现有设置，测试停止。")
-        else:
+        if not category_plan:
             conn.execute(
                 """INSERT INTO plans(code,name,amount_usdt,duration_days,description,sort_order)
                    VALUES ('category_7d','分类推荐 7天（测试专用）',0,7,'自动化测试套餐',-99)"""
@@ -210,6 +209,7 @@ def main() -> None:
         db.cleanup_reminder_test_cases(reminder_admin_id)
         print("商家到期提醒测试记录创建及清理：通过")
     finally:
+        db.cleanup_reminder_test_cases(reminder_admin_id)
         with db.connect() as conn:
             if renewal_test_id is not None:
                 conn.execute(
