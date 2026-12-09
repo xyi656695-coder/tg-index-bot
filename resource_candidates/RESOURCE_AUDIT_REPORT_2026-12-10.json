@@ -196,9 +196,12 @@
           "https://www.moh.gov.my/images/04-penerbitan/laporan-tahunan/MOH_Annual_Report2024.pdf",
           "https://t.me/MOHMalaysia",
           "https://tgregister.com/channel/MOHMalaysia",
-          "https://t.me/s/MOHMalaysia?q=%23MySejahtera"
+          "https://t.me/s/MOHMalaysia?q=%23MySejahtera",
+          "https://www.moh.gov.my/",
+          "https://www.moh.gov.my/images/04-penerbitan/pelan-strategik/Ringkasan_Eksekutif-v13.pdf#page=52",
+          "https://www.moh.gov.my/images/04-penerbitan/laporan-tahunan/MOH_Annual_Report2024.pdf#page=327"
         ],
-        "finding": "补充复核：当前@MOHMalaysia公开频道页面仍在线，抓取时约22.1K订阅者，内容包括MySejahtera官方健康服务提示；近期页面可见健康服务和应用操作信息，支持当前频道持续使用及卫生部健康公告定位。但卫生部2024年年报列出的历史账号为@OfficialKementerianKesihatanMalaysia，与当前用户名不同；本轮仍未找到卫生部官网明确说明改名/迁移或直接列出当前@MOHMalaysia链接。Telegram认证和近期内容不能单独证明历史账号连续性。维持keep_with_caveat；生产索引前须取得卫生部现行官网对当前用户名的直接确认。"
+        "finding": "本轮再次核对马来西亚卫生部官网及官方出版物：卫生部官网当前公开页列出Facebook、X、YouTube、TikTok、Instagram等社交平台入口，但未列出Telegram；卫生部战略计划执行摘要中的“官方社交媒体”表也列出网站、Facebook、X、YouTube、TikTok、Instagram，未列Telegram。2024年卫生部年报则将Telegram官方账号记录为@OfficialKementerianKesihatanMalaysia，与当前@MOHMalaysia不同。当前@MOHMalaysia频道本身显示Telegram认证，公开内容包括MySejahtera健康服务提示，支持其持续发布卫生健康信息；但认证标记和频道内容不能独立证明它与2024年年报所列旧账号的账号连续性。结论：本轮仍未取得卫生部现行官网对@MOHMalaysia的直接确认；维持keep_with_caveat，不得在资源目录中无条件标为卫生部官方账号。生产索引前需取得卫生部官网当前链接或卫生部书面确认。"
       },
       {
         "candidate_id": "R026",
