@@ -1504,3 +1504,89 @@ def list_recent_resource_link_checks(limit: int = 30) -> list[dict[str, Any]]:
         ).fetchall()
     return [dict(row) for row in rows]
 
+# Weighted recommendation ranking using recent engagement and user feedback.
+def list_recommendation_scores(directory_ids: list[str],
+                              featured_ids: list[str] | None = None) -> list[dict[str, Any]]:
+    ids = list(dict.fromkeys(str(value) for value in directory_ids if str(value).strip()))
+    if not ids:
+        return []
+    featured = {str(value) for value in (featured_ids or [])}
+    with connect() as conn:
+        setting = conn.execute(
+            "SELECT setting_value FROM recommendation_settings WHERE setting_key='weights'"
+        ).fetchone()
+        weights = dict(setting["setting_value"]) if setting and isinstance(setting["setting_value"], dict) else {}
+        click_7d_weight = float(weights.get("click_7d", 1.0))
+        click_30d_weight = float(weights.get("click_30d", 0.25))
+        rating_avg_weight = float(weights.get("rating_avg", 2.0))
+        rating_count_weight = float(weights.get("rating_count", 0.5))
+        featured_weight = float(weights.get("featured", 10.0))
+        rows = conn.execute(
+            """WITH selected AS (SELECT UNNEST(%s::text[]) AS directory_id),
+               clicks AS (
+                 SELECT directory_id,
+                   SUM(clicks) FILTER (WHERE click_date >=
+                     (NOW() AT TIME ZONE 'Asia/Manila')::date - 6)::BIGINT AS click_7d,
+                   SUM(clicks) FILTER (WHERE click_date >=
+                     (NOW() AT TIME ZONE 'Asia/Manila')::date - 29)::BIGINT AS click_30d
+                 FROM resource_click_daily
+                 WHERE click_date >= (NOW() AT TIME ZONE 'Asia/Manila')::date - 29
+                 GROUP BY directory_id
+               ),
+               ratings AS (
+                 SELECT directory_id,AVG(rating)::NUMERIC AS rating_avg,
+                        COUNT(*)::BIGINT AS rating_count
+                 FROM resource_feedback GROUP BY directory_id
+               )
+               SELECT s.directory_id,
+                 COALESCE(c.click_7d,0)::BIGINT AS click_7d,
+                 COALESCE(c.click_30d,0)::BIGINT AS click_30d,
+                 COALESCE(r.rating_avg,0)::NUMERIC AS rating_avg,
+                 COALESCE(r.rating_count,0)::BIGINT AS rating_count
+               FROM selected s
+               LEFT JOIN clicks c USING(directory_id)
+               LEFT JOIN ratings r USING(directory_id)""",
+            (ids,),
+        ).fetchall()
+    result = []
+    for row in rows:
+        item = dict(row)
+        directory_id = str(item["directory_id"])
+        raw = (
+            int(item["click_7d"] or 0) * click_7d_weight
+            + int(item["click_30d"] or 0) * click_30d_weight
+            + float(item["rating_avg"] or 0) * rating_avg_weight
+            + min(int(item["rating_count"] or 0), 100) * rating_count_weight
+            + (featured_weight if directory_id in featured else 0.0)
+        )
+        item["raw_score"] = max(0.0, raw)
+        result.append(item)
+    maximum = max((item["raw_score"] for item in result), default=0.0)
+    for item in result:
+        item["score"] = round(100 * item["raw_score"] / maximum) if maximum > 0 else 0
+    result.sort(key=lambda item: (
+        -item["score"], -int(item["click_7d"] or 0),
+        -float(item["rating_avg"] or 0), item["directory_id"]
+    ))
+    return result
+
+
+def update_recommendation_weights(actor_user_id: int, weights: dict[str, float]) -> None:
+    allowed = {"click_7d", "click_30d", "rating_avg", "rating_count", "featured"}
+    if set(weights) != allowed or any(not isinstance(v, (int, float)) or v < 0 or v > 1000 for v in weights.values()):
+        raise ValueError("推荐权重必须包含五个指定字段，且数值范围为0–1000。")
+    with connect() as conn:
+        conn.execute(
+            """INSERT INTO recommendation_settings(setting_key,setting_value,updated_by,updated_at)
+               VALUES ('weights',%s,%s,NOW())
+               ON CONFLICT(setting_key) DO UPDATE SET
+                 setting_value=EXCLUDED.setting_value,
+                 updated_by=EXCLUDED.updated_by,updated_at=NOW()""",
+            (Jsonb(weights), actor_user_id),
+        )
+        conn.execute(
+            """INSERT INTO audit_logs(actor_user_id,action,target_type,target_id,details)
+               VALUES (%s,'update_recommendation_weights','settings','weights',%s)""",
+            (actor_user_id, Jsonb(weights)),
+        )
+
