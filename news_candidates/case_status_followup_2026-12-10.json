@@ -1,0 +1,168 @@
+{
+  "project": "搜搜综合导航平台",
+  "collection": "菲律宾中国公民及华人新闻案件后续状态复核",
+  "generated_date": "2026-12-10",
+  "review_scope": [
+    "Tagaytay、Silang、Kawit（Cavite）",
+    "Pasay、Parañaque、Makati",
+    "2026-11-06执行遣返的115名中国公民"
+  ],
+  "status_updates": [
+    {
+      "case_id": "PHCN-2026-1201-01",
+      "checked_at": "2026-12-10",
+      "status": "警方调查及刑事投诉进展存在报道措辞差异，暂记为警方已表示推进人口贩运投诉；尚无可确认的法院判决。",
+      "details": "PNA于12月1日称，CIDG仍在进一步调查、收集证据，并与相关机构协调提出《反人口贩运法》刑事投诉；ABS-CBN同日报道则称4名中国籍雇主已被控相关人口贩运违法行为。两家媒体对程序阶段的表述不完全一致，因此本记录保留差异，不擅自写成法院已受理起诉或已定罪。警方同时明确表示，现场另有50余名外籍人员使用电脑本身不能证明其参与违法活动。",
+      "next_step": "等待CIDG、DOJ或法院可核实的正式文件，确认投诉是否已正式提交及后续司法程序。",
+      "sources": [
+        {
+          "publisher": "Philippine News Agency",
+          "published": "2026-12-01",
+          "url": "https://www.pna.gov.ph/article/4-chinese-nationals-arrested-for-human-trafficking-in-cavite"
+        },
+        {
+          "publisher": "ABS-CBN News",
+          "published": "2026-12-01",
+          "url": "https://www.abs-cbn.com/news/regions/2026/12/1/chinese-national-rescued-from-suspected-scam-hub-in-tagaytay-1905"
+        }
+      ]
+    },
+    {
+      "case_id": "PHCN-2026-1204-01",
+      "checked_at": "2026-12-10",
+      "status": "截至核查日未发现足以确认正式起诉、法院审理或判决的新公开资料；仍按待调查记录。",
+      "details": "本轮未检索到可独立确认50名中国公民后续身份分类、主要嫌疑人归案或正式司法程序的可靠公开更新。不得将被控制或接受身份核查的人员统称为嫌疑人。",
+      "next_step": "继续关注PNP/CIDG、BI及Cavite地方检察机关公告。",
+      "sources": []
+    },
+    {
+      "case_id": "PHCN-2026-1205-01",
+      "checked_at": "2026-12-10",
+      "status": "截至核查日未发现可确认的正式起诉、法院判决或后续遣返执行更新；嫌疑人国籍报道差异仍未解决。",
+      "details": "本轮未找到能够消除不同媒体对6名被捕人员国籍描述差异的警方原始资料。继续使用“6名外籍嫌疑人”，不将台湾籍身份自动归为中国公民。",
+      "next_step": "等待PNP、CIDG或BI发布被捕人员身份及司法程序资料。",
+      "sources": []
+    },
+    {
+      "case_id": "PHCN-2026-1103-01",
+      "checked_at": "2026-12-10",
+      "status": "警方已启动对窝点本地协助网络的深入调查；未发现正式起诉或法院判决的可靠公开更新。",
+      "details": "PNA于11月5日报道，PNP已指示CIDG深入调查可能提供协助的出资者、招募者、协助者及其他同谋。该事件与11月20日BI查获的17人包裹诈骗窝点为不同案件，不得合并。",
+      "next_step": "继续追踪PNP/CIDG是否公布调查结论、逮捕或检察官程序。",
+      "sources": [
+        {
+          "publisher": "Philippine News Agency",
+          "published": "2026-11-05",
+          "url": "https://www.pna.gov.ph/article/pnp-probes-local-connections-of-foreigners-operating-raided-scam-hub-in-pasay"
+        }
+      ]
+    },
+    {
+      "case_id": "PHCN-2026-0331-01",
+      "checked_at": "2026-12-10",
+      "status": "仍可确认的程序节点为NBI逮捕及移送inquest；未发现正式起诉书受理、审判或判决的可靠公开更新。",
+      "details": "本轮定向检索未发现可确认的Parañaque检察机关或法院后续公开文件。",
+      "next_step": "继续追踪Parañaque City Prosecutor及法院资料。",
+      "sources": []
+    },
+    {
+      "case_id": "PHCN-2026-0905-01",
+      "checked_at": "2026-12-10",
+      "status": "NBI已公开表示将正式提出刑事指控；本轮未发现可确认的法院受理或判决更新。",
+      "details": "NBI原始公告列出拟提出的Robbery-Extortion、Estafa、Grave Coercion等指控，但未在该公告中证明法院已作出定罪判决。此次复核未找到可靠公开后续。",
+      "next_step": "继续关注NBI、Pasay City Prosecutor及法院公开资料。",
+      "sources": [
+        {
+          "publisher": "National Bureau of Investigation",
+          "published": "2026-09-05",
+          "url": "https://nbi.gov.ph/press_releases/2026/09052026/11070/"
+        }
+      ]
+    },
+    {
+      "case_id": "PHCN-2026-1014-01",
+      "checked_at": "2026-12-10",
+      "status": "BI确认Chen Yongzhou被拘留于Parañaque City Jail，涉及当地待审谋杀案件；BI遣返程序与当地刑事案件分别进行，尚未确认遣返执行。",
+      "details": "BI原始公告说明，中国使馆提出遣返请求；Chen因当地一宗待审谋杀案而被关押在Parañaque City Jail，该案件将独立于遣返程序推进。不得将中国方面的电信诈骗指控等同于菲律宾法院定罪，也不得称其已被遣返。",
+      "next_step": "分别追踪BI遣返执行公告及Parañaque Regional Trial Court当地案件进展。",
+      "sources": [
+        {
+          "publisher": "Bureau of Immigration Philippines",
+          "published": "2026-11月（网页未标明确切日期）",
+          "url": "https://immigration.gov.ph/bi-nabs-chinese-fugitive-wanted-for-telecommunications-fraud/"
+        }
+      ]
+    },
+    {
+      "case_id": "PHCN-2026-1106-01",
+      "checked_at": "2026-12-10",
+      "status": "115名中国公民于2026-11-06已由BI执行行政遣返；本轮未找到该批人员对应刑事案件的后续法院判决。",
+      "details": "PNA确认62人来自Zamboanga Sibugay行动、53人来自Quezon City Cubao行动，并已依BI Board of Commissioners签发的Summary Deportation Orders遣返。行政遣返不等同于刑事法院定罪。",
+      "next_step": "如要追踪刑事责任，需按原始执法案件分别查询，不把115人作为一个刑事案件。",
+      "sources": [
+        {
+          "publisher": "Philippine News Agency",
+          "published": "2026-11-06",
+          "url": "https://www.pna.gov.ph/article/bi-deports-over-100-chinese-linked-to-scam-hubs"
+        }
+      ]
+    },
+    {
+      "case_id": "PHCN-2026-0325-01",
+      "checked_at": "2026-12-10",
+      "status": "本轮未发现4名中国公民实际遣返执行或相关刑事案件判决的可靠公开更新。",
+      "details": "可确认的公开节点仍为3月25日BI逮捕及羁押待遣返；PNP曾调查疑似警员提供保护的线索，但本轮未找到该调查结论或遣返执行证明。",
+      "next_step": "继续关注BI遣返公告及PNP对保护线索的调查结论。",
+      "sources": [
+        {
+          "publisher": "Manila Bulletin",
+          "published": "2026-03-26",
+          "url": "https://mb.com.ph/2026/03/26/4-foreigners-one-a-fugitive-arrested-in-makati-city-bi"
+        }
+      ]
+    },
+    {
+      "case_id": "PHCN-2026-0903-01",
+      "checked_at": "2026-12-10",
+      "status": "警方逮捕及投诉信息可确认；本轮未发现检察官正式起诉、法院审理或判决的可靠公开更新。",
+      "details": "Manila Bulletin报道3名男子被捕并面临多项投诉，但未找到可靠公开资料确认检察官后续处理或法院裁判。",
+      "next_step": "继续追踪Makati City Prosecutor及法院公开记录。",
+      "sources": [
+        {
+          "publisher": "Manila Bulletin",
+          "published": "2026-09-04",
+          "url": "https://mb.com.ph/2026/09/04/chinese-2-others-arrested-over-makati-robbery-attempt"
+        }
+      ]
+    },
+    {
+      "case_id": "PHCN-2026-1120-01",
+      "checked_at": "2026-12-10",
+      "status": "BI确认17名外籍人员被捕并在Taguig羁押，等待进一步调查和移民程序；本轮未发现正式刑事起诉或法院判决更新。",
+      "details": "PNA于11月23日明确列出9名日本籍、2名台湾籍、4名中国籍及2名印度籍。被捕及移民羁押不等于刑事定罪。",
+      "next_step": "继续追踪BI移民程序及警方是否提出独立刑事投诉。",
+      "sources": [
+        {
+          "publisher": "Philippine News Agency",
+          "published": "2026-11-23",
+          "url": "https://www.pna.gov.ph/article/17-foreigners-nabbed-in-pasay-parcel-scam-hub-raid"
+        }
+      ]
+    },
+    {
+      "case_id": "PHCN-2026-1103-02",
+      "checked_at": "2026-12-10",
+      "status": "本轮未发现可确认的法院判决或最终处理结果；继续按涉嫌抢劫案件追踪。",
+      "details": "当前公开资料为媒体转述警方逮捕和投诉信息，尚未找到可核实的检察官决定或法院裁判。",
+      "next_step": "继续关注Pasay及Parañaque警方、检察机关公开信息。",
+      "sources": []
+    }
+  ],
+  "methodology": [
+    "仅将官方机构公告或可靠媒体报道作为状态证据；搜索未发现后续资料时，表述为截至核查日未发现公开更新，不推断案件已结案。",
+    "区分警方调查、刑事投诉、inquest、正式起诉、审理、判决、行政遣返；这些程序阶段不可互相替代。",
+    "同一案件媒体报道对程序状态有差异时，保留来源差异并采用审慎表述。",
+    "台湾籍人员不自动归类为中国公民；获救者、被控制人员及证人不自动归类为犯罪嫌疑人。"
+  ],
+  "note": "本文件为案件后续状态复核记录，不构成法律意见；仅提交研究分支，不修改生产资源索引、数据库、订单、环境变量或Render服务。"
+}
