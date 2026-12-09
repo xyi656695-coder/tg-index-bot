@@ -429,9 +429,10 @@ def list_recent_group_moderation_actions(chat_id: int, limit: int = 20) -> list[
                FROM audit_logs
                WHERE action IN ('group_warn','group_mute','group_unmute',
                                 'group_ban','group_unban')
+                 AND details->>'chat_id' = %s
                ORDER BY created_at DESC, id DESC
                LIMIT %s""",
-            (safe_limit,),
+            (str(int(chat_id)), safe_limit),
         ).fetchall()
     return [dict(row) for row in rows]
 
