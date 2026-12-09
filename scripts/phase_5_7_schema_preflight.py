@@ -6,7 +6,6 @@ It checks DATABASE_URL only after an explicit READ_ONLY confirmation.
 from __future__ import annotations
 
 import os
-import sys
 
 import psycopg
 from dotenv import load_dotenv
