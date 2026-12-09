@@ -1158,6 +1158,52 @@ def list_resource_click_anomalies(limit: int = 30) -> list[dict[str, Any]]:
     return [dict(row) for row in rows]
 
 
+
+
+def list_resource_quality_scores(directory_ids: list[str]) -> list[dict[str, Any]]:
+    """Calculate relative 0-100 engagement scores for the supplied active resources."""
+    ids = list(dict.fromkeys(str(value) for value in directory_ids if str(value).strip()))
+    if not ids:
+        return []
+    with connect() as conn:
+        rows = conn.execute(
+            """WITH selected AS (
+                   SELECT UNNEST(%s::text[]) AS directory_id
+               ),
+               daily AS (
+                   SELECT directory_id, SUM(clicks)::BIGINT AS clicks_7d
+                   FROM resource_click_daily
+                   WHERE click_date >= (NOW() AT TIME ZONE 'Asia/Manila')::date - 6
+                     AND click_date <= (NOW() AT TIME ZONE 'Asia/Manila')::date
+                   GROUP BY directory_id
+               ),
+               visitors AS (
+                   SELECT directory_id, COUNT(DISTINCT telegram_user_id)::BIGINT AS visitors_7d
+                   FROM resource_click_events
+                   WHERE created_at >= NOW() - INTERVAL '7 days'
+                   GROUP BY directory_id
+               ),
+               metrics AS (
+                   SELECT selected.directory_id,
+                          COALESCE(daily.clicks_7d,0)::BIGINT AS clicks_7d,
+                          COALESCE(visitors.visitors_7d,0)::BIGINT AS visitors_7d,
+                          (COALESCE(visitors.visitors_7d,0) * 0.7
+                           + COALESCE(daily.clicks_7d,0) * 0.3)::NUMERIC AS raw_score
+                   FROM selected
+                   LEFT JOIN daily USING (directory_id)
+                   LEFT JOIN visitors USING (directory_id)
+               ),
+               maximum AS (SELECT GREATEST(MAX(raw_score),1) AS max_score FROM metrics)
+               SELECT metrics.directory_id, metrics.clicks_7d, metrics.visitors_7d,
+                      ROUND(100 * metrics.raw_score / maximum.max_score)::INTEGER AS score
+               FROM metrics CROSS JOIN maximum
+               ORDER BY score DESC, visitors_7d DESC, clicks_7d DESC, directory_id
+            """,
+            (ids,),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
 def list_popular_resources(limit: int = 20) -> list[dict[str, Any]]:
     """Return lifetime click totals."""
     with connect() as conn:
