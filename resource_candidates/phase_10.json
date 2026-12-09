@@ -1,0 +1,75 @@
+{
+  "project": "搜搜综合导航平台资源库扩充",
+  "target_count": 48,
+  "batch": 10,
+  "purpose": "菲律宾正规银行、电子支付、金融监管与政府就业资源的Telegram入口核查；仅收录由机构官网直接确认且内容安全的Telegram频道。",
+  "scope": {
+    "audience": "菲律宾本地用户及关注菲律宾金融安全、正规就业信息的中文用户",
+    "preserve_existing_resources": true,
+    "production_data_changed": false,
+    "production_orders_changed": false,
+    "production_database_changed": false,
+    "deployment_requested": false
+  },
+  "candidates": [],
+  "pending_review": [],
+  "excluded_or_not_found": [
+    {
+      "name": "Bangko Sentral ng Pilipinas (BSP) / BSP Verifier",
+      "category": "新闻资讯",
+      "result": "本轮未找到由BSP官网直接确认的Telegram频道入口。BSP官网提供金融机构查询、反诈骗核验与投诉渠道；建议作为非Telegram官方参考网址，不伪装成Telegram资源。",
+      "evidence_urls": [
+        "https://www.bsp.gov.ph/SitePages/FinancialStability/BSPVerifier.aspx"
+      ]
+    },
+    {
+      "name": "Philippine Securities and Exchange Commission (SEC) Investor Advisories",
+      "category": "新闻资讯",
+      "result": "本轮未找到SEC官网直接确认的Telegram频道入口。SEC官网持续发布投资、贷款及冒名诈骗警示；其中明确提醒警惕通过Telegram等通讯软件进行的可疑贷款交易，因此不收录来源不明的金融Telegram群或频道。",
+      "evidence_urls": [
+        "https://www.sec.gov.ph/investors-education-and-information/advisories"
+      ]
+    },
+    {
+      "name": "Department of Labor and Employment (DOLE) / PhilJobNet",
+      "category": "海外生活",
+      "result": "DOLE官网将PhilJobNet列为菲律宾政府官方求职网站，并提供官方e-Services入口；本轮未找到官网直接确认的Telegram招聘频道。优先引导用户使用DOLE官网及PhilJobNet，不把第三方招聘频道标为政府官方。",
+      "evidence_urls": [
+        "https://dole.gov.ph/e-services/",
+        "https://dole.gov.ph/careers-dole/"
+      ]
+    },
+    {
+      "name": "Philippine Statistics Authority (PSA) Careers",
+      "category": "海外生活",
+      "result": "PSA官方公告明确招聘信息只通过PSA官网及相应官方Facebook页面发布，并提醒公众防范社交媒体假招聘；未列出Telegram官方招聘入口，因此不收录声称代表PSA的Telegram招聘频道。",
+      "evidence_urls": [
+        "https://psa.gov.ph/content/public-advisory-75"
+      ]
+    },
+    {
+      "name": "BPI、BDO、UnionBank、GCash、Maya等金融机构Telegram账号",
+      "category": "新闻资讯",
+      "result": "本轮未取得这些机构官网直接链接Telegram账号的可靠证据。任何仅凭Telegram用户名、头像、频道认证标记或第三方目录出现的账号均不认定为官方；后续如发现线索，必须回到机构官网或经官网确认的社交媒体入口交叉验证。",
+      "evidence_urls": [
+        "https://www.bsp.gov.ph/SitePages/FinancialStability/BSPVerifier.aspx"
+      ]
+    }
+  ],
+  "safety_notes": [
+    "不要通过Telegram陌生账号办理银行业务、贷款、投资或电子钱包账户恢复。",
+    "不要向任何人提供OTP、PIN、密码、银行卡完整信息或网银验证码。",
+    "不要向招聘方支付申请费、保证金或培训费；政府职位以官方招聘页面为准。",
+    "BSP Verifier可帮助核对受监管金融机构，但其结果不等于对机构安全性或财务稳健性的保证。",
+    "SEC已发布涉及Telegram等通讯软件贷款交易的风险警示，金融类Telegram资源从严审核。"
+  ],
+  "progress": {
+    "previous_qualified_candidates": 14,
+    "batch_10_qualified_candidates": 0,
+    "candidates_total": 14,
+    "pending_review_total": 20,
+    "excluded_total": 2,
+    "remaining_to_research": 34,
+    "note": "本批未发现可由机构官网直接确认的银行、电子钱包、BSP/SEC或政府就业Telegram入口；记录可信的非Telegram官方核验资源与未发现结果，不为凑数增加候选或待核实频道。"
+  }
+}
