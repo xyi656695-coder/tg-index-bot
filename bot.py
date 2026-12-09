@@ -538,6 +538,21 @@ async def index_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     await show_home(update)
 
 
+async def chatid_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show the current chat ID so a group can be configured safely."""
+    del context
+    message = update.effective_message
+    chat = update.effective_chat
+    if not message or not chat:
+        return
+    await message.reply_text(
+        f"📍 当前聊天信息\\n"
+        f"Chat ID：\`{chat.id}\`\\n"
+        f"类型：{chat.type}\\n"
+        f"名称：{chat.title or '私聊'}"
+    )
+
+
 async def myid_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     del context
     if update.effective_message and update.effective_user:
@@ -2994,6 +3009,7 @@ async def post_init(application: Application) -> None:
         BotCommand("list", "查看全部索引"),
         BotCommand("search", "搜索关键词"),
         BotCommand("help", "使用帮助"),
+        BotCommand("chatid", "查看当前群组 Chat ID"),
         BotCommand("rules", "查看官方群规"),
         BotCommand("advertise", "商家推广申请"),
         BotCommand("myorders", "查看我的订单"),
@@ -3118,6 +3134,7 @@ def main() -> None:
     application.add_handler(CommandHandler("index", index_command))
     application.add_handler(CommandHandler("help", help_command))
     application.add_handler(CommandHandler("myid", myid_command))
+    application.add_handler(CommandHandler("chatid", chatid_command))
     application.add_handler(CommandHandler("list", list_command))
     application.add_handler(CommandHandler("submitresource", submit_resource_command))
     application.add_handler(CommandHandler("pendingresources", pending_resources_command))
