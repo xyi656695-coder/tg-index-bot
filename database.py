@@ -314,6 +314,49 @@ def record_group_warning(chat_id: int, member_user_id: int, actor_user_id: int,
 
 
 
+
+def get_group_welcome_settings(chat_id: int) -> dict[str, Any]:
+    """Read the latest welcome policy from the existing audit log table."""
+    with connect() as conn:
+        row = conn.execute(
+            """SELECT details FROM audit_logs
+               WHERE action='group_welcome_settings' AND target_type='group_settings'
+                 AND target_id=%s
+               ORDER BY created_at DESC, id DESC LIMIT 1""",
+            (str(int(chat_id)),),
+        ).fetchone()
+    defaults = {"enabled": True, "rules_enabled": True, "welcome_text": ""}
+    if row and isinstance(row.get("details"), dict):
+        defaults.update({key: row["details"][key] for key in defaults if key in row["details"]})
+    return defaults
+
+
+def set_group_welcome_settings(chat_id: int, actor_user_id: int,
+                               settings: dict[str, Any]) -> dict[str, Any]:
+    """Persist a complete welcome policy snapshot in audit_logs; no schema change."""
+    allowed = {"enabled", "rules_enabled", "welcome_text"}
+    if set(settings) != allowed:
+        raise ValueError("欢迎设置字段不完整。")
+    if not isinstance(settings["enabled"], bool) or not isinstance(settings["rules_enabled"], bool):
+        raise ValueError("欢迎和群规开关必须是布尔值。")
+    welcome_text = str(settings["welcome_text"] or "").strip()
+    if len(welcome_text) > 2500:
+        raise ValueError("欢迎语不能超过2500个字符。")
+    clean = {
+        "enabled": settings["enabled"],
+        "rules_enabled": settings["rules_enabled"],
+        "welcome_text": welcome_text,
+    }
+    with connect() as conn:
+        conn.execute(
+            """INSERT INTO audit_logs
+               (actor_user_id, action, target_type, target_id, details)
+               VALUES (%s, 'group_welcome_settings', 'group_settings', %s, %s)""",
+            (int(actor_user_id), str(int(chat_id)), Jsonb(clean)),
+        )
+    return clean
+
+
 def record_group_moderation_action(*, chat_id: int, actor_user_id: int,
                                    action: str, target_user_id: int | None = None,
                                    details: dict[str, Any] | None = None) -> None:
