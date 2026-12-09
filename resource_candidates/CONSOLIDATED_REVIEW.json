@@ -31,11 +31,11 @@
   },
   "summary": {
     "target_count": 48,
-    "qualified_candidates": 23,
-    "pending_review_unique": 29,
-    "pending_review_raw_occurrences": 32,
+    "qualified_candidates": 24,
+    "pending_review_unique": 33,
+    "pending_review_raw_occurrences": 36,
     "excluded_total": 2,
-    "remaining_candidate_slots": 25,
+    "remaining_candidate_slots": 24,
     "note": "截至2026-12-10，已纳入有官方交叉链接、可读取公开内容及近期更新证据的政府、高校和行业机构频道；待核实、过期或入口归属不明资源继续保留，不为凑数降低门槛。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 10,
@@ -443,6 +443,22 @@
       ],
       "safety_notes": "行业和培训资讯；招标、收费、承包商资格及培训报名应通过cidb.gov.my或官方CIDB系统核实。",
       "source_batch": 21
+    },
+    {
+      "candidate_id": "R031",
+      "name": "Kelantan Career Centre",
+      "link": "https://t.me/KelantanCareerCentre",
+      "category": "海外生活",
+      "source_type": "马来西亚PERKESO吉兰丹州职业服务官方",
+      "verification_status": "吉兰丹州政府网站直接链接该Telegram频道；频道简介说明由PERKESO州办事处官员监管，公开预览显示2026-12近期招聘和面试公告。",
+      "content_summary": "吉兰丹州官方就业服务与MYFutureJobs招聘资讯、现场面试安排、职业博览会和求职者服务。",
+      "verification_notes": "吉兰丹州政府土地与矿产局网站的MYFutureJobs活动页直接链接该频道；频道自述由PERKESO Negeri Kelantan官员监管，公开预览显示2026-12-07、12-10及12-16招聘活动，并使用careerfair.myfuturejobs.gov.my报名链接。",
+      "evidence_urls": [
+        "https://ptg.kelantan.gov.my/index.php/en/aktivitiptg/berita-2025/68-karnival-kerjaya-myfuturejobs-negeri-kelantan-2023",
+        "https://t.me/s/KelantanCareerCentre"
+      ],
+      "safety_notes": "官方就业服务信息；求职者只通过myfuturejobs.gov.my或官方PERKESO中心报名，绝不向招聘联系人支付押金、培训费或提供银行OTP。",
+      "source_batch": 22
     }
   ],
   "pending_review": [
@@ -742,6 +758,51 @@
       "evidence_urls": [
         "https://kl.mfa.gov.sg/consular-services/",
         "https://t.me/s/SHCKL"
+      ]
+    },
+    {
+      "name": "MYFutureJobs / EIS PERKESO",
+      "link": "https://t.me/eisperkeso",
+      "category": "海外生活",
+      "source_type": "马来西亚PERKESO国家就业服务官方（待核实）",
+      "reason": "马来西亚外交部使领馆页面及PERKESO官方材料列出@eisperkeso，但本轮未能读取频道公开预览或确认近期帖子；先保留待核实。",
+      "source_batch": 22,
+      "evidence_urls": [
+        "https://www.kln.gov.my/web/chl_santiago/post/myfuturejobs-portal",
+        "https://www.perkeso.gov.my/images/hiring_rehiring/130421_-_FAQ_PEGAWAI_DAGANGBM.pdf"
+      ]
+    },
+    {
+      "name": "Kerja Kosong Perak / MYFutureJobs Perak",
+      "link": "https://t.me/myfuturejobperak",
+      "category": "海外生活",
+      "source_type": "PERKESO霹雳州就业服务（待核实官方归属）",
+      "reason": "Telegram公开预览显示2026-12招聘信息并使用MYFutureJobs报名链接，但本轮未找到PERKESO或州政府官网直接列出该频道的证据；先保留待核实。",
+      "source_batch": 22,
+      "evidence_urls": [
+        "https://t.me/s/myfuturejobperak"
+      ]
+    },
+    {
+      "name": "Jawatan Kosong di Pahang & Temu Duga Anjuran PERKESO",
+      "link": "https://t.me/InfoKerjaKosongNegeriPahang",
+      "category": "海外生活",
+      "source_type": "PERKESO彭亨州就业服务（待核实官方归属）",
+      "reason": "Telegram公开预览显示PERKESO招聘与面试内容，但本轮未找到官方PERKESO/州政府网站直接链接，且公开样本较旧；先保留待核实。",
+      "source_batch": 22,
+      "evidence_urls": [
+        "https://t.me/s/InfoKerjaKosongNegeriPahang"
+      ]
+    },
+    {
+      "name": "Info Jawatan PERKESO Terengganu",
+      "link": "https://t.me/kerjayaterengganu",
+      "category": "海外生活",
+      "source_type": "PERKESO登嘉楼州就业服务（待核实官方归属）",
+      "reason": "Telegram公开预览自称PERKESO登嘉楼州招聘频道，内容含外部Linktree报名入口；尚未找到PERKESO官网直接链接及完整外链核验，先保留待核实。",
+      "source_batch": 22,
+      "evidence_urls": [
+        "https://t.me/s/kerjayaterengganu"
       ]
     }
   ],
@@ -1204,6 +1265,23 @@
       "HDB Singapore：HDB官方指南列出SingaporeHDB，认证频道有2026-12住房政策更新。",
       "JIM Malaysia：移民局官方宣传册列出t.me/imigresen，认证频道有2026年护照、签证和服务公告。",
       "CIDB Malaysia：CIDB官网直接链接t.me/cidbmy，频道发布2026-11至12行业和培训资讯。"
+    ]
+  },
+  "latest_research_round_22": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R031 Kelantan Career Centre"
+    ],
+    "pending_added": [
+      "https://t.me/eisperkeso",
+      "https://t.me/myfuturejobperak",
+      "https://t.me/InfoKerjaKosongNegeriPahang",
+      "https://t.me/kerjayaterengganu"
+    ],
+    "evidence_and_review": [
+      "Kelantan Career Centre：州政府网站直接列出Telegram频道；频道自述由PERKESO吉兰丹州官员监管，近期招聘活动通过myfuturejobs.gov.my报名。",
+      "MYFutureJobs/EIS PERKESO国家频道：官方来源列出账号，但公开预览无法读取，暂不计入合格。",
+      "Perak、Pahang及Terengganu地区招聘频道：可见招聘内容，但缺少本轮确认的官方反向链接或完整报名链路，暂列待核实。"
     ]
   }
 }
