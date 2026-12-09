@@ -31,11 +31,11 @@
   },
   "summary": {
     "target_count": 48,
-    "qualified_candidates": 39,
-    "pending_review_unique": 31,
-    "pending_review_raw_occurrences": 34,
+    "qualified_candidates": 40,
+    "pending_review_unique": 30,
+    "pending_review_raw_occurrences": 33,
     "excluded_total": 10,
-    "remaining_candidate_slots": 9,
+    "remaining_candidate_slots": 8,
     "note": "严格复核已排除迁移离开Telegram、长期不活跃、未验证冒名账号及涉及博彩/灰产招聘/换汇的频道；不为凑数收录风险资源。",
     "latest_reaudit_date": "2026-12-10",
     "latest_reaudit_accessible": 10,
@@ -701,6 +701,22 @@
       ],
       "safety_notes": "第三方旅游优惠聚合；票价、行李、退改、旅行保险和付款条款必须在航空公司/酒店/邮轮官方页面确认。",
       "source_batch": 28
+    },
+    {
+      "candidate_id": "R048",
+      "name": "MileLion Roars",
+      "link": "https://t.me/milelionroars",
+      "category": "新闻资讯",
+      "source_type": "第三方旅行积分媒体官方频道（The MileLion）",
+      "verification_status": "The MileLion官网文章明确介绍并链接该广播频道；公开预览显示约36.6K订阅者及2026-12-09持续更新。",
+      "content_summary": "The MileLion官方广播频道，推送航空里程、信用卡积分、酒店忠诚计划、旅行促销和网站新文章。",
+      "verification_notes": "The MileLion创办人官网文章明确说明MileLion Roars是其官方Telegram广播频道；频道公开预览显示36.6K订阅者，2026-12-04至12-09持续发布里程、酒店和信用卡资讯。",
+      "evidence_urls": [
+        "https://milelion.com/2018/10/07/announcing-milelion-roars-all-the-updates-in-one-place/",
+        "https://t.me/s/milelionroars"
+      ],
+      "safety_notes": "第三方旅行积分媒体，文章含联盟推广链接；信用卡申请、积分购买和旅行预订须核对银行及航空公司官方条款，不把群友建议当作财务建议。",
+      "source_batch": 29
     }
   ],
   "pending_review": [
@@ -1016,18 +1032,6 @@
       "evidence_urls": [
         "https://www.wipers.gov.my/wp-content/uploads/2023/08/Wilayahku%2012-18Mei2023.pdf",
         "https://t.me/wilayahku"
-      ]
-    },
-    {
-      "name": "The MileLion article-alert channel",
-      "link": "https://t.me/MileLionRoars",
-      "category": "新闻资讯",
-      "source_type": "第三方旅行媒体官方（待核实）",
-      "reason": "The MileLion官方群组说明指向@MileLionRoars作为文章推送频道，但本轮无法读取该频道公开预览，暂不计入合格候选。",
-      "source_batch": 26,
-      "evidence_urls": [
-        "https://t.me/milelion",
-        "https://t.me/MileLionRoars"
       ]
     }
   ],
@@ -1668,6 +1672,18 @@
       "Eatbook：认证频道关联TSL Media，2026-12更新餐厅开业与美食资讯。",
       "ConfirmGood：频道列出品牌域名邮箱，2026-12更新活动、餐饮和消费资讯，按第三方媒体标注。",
       "SG Weekend Plans、SG Food Deals、SG Tech & Games、SG Travel Promos：均链接TCO官方表单/网络主页，公开预览显示活跃内容及明确分类，作为第三方聚合平台收录。"
+    ]
+  },
+  "latest_research_round_29": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R048 MileLion Roars"
+    ],
+    "promoted_from_pending": [
+      "The MileLion article-alert channel"
+    ],
+    "evidence_and_review": [
+      "The MileLion创办人官网文章明确介绍MileLion Roars为官方广播频道；频道公开预览显示36.6K订阅者及2026-12-09近期内容。"
     ]
   }
 }
