@@ -68,6 +68,36 @@ CREATE TABLE IF NOT EXISTS resource_click_dedupe (
 );
 CREATE INDEX IF NOT EXISTS idx_resource_click_dedupe_last_clicked
     ON resource_click_dedupe (last_clicked_at);
+CREATE TABLE IF NOT EXISTS resource_click_events (
+    id BIGSERIAL PRIMARY KEY,
+    telegram_user_id BIGINT NOT NULL,
+    directory_id TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_resource_click_events_created
+    ON resource_click_events (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_resource_click_events_user_created
+    ON resource_click_events (telegram_user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_resource_click_events_resource_created
+    ON resource_click_events (directory_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS resource_click_anomaly_state (
+    anomaly_type TEXT NOT NULL,
+    entity_key TEXT NOT NULL,
+    last_alert_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (anomaly_type, entity_key)
+);
+CREATE TABLE IF NOT EXISTS resource_click_anomalies (
+    id BIGSERIAL PRIMARY KEY,
+    anomaly_type TEXT NOT NULL,
+    entity_key TEXT NOT NULL,
+    observed_count INTEGER NOT NULL,
+    threshold_count INTEGER NOT NULL,
+    window_minutes INTEGER NOT NULL,
+    details JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_resource_click_anomalies_created
+    ON resource_click_anomalies (created_at DESC);
 CREATE TABLE IF NOT EXISTS plans (
     code TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -1003,11 +1033,13 @@ def delete_resource_by_link(link: str, reviewer_id: int) -> bool:
 
 
 def record_resource_click(directory_id: str, name: str, category: str,
-                         telegram_user_id: int) -> bool:
-    """Count at most one click per user/resource within a rolling 10-minute window."""
+                         telegram_user_id: int) -> dict[str, Any]:
+    """Count a deduplicated click and record rate anomalies for admin review."""
     resource_id = str(directory_id)
+    user_id = int(telegram_user_id)
     clean_name = name[:200]
     clean_category = category[:100]
+    anomalies: list[dict[str, Any]] = []
     with connect() as conn:
         accepted = conn.execute(
             """INSERT INTO resource_click_dedupe
@@ -1017,10 +1049,11 @@ def record_resource_click(directory_id: str, name: str, category: str,
                    last_clicked_at=NOW()
                WHERE resource_click_dedupe.last_clicked_at <= NOW() - INTERVAL '10 minutes'
                RETURNING telegram_user_id""",
-            (int(telegram_user_id), resource_id),
+            (user_id, resource_id),
         ).fetchone()
         if not accepted:
-            return False
+            return {"recorded": False, "anomalies": []}
+
         conn.execute(
             """INSERT INTO resource_click_stats (directory_id,name,category,clicks)
                VALUES (%s,%s,%s,1)
@@ -1038,7 +1071,91 @@ def record_resource_click(directory_id: str, name: str, category: str,
                  clicks=resource_click_daily.clicks+1, updated_at=NOW()""",
             (resource_id, clean_name, clean_category),
         )
-    return True
+        conn.execute(
+            """INSERT INTO resource_click_events (telegram_user_id,directory_id)
+               VALUES (%s,%s)""",
+            (user_id, resource_id),
+        )
+        # Keep the event table bounded while preserving a 30-day investigation window.
+        conn.execute(
+            "DELETE FROM resource_click_events WHERE created_at < NOW() - INTERVAL '30 days'"
+        )
+
+        user_activity = conn.execute(
+            """SELECT COUNT(DISTINCT directory_id) AS count
+               FROM resource_click_events
+               WHERE telegram_user_id=%s
+                 AND created_at >= NOW() - INTERVAL '10 minutes'""",
+            (user_id,),
+        ).fetchone()
+        user_count = int(user_activity["count"])
+        if user_count >= 8:
+            state = conn.execute(
+                """INSERT INTO resource_click_anomaly_state
+                       (anomaly_type,entity_key,last_alert_at)
+                   VALUES ('user_multi_resource',%s,NOW())
+                   ON CONFLICT (anomaly_type,entity_key) DO UPDATE SET
+                       last_alert_at=NOW()
+                   WHERE resource_click_anomaly_state.last_alert_at <= NOW() - INTERVAL '30 minutes'
+                   RETURNING anomaly_type""",
+                (str(user_id),),
+            ).fetchone()
+            if state:
+                details = {"telegram_user_id": user_id, "distinct_resources": user_count}
+                conn.execute(
+                    """INSERT INTO resource_click_anomalies
+                       (anomaly_type,entity_key,observed_count,threshold_count,window_minutes,details)
+                       VALUES ('user_multi_resource',%s,%s,8,10,%s)""",
+                    (str(user_id), user_count, Jsonb(details)),
+                )
+                anomalies.append({"type": "user_multi_resource", "count": user_count})
+
+        resource_activity = conn.execute(
+            """SELECT COUNT(*) AS count
+               FROM resource_click_events
+               WHERE directory_id=%s
+                 AND created_at >= NOW() - INTERVAL '5 minutes'""",
+            (resource_id,),
+        ).fetchone()
+        resource_count = int(resource_activity["count"])
+        if resource_count >= 30:
+            state = conn.execute(
+                """INSERT INTO resource_click_anomaly_state
+                       (anomaly_type,entity_key,last_alert_at)
+                   VALUES ('resource_spike',%s,NOW())
+                   ON CONFLICT (anomaly_type,entity_key) DO UPDATE SET
+                       last_alert_at=NOW()
+                   WHERE resource_click_anomaly_state.last_alert_at <= NOW() - INTERVAL '30 minutes'
+                   RETURNING anomaly_type""",
+                (resource_id,),
+            ).fetchone()
+            if state:
+                details = {"directory_id": resource_id, "name": clean_name, "category": clean_category}
+                conn.execute(
+                    """INSERT INTO resource_click_anomalies
+                       (anomaly_type,entity_key,observed_count,threshold_count,window_minutes,details)
+                       VALUES ('resource_spike',%s,%s,30,5,%s)""",
+                    (resource_id, resource_count, Jsonb(details)),
+                )
+                anomalies.append({"type": "resource_spike", "count": resource_count})
+
+    return {"recorded": True, "anomalies": anomalies}
+
+
+def list_resource_click_anomalies(limit: int = 30) -> list[dict[str, Any]]:
+    """Return recent click anomaly records for the administrator."""
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT id,anomaly_type,entity_key,observed_count,threshold_count,
+                      window_minutes,details,
+                      TO_CHAR(created_at AT TIME ZONE 'Asia/Manila',
+                              'YYYY-MM-DD HH24:MI:SS') AS created_at_local
+               FROM resource_click_anomalies
+               ORDER BY created_at DESC
+               LIMIT %s""",
+            (max(1, min(limit, 100)),),
+        ).fetchall()
+    return [dict(row) for row in rows]
 
 
 def list_popular_resources(limit: int = 20) -> list[dict[str, Any]]:
