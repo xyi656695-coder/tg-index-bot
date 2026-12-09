@@ -152,6 +152,28 @@ class GroupModerationAuditTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(audit.call_args.kwargs["action"], "mute")
         self.assertEqual(audit.call_args.kwargs["target_user_id"], 777)
 
+    async def test_automatic_warning_mute_is_audited(self):
+        update = SimpleNamespace(
+            effective_message=SimpleNamespace(reply_text=AsyncMock(), reply_to_message=SimpleNamespace(
+                from_user=SimpleNamespace(id=777, is_bot=False, full_name="Member")
+            )),
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+            effective_user=SimpleNamespace(id=12345),
+        )
+        context = SimpleNamespace(args=["spam"], bot=SimpleNamespace(
+            restrict_chat_member=AsyncMock()
+        ))
+        record = {"warning_count": 3, "reason": "spam"}
+        settings = {"warning_threshold": 3, "auto_mute": True, "mute_minutes": 10}
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), \
+             patch.dict("os.environ", {"DATABASE_URL": "postgresql://test"}), \
+             patch.object(gm.db, "record_group_warning", return_value=record), \
+             patch.object(gm.db, "get_group_warning_settings", return_value=settings), \
+             patch.object(gm.db, "record_group_moderation_action") as audit:
+            await gm.warn_member(update, context)
+        context.bot.restrict_chat_member.assert_awaited_once()
+        self.assertTrue(any(call.kwargs.get("automatic") is True for call in audit.call_args_list))
+
     async def test_audit_failure_does_not_reverse_successful_mute(self):
         update = SimpleNamespace(
             effective_message=SimpleNamespace(reply_text=AsyncMock(), reply_to_message=SimpleNamespace(
