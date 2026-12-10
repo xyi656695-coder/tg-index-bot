@@ -995,19 +995,21 @@
             "R042"
           ],
           "verified": [
-            "TheSmartLocal official advertising page describes Telegram/WhatsApp broadcast channels as a direct advertising option.",
-            "TheSmartLocal official advertising material describes sponsored brand campaigns and paid editorial/short-form content."
+            "TheSmartLocal's official advertising page explicitly offers advertising through Telegram and describes TelegramCollective as a targeted distribution network.",
+            "TheSmartLocal's official About Us page identifies TelegramCo.sg as one of the TSL Media Group publishing/tech brands.",
+            "TheSmartLocal official advertising material lists MS News, Eatbook and Telegram Co among its brands."
           ],
           "sources": [
             "https://thesmartlocal.com/advertise/",
-            "https://thesmartlocal.com/advertise-shorts/",
-            "https://thesmartlocal.com/advertise/amp/"
+            "https://thesmartlocal.com/aboutus/",
+            "https://thesmartlocal.com/advertise-v2/",
+            "https://telegramco.sg/"
           ],
           "not_verified": [
-            "No exact sampled tsl.to URL redirect chain was resolved in this audit.",
-            "No primary-source statement was found proving ownership or technical control of the tsl.to domain."
+            "The exact sampled tsl.to short URLs still have not been resolved to their final destinations.",
+            "No primary-source evidence in this pass establishes that the tsl.to domain itself is owned or technically controlled by TSL Media Group."
           ],
-          "conclusion": "Commercial publishing context is supported for TheSmartLocal, but individual tsl.to destinations and domain ownership remain unverified. Do not infer maliciousness from unresolved redirects."
+          "conclusion": "The publisher and commercial Telegram distribution context for the related TSL brands is now strongly supported by primary sources. Individual short-link destinations and technical ownership of tsl.to remain unverified. Classify posts as potentially commercial/promotional where indicated; do not infer maliciousness from unresolved redirects."
         },
         {
           "domain_family": "tco.sg",
@@ -1019,25 +1021,28 @@
             "R049"
           ],
           "verified": [
-            "The same tco.sg/telegramcollective and candidate-specific tco.sg contact-form patterns appear in multiple channel descriptions.",
-            "Third-party channel directories reproduce these links for channels including SG Giveaways & Freebies and SG Student Promos."
+            "Telegram Collective's official website describes its Singapore Telegram network, provides a Singapore office address and contact email, and lists the relevant channel categories.",
+            "TheSmartLocal's official About Us page identifies TelegramCo.sg as part of its publishing-brand ecosystem.",
+            "Public Telegram channel descriptions for the network use tco.sg/telegramcollective as a common follow/contact link; sample channel descriptions also use tco.sg forms and campaign links."
           ],
           "sources": [
-            "https://www.teleadda.com/country/singapore/deals",
-            "https://tg.me/freebiessg",
-            "https://telegraminformer.com/channels/sgstudentpromos",
-            "https://tgfind.io/zh/catalog/singapore"
+            "https://telegramco.sg/",
+            "https://telegramco.sg/about/",
+            "https://telegramco.sg/telegram-channels/",
+            "https://thesmartlocal.com/aboutus/",
+            "https://t.me/s/budgetbabes",
+            "https://t.me/freebiessg"
           ],
           "not_verified": [
-            "No primary-source corporate page or registry evidence in this pass established the legal operator or ownership of tco.sg.",
-            "Exact sampled tco.sg redirects and final landing pages remain unresolved."
+            "The exact sampled tco.sg short URLs and their final landing pages were not resolved in this pass.",
+            "The reviewed primary pages establish Telegram Collective's brand and TSL relationship, but do not explicitly document the technical ownership or redirect configuration of the separate tco.sg domain."
           ],
-          "conclusion": "Repeated branded use is visible, but domain ownership, operator identity and per-link destinations remain unverified. Keep all related links classified as unresolved until each destination is expanded and checked."
+          "conclusion": "Telegram Collective and its connection to TheSmartLocal/TSL Media Group are now supported by first-party pages; the short-link domain's technical ownership and individual destinations remain unverified. Treat the channels as a commercial Telegram network, not independent editorial sources; check offer terms and merchants at the final official destination."
         }
       ],
-      "security_handling": "Singapore CSA advises users to exercise caution with shortened URLs because they can conceal phishing or malware destinations; this is a general handling principle, not evidence that any audited tco.sg or tsl.to URL is malicious.",
+      "security_handling": "Singapore CSA advises caution with shortened URLs because they can conceal phishing or malware destinations. This is a general handling principle, not evidence that any audited tco.sg or tsl.to URL is malicious.",
       "security_reference": "https://www.csa.gov.sg/alerts-and-advisories/advisories/advisory-on-risks-of-shortened-urls/",
-      "overall_effect": "No change to candidate decisions. No malicious destination confirmed. Unresolved short-link families remain unresolved; R008 and R036 remain pending; production_approval remains false."
+      "overall_effect": "New first-party evidence clarifies Telegram Collective's brand relationship with TheSmartLocal/TSL Media Group and supports a commercial-network classification for the related channels. Exact sampled tco.sg/tsl.to redirects and technical domain ownership remain unresolved. No malicious destination confirmed. No candidate decision changed; R008 and R036 remain pending; production_approval remains false."
     }
   }
 }
