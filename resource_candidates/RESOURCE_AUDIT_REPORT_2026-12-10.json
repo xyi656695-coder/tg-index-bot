@@ -785,5 +785,89 @@
       "官方频道": 1
     },
     "conclusion": "静态完整性检查通过；不等于48条Telegram链接已实时验证。R008、R036仍暂缓。R014、R043、R056描述已按证据强度修正。下一轮需进行线上可达性、最近30天内容、外链风险及分类适配复核；未完成前不得将48条整体视为可直接上架。"
+  },
+  "latest_live_accessibility_audit": {
+    "date": "2026-12-11",
+    "scope": "对48条候选Telegram入口逐一尝试读取t.me/s公开预览；此项只表示本轮网页读取结果，不等同Telegram客户端可加入性或账号安全背书。",
+    "results": {
+      "candidates_attempted": 48,
+      "public_previews_readable": 45,
+      "public_previews_not_retrieved": 3,
+      "not_retrieved": [
+        {
+          "candidate_id": "R032",
+          "name": "Jabatan Penerangan Malaysia (JAPEN)",
+          "link": "https://t.me/jabatanpeneranganmalaysia",
+          "reason": "本轮网页读取工具未能打开公开预览；不能据此判定链接失效。原政府出版物交叉链接证据仍保留。"
+        },
+        {
+          "candidate_id": "R036",
+          "name": "The MileLion Telegram Group",
+          "link": "https://t.me/milelion",
+          "reason": "本轮网页读取工具未能打开群组公开预览；群组本身此前已由用户人工查看群规及管理员页面，不能据此判定群组失效。"
+        },
+        {
+          "candidate_id": "R039",
+          "name": "ShopBack Moolah Savers",
+          "link": "https://t.me/SBMoolahSavers",
+          "reason": "本轮网页读取工具未能打开公开预览；ShopBack官方安全帮助中心的历史官方入口证据仍保留，需在Telegram客户端复核入口。"
+        }
+      ],
+      "readable_candidate_ids": [
+        "R001",
+        "R002",
+        "R003",
+        "R004",
+        "R008",
+        "R012",
+        "R013",
+        "R014",
+        "R015",
+        "R016",
+        "R017",
+        "R018",
+        "R020",
+        "R021",
+        "R022",
+        "R023",
+        "R024",
+        "R025",
+        "R026",
+        "R028",
+        "R029",
+        "R030",
+        "R031",
+        "R033",
+        "R034",
+        "R035",
+        "R037",
+        "R038",
+        "R040",
+        "R041",
+        "R042",
+        "R043",
+        "R044",
+        "R045",
+        "R046",
+        "R047",
+        "R048",
+        "R049",
+        "R050",
+        "R051",
+        "R052",
+        "R053",
+        "R054",
+        "R055",
+        "R056"
+      ],
+      "notable_observations": [
+        "多个官方频道公开页可见近期政府/机构内容，例如PUB洪水警报、马来西亚气象预警、BMKG地震资讯、UiTM招生资讯及CIDB行业公告。",
+        "部分第三方频道公开页包含短链接、促销或联盟推广；上架展示必须标注第三方/商业性质，不能把可访问性当作外链安全验证。",
+        "R043 ConfirmGood公开页仍显示品牌邮箱和近期消费内容，但本轮未解决其历史账号连续性风险。",
+        "R056 NUS Pharmaceutical Society公开页可见2026年12月活动内容；此前关于12月活跃度的保守描述可据此重新标注为公开页近期可见，但其自治社团身份仍需明确。",
+        "R008 Philippine News公开页本轮可读，样本继续链接Philstar等媒体；运营主体和第三方风险标签仍未解决。"
+      ]
+    },
+    "conclusion": "本轮45/48公开预览可读取，3条仅为网页读取未成功，不能直接判定链接失效。该轮不构成逐条外链目的地安全扫描，也不替代官方主体核验、内容风险审核或用户最终上架批准。R008与R036继续pending。"
   }
 }
