@@ -73,8 +73,8 @@ def transition_approval(
     previous = dict(current or {})
     previous_status = str(previous.get("publication_status") or "pending").lower()
     if target == "approved":
-        if previous_status != "pending":
-            raise ApprovalError("only pending candidates can be approved")
+        if previous_status not in {"pending", "hold"}:
+            raise ApprovalError("only pending or held candidates can be approved")
         score_index = {
             str(row.get("candidate_id")): row
             for row in (research.get("latest_research_round_37") or {}).get("results", [])
@@ -89,8 +89,8 @@ def transition_approval(
         if tier == "C" and not caveat:
             raise ApprovalError("C-tier candidates require a public caveat")
     elif target in {"hold", "rejected"}:
-        if previous_status != "pending":
-            raise ApprovalError(f"only pending candidates can be moved to {target}")
+        if previous_status not in {"pending", "hold"} or previous_status == target:
+            raise ApprovalError(f"candidate cannot be moved from {previous_status} to {target}")
     elif target == "revoked":
         if previous_status != "approved":
             raise ApprovalError("only approved candidates can be revoked")
