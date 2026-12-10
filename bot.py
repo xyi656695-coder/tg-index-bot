@@ -1380,15 +1380,15 @@ async def _require_resource_approval_admin(update: Update) -> bool:
         if update.effective_message:
             await update.effective_message.reply_text("为避免审核理由公开，请在机器人私聊中使用资源审核命令。")
         return False
-    if resource_approval_github_store.configured():
-        return True
     if os.getenv("RENDER", "").strip().lower() == "true":
         if update.effective_message:
             await update.effective_message.reply_text(
-                "⛔ Render 普通文件系统不保证持久化；当前服务为免费方案，"
-                "本地审核文件存储已禁用。请先配置 GitHub 审核存储凭据，未配置前不会写入记录。"
+                "⛔ Render 运行时审核写入目前已关闭。GitHub Contents API 会直接提交到研究分支，"
+                "并非经过 PR 审查的审批流程；为避免绕过人工复核，机器人端暂不接受研究候选审核写入。"
             )
         return False
+    if resource_approval_github_store.configured():
+        return True
     if not RESOURCE_APPROVALS_FILE_RAW:
         if update.effective_message:
             await update.effective_message.reply_text(
