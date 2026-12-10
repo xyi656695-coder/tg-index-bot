@@ -16,6 +16,12 @@ from telegram.error import BadRequest
 import database as db
 from link_checker import check_telegram_link
 import group_moderation as gm
+from directory_navigation import (
+    CATEGORY_FILTERS, CATEGORY_KEY_TO_LABEL, REGION_FILTERS, SCENARIO_FILTERS,
+    build_filter_menu, callback_data as directory_callback_data,
+    filter_resources, paginate, parse_callback as parse_directory_callback,
+    resource_callback_data, resource_detail_text, validate_public_catalog,
+)
 
 from telegram.ext import (
     Application,
@@ -338,6 +344,7 @@ def home_keyboard(admin: bool = False) -> InlineKeyboardMarkup:
                 callback_data=f"cat|{index}",
             ))
         rows.append(row)
+    rows.append([InlineKeyboardButton("🧭 场景 / 地区资源导航", callback_data="dir|home")])
     rows.append([
         InlineKeyboardButton("🔎 搜索方法", callback_data="searchhelp"),
         InlineKeyboardButton("❓ 使用帮助", callback_data="help"),
@@ -937,9 +944,114 @@ async def feedback_stats_command(update: Update, context: ContextTypes.DEFAULT_T
         await update.effective_message.reply_text("❌ 统计失败，请检查 PostgreSQL 和 Render Logs。")
 
 
+def get_public_resource_catalog(context: ContextTypes.DEFAULT_TYPE) -> list[dict[str, Any]]:
+    """Read only an explicitly injected, validated public catalog; default is empty."""
+    catalog = context.bot_data.get("public_resource_catalog", [])
+    if not isinstance(catalog, list):
+        return []
+    try:
+        if validate_public_catalog(catalog):
+            return []
+    except Exception:
+        logger.exception("新版资源目录校验失败；本次不显示研究资源。")
+        return []
+    return [] if not catalog else catalog
+
+
+async def directory_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    query = update.callback_query
+    action = parse_directory_callback(query.data)
+    if not action:
+        await query.answer("导航选项无效，请返回重新选择。", show_alert=True)
+        return
+    await query.answer()
+    catalog = get_public_resource_catalog(context)
+
+    if action.get("action") == "home":
+        await query.edit_message_text(
+            "🧭 资源导航\n\n请选择查找方式：",
+            reply_markup=InlineKeyboardMarkup([
+                [InlineKeyboardButton("🎯 按使用场景", callback_data="dir|scenarios")],
+                [InlineKeyboardButton("🌏 按国家 / 地区", callback_data="dir|regions")],
+                [InlineKeyboardButton("📂 按资源分类", callback_data="dir|categories")],
+                [InlineKeyboardButton("⬅️ 返回原目录", callback_data="home")],
+            ]),
+        )
+        return
+
+    if action.get("action") in {"scenarios", "regions", "categories"}:
+        kind, entries, title = {
+            "scenarios": ("scenario", SCENARIO_FILTERS, "🎯 选择使用场景"),
+            "regions": ("region", REGION_FILTERS, "🌏 选择国家 / 地区"),
+            "categories": ("category", CATEGORY_FILTERS, "📂 选择资源分类"),
+        }[action["action"]]
+        rows = []
+        for row in build_filter_menu(kind, entries):
+            rows.append([InlineKeyboardButton(label, callback_data=data) for label, data in row])
+        rows.append([InlineKeyboardButton("⬅️ 返回导航", callback_data="dir|home")])
+        await query.edit_message_text(
+            f"{title}\n\n当前可浏览 {len(catalog)} 条已配置的公开资源。",
+            reply_markup=InlineKeyboardMarkup(rows),
+        )
+        return
+
+    if action.get("kind"):
+        kind, key, page = action["kind"], action["key"], action["page"]
+        filter_key = key
+        if kind == "category":
+            key = CATEGORY_KEY_TO_LABEL.get(key, "")
+            if not key:
+                await query.edit_message_text("分类已更新，请重新选择。", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("返回导航", callback_data="dir|home")]]))
+                return
+        matches = filter_resources(catalog, kind, key)
+        page_data = paginate(matches, page)
+        rows = []
+        for item in page_data["items"]:
+            name = str(item.get("name") or "未命名资源")[:48]
+            rows.append([InlineKeyboardButton(f"🔗 {name}", callback_data=resource_callback_data(item["candidate_id"]))])
+        nav = []
+        if page_data["has_previous"]:
+            nav.append(InlineKeyboardButton("⬅️ 上一页", callback_data=directory_callback_data(kind, filter_key, page_data["page"] - 1)))
+        if page_data["has_next"]:
+            nav.append(InlineKeyboardButton("下一页 ➡️", callback_data=directory_callback_data(kind, filter_key, page_data["page"] + 1)))
+        if nav:
+            rows.append(nav)
+        rows.append([InlineKeyboardButton("⬅️ 返回导航", callback_data="dir|home")])
+        if not matches:
+            body = f"目前「{key}」没有已配置的公开资源。\n研究候选资源不会自动公开，需完成审核和明确批准后才会显示。"
+        else:
+            body = f"📚 找到 {len(matches)} 条资源｜第 {page_data['page'] + 1}/{page_data['pages']} 页"
+        await query.edit_message_text(body, reply_markup=InlineKeyboardMarkup(rows))
+        return
+
+    if action.get("action") == "view":
+        item = next((entry for entry in catalog if entry.get("candidate_id") == action["candidate_id"]), None)
+        if not item:
+            await query.edit_message_text(
+                "该资源当前不可见或已撤下。",
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ 返回导航", callback_data="dir|home")]]),
+            )
+            return
+        await query.edit_message_text(
+            resource_detail_text(item),
+            parse_mode="HTML",
+            reply_markup=InlineKeyboardMarkup([
+                [InlineKeyboardButton("🔗 打开 Telegram 资源", url=item["link"])],
+                [InlineKeyboardButton("⬅️ 返回导航", callback_data="dir|home")],
+            ]),
+            disable_web_page_preview=True,
+        )
+        return
+
+    await query.edit_message_text("导航状态无效，请重新打开目录。", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("返回导航", callback_data="dir|home")]]))
+
+
 async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
     payload = query.data or ""
+    if payload.startswith("dir|"):
+        await directory_callback(update, context)
+        return
     if not (
         payload.startswith(("open|", "rate|", "rateval|", "report|", "reportreason|"))
         or payload == "feedbackcancel"
