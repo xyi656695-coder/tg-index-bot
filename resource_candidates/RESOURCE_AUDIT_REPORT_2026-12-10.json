@@ -983,6 +983,61 @@
       ],
       "conclusion": "本轮抽样未确认恶意跳转、凭据收集或恶意软件下载，但多个短链域名的最终目的地未能验证，因此不能得出“全部外链安全”的结论。第三方及商业推广资源须保留身份标签；付款、申请、信用卡、保险、旅游预订和软件安装必须回到对应官方渠道。R008、R036仍pending。"
     },
-    "production_approval": false
+    "production_approval": false,
+    "domain_context_follow_up": {
+      "audit_date": "2026-12-11",
+      "findings": [
+        {
+          "domain_family": "tsl.to",
+          "related_candidates": [
+            "R038",
+            "R041",
+            "R042"
+          ],
+          "verified": [
+            "TheSmartLocal official advertising page describes Telegram/WhatsApp broadcast channels as a direct advertising option.",
+            "TheSmartLocal official advertising material describes sponsored brand campaigns and paid editorial/short-form content."
+          ],
+          "sources": [
+            "https://thesmartlocal.com/advertise/",
+            "https://thesmartlocal.com/advertise-shorts/",
+            "https://thesmartlocal.com/advertise/amp/"
+          ],
+          "not_verified": [
+            "No exact sampled tsl.to URL redirect chain was resolved in this audit.",
+            "No primary-source statement was found proving ownership or technical control of the tsl.to domain."
+          ],
+          "conclusion": "Commercial publishing context is supported for TheSmartLocal, but individual tsl.to destinations and domain ownership remain unverified. Do not infer maliciousness from unresolved redirects."
+        },
+        {
+          "domain_family": "tco.sg",
+          "related_candidates": [
+            "R044",
+            "R045",
+            "R046",
+            "R047",
+            "R049"
+          ],
+          "verified": [
+            "The same tco.sg/telegramcollective and candidate-specific tco.sg contact-form patterns appear in multiple channel descriptions.",
+            "Third-party channel directories reproduce these links for channels including SG Giveaways & Freebies and SG Student Promos."
+          ],
+          "sources": [
+            "https://www.teleadda.com/country/singapore/deals",
+            "https://tg.me/freebiessg",
+            "https://telegraminformer.com/channels/sgstudentpromos",
+            "https://tgfind.io/zh/catalog/singapore"
+          ],
+          "not_verified": [
+            "No primary-source corporate page or registry evidence in this pass established the legal operator or ownership of tco.sg.",
+            "Exact sampled tco.sg redirects and final landing pages remain unresolved."
+          ],
+          "conclusion": "Repeated branded use is visible, but domain ownership, operator identity and per-link destinations remain unverified. Keep all related links classified as unresolved until each destination is expanded and checked."
+        }
+      ],
+      "security_handling": "Singapore CSA advises users to exercise caution with shortened URLs because they can conceal phishing or malware destinations; this is a general handling principle, not evidence that any audited tco.sg or tsl.to URL is malicious.",
+      "security_reference": "https://www.csa.gov.sg/alerts-and-advisories/advisories/advisory-on-risks-of-shortened-urls/",
+      "overall_effect": "No change to candidate decisions. No malicious destination confirmed. Unresolved short-link families remain unresolved; R008 and R036 remain pending; production_approval remains false."
+    }
   }
 }
