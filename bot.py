@@ -20,8 +20,9 @@ from directory_navigation import (
     CATEGORY_FILTERS, CATEGORY_KEY_TO_LABEL, REGION_FILTERS, SCENARIO_FILTERS,
     build_filter_menu, callback_data as directory_callback_data,
     filter_resources, paginate, parse_callback as parse_directory_callback,
-    resource_callback_data, resource_detail_text, validate_public_catalog,
+    resource_callback_data, resource_detail_text,
 )
+from resource_catalog import validate_public_catalog
 
 from telegram.ext import (
     Application,
