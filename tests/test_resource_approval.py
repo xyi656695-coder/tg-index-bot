@@ -70,6 +70,18 @@ class ApprovalTransitionTests(unittest.TestCase):
             self.transition("R001", current=held, target="approved")
         self.assertEqual(held, snapshot)
 
+    def test_held_candidate_can_be_reconsidered_with_a_new_decision(self):
+        held = self.transition("R001", target="hold", rationale="等待补充证据。")
+        approved = self.transition(
+            "R001", current=held, rationale="补充证据已核验，批准。"
+        )
+        self.assertEqual(approved["publication_status"], "approved")
+        self.assertEqual([e["to_status"] for e in approved["history"]], ["hold", "approved"])
+
+    def test_approval_requires_rationale(self):
+        with self.assertRaises(ApprovalError):
+            self.transition("R001")
+
     def test_unknown_candidate_and_unknown_status_rejected(self):
         with self.assertRaises(ApprovalError):
             self.transition("R999")
