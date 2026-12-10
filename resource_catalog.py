@@ -3,6 +3,8 @@ from collections import Counter
 from datetime import date
 from urllib.parse import urlsplit
 
+from resource_approval import HARD_BLOCKED_CANDIDATE_IDS
+
 PUBLIC_FIELDS = {
     "candidate_id", "name", "link", "category", "description",
     "region_code", "region_label", "scenario_tags", "source_type",
@@ -93,6 +95,8 @@ def build_public_catalog(research, approvals=None):
 
     result, seen_links = [], set()
     for cid, candidate in candidates.items():
+        if cid in HARD_BLOCKED_CANDIDATE_IDS:
+            continue
         approval = approvals.get(cid)
         if not isinstance(approval, dict):
             continue
@@ -163,7 +167,10 @@ def validate_public_catalog(catalog):
             errors.append(f"{prefix} missing fields: {', '.join(sorted(missing))}")
         if extra:
             errors.append(f"{prefix} contains non-public fields: {', '.join(sorted(extra))}")
-        ids.append(str(item.get("candidate_id") or ""))
+        candidate_id = str(item.get("candidate_id") or "")
+        ids.append(candidate_id)
+        if candidate_id in HARD_BLOCKED_CANDIDATE_IDS:
+            errors.append(f"{prefix} candidate is hard-blocked")
         if item.get("publication_status") != "approved":
             errors.append(f"{prefix} is not approved")
         if item.get("recommendation_tier") == "P":
