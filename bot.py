@@ -25,7 +25,8 @@ from directory_navigation import (
 )
 from resource_catalog import validate_public_catalog
 from resource_approval import ApprovalError, transition_approval
-from resource_approval_store import ApprovalStoreError, load_manifest, save_manifest
+from resource_approval_store import ApprovalStoreError, load_manifest as load_local_approval_manifest, save_manifest as save_local_approval_manifest
+import resource_approval_github_store
 
 from telegram.ext import (
     Application,
@@ -1379,14 +1380,39 @@ async def _require_resource_approval_admin(update: Update) -> bool:
         if update.effective_message:
             await update.effective_message.reply_text("为避免审核理由公开，请在机器人私聊中使用资源审核命令。")
         return False
+    if resource_approval_github_store.configured():
+        return True
+    if os.getenv("RENDER", "").strip().lower() == "true":
+        if update.effective_message:
+            await update.effective_message.reply_text(
+                "⛔ Render 普通文件系统不保证持久化；当前服务为免费方案，"
+                "本地审核文件存储已禁用。请先配置 GitHub 审核存储凭据，未配置前不会写入记录。"
+            )
+        return False
     if not RESOURCE_APPROVALS_FILE_RAW:
         if update.effective_message:
             await update.effective_message.reply_text(
-                "资源研究审核入口目前处于关闭状态。需先配置 RESOURCE_APPROVALS_FILE，"
-                "并指向持久化磁盘上的绝对路径；未配置前不会写入任何审核记录。"
+                "资源研究审核入口目前处于关闭状态。请配置 GitHub 审核存储凭据，"
+                "或在本地开发环境配置 RESOURCE_APPROVALS_FILE 绝对路径。"
             )
         return False
     return True
+
+
+def _load_approval_manifest():
+    if resource_approval_github_store.configured():
+        return resource_approval_github_store.load_manifest()
+    if os.getenv("RENDER", "").strip().lower() == "true":
+        raise ApprovalStoreError("Render ephemeral local approval storage is disabled")
+    return load_local_approval_manifest(RESOURCE_APPROVALS_FILE_RAW)
+
+
+def _save_approval_manifest(manifest):
+    if resource_approval_github_store.configured():
+        return resource_approval_github_store.save_manifest(manifest)
+    if os.getenv("RENDER", "").strip().lower() == "true":
+        raise ApprovalStoreError("Render ephemeral local approval storage is disabled")
+    return save_local_approval_manifest(RESOURCE_APPROVALS_FILE_RAW, manifest)
 
 
 def _load_resource_research() -> dict:
@@ -1412,7 +1438,7 @@ async def resource_audit_command(update: Update, context: ContextTypes.DEFAULT_T
         return
     try:
         research = _load_resource_research()
-        manifest = load_manifest(RESOURCE_APPROVALS_FILE_RAW)
+        manifest = _load_approval_manifest()
         candidates = research.get("candidates", [])
         scores = _resource_score_index(research)
         if context.args:
@@ -1496,7 +1522,7 @@ async def _resource_approval_transition_command(
             public_caveat=public_caveat,
         )
         manifest["approvals"][candidate_id] = record
-        save_manifest(RESOURCE_APPROVALS_FILE_RAW, manifest)
+        _save_approval_manifest(manifest)
         await message.reply_text(
             f"✅ 研究候选审核记录已更新\n编号：{candidate_id}\n状态：{target_status}\n"
             f"审核人：{user.id}\n理由：{rationale}\n"
