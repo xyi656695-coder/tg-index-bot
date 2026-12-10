@@ -1350,5 +1350,664 @@
       "不合并PR #15；R008与R036维持pending。"
     ],
     "production_approval": false
+  },
+  "value_scoring_audit": {
+    "audit_date": "2026-12-11",
+    "title": "48条资源价值评分与推荐分级（研究性初评）",
+    "rubric": {
+      "max_score": 100,
+      "dimensions": [
+        {
+          "name": "来源可信度",
+          "weight": 30,
+          "description": "官方反向链接、可验证运营主体、身份范围及来源一致性。"
+        },
+        {
+          "name": "近期活跃度",
+          "weight": 20,
+          "description": "可核实的近期Telegram内容；官网更新不能替代Telegram发帖证据。"
+        },
+        {
+          "name": "实际实用性",
+          "weight": 20,
+          "description": "对目标用户的具体帮助、可操作性和信息时效性。"
+        },
+        {
+          "name": "独立价值",
+          "weight": 15,
+          "description": "相对其他候选的差异化定位、专业性及内容增量。"
+        },
+        {
+          "name": "安全与透明度",
+          "weight": 15,
+          "description": "外链、商业关系、账号风险、隐私及适用范围的透明程度。"
+        }
+      ],
+      "tier_bands": [
+        {
+          "tier": "A",
+          "range": "85–100",
+          "label": "优先推荐",
+          "rule": "来源可信、用途明确且综合价值较高；仍需上线前链接复查。"
+        },
+        {
+          "tier": "B",
+          "range": "75–84",
+          "label": "普通推荐",
+          "rule": "有明确使用场景，但存在受众范围、商业属性或活跃度限制。"
+        },
+        {
+          "tier": "C",
+          "range": "60–74",
+          "label": "附条件展示",
+          "rule": "身份、时效、商业透明度或专业范围有待补证。"
+        },
+        {
+          "tier": "P",
+          "range": "0–59",
+          "label": "暂缓收录",
+          "rule": "存在关键未解决风险或治理证据不足。"
+        }
+      ],
+      "caution": "分数为基于现有研究材料的专家式启发评分，不是用户点击/留存数据，不代表安全认证、官方背书或生产批准。未取得完整逐帖数据的候选，其活跃度和安全项采用保守判断。"
+    },
+    "results": [
+      {
+        "candidate_id": "R001",
+        "name": "Telegram News",
+        "category": "新闻资讯",
+        "score": 94,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R002",
+        "name": "BotNews",
+        "category": "实用工具",
+        "score": 92,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R003",
+        "name": "gov.sg",
+        "category": "海外生活",
+        "score": 94,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R004",
+        "name": "澳門特區政府新聞局－政府新聞頻道",
+        "category": "新闻资讯",
+        "score": 89,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R008",
+        "name": "Philippine News",
+        "category": "新闻资讯",
+        "score": 42,
+        "tier": "P",
+        "label": "暂缓收录",
+        "decision": "pending",
+        "evidence_confidence": "有限/需保留提示",
+        "reason": "运营主体、编辑责任及第三方风险标签未解决；保持暂缓。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R012",
+        "name": "NUS News",
+        "category": "学习教育",
+        "score": 88,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R013",
+        "name": "LTASingapore",
+        "category": "海外生活",
+        "score": 89,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R014",
+        "name": "AGOS - Pasig City Scholarship",
+        "category": "学习教育",
+        "score": 76,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "keep_with_caveat",
+        "evidence_confidence": "有限/需保留提示",
+        "reason": "Pasig City地方奖学金信息有用，但地域适用范围窄，申请日期需回官网核验。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R015",
+        "name": "Wisma Putra / MFA Malaysia",
+        "category": "海外生活",
+        "score": 82,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "官方身份证据强，Telegram近期发帖频率仍需复核。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R016",
+        "name": "SG Ministry of Manpower",
+        "category": "海外生活",
+        "score": 87,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R017",
+        "name": "CPF Board",
+        "category": "实用工具",
+        "score": 91,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R018",
+        "name": "PUB Flood Alerts",
+        "category": "海外生活",
+        "score": 92,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R020",
+        "name": "Royal Malaysia Police (PDRM) Official",
+        "category": "新闻资讯",
+        "score": 92,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R021",
+        "name": "Majlis Keselamatan Negara (MKN Rasmi)",
+        "category": "新闻资讯",
+        "score": 88,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "官方身份较强，但实时活跃度证据不如身份确认证据充分。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R022",
+        "name": "NTU Alumni Official Channel",
+        "category": "学习教育",
+        "score": 84,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R023",
+        "name": "PMO Info Channel Malaysia",
+        "category": "新闻资讯",
+        "score": 82,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "首相署历史官方链接和认证信息支持身份；近期Telegram发帖日期仍需核验。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R024",
+        "name": "CPRC Kementerian Kesihatan Malaysia",
+        "category": "实用工具",
+        "score": 87,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R025",
+        "name": "Official Kementerian Kesihatan Malaysia",
+        "category": "实用工具",
+        "score": 68,
+        "tier": "C",
+        "label": "附条件展示",
+        "decision": "keep_with_caveat",
+        "evidence_confidence": "有限/需保留提示",
+        "reason": "卫生部账号用户名与历史年报记录不一致，官方归属存在保留。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R026",
+        "name": "Sihat Milikku - Kementerian Kesihatan Malaysia",
+        "category": "实用工具",
+        "score": 88,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R028",
+        "name": "HDB Singapore",
+        "category": "海外生活",
+        "score": 84,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R029",
+        "name": "Jabatan Imigresen Malaysia (JIM)",
+        "category": "海外生活",
+        "score": 86,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R030",
+        "name": "CIDB Malaysia",
+        "category": "学习教育",
+        "score": 84,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R031",
+        "name": "Kelantan Career Centre",
+        "category": "海外生活",
+        "score": 83,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R032",
+        "name": "Jabatan Penerangan Malaysia (JAPEN)",
+        "category": "新闻资讯",
+        "score": 86,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R033",
+        "name": "MET Malaysia",
+        "category": "实用工具",
+        "score": 92,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R034",
+        "name": "Bahagian Pengambilan Pelajar UiTM",
+        "category": "学习教育",
+        "score": 88,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R035",
+        "name": "The Straits Times",
+        "category": "新闻资讯",
+        "score": 91,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R036",
+        "name": "The MileLion Telegram Group",
+        "category": "交流群",
+        "score": 56,
+        "tier": "P",
+        "label": "暂缓收录",
+        "decision": "pending",
+        "evidence_confidence": "有限/需保留提示",
+        "reason": "群组运营关联、群规和管理员名单已有证据，但管理权限、举报处理及反诈骗执行仍未验证。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R037",
+        "name": "Mothership",
+        "category": "新闻资讯",
+        "score": 86,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R038",
+        "name": "MS News",
+        "category": "新闻资讯",
+        "score": 85,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R039",
+        "name": "ShopBack Moolah Savers",
+        "category": "优惠福利",
+        "score": 85,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "ShopBack官方入口有历史证据，但本轮网页预览未能读取，需客户端确认。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R040",
+        "name": "Klook SG Deals & Travel Tips",
+        "category": "海外生活",
+        "score": 84,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R041",
+        "name": "TheSmartLocal",
+        "category": "活动专区",
+        "score": 80,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R042",
+        "name": "Eatbook",
+        "category": "新闻资讯",
+        "score": 80,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R043",
+        "name": "ConfirmGood Singapore",
+        "category": "活动专区",
+        "score": 72,
+        "tier": "C",
+        "label": "附条件展示",
+        "decision": "keep_third_party",
+        "evidence_confidence": "第三方证据",
+        "reason": "第三方生活媒体具有一定实用性，但账号历史连续性和逐帖商业披露仍需复核。",
+        "freshness_note": "按现有记录初步评估"
+      },
+      {
+        "candidate_id": "R044",
+        "name": "SG Weekend Plans",
+        "category": "活动专区",
+        "score": 78,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "keep_third_party",
+        "evidence_confidence": "第三方证据",
+        "reason": "活动聚合实用且活跃；商业网络属性明确，需标注推广性质及有效期。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R045",
+        "name": "SG Food Deals",
+        "category": "购物优惠",
+        "score": 78,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "keep_third_party",
+        "evidence_confidence": "第三方证据",
+        "reason": "餐饮优惠实用且活跃；商户兑换条款和商业推广比例需逐帖核验。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R046",
+        "name": "SG Tech & Games",
+        "category": "游戏娱乐",
+        "score": 72,
+        "tier": "C",
+        "label": "附条件展示",
+        "decision": "keep_third_party",
+        "evidence_confidence": "第三方证据",
+        "reason": "科技/游戏内容覆盖面较窄；下载入口需严格回开发者官网或正规应用商店。",
+        "freshness_note": "按现有记录初步评估"
+      },
+      {
+        "candidate_id": "R047",
+        "name": "SG Travel Promos",
+        "category": "海外生活",
+        "score": 78,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "keep_third_party",
+        "evidence_confidence": "第三方证据",
+        "reason": "旅游促销有实用性，但保险、信用卡及旅行产品必须逐项核对官方条款。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R048",
+        "name": "MileLion Roars",
+        "category": "新闻资讯",
+        "score": 82,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R049",
+        "name": "SG Student Promos",
+        "category": "购物优惠",
+        "score": 75,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "keep_third_party",
+        "evidence_confidence": "第三方证据",
+        "reason": "学生优惠有明确场景价值，但须核对学生资格、商家和有效期。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R050",
+        "name": "InaTEWS BMKG",
+        "category": "官方频道",
+        "score": 68,
+        "tier": "C",
+        "label": "附条件展示",
+        "decision": "keep_with_caveat",
+        "evidence_confidence": "有限/需保留提示",
+        "reason": "BMKG官方单下划线账号有官方材料支持，但官方文件出现用户名字符差异，必须保持链接谨慎。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R051",
+        "name": "新北學Bar資訊站",
+        "category": "学习教育",
+        "score": 88,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R052",
+        "name": "公視新聞網 PTS News",
+        "category": "新闻资讯",
+        "score": 85,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "公共媒体身份明确，Telegram最近发帖日期证据不充分，需上线前复查。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R053",
+        "name": "Anwar Ibrahim (official)",
+        "category": "新闻资讯",
+        "score": 72,
+        "tier": "C",
+        "label": "附条件展示",
+        "decision": "keep_with_caveat",
+        "evidence_confidence": "有限/需保留提示",
+        "reason": "首相个人认证频道有信息价值，但不是政府部门公告渠道。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R054",
+        "name": "NUS’ Official Telegram Channel (NUS Buzz)",
+        "category": "学习教育",
+        "score": 82,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "NUS官方频道身份明确，校园生活资讯有用；与R012互补。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R055",
+        "name": "NTU Students’ Union (NTUSU)",
+        "category": "学习教育",
+        "score": 78,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "keep_with_caveat",
+        "evidence_confidence": "有限/需保留提示",
+        "reason": "学生会信息有用，但属于自治学生组织，不是NTU行政公告。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R056",
+        "name": "NUS Pharmaceutical Society",
+        "category": "学习教育",
+        "score": 76,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "keep_with_caveat",
+        "evidence_confidence": "有限/需保留提示",
+        "reason": "药学专业学生社团较垂直，受众有限；不是NUS行政官方频道。",
+        "freshness_note": "上线前复查最新帖"
+      }
+    ],
+    "summary": {
+      "total": 48,
+      "A": 23,
+      "B": 18,
+      "C": 5,
+      "P": 2,
+      "pending_ids": [
+        "R008",
+        "R036"
+      ],
+      "no_production_approval": true
+    },
+    "recommended_display_rules": [
+      "官方机构频道显示机构名称、国家/地区及官方入口证据；不把个人账号、学生组织或关联社团误标为行政部门。",
+      "第三方媒体与商业频道展示运营方/商业网络标签；赞助、联盟佣金和优惠条款按帖文披露。",
+      "涉及政府申请、移民、教育招生、医疗、金融、保险及灾害预警的内容，附主管机构官网核验提示。",
+      "不以订阅人数单独决定推荐排序；关注信息可信度、近期内容、实用性及风险透明度。",
+      "R008、R036继续pending，不进入推荐分级的正式上架候选。"
+    ],
+    "production_approval": false
   }
 }
