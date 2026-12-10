@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from dotenv import load_dotenv
-from telegram import (BotCommand, BotCommandScopeChat, BotCommandScopeDefault, InlineKeyboardButton, InlineKeyboardMarkup, Update)
+from telegram import (BotCommand, BotCommandScopeAllChatAdministrators, BotCommandScopeChat, BotCommandScopeChatMember, BotCommandScopeDefault, InlineKeyboardButton, InlineKeyboardMarkup, Update)
 from telegram.error import BadRequest
 import database as db
 from link_checker import check_telegram_link
@@ -3743,6 +3743,45 @@ async def post_init(application: Application) -> None:
     ]
     try:
         await application.bot.set_my_commands(public_commands, scope=BotCommandScopeDefault())
+        # Give this group its own public menu and a separate admin-only menu.
+        official_group_id = -1005635040488
+        await application.bot.set_my_commands(
+            public_commands, scope=BotCommandScopeChat(chat_id=official_group_id)
+        )
+        group_admin_commands = public_commands + [
+            BotCommand("adminhelp", "管理员命令说明"),
+            BotCommand("groupstats", "查看交流群状态"),
+            BotCommand("warn", "警告成员（先回复其消息）"),
+            BotCommand("warnings", "查看成员警告记录（回复其消息）"),
+            BotCommand("warnsettings", "查看警告与自动禁言规则"),
+            BotCommand("setwarnrule", "设置警告阈值和自动禁言"),
+            BotCommand("mute", "禁言成员（先回复其消息）"),
+            BotCommand("unmute", "解除成员禁言（回复其消息）"),
+            BotCommand("ban", "封禁成员（先回复其消息）"),
+            BotCommand("unban", "解除成员封禁（回复其消息）"),
+            BotCommand("antispam", "查看或设置群反垃圾"),
+            BotCommand("groupnotice", "发布群公告"),
+            BotCommand("groupaudit", "查看群管理操作记录"),
+            BotCommand("welcomesettings", "查看新人欢迎设置"),
+            BotCommand("welcometoggle", "开关新人欢迎"),
+            BotCommand("welcomerulestoggle", "开关欢迎语群规入口"),
+            BotCommand("welcometext", "设置新人欢迎语"),
+            BotCommand("pinrules", "发布并置顶群规"),
+            BotCommand("announce", "发布并置顶群公告"),
+            BotCommand("announce_edit", "修改群公告"),
+            BotCommand("announce_delete", "删除群公告"),
+        ]
+        if ADMIN_USER_ID is not None:
+            await application.bot.set_my_commands(
+                group_admin_commands,
+                scope=BotCommandScopeChatMember(
+                    chat_id=official_group_id, user_id=ADMIN_USER_ID
+                ),
+            )
+        await application.bot.set_my_commands(
+            group_admin_commands,
+            scope=BotCommandScopeAllChatAdministrators(chat_id=official_group_id),
+        )
         if ADMIN_USER_ID is not None:
             admin_commands = public_commands + [
                 BotCommand("adminhelp", "管理员命令说明"),
@@ -3796,7 +3835,7 @@ async def post_init(application: Application) -> None:
                 BotCommand("resubmitresource", "申请人修改待审核资源"),
                 BotCommand("editresource", "编辑已提交资源"),
                 BotCommand("unpublishresource", "下架已提交资源"),
-                BotCommand("publishresource", "重新上架资源"),
+                BotCommand("publishresource", "重新上架已提交资源"),
                 BotCommand("delresource", "永久删除已提交资源"),
             ]
             await application.bot.set_my_commands(
