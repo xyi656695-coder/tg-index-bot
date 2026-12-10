@@ -9,6 +9,41 @@ PAGE_SIZE = 8
 MAX_CALLBACK_BYTES = 64
 FILTER_KINDS = {"scenario", "region", "category"}
 
+SCENARIO_FILTERS = [
+    {"id": "official_alerts", "label": "官方公告与紧急预警"},
+    {"id": "news", "label": "新闻与公共资讯"},
+    {"id": "work_education", "label": "求职、教育与校园"},
+    {"id": "public_services", "label": "政府生活服务"},
+    {"id": "health_safety", "label": "健康与公共安全"},
+    {"id": "travel_miles", "label": "旅行、里程与信用卡积分"},
+    {"id": "deals_shopping", "label": "优惠、返现与购物"},
+    {"id": "events_lifestyle", "label": "活动与本地生活"},
+    {"id": "developer_tools", "label": "开发者工具"},
+]
+REGION_FILTERS = [
+    {"id": "global", "label": "全球/平台"},
+    {"id": "singapore", "label": "新加坡"},
+    {"id": "malaysia", "label": "马来西亚"},
+    {"id": "philippines", "label": "菲律宾"},
+    {"id": "taiwan", "label": "台湾"},
+    {"id": "macau", "label": "澳门"},
+    {"id": "indonesia", "label": "印度尼西亚"},
+]
+CATEGORY_FILTERS = [
+    {"id": "news", "label": "新闻资讯"},
+    {"id": "tools", "label": "实用工具"},
+    {"id": "overseas", "label": "海外生活"},
+    {"id": "education", "label": "学习教育"},
+    {"id": "groups", "label": "交流群"},
+    {"id": "benefits", "label": "优惠福利"},
+    {"id": "shopping", "label": "购物优惠"},
+    {"id": "events", "label": "活动专区"},
+    {"id": "gaming", "label": "游戏娱乐"},
+    {"id": "official", "label": "官方频道"},
+]
+CATEGORY_LABEL_TO_KEY = {item["label"]: item["id"] for item in CATEGORY_FILTERS}
+CATEGORY_KEY_TO_LABEL = {item["id"]: item["label"] for item in CATEGORY_FILTERS}
+
 
 def _safe_key(value):
     key = str(value or "").strip()
