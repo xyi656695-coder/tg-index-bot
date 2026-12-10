@@ -30,20 +30,26 @@ After the feature is deliberately enabled with a durable absolute file path:
 
 A held candidate can be reconsidered with a new approval or rejection. Rejected candidates are terminal in this workflow. R008 and R036 cannot be approved, regardless of score or manifest contents.
 
-## Enabling the command store
+## Storage decision for the current Render Free service
 
-The command handlers are present in the research branch but remain disabled unless `RESOURCE_APPROVALS_FILE` is configured with an **absolute path**.
+The connected Render service `tg-index-bot` is currently a Free web service. Render's current documentation says persistent disks are available only for paid web services, private services, and background workers. The free service's ordinary filesystem is ephemeral, so the local JSON store must not be enabled there.
 
-The path must be on storage that survives process restarts and redeploys. A normal Render service filesystem may be ephemeral; do not enable this on Render until durable storage is explicitly arranged and tested. This project change does not add a disk, create a Render resource, change environment variables, or deploy anything.
+The research branch now includes a GitHub Contents API store as a no-extra-Render-resource alternative:
 
-Example path format only (not configured): `/var/data/resource_approvals.json`.
+- It reads/writes only `resource_approvals.json` on `research/resources-audit-2026-12-10`.
+- It never targets `main`, PostgreSQL, or `data.json`.
+- Configure `GITHUB_RESOURCE_APPROVALS_TOKEN` only after the code is deliberately released. Use a fine-grained token restricted to this repository with Contents read/write permission; never paste the token into chat or commit it.
+- The service selects this backend when the token is present. If running on Render without this token, approval commands fail closed and refuse to use the ephemeral local filesystem.
+- Concurrent updates are rejected rather than silently overwriting another reviewer's change; reload and retry after resolving the conflict.
 
-The empty template is `resource_approvals.example.json`. Copy it to the configured persistent location before enabling commands. Do not put approval history into `data.json` or the production database.
+For local development only, `RESOURCE_APPROVALS_FILE` may still point to an absolute local path. This local file store is not an acceptable production store on the current Free Render service.
+
+The empty `resource_approvals.json` ledger is tracked on the research branch. No approvals are recorded. The existing `resource_approvals.example.json` remains a template. This project change does not configure a token, change Render environment variables, deploy, or modify the production database.
 
 ## Current state
 
-- Approval transition rules and atomic JSON store are implemented and unit-tested.
-- Admin command handlers are implemented, but remain disabled without `RESOURCE_APPROVALS_FILE`.
+- Approval transition rules, atomic local JSON store, and GitHub Contents API store are implemented and unit-tested.
+- Admin command handlers remain disabled on Render until the GitHub token is deliberately configured after code release.
 - No approval records have been created.
 - R008 and R036 remain pending and blocked.
 - PR #15 must remain Draft/Open and unmerged.
