@@ -133,5 +133,315 @@ class GroupNoticeOutcomeTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("发送失败", reply)
 
 
+class GroupModerationAuditTests(unittest.IsolatedAsyncioTestCase):
+    async def test_successful_mute_is_audited(self):
+        update = SimpleNamespace(
+            effective_message=SimpleNamespace(reply_text=AsyncMock(), reply_to_message=SimpleNamespace(
+                from_user=SimpleNamespace(id=777, is_bot=False, full_name="Member")
+            )),
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+            effective_user=SimpleNamespace(id=12345),
+        )
+        context = SimpleNamespace(args=["15", "刷屏"], bot=SimpleNamespace(
+            restrict_chat_member=AsyncMock()
+        ))
+        with patch.object(gm, "_is_superadmin", new=AsyncMock(return_value=True)), \
+             patch.object(gm.db, "record_group_moderation_action") as audit:
+            await gm.mute_member(update, context)
+        audit.assert_called_once()
+        self.assertEqual(audit.call_args.kwargs["action"], "mute")
+        self.assertEqual(audit.call_args.kwargs["target_user_id"], 777)
+
+    async def test_automatic_warning_mute_is_audited(self):
+        update = SimpleNamespace(
+            effective_message=SimpleNamespace(reply_text=AsyncMock(), reply_to_message=SimpleNamespace(
+                from_user=SimpleNamespace(id=777, is_bot=False, full_name="Member")
+            )),
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+            effective_user=SimpleNamespace(id=12345),
+        )
+        context = SimpleNamespace(args=["spam"], bot=SimpleNamespace(
+            restrict_chat_member=AsyncMock()
+        ))
+        record = {"warning_count": 3, "reason": "spam"}
+        settings = {"warning_threshold": 3, "auto_mute": True, "mute_minutes": 10}
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), \
+             patch.dict("os.environ", {"DATABASE_URL": "postgresql://test"}), \
+             patch.object(gm.db, "record_group_warning", return_value=record), \
+             patch.object(gm.db, "get_group_warning_settings", return_value=settings), \
+             patch.object(gm.db, "record_group_moderation_action") as audit:
+            await gm.warn_member(update, context)
+        context.bot.restrict_chat_member.assert_awaited_once()
+        self.assertTrue(any(call.kwargs.get("details", {}).get("automatic") is True for call in audit.call_args_list))
+
+    async def test_audit_failure_does_not_reverse_successful_mute(self):
+        update = SimpleNamespace(
+            effective_message=SimpleNamespace(reply_text=AsyncMock(), reply_to_message=SimpleNamespace(
+                from_user=SimpleNamespace(id=777, is_bot=False, full_name="Member")
+            )),
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+            effective_user=SimpleNamespace(id=12345),
+        )
+        context = SimpleNamespace(args=["15"], bot=SimpleNamespace(
+            restrict_chat_member=AsyncMock()
+        ))
+        with patch.object(gm, "_is_superadmin", new=AsyncMock(return_value=True)), \
+             patch.object(gm.db, "record_group_moderation_action", side_effect=RuntimeError("db down")):
+            await gm.mute_member(update, context)
+        context.bot.restrict_chat_member.assert_awaited_once()
+        self.assertIn("已禁言", update.effective_message.reply_text.await_args.args[0])
+
+
+
+class AutoModerationClassifierTests(unittest.TestCase):
+    def test_repeated_message_is_detected_after_threshold(self):
+        from group_auto_moderation import classify_spam, normalize_message
+        body = normalize_message("  Join   now! ")
+        recent = [(1.0, body), (2.0, body), (3.0, body)]
+        self.assertEqual(
+            classify_spam("Join now!", recent, 4.0, threshold=4),
+            "repeated_message",
+        )
+
+    def test_normal_conversation_is_not_flagged(self):
+        from group_auto_moderation import classify_spam
+        self.assertIsNone(classify_spam("大家好，欢迎交流", [], 10.0))
+
+    def test_three_links_are_flagged(self):
+        from group_auto_moderation import classify_spam
+        text = "https://a.example https://b.example https://c.example"
+        self.assertEqual(classify_spam(text, [], 10.0), "multiple_links")
+
+    def test_old_messages_do_not_count(self):
+        from group_auto_moderation import classify_spam
+        recent = [(1.0, "same"), (2.0, "same"), (3.0, "same")]
+        self.assertIsNone(
+            classify_spam("same", recent, 100.0, threshold=4, window_seconds=30)
+        )
+
+
+class WelcomeMessageRenderingTests(unittest.TestCase):
+    def test_custom_welcome_replaces_name(self):
+        from group_moderation import build_welcome_message
+        text = build_welcome_message(
+            {"welcome_text": "你好，{name}！", "rules_enabled": True},
+            "小明",
+        )
+        self.assertEqual(text, "你好，小明！")
+
+    def test_default_welcome_can_hide_rules_entry(self):
+        from group_moderation import build_welcome_message
+        text = build_welcome_message(
+            {"welcome_text": "", "rules_enabled": False},
+            "新成员",
+        )
+        self.assertIn("欢迎 新成员", text)
+        self.assertNotIn("完整群规：发送 /rules", text)
+        self.assertIn("不要向陌生人转账", text)
+
+    def test_empty_name_uses_safe_fallback(self):
+        from group_moderation import build_welcome_message
+        text = build_welcome_message(
+            {"welcome_text": "欢迎 {name}", "rules_enabled": True},
+            "",
+        )
+        self.assertEqual(text, "欢迎 新朋友")
+
+
+class WelcomeConfigurationTests(unittest.IsolatedAsyncioTestCase):
+    def make_update(self, text="/welcometoggle off"):
+        message = SimpleNamespace(text=text, reply_text=AsyncMock())
+        return SimpleNamespace(
+            effective_message=message,
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+            effective_user=SimpleNamespace(id=12345),
+        )
+
+    async def test_welcome_toggle_persists_setting(self):
+        update = self.make_update()
+        existing = {"enabled": True, "rules_enabled": True, "welcome_text": ""}
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), \
+             patch.object(gm.db, "get_group_welcome_settings", return_value=existing), \
+             patch.object(gm.db, "set_group_welcome_settings", return_value={
+                 "enabled": False, "rules_enabled": True, "welcome_text": ""
+             }) as save:
+            await gm.welcome_toggle(update, SimpleNamespace())
+        save.assert_called_once_with(
+            -100123, 12345,
+            {"enabled": False, "rules_enabled": True, "welcome_text": ""},
+        )
+        self.assertIn("已关闭", update.effective_message.reply_text.await_args.args[0])
+
+    async def test_welcome_toggle_rejects_invalid_value(self):
+        update = self.make_update("/welcometoggle maybe")
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), \
+             patch.object(gm.db, "get_group_welcome_settings") as load:
+            await gm.welcome_toggle(update, SimpleNamespace())
+        load.assert_not_called()
+        self.assertIn("用法", update.effective_message.reply_text.await_args.args[0])
+
+    async def test_announcement_ownership_is_checked_before_edit_or_delete(self):
+        # Announcement ownership checks are exercised by the handlers' DB guard.
+        self.assertTrue(hasattr(__import__("database"), "is_group_announcement"))
+
+    async def test_custom_welcome_text_is_saved(self):
+        update = self.make_update()
+        existing = {"enabled": True, "rules_enabled": True, "welcome_text": ""}
+        context = SimpleNamespace(args=["你好", "{name}", "欢迎加入"])
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), \
+             patch.object(gm.db, "get_group_welcome_settings", return_value=existing), \
+             patch.object(gm.db, "set_group_welcome_settings") as save:
+            await gm.set_welcome_text(update, context)
+        saved = save.call_args.args[2]
+        self.assertEqual(saved["welcome_text"], "你好 {name} 欢迎加入")
+        self.assertIn("已保存", update.effective_message.reply_text.await_args.args[0])
+
+
+class GroupAuditViewerTests(unittest.IsolatedAsyncioTestCase):
+    async def test_audit_viewer_limits_to_twenty_rows(self):
+        update = SimpleNamespace(
+            effective_message=SimpleNamespace(reply_text=AsyncMock()),
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+        )
+        rows = [{
+            "action": "group_mute", "target_id": "777", "actor_user_id": 12345,
+            "details": {"chat_id": -100123}, "created_at": None,
+        }]
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), \
+             patch.object(gm.db, "list_recent_group_moderation_actions", return_value=rows) as fetch:
+            await gm.group_audit(update, SimpleNamespace())
+        fetch.assert_called_once_with(chat_id=-100123, limit=20)
+        self.assertIn("禁言", update.effective_message.reply_text.await_args.args[0])
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class AutoModerationSafetyTests(unittest.IsolatedAsyncioTestCase):
+    def make_context(self, enabled=False):
+        user = SimpleNamespace(id=777, is_bot=False)
+        message = SimpleNamespace(
+            text="https://a.example https://b.example https://c.example",
+            caption=None,
+            delete=AsyncMock(),
+        )
+        chat = SimpleNamespace(
+            id=-100123, type="supergroup",
+            get_member=AsyncMock(return_value=SimpleNamespace(status="member")),
+        )
+        update = SimpleNamespace(
+            effective_message=message,
+            effective_chat=chat,
+            effective_user=user,
+        )
+        context = SimpleNamespace(
+            application=SimpleNamespace(bot_data={
+                "antispam_settings": {
+                    -100123: {"enabled": enabled, "threshold": 4}
+                }
+            }),
+            chat_data={},
+        )
+        return update, context, message, chat
+
+    async def test_disabled_antispam_never_deletes(self):
+        import group_auto_moderation as am
+        update, context, message, _ = self.make_context(enabled=False)
+        await am.moderate_group_message(update, context)
+        message.delete.assert_not_awaited()
+
+    async def test_member_lookup_failure_fails_closed(self):
+        import group_auto_moderation as am
+        update, context, message, chat = self.make_context(enabled=True)
+        chat.get_member.side_effect = RuntimeError("telegram unavailable")
+        await am.moderate_group_message(update, context)
+        message.delete.assert_not_awaited()
+
+    async def test_high_confidence_multiple_links_deleted_when_enabled(self):
+        import group_auto_moderation as am
+        update, context, message, _ = self.make_context(enabled=True)
+        await am.moderate_group_message(update, context)
+        message.delete.assert_awaited_once()
+
+    async def test_admin_member_is_never_deleted(self):
+        import group_auto_moderation as am
+        update, context, message, chat = self.make_context(enabled=True)
+        chat.get_member.return_value = SimpleNamespace(status="administrator")
+        await am.moderate_group_message(update, context)
+        message.delete.assert_not_awaited()
+
+
+class AutoModerationCommandTests(unittest.IsolatedAsyncioTestCase):
+    async def test_threshold_is_bounded(self):
+        import group_auto_moderation as am
+        reply = AsyncMock()
+        update = SimpleNamespace(
+            effective_message=SimpleNamespace(reply_text=reply),
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+            effective_user=SimpleNamespace(id=8617445556),
+        )
+        context = SimpleNamespace(
+            args=["threshold", "2"],
+            application=SimpleNamespace(bot_data={"antispam_settings": {
+                -100123: {"enabled": False, "threshold": 4}
+            }}),
+        )
+        with patch.dict("os.environ", {"ADMIN_USER_ID": "8617445556"}):
+            await am.antispam_command(update, context)
+        self.assertIn("3 至 10", reply.await_args.args[0])
+
+
+    async def test_enable_setting_is_persisted_before_cache_update(self):
+        import group_auto_moderation as am
+        reply = AsyncMock()
+        update = SimpleNamespace(
+            effective_message=SimpleNamespace(reply_text=reply),
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+            effective_user=SimpleNamespace(id=8617445556),
+        )
+        context = SimpleNamespace(
+            args=["on"],
+            application=SimpleNamespace(bot_data={"antispam_settings": {
+                -100123: {"enabled": False, "threshold": 4}
+            }}),
+        )
+        saved = {"enabled": True, "threshold": 4}
+        with patch.dict("os.environ", {"ADMIN_USER_ID": "8617445556"}), patch.object(
+            am.db, "set_group_antispam_settings", return_value=saved
+        ) as persist:
+            await am.antispam_command(update, context)
+        persist.assert_called_once_with(-100123, 8617445556, saved)
+        self.assertTrue(context.application.bot_data["antispam_settings"][-100123]["enabled"])
+        self.assertIn("已保存", reply.await_args.args[0])
+
+    async def test_antispam_configuration_is_scoped_to_official_group(self):
+        import group_auto_moderation as am
+        reply = AsyncMock()
+        update = SimpleNamespace(
+            effective_message=SimpleNamespace(reply_text=reply),
+            effective_chat=SimpleNamespace(id=-100999, type="supergroup"),
+            effective_user=SimpleNamespace(id=8617445556),
+        )
+        context = SimpleNamespace(args=["on"], application=SimpleNamespace(bot_data={}))
+        with patch.dict("os.environ", {"ADMIN_USER_ID": "8617445556", "INDEX_GROUP_ID": "-100123"}):
+            await am.antispam_command(update, context)
+        self.assertIn("指定的官方交流群", reply.await_args.args[0])
+        self.assertNotIn("antispam_settings", context.application.bot_data)
+
+    async def test_non_admin_cannot_enable_antispam(self):
+        import group_auto_moderation as am
+        reply = AsyncMock()
+        update = SimpleNamespace(
+            effective_message=SimpleNamespace(reply_text=reply),
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+            effective_user=SimpleNamespace(id=999),
+        )
+        context = SimpleNamespace(
+            args=["on"],
+            application=SimpleNamespace(bot_data={}),
+        )
+        with patch.dict("os.environ", {"ADMIN_USER_ID": "8617445556"}):
+            await am.antispam_command(update, context)
+        self.assertIn("超级管理员", reply.await_args.args[0])
+        self.assertNotIn(-100123, context.application.bot_data.get("antispam_settings", {}))

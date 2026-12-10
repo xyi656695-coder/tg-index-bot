@@ -17,6 +17,7 @@ from telegram.error import BadRequest
 import database as db
 from link_checker import check_telegram_link
 import group_moderation as gm
+import group_auto_moderation as gam
 from directory_navigation import (
     CATEGORY_FILTERS, CATEGORY_KEY_TO_LABEL, REGION_FILTERS, SCENARIO_FILTERS,
     build_filter_menu, callback_data as directory_callback_data,
@@ -515,6 +516,12 @@ async def announce_group(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
             text="📢 搜搜｜官方群公告\n\n" + announcement,
             disable_web_page_preview=True,
         )
+        # Persist ownership so edit/delete can only target announcements created
+        # by this bot through this command, not arbitrary group messages.
+        db.record_group_announcement(
+            chat_id=chat.id, actor_user_id=update.effective_user.id,
+            message_id=posted.message_id,
+        )
         await context.bot.pin_chat_message(
             chat_id=chat.id,
             message_id=posted.message_id,
@@ -542,6 +549,10 @@ async def edit_group_announcement(update: Update, context: ContextTypes.DEFAULT_
         if message:
             await message.reply_text("请在官方群内使用此命令。")
         return
+    configured_group_id = os.getenv("INDEX_GROUP_ID", "").strip()
+    if configured_group_id and str(chat.id) != configured_group_id:
+        await message.reply_text("⛔ 公告管理仅允许在指定官方群中使用。")
+        return
     if "|" not in raw:
         await message.reply_text("用法：/announce_edit 消息ID|新公告内容")
         return
@@ -554,6 +565,15 @@ async def edit_group_announcement(update: Update, context: ContextTypes.DEFAULT_
         return
     if not new_text or len(new_text) > 4000:
         await message.reply_text("新公告内容不能为空，且不能超过 4000 个字符。")
+        return
+    try:
+        owned = db.is_group_announcement(chat_id=chat.id, message_id=message_id)
+    except Exception:
+        logger.exception("验证公告归属失败：chat_id=%s message_id=%s", chat.id, message_id)
+        await message.reply_text("❌ 暂时无法验证公告归属，请检查 PostgreSQL。")
+        return
+    if not owned:
+        await message.reply_text("⛔ 只能修改机器人通过 /announce 发布的公告。")
         return
     try:
         await context.bot.edit_message_text(
@@ -580,10 +600,23 @@ async def delete_group_announcement(update: Update, context: ContextTypes.DEFAUL
         if message:
             await message.reply_text("请在官方群内使用此命令。")
         return
+    configured_group_id = os.getenv("INDEX_GROUP_ID", "").strip()
+    if configured_group_id and str(chat.id) != configured_group_id:
+        await message.reply_text("⛔ 公告管理仅允许在指定官方群中使用。")
+        return
     try:
         message_id = int(raw)
     except ValueError:
         await message.reply_text("用法：/announce_delete 消息ID")
+        return
+    try:
+        owned = db.is_group_announcement(chat_id=chat.id, message_id=message_id)
+    except Exception:
+        logger.exception("验证公告归属失败：chat_id=%s message_id=%s", chat.id, message_id)
+        await message.reply_text("❌ 暂时无法验证公告归属，请检查 PostgreSQL。")
+        return
+    if not owned:
+        await message.reply_text("⛔ 只能删除机器人通过 /announce 发布的公告。")
         return
     try:
         try:
@@ -600,30 +633,25 @@ async def delete_group_announcement(update: Update, context: ContextTypes.DEFAUL
 
 
 async def welcome_new_members(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Welcome new human members in groups and supergroups."""
+    """Welcome new human members using persisted per-group settings."""
     message = update.effective_message
     chat = update.effective_chat
     if not message or not chat or chat.type not in ("group", "supergroup"):
         return
-
+    try:
+        settings = db.get_group_welcome_settings(chat.id)
+    except Exception:
+        # Fail closed: a database outage must not bypass a saved welcome opt-out.
+        logger.exception("读取群欢迎设置失败，跳过欢迎消息：chat_id=%s", chat.id)
+        return
+    if not settings.get("enabled", True):
+        return
     new_members = message.new_chat_members or []
     for member in new_members:
-        # Do not greet the bot itself or other bot accounts.
         if member.is_bot:
             continue
         display_name = (member.full_name or "新朋友").strip()
-        welcome_text = (
-            f"🐺 欢迎 {display_name} 加入「搜搜｜官方交流群」！\n\n"
-            "🎉 很高兴认识你！这里是搜搜综合导航交流社区。\n\n"
-            "🔎 资源导航：使用 @bqyc_bot 打开导航目录、搜索资源\n"
-            "💬 友好交流：欢迎分享经验、提出建议\n"
-            "🎧 问题反馈：遇到使用问题请联系平台客服\n"
-            "🏪 商家合作：请通过机器人内的「商家入驻 / 广告推广」入口申请\n"
-            "📜 完整群规：发送 /rules 查看，群内置顶消息也可查看\n\n"
-            "📌 温馨提醒：请遵守群规，不刷屏、不发布未经允许的广告；"
-            "不要向陌生人转账或泄露验证码、密码等敏感信息。\n\n"
-            "祝你在搜搜玩得愉快！"
-        )
+        welcome_text = gm.build_welcome_message(settings, display_name)
         try:
             await message.reply_text(welcome_text, disable_web_page_preview=True)
         except Exception:
@@ -1640,13 +1668,18 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/groupstats - 查看交流群人数和管理员状态\n"
         "/warn（回复成员）原因 - 永久记录警告（PostgreSQL）\n"
         "/warnings（回复成员） - 查看最近10条警告记录\n"
-        "/warnsettings - 查看群警告规则\\n"
-        "/setwarnrule 次数 on/off 分钟 - 设置警告阈值与自动禁言\\n"
+        "/warnsettings - 查看群警告规则\n"
+        "/setwarnrule 次数 on/off 分钟 - 设置警告阈值与自动禁言\n"
         "/mute（回复成员）分钟 原因 - 临时禁言\n"
         "/unmute（回复成员） - 解除禁言\n"
         "/ban（回复成员）原因 - 封禁成员\n"
         "/unban 用户ID - 解除封禁\n"
-        "/groupnotice 公告内容 - 发布并置顶群公告"
+        "/groupnotice 公告内容 - 发布并置顶群公告\n"
+        "/groupaudit - 查看最近20条群管理操作记录\n"
+        "/welcomesettings - 查看欢迎语设置\n"
+        "/welcometoggle on|off - 开关新成员欢迎\n"
+        "/welcomerulestoggle on|off - 开关欢迎语中的群规入口\n"
+        "/welcometext 内容 - 设置自定义欢迎语"
     )
 
 
@@ -2336,6 +2369,11 @@ async def reject_resource_command(update: Update, context: ContextTypes.DEFAULT_
 
 
 async def commerce_text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # Run group text moderation inside the existing text router so normal
+    # messages continue through search and commerce flows when not deleted.
+    if update.effective_chat and update.effective_chat.type in ("group", "supergroup"):
+        if await gam.moderate_group_message(update, context):
+            return
     if await handle_resource_feedback_text(update, context):
         return
     if await handle_resource_submission_text(update, context):
@@ -3717,6 +3755,11 @@ async def post_init(application: Application) -> None:
                 BotCommand("ban", "封禁群成员（回复消息）"),
                 BotCommand("unban", "解除成员封禁"),
                 BotCommand("groupnotice", "发布并置顶群公告"),
+                BotCommand("groupaudit", "查看群管理操作记录"),
+                BotCommand("welcomesettings", "查看欢迎语设置"),
+                BotCommand("welcometoggle", "开关新成员欢迎"),
+                BotCommand("welcomerulestoggle", "开关欢迎语群规入口"),
+                BotCommand("welcometext", "设置自定义欢迎语"),
                 BotCommand("pinrules", "发布并置顶官方群规"),
                 BotCommand("announce", "发布并置顶群公告"),
                 BotCommand("announce_edit", "修改群公告"),
@@ -3820,11 +3863,18 @@ def main() -> None:
     application.add_handler(CommandHandler("announce_edit", edit_group_announcement))
     application.add_handler(CommandHandler("announce_delete", delete_group_announcement))
     application.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, welcome_new_members))
+    # Captions are not handled by commerce_text_handler; run their
+    # moderation in a later handler group so payment-photo handling still runs.
+    application.add_handler(MessageHandler(
+        filters.ChatType.GROUPS & filters.CAPTION,
+        gam.moderate_group_message,
+    ), group=1)
     application.add_handler(CommandHandler("index", index_command))
     application.add_handler(CommandHandler("help", help_command))
     application.add_handler(CommandHandler("myid", myid_command))
     application.add_handler(CommandHandler("chatid", chatid_command))
     application.add_handler(CommandHandler("groupstats", gm.group_stats))
+    application.add_handler(CommandHandler("antispam", gam.antispam_command))
     application.add_handler(CommandHandler("warn", gm.warn_member))
     application.add_handler(CommandHandler("warnings", gm.warnings_member))
     application.add_handler(CommandHandler("warnsettings", gm.warn_settings))
@@ -3834,6 +3884,11 @@ def main() -> None:
     application.add_handler(CommandHandler("ban", gm.ban_member))
     application.add_handler(CommandHandler("unban", gm.unban_member))
     application.add_handler(CommandHandler("groupnotice", gm.group_notice))
+    application.add_handler(CommandHandler("groupaudit", gm.group_audit))
+    application.add_handler(CommandHandler("welcomesettings", gm.welcome_settings))
+    application.add_handler(CommandHandler("welcometoggle", gm.welcome_toggle))
+    application.add_handler(CommandHandler("welcomerulestoggle", gm.welcome_rules_toggle))
+    application.add_handler(CommandHandler("welcometext", gm.set_welcome_text))
     application.add_handler(CommandHandler("list", list_command))
     application.add_handler(CommandHandler("submitresource", submit_resource_command))
     application.add_handler(CommandHandler("pendingresources", pending_resources_command))
