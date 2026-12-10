@@ -196,9 +196,9 @@
       ],
       "source_batch": 8,
       "candidate_id": "R014",
-      "verification_status": "Pasig City官网直接列出Telegram链接；近期公开内容已抽查；仅适用于Pasig City相关申请者",
+      "verification_status": "Pasig City政府官网直接列出Telegram链接；官方关联成立；本轮未独立确认候选资料所称2026年12月9日至10日近期帖文",
       "content_summary": "Pasig City Scholarships and Awards Section官方奖学金资讯频道，发布奖学金申请、续期、材料提交、名单及说明会通知。适用于Pasig City相关学生和奖学金申请者，并非全国通用奖学金频道。",
-      "verification_notes": "Pasig City政府官网页面直接列出Telegram频道链接。；已抽查近期公开内容，包括2026-2027学年奖学金续期及申请通知。",
+      "verification_notes": "Pasig City政府官网页面直接列出Telegram频道链接，支持官方关联。现有可核验官网申请安排主要为2026年8月至9月；候选资料所称2026年12月9日至10日说明会帖文尚未从公开网页独立确认，因此不将其标为已验证的近期活跃证据。",
       "safety_notes": [
         "频道内容涉及奖学金申请与个人材料；用户应通过pasigcity.gov.ph及官方办公室再次确认申请要求。",
         "不得向未经核实的个人账号转账或提供OTP、银行密码。",
@@ -629,9 +629,9 @@
       "link": "https://t.me/confirmgood",
       "category": "活动专区",
       "source_type": "第三方新加坡生活与消费媒体",
-      "verification_status": "Telegram频道使用confirmgood.com品牌邮箱及网站身份信息；公开预览显示约77.1K订阅者和2026-12活动、消费与本地生活内容。",
+      "verification_status": "第三方新加坡生活媒体候选；Telegram简介列出品牌邮箱和网站，但当前账号归属及历史连续性仍待确认",
       "content_summary": "新加坡本地活动、餐饮、美容、购物、生活方式和消费优惠资讯。",
-      "verification_notes": "频道简介列出hello@confirmgood.com及content@confirmgood.com；公开预览显示2026年12月活动与本地消费资讯，内容链接至品牌文章。",
+      "verification_notes": "ConfirmGood官网确认其为新加坡生活方式媒体并经营关联Telegram频道，但本轮未取得官网直接列出当前@confirmgood入口的证据。第三方监测记录2026年10月名称变化及reincarnation/主题变化事件，不能单独证明账号转手，但构成账号连续性待核风险。当前频道的品牌邮箱/网站自述不能单独替代运营方通过官网可验证渠道确认。",
       "evidence_urls": [
         "https://confirmgood.com/",
         "https://t.me/s/confirmgood"
@@ -842,9 +842,9 @@
       "link": "https://t.me/nusps",
       "category": "学习教育",
       "source_type": "NUS Pharmaceutical Society（注册学生社团，独立自治，非NUS法人）",
-      "verification_status": "NUS Pharmacy官方页面直接链接Telegram入口；社团官网说明其为NUS学生组成的自治社团；公开频道显示2026年12月近期内容。",
+      "verification_status": "NUS关联自治学生社团；NUS Pharmacy官方页面曾直接链接Telegram入口；本轮未独立确认2026年12月近期帖文",
       "content_summary": "药学与药物科学学生社团公告、专业活动、学术竞赛、志愿服务及学生生活。",
-      "verification_notes": "NUS Pharmacy官方页面直接链接https://t.me/nusps。NUSPS官网说明该社团由NUS学生组成并注册为社团，同时明确其自主管理、不是NUS法人实体。Telegram公开预览显示约1.7K订阅及2026年12月的近期活动与专业资讯。",
+      "verification_notes": "NUS Pharmacy官方页面提供@nusps入口，NUSPS官网说明该社团由学生组成并自主管理、不是NUS法人实体。现有第三方监测可见样本记录至2026年11月3日；本轮未从Telegram官方公开页面独立确认2026年12月近期更新，不将其描述为已验证的12月活跃频道。",
       "evidence_urls": [
         "https://pharmacy.nus.edu.sg/newsletter/pharmconnect-0724-a03/",
         "https://nusps.org/",
