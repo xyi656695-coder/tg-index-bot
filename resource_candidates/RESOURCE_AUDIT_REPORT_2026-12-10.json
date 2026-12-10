@@ -1043,6 +1043,147 @@
       "security_handling": "Singapore CSA advises caution with shortened URLs because they can conceal phishing or malware destinations. This is a general handling principle, not evidence that any audited tco.sg or tsl.to URL is malicious.",
       "security_reference": "https://www.csa.gov.sg/alerts-and-advisories/advisories/advisory-on-risks-of-shortened-urls/",
       "overall_effect": "New first-party evidence clarifies Telegram Collective's brand relationship with TheSmartLocal/TSL Media Group and supports a commercial-network classification for the related channels. Exact sampled tco.sg/tsl.to redirects and technical domain ownership remain unresolved. No malicious destination confirmed. No candidate decision changed; R008 and R036 remain pending; production_approval remains false."
+    },
+    "commercial_transparency_audit": {
+      "audit_date": "2026-12-11",
+      "scope": "对13个第三方/商业候选资源建立商业关系与内容透明度初审；使用运营方自有媒体资料、候选频道样本及新加坡广告披露规范。此项不是逐帖完整审计，不推断未查看帖文的披露情况。",
+      "policy_baseline": {
+        "sources": [
+          "https://thesmartlocal.com/advertise/",
+          "https://thesmartlocal.com/advertise-v2/",
+          "https://tslmedia.sg/",
+          "https://telegramco.sg/",
+          "https://eatbook.sg/about-us/",
+          "https://confirmgood.com/terms-and-conditions/",
+          "https://milelion.com/",
+          "https://asas.org.sg/Portals/0/Annex%20B%20-%20Guidance%20notes%20for%20Interactive%20Marketing%20Communication%20and%20Social%20Media.pdf",
+          "https://www.mddi.gov.sg/newsroom/mddi-s-response-to-pq-on-data-on-feedback-received-on-misleading-social-media-content-in-past-five-years-and-number-of-cases-involving-paid-influencers-or-sponsored-posts-without-proper-disclosure/"
+        ],
+        "findings": [
+          "TheSmartLocal官方广告页面明确销售Telegram/WhatsApp广播广告、编辑式广告、短视频和影响者营销；其广告资料将TelegramCollective描述为定向分发网络。",
+          "TSL Media Group官方页面将Telegram Co列为集团品牌，定位为优惠与折扣网络；官方品牌组合还包括TheSmartLocal、EatBook及MustShareNews。",
+          "Telegram Collective官网提供广告合作入口、营销活动执行流程及campaign report，支持其属于商业推广分发网络。",
+          "Eatbook候选资料已有官网About Us关于评测与商业合作披露原则的证据；但本轮没有对每条Telegram帖子逐一验证披露标识。",
+          "ASAS互动营销指引要求对赞助内容、付费产品/服务推广、受邀免费体验及付费活动/优惠推广作出披露；披露应清晰显著。MDDI于2026-02-12公布，2021至2025年ASAS每年收到40至48宗社交媒体误导广告反馈，约2%涉及未披露的付费影响者或赞助帖。"
+        ],
+        "audit_interpretation": "商业关系存在并不自动说明内容不实或不安全；但付费推广、联盟佣金、赠品体验和编辑报道应在展示层区分。未取得逐帖证据时，状态应写为未核验，而非认定违规或已合规。"
+      },
+      "candidate_assessments": [
+        {
+          "candidate_id": "R008",
+          "commercial_relationship": "unknown_operator",
+          "evidence_level": "low",
+          "known": "新闻聚合频道，转发第三方媒体；运营主体和编辑责任仍未确认。",
+          "disclosure_status": "not_assessable_without_operator_identity",
+          "display_rule": "标注第三方新闻聚合/运营主体未核实；不得标为独立新闻编辑部或官方媒体。"
+        },
+        {
+          "candidate_id": "R036",
+          "commercial_relationship": "community_with_possible_promotions",
+          "evidence_level": "medium_low",
+          "known": "The MileLion创建的里程/旅行群；群规禁止未经请求推广和个人推荐码，但实际执行及版主批准流程未核验。",
+          "disclosure_status": "group_level_not_verified",
+          "display_rule": "标注第三方里程与旅行社区；群内商业推荐需逐条看是否有利益关系披露。"
+        },
+        {
+          "candidate_id": "R037",
+          "commercial_relationship": "media_publisher_with_possible_sponsored_content",
+          "evidence_level": "medium",
+          "known": "Mothership第三方新闻媒体；频道样本有短链和商业推广环境，但本轮未逐帖确认赞助标识。",
+          "disclosure_status": "post_level_not_verified",
+          "display_rule": "标注第三方新闻媒体；赞助内容与编辑报道需区分，新闻事实回原始来源。"
+        },
+        {
+          "candidate_id": "R038",
+          "commercial_relationship": "TSL_MEDIA_GROUP_BRAND_AND_ADVERTISING_NETWORK",
+          "evidence_level": "high",
+          "known": "MS News属于TSL Media Group品牌；集团销售Telegram即时通讯广告，频道样本使用tsl.to短链。",
+          "disclosure_status": "post_level_not_verified",
+          "display_rule": "标注TSL集团旗下第三方新闻媒体；短链目标未核验，推广帖不得默认视为独立编辑内容。"
+        },
+        {
+          "candidate_id": "R041",
+          "commercial_relationship": "TSL_MEDIA_GROUP_BRAND_AND_ADVERTISING_NETWORK",
+          "evidence_level": "high",
+          "known": "TheSmartLocal是TSL集团品牌；集团公开销售Telegram广告、编辑广告及影响者营销。",
+          "disclosure_status": "post_level_not_verified",
+          "display_rule": "标注第三方生活/活动媒体；商业合作、赞助内容与编辑推荐分开呈现。"
+        },
+        {
+          "candidate_id": "R042",
+          "commercial_relationship": "TSL_MEDIA_GROUP_BRAND_AND_ADVERTISING_NETWORK",
+          "evidence_level": "high",
+          "known": "EatBook属于TSL集团品牌；Eatbook官网说明其内容通过Telegram传播，并已有商业合作披露原则资料。",
+          "disclosure_status": "policy_exists_post_level_not_verified",
+          "display_rule": "标注第三方美食媒体；评测、受邀体验、赞助与付费推广分别标记，价格营业信息回商户核验。"
+        },
+        {
+          "candidate_id": "R043",
+          "commercial_relationship": "independent_third_party_lifestyle_publisher_with_commercial_content",
+          "evidence_level": "medium",
+          "known": "ConfirmGood为第三方生活媒体；已抽样短链跳转至其站内文章，文章包含商户官网、购物和订位链接；官网条款披露商业/联盟关系。",
+          "disclosure_status": "terms_level_evidence_post_level_not_verified",
+          "display_rule": "标注第三方生活媒体/商业内容；联盟链接或赞助内容应在具体帖子/文章层披露。"
+        },
+        {
+          "candidate_id": "R044",
+          "commercial_relationship": "TELEGRAM_COLLECTIVE_COMMERCIAL_CHANNEL",
+          "evidence_level": "high",
+          "known": "Telegram Collective自有portfolio列出SG Weekend Plans；集团官网提供广告合作及活动报告流程。",
+          "disclosure_status": "channel_level_commercial_context_confirmed_post_level_not_verified",
+          "display_rule": "标注第三方商业活动/优惠频道；活动主办方、售票方及推广方分开核验。"
+        },
+        {
+          "candidate_id": "R045",
+          "commercial_relationship": "TELEGRAM_COLLECTIVE_COMMERCIAL_CHANNEL",
+          "evidence_level": "high",
+          "known": "Telegram Collective自有portfolio列出SG Food Deals；频道样本主要为餐饮优惠与商户促销。",
+          "disclosure_status": "channel_level_commercial_context_confirmed_post_level_not_verified",
+          "display_rule": "标注第三方商业优惠频道；需展示有效期、最低消费、适用门店和商户官方兑换入口。"
+        },
+        {
+          "candidate_id": "R046",
+          "commercial_relationship": "TELEGRAM_COLLECTIVE_COMMERCIAL_CHANNEL",
+          "evidence_level": "high",
+          "known": "Telegram Collective自有portfolio列出SG Tech & Games；样本包含科技/游戏活动和推广链接。",
+          "disclosure_status": "channel_level_commercial_context_confirmed_post_level_not_verified",
+          "display_rule": "标注第三方科技/游戏推广频道；软件下载只接受开发者官网或正规应用商店入口。"
+        },
+        {
+          "candidate_id": "R047",
+          "commercial_relationship": "TELEGRAM_COLLECTIVE_COMMERCIAL_CHANNEL",
+          "evidence_level": "high",
+          "known": "Telegram Collective自有portfolio列出SG Travel Promos；样本包含保险、信用卡、航空和邮轮优惠。",
+          "disclosure_status": "channel_level_commercial_context_confirmed_post_level_not_verified",
+          "display_rule": "标注第三方旅游促销频道；保险、信用卡、机票、邮轮须分别回到承保方、银行和运营方官方条款核验。"
+        },
+        {
+          "candidate_id": "R048",
+          "commercial_relationship": "THIRD_PARTY_MILES_AND_CREDIT_CARD_MEDIA_WITH_AFFILIATE_PROMOTION",
+          "evidence_level": "medium_high",
+          "known": "The MileLion Roars由The MileLion官网直接宣布推出，传播网站文章与优惠；候选审核记录指出存在联盟推广链接。",
+          "disclosure_status": "affiliate_presence_known_specific_post_disclosure_not_verified",
+          "display_rule": "标签使用旅行积分/信用卡优惠媒体；联盟佣金、推荐链接与编辑分析分开标识，不能作为银行官方建议。"
+        },
+        {
+          "candidate_id": "R049",
+          "commercial_relationship": "TELEGRAM_COLLECTIVE_COMMERCIAL_CHANNEL",
+          "evidence_level": "high",
+          "known": "Telegram Collective自有portfolio列出SG Student Promos；频道样本为商户学生优惠及学生证资格。",
+          "disclosure_status": "channel_level_commercial_context_confirmed_post_level_not_verified",
+          "display_rule": "标注第三方学生优惠频道，不是学校/政府资助渠道；核验学生资格、期限及官方兑换入口。"
+        }
+      ],
+      "overall_result": {
+        "candidate_count": 13,
+        "group_or_publisher_commercial_relationship_supported": 10,
+        "independent_or_unknown_operator_needing_separate_treatment": 3,
+        "post_level_sponsorship_disclosure_fully_audited": 0,
+        "confirmed_undisclosed_sponsored_posts": 0,
+        "confirmed_advertising_code_violations": 0,
+        "conclusion": "已确认多个候选资源属于媒体集团广告网络或商业优惠分发渠道；另有第三方媒体及社区存在商业内容/联盟推广环境。当前证据足以调整展示标签与风险提示，但不足以判断每一条帖文是否正确披露赞助/佣金关系。没有确认任何未披露赞助违规，也没有完成逐帖合规认证。"
+      },
+      "production_approval": false
     }
   }
 }
