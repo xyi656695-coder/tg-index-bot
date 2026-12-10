@@ -1,0 +1,135 @@
+{
+  "project": "搜搜综合导航平台资源库扩充",
+  "target_count": 48,
+  "batch": 16,
+  "purpose": "菲律宾正规就业、职业培训、政府招聘与公共就业服务入口核查；优先官方Telegram链接，兼顾安全可用的官方网页替代资源。",
+  "scope": {
+    "audience": "菲律宾本地求职者、学生、技能培训学员及关注正规就业信息的用户",
+    "preserve_existing_resources": true,
+    "production_data_changed": false,
+    "production_orders_changed": false,
+    "production_database_changed": false,
+    "deployment_requested": false
+  },
+  "review_policy": [
+    "官方Telegram账号必须由政府机构或法定公共服务机构官网直接链接；官方社交媒体清单未列Telegram时不猜测用户名。",
+    "政府招聘、职业培训和就业服务网页可作为非Telegram替代资源记录，但不计入Telegram合格候选数。",
+    "第三方招聘网站、地方门户和社交媒体目录不能替代官方机构认证；需确认运营主体及服务范围。",
+    "严禁把招聘押金、购买资格、付费加急、保证录取或索取OTP/银行资料的项目作为可信资源推荐。"
+  ],
+  "candidates": [],
+  "pending_review": [],
+  "official_channels_checked": [
+    {
+      "institution": "Civil Service Commission (CSC)",
+      "result": "CSC官网及官方公告提供政府职位入口CSC Job Portal；本轮可查官方社交媒体清单列Facebook、Instagram、TikTok、YouTube及官网，未列Telegram。未找到官网直接确认的CSC Telegram频道，不创建猜测链接。",
+      "official_alternative_urls": [
+        "https://csc.gov.ph/career/",
+        "https://www.csc.gov.ph/"
+      ],
+      "evidence_urls": [
+        "https://ozamiz.deped.gov.ph/wp-content/uploads/2025/09/DM-290-S.-2025.pdf",
+        "https://csc.gov.ph/career/",
+        "https://csc.gov.ph/"
+      ]
+    },
+    {
+      "institution": "Department of Labor and Employment (DOLE) / Bureau of Local Employment (BLE)",
+      "result": "DOLE/BLE官网提供PESO目录、PhilJobNet、Job Fair、NSRP、SPES、JobStart等正规就业服务入口；本轮未找到官网直接确认的Telegram频道。",
+      "official_alternative_urls": [
+        "https://web.dole.gov.ph/",
+        "https://ble.dole.gov.ph/about-peso/",
+        "https://ble.dole.gov.ph/job-fair/",
+        "https://peis.philjobnet.gov.ph/"
+      ],
+      "evidence_urls": [
+        "https://web.dole.gov.ph/",
+        "https://ble.dole.gov.ph/about-peso/",
+        "https://ble.dole.gov.ph/job-fair/",
+        "https://peis.philjobnet.gov.ph/peso.aspx"
+      ]
+    },
+    {
+      "institution": "TESDA",
+      "result": "TESDA官网提供在线课程、奖学金、认证、培训机构、职业机会及Skills Passport信息，并列出官方联系方式；本轮未找到官网直接确认的Telegram频道。",
+      "official_alternative_urls": [
+        "https://tesda.gov.ph/",
+        "https://www.tesda.gov.ph/about/tesda/1279",
+        "https://tesda.gov.ph/Media/NewsDetail/20452",
+        "https://www.tesda.gov.ph/directory"
+      ],
+      "evidence_urls": [
+        "https://tesda.gov.ph/",
+        "https://www.tesda.gov.ph/about/tesda/1279",
+        "https://tesda.gov.ph/Media/NewsDetail/20452",
+        "https://www.tesda.gov.ph/directory"
+      ]
+    },
+    {
+      "institution": "PESO local government employment offices",
+      "result": "DOLE说明PESO是免费公共就业服务设施；本轮抽查Pasay、Quezon City及General Santos官方门户，服务信息通过地方政府官网发布，未发现可由官网确认的Telegram频道。不同城市PESO入口是地区性服务，不能误标为全国统一账号。",
+      "official_alternative_urls": [
+        "https://dole.gov.ph/public-employment-services-pes-contents/",
+        "https://pasay.gov.ph/departments/public-employment-service-office/",
+        "https://quezoncity.gov.ph/departments/public-employment-service-office/",
+        "https://peso.gensantos.gov.ph/"
+      ],
+      "evidence_urls": [
+        "https://dole.gov.ph/public-employment-services-pes-contents/",
+        "https://pasay.gov.ph/departments/public-employment-service-office/",
+        "https://quezoncity.gov.ph/departments/public-employment-service-office/",
+        "https://peso.gensantos.gov.ph/"
+      ]
+    }
+  ],
+  "third_party_or_scope_notes": [
+    {
+      "name": "PESO Jobs PH",
+      "url": "https://pesojobs.ph/",
+      "status": "不列为全国官方候选",
+      "reason": "网站自称LGU-powered portal并显示Tacurong PESO联系方式，但目前可见证据不足以证明其为DOLE全国官方平台；若后续收录，需进一步核实对应地方政府官网对该域名的直接链接及服务覆盖范围。"
+    },
+    {
+      "name": "TrabaWHO? / Mati City",
+      "url": "https://www.trabawho.mati.gov.ph/",
+      "status": "地方政府相关入口，暂不计Telegram候选",
+      "reason": "网站提供Workers、Employers、Schools、TESDA、PESO功能，定位为Mati本地就业匹配服务；本轮未发现Telegram入口，且地域范围仅限相关地方服务。"
+    }
+  ],
+  "safety_alerts": [
+    {
+      "topic": "假政府招聘与售卖公务员资格",
+      "status": "高风险提醒",
+      "reason": "CSC于2026年11月23日提醒公众警惕社交媒体假职位及售卖公务员资格的骗局，明确CSC不出售资格，不通过Messenger收款或处理申请。政府职位应从CSC Job Portal进入，并按职位公告联系招聘机关。",
+      "evidence_urls": [
+        "https://csc.gov.ph/?catid=0&id=78",
+        "https://csc.gov.ph/regional-offices/region-iii/public-advisory-3"
+      ]
+    },
+    {
+      "topic": "招聘费用与非法招募",
+      "status": "高风险提醒",
+      "reason": "DOLE将PESO定义为不收费就业服务；BSP反诈材料提醒求职者警惕要求预付证书、旅行、工作许可或培训费用的招聘诈骗。不要向陌生招聘者提供银行资料或OTP。",
+      "evidence_urls": [
+        "https://dole.gov.ph/public-employment-services-pes-contents/",
+        "https://www.bsp.gov.ph/Inclusive%20Finance/Tools/Protect_yourself_from_Fraud_and_Scam.pdf"
+      ]
+    }
+  ],
+  "summary": {
+    "new_qualified_candidates": 0,
+    "new_pending": 0,
+    "official_institutions_checked": 4,
+    "regional_or_third_party_portals_reassessed": 2,
+    "note": "本批未发现达到官网直接交叉确认标准的新Telegram入口。已整理CSC、DOLE/BLE、TESDA及地方PESO的官方网页替代入口；第三方或地方平台不冒充全国官方资源。"
+  },
+  "progress": {
+    "previous_qualified_candidates": 14,
+    "batch_16_qualified_candidates": 0,
+    "candidates_total": 14,
+    "pending_review_unique": 22,
+    "excluded_or_frozen_total": 2,
+    "remaining_candidate_slots": 34,
+    "note": "待核实唯一Telegram链接保持22条；本批没有新增待核实Telegram链接。"
+  }
+}

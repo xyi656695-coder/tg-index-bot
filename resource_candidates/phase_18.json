@@ -1,0 +1,84 @@
+{
+  "project": "搜搜综合导航平台资源扩充",
+  "target_count": 48,
+  "batch": 18,
+  "purpose": "第十八批资源补充；仅增加已完成官方/社团身份交叉核验及近期公开内容抽查的候选，不修改生产索引。",
+  "scope": {
+    "audience": "中文用户为主，兼顾新加坡及东南亚学习、校园生活与专业社群资源",
+    "preserve_existing_resources": true,
+    "production_data_changed": false,
+    "production_orders_changed": false,
+    "production_database_changed": false,
+    "deployment_requested": false
+  },
+  "candidates": [
+    {
+      "candidate_id": "R054",
+      "name": "NUS’ Official Telegram Channel (NUS Buzz)",
+      "link": "https://t.me/nusbuzz",
+      "category": "学习教育",
+      "source_type": "新加坡国立大学官方",
+      "verification_status": "NUS官方社交媒体指南直接列出Telegram入口；公开频道预览显示约5.8K订阅及2026年近期校园资讯。",
+      "content_summary": "NUS官方校园新闻、活动、学生生活、招生与全球交流信息。",
+      "verification_notes": "NUS官方Social Media Guidelines PDF明确列出@nusnews及@nusbuzz；@nusnews已作为R012收录，本条是独立的第二个官方频道。Telegram公开预览可见2026年校园生活、活动、职业发展与海外学习内容。",
+      "evidence_urls": [
+        "https://nus.edu.sg/docs/default-source/corporate-files/social-media-guidelines.pdf",
+        "https://t.me/s/nusbuzz"
+      ],
+      "safety_notes": "大学官方校园资讯；活动报名、招生和学籍事项仍以NUS官网及官方门户为准。",
+      "source_batch": 18
+    },
+    {
+      "candidate_id": "R055",
+      "name": "NTU Students’ Union (NTUSU)",
+      "link": "https://t.me/ntusu",
+      "category": "学习教育",
+      "source_type": "南洋理工大学学生会官方（学生自治组织）",
+      "verification_status": "NTUSU官网及新生手册可确认学生会身份与Telegram入口；公开频道显示2026年近期校园活动与学生服务。",
+      "content_summary": "NTU学生会公告、校园活动、学生服务、权益反馈和学生生活信息。",
+      "verification_notes": "NTU官网将NTUSU描述为代表学生利益的学生组织；NTUSU官网及官方新生手册提供其组织信息和Telegram入口@ntusu。公开频道预览显示2026年校园活动、学生服务及学生参与信息。",
+      "evidence_urls": [
+        "https://www.ntususg.org/",
+        "https://www.ntu.edu.sg/about-us/sustainability/green-campus/student-groups",
+        "https://t.me/s/ntusu"
+      ],
+      "safety_notes": "学生会发布的校园资讯，不等同NTU行政部门正式通知；政策、学籍和行政事项以学校官网为准。",
+      "source_batch": 18
+    },
+    {
+      "candidate_id": "R056",
+      "name": "NUS Pharmaceutical Society",
+      "link": "https://t.me/nusps",
+      "category": "学习教育",
+      "source_type": "NUS Pharmaceutical Society（注册学生社团，独立自治，非NUS法人）",
+      "verification_status": "NUS Pharmacy官方页面直接链接Telegram入口；社团官网说明其为NUS学生组成的自治社团；公开频道显示2026年12月近期内容。",
+      "content_summary": "药学与药物科学学生社团公告、专业活动、学术竞赛、志愿服务及学生生活。",
+      "verification_notes": "NUS Pharmacy官方页面直接链接https://t.me/nusps。NUSPS官网说明该社团由NUS学生组成并注册为社团，同时明确其自主管理、不是NUS法人实体。Telegram公开预览显示约1.7K订阅及2026年12月的近期活动与专业资讯。",
+      "evidence_urls": [
+        "https://pharmacy.nus.edu.sg/newsletter/pharmconnect-0724-a03/",
+        "https://nusps.org/",
+        "https://t.me/s/nusps"
+      ],
+      "safety_notes": "独立自治学生社团，不得标注为NUS行政部门或学校本体官方频道；活动资格和报名细节以社团正式公告为准。",
+      "source_batch": 18
+    }
+  ],
+  "pending_review": [],
+  "excluded": [],
+  "review_policy": [
+    "官方或组织身份必须有机构/组织官网、正式出版物或可验证的官方渠道交叉证据。",
+    "Telegram公开预览需能核对近期内容；频道自述不能单独证明官方身份。",
+    "学生社团与大学行政机构分开标注，不把自治社团描述为大学法人或行政部门。",
+    "不为达到48条目标而降低安全与真实性标准。"
+  ],
+  "progress": {
+    "previous_qualified_candidates": 45,
+    "batch_qualified_added": 3,
+    "qualified_candidates": 48,
+    "target": 48,
+    "pending_review_unique": 39,
+    "excluded_or_frozen": 13,
+    "remaining_candidate_slots": 0,
+    "note": "本批新增3条有独立证据的校园/学生社团频道；待核实及排除项目仍不计入合格数量。"
+  }
+}

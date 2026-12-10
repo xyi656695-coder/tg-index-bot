@@ -1,0 +1,3147 @@
+{
+  "project": "搜搜综合导航平台资源扩充",
+  "version": 1,
+  "generated_from": [
+    "resource_candidates/phase_1.json",
+    "resource_candidates/phase_2.json",
+    "resource_candidates/phase_3.json",
+    "resource_candidates/phase_4.json",
+    "resource_candidates/phase_5.json",
+    "resource_candidates/phase_6.json",
+    "resource_candidates/phase_7.json",
+    "resource_candidates/phase_8.json",
+    "resource_candidates/phase_9.json",
+    "resource_candidates/phase_10.json",
+    "resource_candidates/phase_11.json",
+    "resource_candidates/phase_12.json",
+    "resource_candidates/phase_13.json",
+    "resource_candidates/phase_14.json",
+    "resource_candidates/phase_15.json",
+    "resource_candidates/phase_16.json",
+    "resource_candidates/phase_17.json",
+    "resource_candidates/phase_18.json"
+  ],
+  "purpose": "第1至17批资源研究结果的集中审核总表。此文件仅用于研究、复核和审核，不是生产资源清单。",
+  "scope": {
+    "preserve_existing_production_resources": true,
+    "production_data_changed": false,
+    "production_database_changed": false,
+    "production_orders_changed": false,
+    "environment_variables_changed": false,
+    "deployment_requested": false
+  },
+  "summary": {
+    "target_count": 48,
+    "qualified_candidates": 48,
+    "pending_review_unique": 39,
+    "pending_review_raw_occurrences": 42,
+    "excluded_total": 13,
+    "remaining_candidate_slots": 0,
+    "note": "严格复核已排除迁移离开Telegram、长期不活跃、未验证冒名账号及涉及博彩/灰产招聘/换汇的频道；不为凑数收录风险资源。",
+    "latest_reaudit_date": "2026-12-10",
+    "latest_reaudit_accessible": 10,
+    "latest_reaudit_unretrieved": 4,
+    "latest_research_batch": 18,
+    "latest_research_date": "2026-12-10",
+    "latest_batch_qualified_added": 3,
+    "latest_batch_pending_added": 0,
+    "latest_batch_reassessed": 2,
+    "latest_batch_official_institutions_checked": 7,
+    "latest_reaudit_promoted": 11,
+    "latest_reaudit_downgraded": 6
+  },
+  "candidates": [
+    {
+      "candidate_id": "R001",
+      "name": "Telegram News",
+      "link": "https://t.me/telegram",
+      "category": "新闻资讯",
+      "source_type": "官方",
+      "verification_status": "公开预览已核查；官方身份有Telegram认证标记",
+      "content_summary": "Telegram官方产品公告、功能更新和平台资讯。",
+      "verification_notes": "公开频道预览显示认证标记及官方频道说明；近期可见内容为Telegram产品功能更新。",
+      "evidence_urls": [
+        "https://t.me/s/telegram",
+        "https://telegram.org/"
+      ],
+      "safety_notes": "本条仅指Telegram官方公告频道，不代表其他相似名称频道均为官方。",
+      "source_batch": 1
+    },
+    {
+      "candidate_id": "R002",
+      "name": "BotNews",
+      "link": "https://t.me/BotNews",
+      "category": "实用工具",
+      "source_type": "官方",
+      "verification_status": "公开预览已核查；官方身份有Telegram认证标记",
+      "content_summary": "Telegram Bot API官方新闻、开发者功能和接口更新。",
+      "verification_notes": "公开预览显示认证标记，并明确说明是Telegram Bot API官方消息来源；简介链接指向core.telegram.org/bots。",
+      "evidence_urls": [
+        "https://t.me/s/BotNews",
+        "https://core.telegram.org/bots"
+      ],
+      "safety_notes": "适合机器人开发者；不属于普通生活服务频道。",
+      "source_batch": 1
+    },
+    {
+      "candidate_id": "R003",
+      "name": "gov.sg",
+      "link": "https://t.me/govsg",
+      "category": "海外生活",
+      "source_type": "官方",
+      "verification_status": "公开预览已核查；频道显示认证标记及政府公告说明",
+      "content_summary": "新加坡政府公告、公共服务、政策及防诈骗提醒。",
+      "verification_notes": "Telegram公开预览显示认证标记，简介为接收政府重要公告和更新；可见内容链接到gov.sg相关政府服务页面。",
+      "evidence_urls": [
+        "https://t.me/s/govsg",
+        "https://www.gov.sg/"
+      ],
+      "safety_notes": "新加坡政府信息源；非菲律宾政府服务入口。",
+      "source_batch": 1
+    },
+    {
+      "candidate_id": "R004",
+      "name": "澳門特區政府新聞局－政府新聞頻道",
+      "link": "https://t.me/macaogcs",
+      "category": "新闻资讯",
+      "source_type": "官方",
+      "verification_status": "公开预览及政府网站关联已核查",
+      "content_summary": "澳门特区政府新闻、公共卫生、交通、文体及公共服务公告。",
+      "verification_notes": "Telegram公开预览持续发布带有政府部门来源标记的新闻；此前核查到澳门政府新闻局官网社交媒体目录列出该Telegram频道。",
+      "evidence_urls": [
+        "https://t.me/s/macaogcs",
+        "https://www.gcs.gov.mo/"
+      ],
+      "safety_notes": "澳门特区政府官方新闻渠道。",
+      "source_batch": 1
+    },
+    {
+      "candidate_id": "R008",
+      "name": "Philippine News",
+      "link": "https://t.me/PHLNews",
+      "category": "新闻资讯",
+      "source_type": "第三方",
+      "verification_status": "公开预览及样本内容已核查；运营主体未独立确认",
+      "content_summary": "菲律宾新闻聚合，公开帖文可见引用GMA News、Philstar等媒体报道。",
+      "verification_notes": "Telegram公开预览可访问，频道简介称汇集可信及官方来源新闻；抽样可见帖文链接至菲律宾主流新闻媒体。频道本身不是政府官方频道。",
+      "evidence_urls": [
+        "https://t.me/s/PHLNews",
+        "https://www.gmanetwork.com/news/",
+        "https://www.philstar.com/"
+      ],
+      "safety_notes": "第三方新闻聚合；不得将频道自身的“trusted and official sources”描述等同于政府背书。",
+      "source_batch": 1
+    },
+    {
+      "candidate_id": "R012",
+      "name": "NUS News",
+      "link": "https://t.me/nusnews",
+      "category": "学习教育",
+      "source_type": "官方",
+      "verification_status": "NUS官方渠道交叉确认；Telegram公开预览及近期内容已抽查",
+      "content_summary": "新加坡国立大学新闻、研究成果、校园活动及教育资讯。",
+      "verification_notes": "NUS官方社交媒体政策PDF明确列出Telegram频道https://t.me/nusnews；Telegram公开预览可访问，频道简介链接至news.nus.edu.sg及nus.edu.sg，近期可见内容为NUS研究、毕业生、校园与学术新闻。",
+      "evidence_urls": [
+        "https://nus.edu.sg/docs/default-source/corporate-files/social-media-guidelines.pdf",
+        "https://t.me/s/nusnews",
+        "https://news.nus.edu.sg/"
+      ],
+      "safety_notes": "大学官方新闻频道；内容以英文为主，面向东南亚教育资讯用户。",
+      "source_batch": 5
+    },
+    {
+      "candidate_id": "R013",
+      "name": "LTASingapore",
+      "link": "https://t.me/LTASingapore",
+      "category": "海外生活",
+      "source_type": "官方",
+      "verification_status": "官方材料交叉确认；认证频道及2026年近期内容已抽查",
+      "content_summary": "新加坡陆路交通管理局发布公共交通、道路、车辆管理、交通安全及交通政策资讯。",
+      "verification_notes": "LTA官方ERP 2.0资料列出Telegram账号@LTASingapore；LTA官方网页及近期官方材料也重复列出该账号。Telegram公开频道显示认证标记，简介注明由Land Transport Authority发布，近期内容包括2026年公共交通、安全执法及交通项目更新。",
+      "evidence_urls": [
+        "https://onemotoring.lta.gov.sg/content/dam/onemotoring/Driving/ERP/ERP_2/LTA_OBU_Starter_Kit_TML.pdf",
+        "https://www.lta.gov.sg/content/dam/ltagov/Interactive_map/pdf/CCL_Service_Adjustment_Brochure_Chinese.pdf",
+        "https://t.me/s/LTASingapore",
+        "https://t.me/s/LTASingapore/3330"
+      ],
+      "safety_notes": "新加坡政府交通信息源；适合海外生活/交通资讯分类，不是实时交通导航或紧急救援替代品。",
+      "source_batch": 6
+    },
+    {
+      "id": 14,
+      "name": "AGOS - Pasig City Scholarship",
+      "link": "https://t.me/pasigscholarship",
+      "category": "学习教育",
+      "source_type": "菲律宾地方政府官方",
+      "description": "Pasig City Scholarships and Awards Section官方奖学金资讯频道，发布奖学金申请、续期、材料提交、名单及说明会通知。适用于Pasig City相关学生和奖学金申请者，并非全国通用奖学金频道。",
+      "verification": {
+        "official_cross_link": "Pasig City政府官网页面直接列出Telegram频道链接。",
+        "recent_content_checked": true,
+        "content_samples": [
+          "2026-2027学年奖学金续期及申请通知",
+          "2026年12月9日至10日奖学金说明会通知",
+          "申请材料、提交安排及奖学金办公室联系方式"
+        ],
+        "channel_subscribers_observed": 20700,
+        "safety_notes": [
+          "频道内容涉及奖学金申请与个人材料；用户应通过pasigcity.gov.ph及官方办公室再次确认申请要求。",
+          "不得向未经核实的个人账号转账或提供OTP、银行密码。",
+          "资源描述需明确其服务范围为Pasig City。"
+        ]
+      },
+      "evidence_urls": [
+        "https://pasigcity.gov.ph/news-and-releases/renewal-application-para-sa-pasig-city-scholarship-program-core-academic-para-sa-ay-2026-2027-magbubukas-na-158",
+        "https://pasigcity.gov.ph/news-and-releases/schedule-para-sa-renewal-college-core-academic-program-858",
+        "https://t.me/s/pasigscholarship"
+      ],
+      "source_batch": 8,
+      "candidate_id": "R014",
+      "verification_status": "Pasig City政府官网直接列出Telegram链接；公开预览可读并显示2026-11-27近期内容；候选资料所称2026-12-09至10说明会仍未独立确认",
+      "content_summary": "Pasig City Scholarships and Awards Section官方奖学金资讯频道，发布奖学金申请、续期、材料提交、名单及说明会通知。适用于Pasig City相关学生和奖学金申请者，并非全国通用奖学金频道。",
+      "verification_notes": "Pasig City政府官网页面直接列出Telegram频道链接，支持官方关联。2026-12-11本轮打开Telegram公开预览，确认2026-11-27有奖学金材料提交通知，说明频道在最近30天有可见更新；但候选资料所称2026-12-09至10说明会帖文仍未从公开网页独立确认。仅适用于Pasig City相关申请者，具体申请安排须回到政府官网确认。",
+      "safety_notes": [
+        "频道内容涉及奖学金申请与个人材料；用户应通过pasigcity.gov.ph及官方办公室再次确认申请要求。",
+        "不得向未经核实的个人账号转账或提供OTP、银行密码。",
+        "资源描述需明确其服务范围为Pasig City。"
+      ]
+    },
+    {
+      "candidate_id": "R015",
+      "name": "Wisma Putra / MFA Malaysia",
+      "link": "https://t.me/MOFAMalaysia",
+      "category": "海外生活",
+      "source_type": "马来西亚政府官方",
+      "verification_status": "马来西亚外交部驻巴林使馆官网直接链接该Telegram频道；频道近期内容可见，2026-12-02发布官方外交活动信息。",
+      "content_summary": "马来西亚外交部官方频道，发布外交政策、领事与马来西亚海外事务信息。",
+      "verification_notes": "马来西亚外交部驻巴林使馆官网2020-06-30公告明确链接https://t.me/MOFAMalaysia并称其为官方Telegram频道；本轮Telegram公开预览可见2026-12-02及近期外交活动更新。",
+      "evidence_urls": [
+        "https://www.kln.gov.my/web/bhr_manama/post/new-ministry-s-social-media-telegram",
+        "https://t.me/s/MOFAMalaysia"
+      ],
+      "safety_notes": "政府官方信息渠道；签证、领事及转账事项仍须通过外交部或使馆官网公布的正规流程核实。",
+      "source_batch": 18
+    },
+    {
+      "candidate_id": "R016",
+      "name": "SG Ministry of Manpower",
+      "link": "https://t.me/sgministryofmanpower",
+      "category": "海外生活",
+      "source_type": "新加坡政府官方",
+      "verification_status": "MOM官方文件列出Telegram频道；Telegram公开预览显示认证标记及2026-12近期内容。",
+      "content_summary": "新加坡人力部就业、工作准证、劳工权益、职业发展与政策资讯。",
+      "verification_notes": "新加坡MOM官方CheckSafe指南PDF列出Telegram频道名称；本轮Telegram公开预览显示认证标记，且有2026-12有关职业发展及政策的近期帖子。",
+      "evidence_urls": [
+        "https://www.mom.gov.sg/-/media/mom/documents/safety-health/checksafe/checksafe-guide.pdf",
+        "https://t.me/s/sgministryofmanpower"
+      ],
+      "safety_notes": "政府就业与劳工信息渠道；求职者仍须通过MOM官网核验雇主、工作准证及招聘费用，不向陌生账号提供OTP或银行资料。",
+      "source_batch": 18
+    },
+    {
+      "candidate_id": "R017",
+      "name": "CPF Board",
+      "link": "https://t.me/CPFBoard",
+      "category": "实用工具",
+      "source_type": "新加坡政府官方",
+      "verification_status": "CPF Board官方Telegram入口及官方社交账号已交叉确认；认证频道近期内容可见。",
+      "content_summary": "新加坡公积金局官方频道，发布CPF储蓄、退休规划、住房、医疗保障及防诈骗提示。",
+      "verification_notes": "CPF官方材料列出t.me/CPFBoard；Telegram频道显示认证标记，并链接cpf.gov.sg/Telegram。公开预览近期可见储蓄、退休规划、CPF安全及金融教育内容。",
+      "evidence_urls": [
+        "https://www.cpf.gov.sg/service/sfc/servlet.shepherd/document/download/069IW0000058B0GYAU",
+        "https://t.me/s/CPFBoard"
+      ],
+      "safety_notes": "仅作CPF制度与金融教育信息源；个人账户、Singpass及付款事项须直接使用cpf.gov.sg，不通过陌生私聊办理。",
+      "source_batch": 19
+    },
+    {
+      "candidate_id": "R018",
+      "name": "PUB Flood Alerts",
+      "link": "https://t.me/PUBFloodAlerts",
+      "category": "海外生活",
+      "source_type": "新加坡政府官方",
+      "verification_status": "新加坡SCDF 2026年紧急手册直接列出该Telegram频道；认证频道公开预览可见实时洪涝风险及消退提醒。",
+      "content_summary": "新加坡国家水务局PUB官方闪洪风险预警频道，发布受影响道路/地点、风险持续时间及洪水消退通知。",
+      "verification_notes": "SCDF 2026 Emergency Handbook明确建议关注PUB Flood Alerts Telegram Channel（@pubfloodalerts）；Telegram公开预览显示认证标记及多条具体地点预警。",
+      "evidence_urls": [
+        "https://www.scdf.gov.sg/docs/default-source/comm.---volunteers-%28docs%29/2026-scdf-emergency-handbook%28eng%29_16-oct.pdf",
+        "https://t.me/s/PUBFloodAlerts"
+      ],
+      "safety_notes": "仅覆盖新加坡；警报内容可能快速变化，行车和人身安全应以现场指示及政府最新公告为准，紧急情况拨打当地紧急热线。",
+      "source_batch": 19
+    },
+    {
+      "candidate_id": "R020",
+      "name": "Royal Malaysia Police (PDRM) Official",
+      "link": "https://t.me/PDRMsia_Official",
+      "category": "新闻资讯",
+      "source_type": "马来西亚皇家警察官方",
+      "verification_status": "PDRM官网直接链接该频道，官网页面于2026-11-13更新；Telegram公开预览可见2026-12-09近期警务资讯。",
+      "content_summary": "马来西亚皇家警察官方新闻、治安提醒、反诈骗及公共安全信息。",
+      "verification_notes": "PDRM官网说明其官方Telegram链接为t.me/PDRMsia_Official；本轮Telegram公开预览显示2026-12-09有关警务调查及网络犯罪的近期内容。",
+      "evidence_urls": [
+        "https://www.rmp.gov.my/content/hebahan-dapatkan-maklumat-yang-sahih-dan-terkini-hanya-di-telegram-rasmi-pdrm",
+        "https://t.me/s/PDRMsia_Official"
+      ],
+      "safety_notes": "官方警务信息渠道；报案、投诉和紧急求助应使用PDRM官网公布的正式渠道，切勿向频道私聊提供验证码或付款。",
+      "source_batch": 20
+    },
+    {
+      "candidate_id": "R021",
+      "name": "Majlis Keselamatan Negara (MKN Rasmi)",
+      "link": "https://t.me/MKNRasmi",
+      "category": "新闻资讯",
+      "source_type": "马来西亚国家安全理事会官方",
+      "verification_status": "马来西亚国家安全理事会官方政府文件列出该Telegram链接；认证频道近期公开内容可见。",
+      "content_summary": "马来西亚国家安全、公共秩序、应急通报及政府安全政策信息。",
+      "verification_notes": "马来西亚政府官方安全提醒PDF列出t.me/MKNRasmi；Telegram公开预览显示认证标记及2026年公共安全、跨境应急演练和国家安全声明内容。",
+      "evidence_urls": [
+        "https://www.mkn.gov.my/web/wp-content/uploads/sites/3/2020/04/Notis_Amaran_Penipuan_Aplikasi_Mudah_Alih_Perdana_Menteri_Malaysia.pdf",
+        "https://t.me/s/MKNRasmi"
+      ],
+      "safety_notes": "官方公共安全信息源；遇到要求转账、索取个人资料或验证码的私聊，应独立通过mkn.gov.my核验。",
+      "source_batch": 20
+    },
+    {
+      "candidate_id": "R022",
+      "name": "NTU Alumni Official Channel",
+      "link": "https://t.me/ntualumniofficialchannel",
+      "category": "学习教育",
+      "source_type": "南洋理工大学校友事务官方",
+      "verification_status": "NTU官网直接链接Telegram频道；公开预览可见2026-12-08中文校友活动及近期校友、就业和学习活动。",
+      "content_summary": "南洋理工大学校友活动、职业发展、终身学习、校友福利及校园资讯。",
+      "verification_notes": "NTU Alumni官方Contact Us页面的Telegram链接跳转至该频道；公开预览显示2026-12-08中文活动信息，以及2026年11月和12月近期更新。",
+      "evidence_urls": [
+        "https://www.ntu.edu.sg/alumni/contact-us",
+        "https://t.me/s/ntualumniofficialchannel"
+      ],
+      "safety_notes": "校友活动和学习资讯；报名时优先使用ntu.edu.sg或event.ntu.edu.sg官方域名，外部短链接须逐项核验。",
+      "source_batch": 20
+    },
+    {
+      "candidate_id": "R023",
+      "name": "PMO Info Channel Malaysia",
+      "link": "https://t.me/PejabatPerdanaMenteri",
+      "category": "新闻资讯",
+      "source_type": "马来西亚首相署官方",
+      "verification_status": "马来西亚首相署官方刊物列出Telegram账号；频道显示认证标记，公开内容涵盖2026年政府资讯。",
+      "content_summary": "马来西亚首相署官方政策公告、首相活动及政府公共资讯。",
+      "verification_notes": "马来西亚首相署官方刊物列出t.me/PejabatPerdanaMenteri；Telegram公开预览显示认证标记，并可见2026年预算及政府公告内容。",
+      "evidence_urls": [
+        "https://www.pmo.gov.my/wp-content/uploads/2021/05/Buletin-Perdana-1-2021-Final-SQuality.pdf",
+        "https://t.me/s/PejabatPerdanaMenteri"
+      ],
+      "safety_notes": "官方政策信息源；对福利、补助和申请事项应回到pmo.gov.my或相关政府机构官网核验。",
+      "source_batch": 20
+    },
+    {
+      "candidate_id": "R024",
+      "name": "CPRC Kementerian Kesihatan Malaysia",
+      "link": "https://t.me/cprckkm",
+      "category": "实用工具",
+      "source_type": "马来西亚卫生部危机准备与响应中心官方",
+      "verification_status": "马来西亚卫生部官方新闻稿直接链接该频道；认证频道公开预览显示近期健康风险及季风防灾内容。",
+      "content_summary": "马来西亚卫生部危机准备与响应中心发布传染病、烟霾、洪灾及公共卫生风险提醒。",
+      "verification_notes": "马来西亚卫生部2020年官方新闻稿直接列出t.me/cprckkm；Telegram公开预览显示认证标记、近期呼吸道感染、烟霾和季风洪灾防范信息。",
+      "evidence_urls": [
+        "https://www.moh.gov.my/images/kenyataan-media/2020/Kenyataan_Akhbar_KPK_COVID-19_28_Mac_2020.pdf",
+        "https://t.me/s/cprckkm"
+      ],
+      "safety_notes": "仅作公共卫生风险提示；不能替代医生诊断或政府现场警报，急症请直接联系当地医疗急救服务。",
+      "source_batch": 20
+    },
+    {
+      "candidate_id": "R025",
+      "name": "Official Kementerian Kesihatan Malaysia",
+      "link": "https://t.me/MOHMalaysia",
+      "category": "实用工具",
+      "source_type": "马来西亚卫生部官方",
+      "verification_status": "马来西亚卫生部2024年年报列出官方Telegram社交账号；当前同名认证频道近期持续发布健康政策及公共卫生信息。",
+      "content_summary": "马来西亚卫生部官方健康资讯、疾病预防、医疗政策和公共卫生公告。",
+      "verification_notes": "MOH Annual Report 2024列出卫生部官方Telegram账号；当前频道名称与卫生部一致并显示认证标记，公开预览可见2026-12近期健康信息。历史报告中的旧用户名与当前@MOHMalaysia用户名不同，需在后续维护时留意用户名变更。",
+      "evidence_urls": [
+        "https://www.moh.gov.my/images/04-penerbitan/laporan-tahunan/MOH_Annual_Report2024.pdf",
+        "https://t.me/s/MOHMalaysia"
+      ],
+      "safety_notes": "健康教育和官方公告渠道；个体诊断、用药及治疗须咨询注册医疗专业人员。",
+      "source_batch": 20
+    },
+    {
+      "candidate_id": "R026",
+      "name": "Sihat Milikku - Kementerian Kesihatan Malaysia",
+      "link": "https://t.me/sihatmilikbersama",
+      "category": "实用工具",
+      "source_type": "马来西亚卫生部健康教育司官方",
+      "verification_status": "马来西亚卫生部官方健康杂志直接列出该Telegram频道；频道公开预览持续发布健康教育内容。",
+      "content_summary": "马来西亚卫生部健康教育司发布疾病预防、健康生活、家庭健康和公共卫生教育内容。",
+      "verification_notes": "卫生部MyHEALTH官方杂志列出Sihat Milikku Telegram链接；公开预览显示频道由卫生部健康教育司运营，并持续发布健康教育及洪灾准备内容。",
+      "evidence_urls": [
+        "https://infosihat.moh.gov.my/images/media_sihat/emagazine/pdf/Lets%20TALK.pdf",
+        "https://t.me/s/sihatmilikbersama"
+      ],
+      "safety_notes": "官方健康教育信息源，不替代个人诊疗；所有健康建议应结合医生意见。",
+      "source_batch": 20
+    },
+    {
+      "candidate_id": "R028",
+      "name": "HDB Singapore",
+      "link": "https://t.me/SingaporeHDB",
+      "category": "海外生活",
+      "source_type": "新加坡建屋发展局官方",
+      "verification_status": "HDB官方文件列出Telegram账号SingaporeHDB；认证频道公开预览显示2026-12住房政策更新。",
+      "content_summary": "新加坡公共住房、BTO、转售房屋、翻新、住房政策及住户服务资讯。",
+      "verification_notes": "HDB官方e-Opting指南列出Telegram社交账号SingaporeHDB；当前Telegram频道显示认证标记，并发布2026-12-01生效的住房政策变化及HDB服务信息。",
+      "evidence_urls": [
+        "https://www.hdb.gov.sg/-/media/hip/eOptingGuideMar2023.pdf",
+        "https://t.me/s/SingaporeHDB"
+      ],
+      "safety_notes": "住房政策及资讯渠道；购房、贷款、付款和Singpass操作只使用hdb.gov.sg官方入口，警惕冒充HDB的私聊。",
+      "source_batch": 21
+    },
+    {
+      "candidate_id": "R029",
+      "name": "Jabatan Imigresen Malaysia (JIM)",
+      "link": "https://t.me/imigresen",
+      "category": "海外生活",
+      "source_type": "马来西亚移民局官方",
+      "verification_status": "马来西亚移民局官方社交媒体手册列出该Telegram账号；公开预览显示2026-10至2026-11签证、护照及移民服务更新。",
+      "content_summary": "马来西亚移民局护照、签证、入境政策、移民服务和执法公告。",
+      "verification_notes": "JIM官方社交媒体宣传册直接列出t.me/imigresen；Telegram公开预览显示认证标记及2026年10月至11月的护照有效期、MEV政策、eVISA和服务预约信息。",
+      "evidence_urls": [
+        "https://sto.imi.gov.my/atase/jakarta/manual/BROUCHER%20IMIGRESEN.pdf",
+        "https://t.me/s/imigresen"
+      ],
+      "safety_notes": "移民信息和办理流程必须回到imi.gov.my及malaysiavisa.imi.gov.my核实；不要向Telegram私聊账号付款或提交护照资料。",
+      "source_batch": 21
+    },
+    {
+      "candidate_id": "R030",
+      "name": "CIDB Malaysia",
+      "link": "https://t.me/cidbmy",
+      "category": "学习教育",
+      "source_type": "马来西亚建筑工业发展局官方",
+      "verification_status": "CIDB官网直接列出Telegram频道；公开预览显示2026-11至2026-12行业公告、培训和活动更新。",
+      "content_summary": "马来西亚建筑行业标准、承包商资讯、行业培训、招标公告、TVET及建筑业活动。",
+      "verification_notes": "CIDB官网Telegram Channel页面直接链接t.me/cidbmy；公开预览显示CIDB Malaysia账号及2026-11-22、2026-11-24和2026-12-05等近期内容。",
+      "evidence_urls": [
+        "https://www.cidb.gov.my/telegram-channel/",
+        "https://t.me/s/cidbmy"
+      ],
+      "safety_notes": "行业和培训资讯；招标、收费、承包商资格及培训报名应通过cidb.gov.my或官方CIDB系统核实。",
+      "source_batch": 21
+    },
+    {
+      "candidate_id": "R031",
+      "name": "Kelantan Career Centre",
+      "link": "https://t.me/KelantanCareerCentre",
+      "category": "海外生活",
+      "source_type": "马来西亚PERKESO吉兰丹州职业服务官方",
+      "verification_status": "吉兰丹州政府网站直接链接该Telegram频道；频道简介说明由PERKESO州办事处官员监管，公开预览显示2026-12近期招聘和面试公告。",
+      "content_summary": "吉兰丹州官方就业服务与MYFutureJobs招聘资讯、现场面试安排、职业博览会和求职者服务。",
+      "verification_notes": "吉兰丹州政府土地与矿产局网站的MYFutureJobs活动页直接链接该频道；频道自述由PERKESO Negeri Kelantan官员监管，公开预览显示2026-12-07、12-10及12-16招聘活动，并使用careerfair.myfuturejobs.gov.my报名链接。",
+      "evidence_urls": [
+        "https://ptg.kelantan.gov.my/index.php/en/aktivitiptg/berita-2025/68-karnival-kerjaya-myfuturejobs-negeri-kelantan-2023",
+        "https://t.me/s/KelantanCareerCentre"
+      ],
+      "safety_notes": "官方就业服务信息；求职者只通过myfuturejobs.gov.my或官方PERKESO中心报名，绝不向招聘联系人支付押金、培训费或提供银行OTP。",
+      "source_batch": 22
+    },
+    {
+      "candidate_id": "R032",
+      "name": "Jabatan Penerangan Malaysia (JAPEN)",
+      "link": "https://t.me/jabatanpeneranganmalaysia",
+      "category": "新闻资讯",
+      "source_type": "马来西亚通讯部新闻与公共信息局官方",
+      "verification_status": "马来西亚政府出版物直接列出该Telegram账号；认证频道公开预览显示2026年12月近期政府公共资讯。",
+      "content_summary": "马来西亚政府政策、公共服务、经济民生、国家安全及公共信息的官方传播渠道。",
+      "verification_notes": "马来西亚政府《Kod Etika Wartawan Malaysia》及JAPEN官方出版物列出t.me/jabatanpeneranganmalaysia；Telegram频道显示认证标记，公开预览可见2026年预算、民生、洪水安全和公共政策信息。",
+      "evidence_urls": [
+        "https://www.kpkt.gov.my/kpkt/resources/user_1/GALERI/PDF_PENERBITAN/PENERBITAN_AWAM/KOD_ETIKA_WARTAWAN_2024.pdf",
+        "https://t.me/s/jabatanpeneranganmalaysia"
+      ],
+      "safety_notes": "政府公共信息渠道；福利、补贴和申请事项应回到相关政府部门官网核实，不通过私聊提交个人资料。",
+      "source_batch": 23
+    },
+    {
+      "candidate_id": "R033",
+      "name": "MET Malaysia",
+      "link": "https://t.me/metmalaysia",
+      "category": "实用工具",
+      "source_type": "马来西亚气象局官方",
+      "verification_status": "RTM官方新闻报道直接引用METMalaysia的Telegram入口；认证频道公开预览显示2026-12-08至12-10多轮雷暴及强降雨预警。",
+      "content_summary": "马来西亚气象局官方天气预警，包括雷暴、强降雨、强风及各州具体受影响地区。",
+      "verification_notes": "RTM新闻报道明确将t.me/metmalaysia列为METMalaysia官方Telegram频道；公开预览显示频道自述为Jabatan Meteorologi Malaysia官方频道，且在2026-12-08至12-10连续发布分地区短时雷暴预警。",
+      "evidence_urls": [
+        "https://berita.rtm.gov.my/nasional/senarai-berita-nasional/senarai-artikel/fasa-peralihan-monsun-bermula-hari-ini-sehingga-mei-metmalaysia/",
+        "https://t.me/s/metmalaysia"
+      ],
+      "safety_notes": "天气预警可能快速变化；出行和防灾应同时参考met.gov.my及当地主管部门的最新公告。",
+      "source_batch": 23
+    },
+    {
+      "candidate_id": "R034",
+      "name": "Bahagian Pengambilan Pelajar UiTM",
+      "link": "https://t.me/bppuitm",
+      "category": "学习教育",
+      "source_type": "马来西亚玛拉工艺大学招生部门官方",
+      "verification_status": "UiTM招生部门官网直接列出该Telegram频道；公开预览显示2026-12-04最新招生与面试信息。",
+      "content_summary": "UiTM官方招生通知、UPUOnline录取结果、课程申请、面试、注册及入学流程。",
+      "verification_notes": "UiTM Bahagian Pengambilan Pelajar官网首页和FAQ直接链接t.me/bppuitm；Telegram频道公开预览显示认证官方招生部门账号，并有2026-12-04面试通知、2026年12月MUET报名及2027年3月入学申请信息。",
+      "evidence_urls": [
+        "https://pengambilan.uitm.edu.my/index.php/mengenai-kami",
+        "https://pengambilan.uitm.edu.my/index.php/faq",
+        "https://t.me/s/bppuitm"
+      ],
+      "safety_notes": "招生和录取信息只通过pengambilan.uitm.edu.my、upu.mohe.gov.my和mpm.edu.my核实；帖子中的短链接先在官方门户确认，不向个人账号付款。",
+      "source_batch": 24
+    },
+    {
+      "candidate_id": "R035",
+      "name": "The Straits Times",
+      "link": "https://t.me/TheStraitsTimes",
+      "category": "新闻资讯",
+      "source_type": "新加坡主流媒体官方",
+      "verification_status": "The Straits Times官网直接提供Telegram频道链接；认证频道公开预览显示2026-12-10持续更新新加坡及国际新闻。",
+      "content_summary": "新加坡主流英文新闻媒体的官方Telegram频道，发布本地、国际、商业、社会和生活新闻。",
+      "verification_notes": "The Straits Times官网订阅说明直接链接t.me/TheStraitsTimes；Telegram公开预览显示认证标记、约270K订阅者及2026-12-10当天持续更新的新闻内容。",
+      "evidence_urls": [
+        "https://www.straitstimes.com/singapore/get-st-news-on-whatsapp-and-telegram",
+        "https://t.me/s/TheStraitsTimes"
+      ],
+      "safety_notes": "媒体新闻来源，不等同政府公告；重大政策、法律和紧急事项应回到政府原始来源核实。",
+      "source_batch": 26
+    },
+    {
+      "candidate_id": "R036",
+      "name": "The MileLion Telegram Group",
+      "link": "https://t.me/milelion",
+      "category": "交流群",
+      "source_type": "第三方旅行积分社区（The MileLion官方运营）",
+      "verification_status": "The MileLion官网直接链接Telegram群组；群组公开信息显示约35,720名成员及约1,837人在线，官方文章在2026-10仍引用该群。",
+      "content_summary": "新加坡航空里程、信用卡积分、酒店会员、机票优惠、旅行促销和常旅客策略讨论社区。",
+      "verification_notes": "The MileLion官网2017年创建群组公告直接链接t.me/milelion，并说明由创办人及编辑团队参与；2026-10官网文章仍引用该群，Telegram公开信息显示群组活跃规模。",
+      "evidence_urls": [
+        "https://milelion.com/2017/12/02/join-milelions-telegram-group/",
+        "https://milelion.com/2026/10/29/world-of-hyatt-offering-elite-qualifying-nights-or-cat-1-4-free-night-award-for-hotel-dining/",
+        "https://t.me/milelion"
+      ],
+      "safety_notes": "第三方旅行积分讨论群，群内用户经验不保证准确；信用卡、里程兑换及促销条款以银行、航空公司和酒店官方规则为准，谨慎对待私聊推销。",
+      "source_batch": 26
+    },
+    {
+      "candidate_id": "R037",
+      "name": "Mothership",
+      "link": "https://t.me/mothershipsg",
+      "category": "新闻资讯",
+      "source_type": "第三方新加坡数字媒体官方",
+      "verification_status": "Mothership官网文章直接链接Telegram频道；认证频道公开预览显示2026-12-10当天持续更新。",
+      "content_summary": "新加坡本地新闻、时事、社会、生活、娱乐及国际热点的数字媒体频道。",
+      "verification_notes": "Mothership多篇官网文章直接链接t.me/mothershipsg；Telegram频道显示认证标记及约247K订阅者，公开预览显示当天更新的本地和国际新闻。",
+      "evidence_urls": [
+        "https://mothership.sg/2023/02/carpooling-telegram-chat-groups-not-allowed/",
+        "https://t.me/s/mothershipsg"
+      ],
+      "safety_notes": "第三方媒体内容，含广告及短链接；重要事实、政策和法律信息应回到原始机构或政府来源核验。",
+      "source_batch": 27
+    },
+    {
+      "candidate_id": "R038",
+      "name": "MS News",
+      "link": "https://t.me/mustsharenews",
+      "category": "新闻资讯",
+      "source_type": "第三方新加坡数字媒体官方",
+      "verification_status": "MS News官网直接链接Telegram频道；认证频道公开预览显示2026-12-09近期新加坡新闻。",
+      "content_summary": "新加坡本地新闻、社会民生、交通、消费、娱乐及青年文化内容。",
+      "verification_notes": "MS News官网2019年Telegram专题直接列出t.me/mustsharenews；Telegram频道显示认证标记、约55K订阅者，并链接mustsharenews.com，公开预览显示2026-12近期内容。",
+      "evidence_urls": [
+        "https://mustsharenews.com/telegram-channels-singapore/",
+        "https://t.me/s/mustsharenews"
+      ],
+      "safety_notes": "第三方媒体内容，频道使用tsl.to短链接；阅读新闻可通过mustsharenews.com官方站点，涉及申请、付款或报名时须核对原始机构官网。",
+      "source_batch": 27
+    },
+    {
+      "candidate_id": "R039",
+      "name": "ShopBack Moolah Savers",
+      "link": "https://t.me/SBMoolahSavers",
+      "category": "优惠福利",
+      "source_type": "ShopBack官方商业频道",
+      "verification_status": "ShopBack官方安全帮助中心将该Telegram频道列入其官方社交平台清单；公开预览显示2026-12持续更新ShopBack优惠。",
+      "content_summary": "ShopBack Singapore官方优惠频道，发布返现加码、商户折扣、限时优惠和ShopBack Pay活动。",
+      "verification_notes": "ShopBack官方Help Centre的Official Social Media Platforms清单直接列出t.me/SBMoolahSavers；公开Telegram预览显示约23.6K订阅者、官方ShopBack说明及近期ShopBack App链接。",
+      "evidence_urls": [
+        "https://support.shopback.sg/hc/en-gb/articles/40794154919827-Important-Notice-Stay-safe-from-scams",
+        "https://t.me/s/SBMoolahSavers"
+      ],
+      "safety_notes": "官方商业促销频道；优惠受条款、名额和时限限制，付款及账号操作只通过ShopBack官方App或shopback.sg，谨防冒充客服私聊。",
+      "source_batch": 27
+    },
+    {
+      "candidate_id": "R040",
+      "name": "Klook SG Deals & Travel Tips",
+      "link": "https://t.me/klooktravelsg",
+      "category": "海外生活",
+      "source_type": "Klook新加坡官方商业频道",
+      "verification_status": "Klook Singapore官方博客直接链接Telegram频道；认证频道约31.5K订阅者，公开预览显示2026-12-10旅行促销和活动更新。",
+      "content_summary": "Klook新加坡官方旅游优惠、景点门票、旅行产品、机票酒店促销及Telegram独家优惠。",
+      "verification_notes": "Klook Singapore 2026年12月促销博客直接邀请订阅@KlookTravelSG；Telegram频道显示认证标记，并于2026-12-10发布12.12促销、BTS THE CITY和跨境交通优惠。",
+      "evidence_urls": [
+        "https://www.klook.com/en-SG/blog/klook-promo-codes-singapore/",
+        "https://t.me/s/klooktravelsg"
+      ],
+      "safety_notes": "官方商业促销频道；折扣受地区、日期、名额和条款限制，预订与付款只通过Klook官方App或klook.com。",
+      "source_batch": 28
+    },
+    {
+      "candidate_id": "R041",
+      "name": "TheSmartLocal",
+      "link": "https://t.me/TSLMedia",
+      "category": "活动专区",
+      "source_type": "第三方新加坡生活媒体官方",
+      "verification_status": "认证Telegram频道链接TheSmartLocal官网；公开预览显示2026-12-10持续发布新加坡活动、美食、周末计划及本地生活内容。",
+      "content_summary": "新加坡本地生活、周末活动、景点、美食、购物优惠和旅游攻略。",
+      "verification_notes": "Telegram频道显示认证标记、约46.4K订阅者，并链接thesmartlocal.com；公开预览可见2026-12第一周活动、圣诞活动及本地生活更新。",
+      "evidence_urls": [
+        "https://thesmartlocal.com/",
+        "https://t.me/s/TSLMedia"
+      ],
+      "safety_notes": "第三方媒体及商业推广内容；活动时间、价格和门票以主办方官网为准，频道短链接仅作线索。",
+      "source_batch": 28
+    },
+    {
+      "candidate_id": "R042",
+      "name": "Eatbook",
+      "link": "https://t.me/eatbooksg",
+      "category": "新闻资讯",
+      "source_type": "第三方新加坡美食媒体（TSL Media）",
+      "verification_status": "认证Telegram频道链接Eatbook品牌内容并关联TSL Media；公开预览显示2026-12近期新餐厅、餐饮优惠和美食资讯。",
+      "content_summary": "新加坡餐厅开业、美食评测、餐饮优惠、咖啡馆和本地饮食指南。",
+      "verification_notes": "Telegram频道显示认证标记、约51.7K订阅者，内容聚焦新加坡美食并关联@TSLMedia；公开预览显示2026年12月新店和餐饮资讯。",
+      "evidence_urls": [
+        "https://eatbook.sg/",
+        "https://t.me/s/eatbooksg"
+      ],
+      "safety_notes": "第三方美食媒体；商户开业、营业时间和促销须向餐厅核实，推广内容不代表独立评测。",
+      "source_batch": 28
+    },
+    {
+      "candidate_id": "R043",
+      "name": "ConfirmGood Singapore",
+      "link": "https://t.me/confirmgood",
+      "category": "活动专区",
+      "source_type": "第三方新加坡生活与消费媒体",
+      "verification_status": "第三方新加坡生活媒体候选；Telegram简介列出品牌邮箱和网站，但当前账号归属及历史连续性仍待确认",
+      "content_summary": "新加坡本地活动、餐饮、美容、购物、生活方式和消费优惠资讯。",
+      "verification_notes": "ConfirmGood官网确认其为新加坡生活方式媒体并经营关联Telegram频道，但本轮未取得官网直接列出当前@confirmgood入口的证据。第三方监测记录2026年10月名称变化及reincarnation/主题变化事件，不能单独证明账号转手，但构成账号连续性待核风险。当前频道的品牌邮箱/网站自述不能单独替代运营方通过官网可验证渠道确认。",
+      "evidence_urls": [
+        "https://confirmgood.com/",
+        "https://t.me/s/confirmgood"
+      ],
+      "safety_notes": "第三方商业生活媒体，含推广和短链接；涉及购买、预订和优惠时应回到商家或官方票务网站核对条款。",
+      "source_batch": 28
+    },
+    {
+      "candidate_id": "R044",
+      "name": "SG Weekend Plans",
+      "link": "https://t.me/sgweekend",
+      "category": "活动专区",
+      "source_type": "第三方活动资讯平台（Telegram Collective）",
+      "verification_status": "频道简介链接TCO官方报名表和网络主页；约86K订阅者，公开预览显示2026-12新加坡活动、景点和周末计划。",
+      "content_summary": "新加坡周末活动、展览、节庆、景点优惠、亲子活动和本地体验。",
+      "verification_notes": "Telegram频道链接tco.sg/sgweekendform及tco.sg/telegramcollective；公开预览显示86K订阅者和2026年12月持续更新的活动清单。",
+      "evidence_urls": [
+        "https://tco.sg/telegramcollective",
+        "https://t.me/s/sgweekend"
+      ],
+      "safety_notes": "第三方活动聚合平台；活动时间、门票、名额和主办方信息应在主办单位官网复核。",
+      "source_batch": 28
+    },
+    {
+      "candidate_id": "R045",
+      "name": "SG Food Deals",
+      "link": "https://t.me/sgfooddeals",
+      "category": "购物优惠",
+      "source_type": "第三方优惠资讯平台（Telegram Collective）",
+      "verification_status": "频道简介链接TCO官方表单及网络主页；约134K订阅者，公开预览显示2026-12餐饮折扣、免费兑换和美食活动。",
+      "content_summary": "新加坡餐饮优惠、限量兑换、餐饮活动、外卖折扣和餐厅促销。",
+      "verification_notes": "Telegram频道链接tco.sg/sgfooddealsform及tco.sg/telegramcollective；公开预览显示134K订阅者，近期包含7-Eleven、餐饮优惠和12月美食活动。",
+      "evidence_urls": [
+        "https://tco.sg/telegramcollective",
+        "https://t.me/s/sgfooddeals"
+      ],
+      "safety_notes": "第三方优惠聚合，优惠名额、时间和最低消费可能变化；兑换只使用商家官方App/网站，不向陌生账号付款。",
+      "source_batch": 28
+    },
+    {
+      "candidate_id": "R046",
+      "name": "SG Tech & Games",
+      "link": "https://t.me/techngames",
+      "category": "游戏娱乐",
+      "source_type": "第三方科技数码资讯平台（Telegram Collective）",
+      "verification_status": "频道简介链接TCO官方表单及网络主页；约18K订阅者，公开预览显示2026-11至12科技、游戏、电子产品和活动更新。",
+      "content_summary": "新加坡科技数码、游戏促销、电子产品展会、应用工具及游戏资讯。",
+      "verification_notes": "Telegram频道链接tco.sg/techngamesform及tco.sg/telegramcollective；公开预览显示18K订阅者及2026年11月至12月游戏折扣、科技展和AI工具内容。",
+      "evidence_urls": [
+        "https://tco.sg/telegramcollective",
+        "https://t.me/s/techngames"
+      ],
+      "safety_notes": "第三方科技与游戏资讯，商品折扣和软件下载须核验商家及官方开发者来源，避免未知APK和仿冒下载链接。",
+      "source_batch": 28
+    },
+    {
+      "candidate_id": "R047",
+      "name": "SG Travel Promos",
+      "link": "https://t.me/sgtravelpromos",
+      "category": "海外生活",
+      "source_type": "第三方旅游优惠平台（Telegram Collective）",
+      "verification_status": "频道简介链接TCO官方表单及网络主页；约66.5K订阅者，公开预览显示2026-12及2027年机票、住宿、邮轮和跨境旅行优惠。",
+      "content_summary": "新加坡出发机票、酒店、邮轮、旅游活动、海外住宿及跨境旅行促销。",
+      "verification_notes": "Telegram频道链接tco.sg/sgtravelpromosform及tco.sg/telegramcollective；公开预览显示66.5K订阅者，近期包含Scoot、AirAsia、Cathay Pacific和邮轮优惠。",
+      "evidence_urls": [
+        "https://tco.sg/telegramcollective",
+        "https://t.me/s/sgtravelpromos"
+      ],
+      "safety_notes": "第三方旅游优惠聚合；票价、行李、退改、旅行保险和付款条款必须在航空公司/酒店/邮轮官方页面确认。",
+      "source_batch": 28
+    },
+    {
+      "candidate_id": "R048",
+      "name": "MileLion Roars",
+      "link": "https://t.me/milelionroars",
+      "category": "新闻资讯",
+      "source_type": "第三方旅行积分媒体官方频道（The MileLion）",
+      "verification_status": "The MileLion官网文章明确介绍并链接该广播频道；公开预览显示约36.6K订阅者及2026-12-09持续更新。",
+      "content_summary": "The MileLion官方广播频道，推送航空里程、信用卡积分、酒店忠诚计划、旅行促销和网站新文章。",
+      "verification_notes": "The MileLion创办人官网文章明确说明MileLion Roars是其官方Telegram广播频道；频道公开预览显示36.6K订阅者，2026-12-04至12-09持续发布里程、酒店和信用卡资讯。",
+      "evidence_urls": [
+        "https://milelion.com/2018/10/07/announcing-milelion-roars-all-the-updates-in-one-place/",
+        "https://t.me/s/milelionroars"
+      ],
+      "safety_notes": "第三方旅行积分媒体，文章含联盟推广链接；信用卡申请、积分购买和旅行预订须核对银行及航空公司官方条款，不把群友建议当作财务建议。",
+      "source_batch": 29
+    },
+    {
+      "candidate_id": "R049",
+      "name": "SG Student Promos",
+      "link": "https://t.me/sgstudentpromos",
+      "category": "购物优惠",
+      "source_type": "第三方学生优惠平台（Telegram Collective）",
+      "verification_status": "频道简介链接TCO官方报名表和网络主页；约51.9K订阅者，公开预览显示2026-12学生优惠、校园活动和节庆促销。",
+      "content_summary": "新加坡学生专属餐饮折扣、学习用品、活动门票、校园生活和学生福利资讯。",
+      "verification_notes": "Telegram频道链接tco.sg/sgstudentpromosform及tco.sg/telegramcollective；公开预览显示51.9K订阅者，近期包含学生餐饮折扣、12月活动及学生专属促销。",
+      "evidence_urls": [
+        "https://tco.sg/telegramcollective",
+        "https://t.me/s/sgstudentpromos"
+      ],
+      "safety_notes": "第三方优惠聚合；使用优惠前核对学生证要求、适用门店和期限，购买或报名只通过商家官方渠道。",
+      "source_batch": 30
+    },
+    {
+      "candidate_id": "R050",
+      "name": "InaTEWS BMKG",
+      "link": "https://t.me/InaTEWS_BMKG",
+      "category": "官方频道",
+      "source_type": "印度尼西亚气象、气候与地球物理局（BMKG）官方",
+      "verification_status": "BMKG官方文件及2026-12官方地震通报均直接列出单下划线账号@InaTEWS_BMKG；公开频道显示23.2K订阅者并持续发布2026-12-09至12-10地震/海啸信息。",
+      "content_summary": "印度尼西亚官方地震与海啸预警频道，发布震中、震级、震感范围、海啸风险及后续监测信息。",
+      "verification_notes": "BMKG官方地震海啸安全手册明确列出https://t.me/InaTEWS_BMKG；BMKG 2026-12-03、12-07及12-10官方通报重复列出同一账号；公开预览显示2026-12-09和12-10实时地震信息。",
+      "evidence_urls": [
+        "https://content.bmkg.go.id/wp-content/uploads/03.-ENG_Large-Print-A4.pdf",
+        "https://www.bmkg.go.id/gempabumi/20261207003648",
+        "https://t.me/s/InaTEWS_BMKG"
+      ],
+      "safety_notes": "仅将单下划线账号@InaTEWS_BMKG视为官方入口；频道帖子中出现的双下划线近似账号@InaTEWS__BMKG未获BMKG官方文件确认，不要点击或推荐该近似账号。灾害预警以BMKG官网和当地主管部门最新公告为准。",
+      "source_batch": 31
+    },
+    {
+      "candidate_id": "R051",
+      "name": "新北學Bar資訊站",
+      "link": "https://t.me/ntpcedu",
+      "category": "学习教育",
+      "source_type": "新北市政府教育局官方",
+      "verification_status": "新北市政府教育局官方新媒体家族网站及学校官网直接列出该Telegram频道；公开预览显示2.25K订阅者和近期教育政策、活动与校园资讯。",
+      "content_summary": "新北市教育局官方教育政策、学校活动、家庭教育、校园资源、教育新闻及学生/家长服务信息。",
+      "verification_notes": "新北教育新媒体家族官方页面直接链接@ntpcedu；多所新北市立学校官网同步列出该Telegram入口；公开预览显示2026年12月最新教育活动和校园内容。",
+      "evidence_urls": [
+        "https://docs.ntpc.edu.tw/newmedia/",
+        "https://www.zcjh.ntpc.edu.tw/p/404-1000-9503.php?Lang=zh-tw",
+        "https://t.me/s/ntpcedu"
+      ],
+      "safety_notes": "新北市教育局官方资讯；招生、报名、缴费和学生资料操作应通过ntpc.edu.tw及教育局官方平台，避免在私聊提供学生个人资料。",
+      "source_batch": 32
+    },
+    {
+      "candidate_id": "R052",
+      "name": "公視新聞網 PTS News",
+      "link": "https://t.me/PTS_TW_NEWS",
+      "category": "新闻资讯",
+      "source_type": "臺灣公共電視新聞部官方",
+      "verification_status": "公視新聞網官方節目頁及最新影音頁直接列出Telegram入口；公開頻道約2.67K訂閱者，持續發布2026-12-04新聞精選。",
+      "content_summary": "臺灣公共電視新聞部官方新聞推播，提供每日即時新聞、深度報導、原生影音和新聞議題分析。",
+      "verification_notes": "公視新聞網官方節目頁與最新影音頁直接列出t.me/PTS_TW_NEWS；Telegram頻道自述由臺灣公共電視新聞部設立，公開預覽顯示2026-11-27至12-04每日新聞精選。",
+      "evidence_urls": [
+        "https://news.pts.org.tw/program/8%E9%BB%9E%E6%96%B0%E4%B8%96%E7%95%8C",
+        "https://news.pts.org.tw/video/",
+        "https://t.me/s/PTS_TW_NEWS"
+      ],
+      "safety_notes": "公共媒體新聞來源；重大政策、法律與突發事件仍應交叉核對政府公告及其他可信媒體。",
+      "source_batch": 33
+    },
+    {
+      "candidate_id": "R053",
+      "name": "Anwar Ibrahim (official)",
+      "link": "https://t.me/anwaribrahim_official",
+      "category": "新闻资讯",
+      "source_type": "马来西亚首相个人认证官方频道",
+      "verification_status": "Telegram频道显示官方认证标记；账号简介明确为马来西亚首相个人官方频道，并链接其官方Facebook、Instagram及X账号；公开预览显示2026-12-10当天外交活动和政策内容。",
+      "content_summary": "马来西亚首相安华个人官方动态、外交访问、政府政策说明及公开活动信息。",
+      "verification_notes": "Telegram公开页面显示蓝色认证标记、29.4K订阅者，简介列出首相身份及官方Facebook、Instagram、Twitter链接；公开预览显示2026-12-10对泰国外交访问和双边合作内容。该频道为首相个人账号，不等同政府公文发布平台。",
+      "evidence_urls": [
+        "https://t.me/s/anwaribrahim_official",
+        "https://www.facebook.com/anwaribrahimofficial/",
+        "https://www.instagram.com/anwaribrahim_my"
+      ],
+      "safety_notes": "政治人物个人官方信息源，不代表独立新闻或政府法律公告；政策细节应回到相关部会和PMO官网核实。",
+      "source_batch": 34
+    },
+    {
+      "candidate_id": "R054",
+      "name": "NUS’ Official Telegram Channel (NUS Buzz)",
+      "link": "https://t.me/nusbuzz",
+      "category": "学习教育",
+      "source_type": "新加坡国立大学官方",
+      "verification_status": "NUS官方社交媒体指南直接列出Telegram入口；公开频道预览显示约5.8K订阅及2026年近期校园资讯。",
+      "content_summary": "NUS官方校园新闻、活动、学生生活、招生与全球交流信息。",
+      "verification_notes": "NUS官方Social Media Guidelines PDF明确列出@nusnews及@nusbuzz；@nusnews已作为R012收录，本条是独立的第二个官方频道。Telegram公开预览可见2026年校园生活、活动、职业发展与海外学习内容。",
+      "evidence_urls": [
+        "https://nus.edu.sg/docs/default-source/corporate-files/social-media-guidelines.pdf",
+        "https://t.me/s/nusbuzz"
+      ],
+      "safety_notes": "大学官方校园资讯；活动报名、招生和学籍事项仍以NUS官网及官方门户为准。",
+      "source_batch": 18
+    },
+    {
+      "candidate_id": "R055",
+      "name": "NTU Students’ Union (NTUSU)",
+      "link": "https://t.me/ntusu",
+      "category": "学习教育",
+      "source_type": "南洋理工大学学生会官方（学生自治组织）",
+      "verification_status": "NTUSU官网及新生手册可确认学生会身份与Telegram入口；公开频道显示2026年近期校园活动与学生服务。",
+      "content_summary": "NTU学生会公告、校园活动、学生服务、权益反馈和学生生活信息。",
+      "verification_notes": "NTU官网将NTUSU描述为代表学生利益的学生组织；NTUSU官网及官方新生手册提供其组织信息和Telegram入口@ntusu。公开频道预览显示2026年校园活动、学生服务及学生参与信息。",
+      "evidence_urls": [
+        "https://www.ntususg.org/",
+        "https://www.ntu.edu.sg/about-us/sustainability/green-campus/student-groups",
+        "https://t.me/s/ntusu"
+      ],
+      "safety_notes": "学生会发布的校园资讯，不等同NTU行政部门正式通知；政策、学籍和行政事项以学校官网为准。",
+      "source_batch": 18
+    },
+    {
+      "candidate_id": "R056",
+      "name": "NUS Pharmaceutical Society",
+      "link": "https://t.me/nusps",
+      "category": "学习教育",
+      "source_type": "NUS Pharmaceutical Society（注册学生社团，独立自治，非NUS法人）",
+      "verification_status": "NUS关联自治学生社团；NUS Pharmacy官方页面提供Telegram入口；本轮公开预览可见2026-12-05活动内容",
+      "content_summary": "药学与药物科学学生社团公告、专业活动、学术竞赛、志愿服务及学生生活。",
+      "verification_notes": "NUS Pharmacy官方页面提供@nusps入口，NUSPS官网说明该社团由学生组成并自主管理、不是NUS法人实体。2026-12-11本轮Telegram公开预览可见2026-12-05的药学学术竞赛及活动报名内容，支持近期活跃；展示时必须标注为NUS关联自治学生社团，而非NUS行政部门官方频道。",
+      "evidence_urls": [
+        "https://pharmacy.nus.edu.sg/newsletter/pharmconnect-0724-a03/",
+        "https://nusps.org/",
+        "https://t.me/s/nusps"
+      ],
+      "safety_notes": "独立自治学生社团，不得标注为NUS行政部门或学校本体官方频道；活动资格和报名细节以社团正式公告为准。",
+      "source_batch": 18
+    }
+  ],
+  "pending_review": [
+    {
+      "name": "Kementerian Pendidikan Malaysia",
+      "link": "https://t.me/moeKPM",
+      "category": "学习教育",
+      "source_type": "待核实",
+      "reason": "Telegram页面描述为马来西亚教育部频道；仍需从教育部官方网站交叉确认。",
+      "source_batch": 1
+    },
+    {
+      "name": "菲律宾华人交流群",
+      "link": "https://t.me/cn2ph",
+      "category": "交流群",
+      "source_type": "待核实",
+      "reason": "公开简介列出禁止色情、黑灰产、诈骗类推广等群规，但尚未抽查近期群内实际内容及管理执行情况；不能仅凭群规认定群内安全。",
+      "source_batch": 2
+    },
+    {
+      "name": "马卡蒂 6789/PBCOM 华人闲聊群",
+      "link": "https://t.me/PBCOM_6789",
+      "category": "海外生活",
+      "source_type": "待核实",
+      "reason": "公开简介定位为马卡蒂本地生活互助群，含外卖、餐饮、超市等信息；需进一步抽查商家真实性、近期内容和管理员审核情况。",
+      "source_batch": 2
+    },
+    {
+      "name": "马尼拉实用频道汇总",
+      "link": "https://t.me/pindao_manila",
+      "category": "海外生活",
+      "source_type": "待核实",
+      "reason": "公开页面显示频道汇总及管理员联系方式，但本轮尚未核查其所收录商家和频道的质量控制机制。",
+      "source_batch": 2
+    },
+    {
+      "name": "DLSU USG",
+      "link": "https://t.me/usg_dlsu",
+      "category": "学习教育",
+      "source_type": "待核实",
+      "reason": "公开预览自称由DLSU学生政府办公室管理，内容包括校内通知和学生服务；但本轮未取得学校或学生政府官网对该Telegram链接的直接交叉确认。需核实管理主体及近期内容。",
+      "evidence_urls": [
+        "https://t.me/usg_dlsu",
+        "https://telegram.me/s/usg_dlsu"
+      ],
+      "risk_update": "2026-12-10复查发现第三方Telegram频道监测页面标示该频道曾被Telegram标记为Scam、Fake并显示Blocked状态；这不是平台方直接页面证据，但属于重大风险信号。暂时冻结该条，不得上线；需由DLSU USG官网/官方社交账号确认频道真实性及当前可用状态后才能重新评估。",
+      "risk_evidence_urls": [
+        "https://telemetr.io/en/channels/1623438746-usg_dlsu/about",
+        "https://telemetr.io/en/channels/1623438746-usg_dlsu/posts"
+      ],
+      "source_batch": 3
+    },
+    {
+      "name": "Russian Embassy in the Philippines",
+      "link": "https://t.me/Russian_Embassy_in_Philippines",
+      "category": "新闻资讯",
+      "source_type": "待核实",
+      "reason": "Telegram公开页面自称俄罗斯驻菲律宾大使馆官方频道，并关联使馆Facebook页面；但本轮未找到使馆官网直接链接该Telegram频道。鉴于官方身份需独立确认，暂不标为官方、不计入合格候选。",
+      "evidence_urls": [
+        "https://t.me/Russian_Embassy_in_Philippines",
+        "https://m.facebook.com/rusembassy.manila/"
+      ],
+      "source_batch": 3
+    },
+    {
+      "name": "DLSU College of Computer Studies Government",
+      "link": "https://t.me/DLSU_CSG",
+      "category": "学习教育",
+      "source_type": "待核实",
+      "reason": "公开Telegram帖子可见学生服务、选课、校内通知和官方校内资源链接，具有一定实用价值；但本轮尚未找到DLSU官网或该学院官方页面直接交叉链接此Telegram入口，且需确认当前学年运营主体。暂不作为官方或合格候选。",
+      "evidence_urls": [
+        "https://t.me/s/DLSU_CSG",
+        "https://www.dlsu.edu.ph/"
+      ],
+      "source_batch": 4
+    },
+    {
+      "name": "NUS Alumni",
+      "link": "https://t.me/NUSAlumni",
+      "category": "学习教育",
+      "source_type": "待核实",
+      "reason": "NUS校友官网明确引导用户通过此Telegram接收校友故事、活动与新闻，官方入口证据充分；但本轮Telegram公开预览无法成功读取，近期频道内容未完成抽查，因此暂不计入合格候选。",
+      "evidence_urls": [
+        "https://www.nus.edu.sg/alumnet/publications/social-media",
+        "https://t.me/NUSAlumni"
+      ],
+      "source_batch": 5
+    },
+    {
+      "name": "Cambodia Tourism Board",
+      "link": "https://t.me/CTB_Cambodia",
+      "category": "海外生活",
+      "source_type": "待核实",
+      "reason": "Telegram公开预览自称由Cambodia Tourism Board管理，近期内容涉及柬埔寨旅游目的地和旅游资讯；但本轮未找到柬埔寨旅游主管机构官网直接链接此Telegram入口，不能仅凭频道自述认证官方身份。",
+      "evidence_urls": [
+        "https://t.me/s/CTB_Cambodia",
+        "https://tourismcambodia.org/"
+      ],
+      "source_batch": 5
+    },
+    {
+      "name": "REACH Singapore",
+      "link": "https://t.me/reachsg",
+      "category": "新闻资讯",
+      "source_type": "待核实",
+      "reason": "REACH官方.gov.sg网站的联系页面直接链接该Telegram账号，官方身份交叉证据充分；但目前可检索到的公开帖文样本较旧，尚未确认近期是否持续运营及频道内容是否更新，故先待核实，不计入合格候选。",
+      "evidence_urls": [
+        "https://www.reach.gov.sg/contact-us/",
+        "https://t.me/s/reachsg"
+      ],
+      "source_batch": 6
+    },
+    {
+      "name": "WSG Jobs & Career Advice",
+      "link": "https://t.me/WSGJobs_CareerAdvice",
+      "category": "海外生活",
+      "source_type": "待核实",
+      "reason": "新加坡政府官方材料曾通过go.gov.sg/tg-ec引导订阅该就业资讯频道，内容定位为全职/兼职岗位、招聘活动和求职建议；但当前官方入口是否仍有效、频道近期更新是否持续，尚未核实，暂不计入合格候选。",
+      "evidence_urls": [
+        "https://file.go.gov.sg/ec-wsg-20apr23.pdf",
+        "https://www.wsg.gov.sg/"
+      ],
+      "source_batch": 7
+    },
+    {
+      "name": "Kolehiyo Updates - College & Scholarship Applications 2027-2028",
+      "link": "https://t.me/collegeapplications2027",
+      "category": "学习教育",
+      "source_type": "第三方（待核实）",
+      "reason": "公开频道有约5.16万订阅者并持续发布菲律宾大学招生、奖学金和申请截止日期资讯，近期帖子可见；但属于第三方聚合频道，不是政府或大学官方账号。部分帖子含外部表单、短链接或申请入口，尚未逐条核验来源和链接安全，暂不计入合格候选。",
+      "evidence_urls": [
+        "https://t.me/s/collegeapplications2027",
+        "https://t.me/s/collegeapplications2027?before=475"
+      ],
+      "safety_notes": [
+        "用户必须回到对应大学或奖学金机构官网核对申请日期、资格与费用。",
+        "不得将第三方整理内容描述为官方公告。",
+        "对短链接、Google Forms及要求提交个人文件的链接逐条核验后才可考虑收录。"
+      ],
+      "source_batch": 9
+    },
+    {
+      "name": "Beacon makati 华人互助",
+      "link": "https://t.me/beacon_makadi",
+      "category": "海外生活",
+      "status": "待核实",
+      "source_type": "第三方社区群",
+      "reason": "公开简介含Makati本地生活信息及反广告群规，需检查近期群内内容和管理员。",
+      "source_batch": 14
+    },
+    {
+      "name": "双龙 NexGen 华人根据地",
+      "link": "https://t.me/shuanglong8",
+      "category": "海外生活",
+      "status": "待核实",
+      "source_type": "第三方社区群",
+      "reason": "公开简介含Double Dragon/马尼拉生活互助及反广告群规，需检查近期内容和管理执行。",
+      "source_batch": 14
+    },
+    {
+      "name": "Lerato & RCBC 华人小组",
+      "link": "https://t.me/Lerato2",
+      "category": "海外生活",
+      "status": "待核实",
+      "source_type": "第三方社区群",
+      "reason": "公开简介涉及Makati外卖、餐厅、超市、医疗等本地生活，需检查近期消息和推广链接。",
+      "source_batch": 14
+    },
+    {
+      "name": "Chinese language (self-study)",
+      "link": "https://t.me/ChineseLanguageSelfStudy",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "reason": "本轮Telegram公开预览抓取失败，无法独立核验最近30天帖子、内容质量及外链；先降为待核实，不据频道简介单独保留合格状态。",
+      "source_batch": 1
+    },
+    {
+      "name": "Learn Chinese Mandarin",
+      "link": "https://t.me/Learn_Mandarin",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "reason": "本轮Telegram公开预览抓取失败。第三方目录虽显示近期活动，但不足以替代对原频道帖子、推广内容和外链的直接安全抽查；先降为待核实。",
+      "source_batch": 1
+    },
+    {
+      "name": "Chinese Grammar 语法",
+      "link": "https://t.me/ChineseGrammar_YuFa",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "reason": "本轮Telegram公开预览抓取失败。第三方目录虽显示近期活动，但不足以替代对原频道帖子、推广内容和外链的直接安全抽查；先降为待核实。",
+      "source_batch": 1
+    },
+    {
+      "name": "Chinese Basic + HSK1 (Self Study)",
+      "link": "https://t.me/chineselanguagebasic",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "reason": "本轮Telegram公开预览抓取失败，现有索引信息不足以确认最近30天持续更新及近期内容质量；先降为待核实。",
+      "source_batch": 2
+    },
+    {
+      "name": "Learn Chinese With Me / HSK学习",
+      "link": "https://t.me/HSK_Chinese_Learning",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "reason": "公开预览解析为Learn Chinese With Me的分级频道入口页，未能直接确认该入口本身的近期帖子和维护状态；先降为待核实。",
+      "source_batch": 2
+    },
+    {
+      "name": "WTS Travel",
+      "link": "https://t.me/wtstravel",
+      "category": "海外生活",
+      "source_type": "第三方商业机构",
+      "reason": "Telegram预览可见近期旅游推广并链接WTS官网，但本轮在企业官网未找到反向列出的Telegram入口，尚不足以独立确认账号归属；先列为第三方商业资源待核实。",
+      "source_batch": 2
+    },
+    {
+      "name": "NParks Buzz",
+      "link": "https://t.me/NParksBuzz",
+      "category": "海外生活",
+      "source_type": "新加坡政府官方（待核实近期活跃度）",
+      "reason": "NParks官方出版物直接列出该Telegram链接，公开频道有认证标记；但本轮可确认的公开样本主要截至2026年9月，未取得最近30天持续更新证据，暂不计入合格候选。",
+      "source_batch": 19,
+      "evidence_urls": [
+        "https://www.nparks.gov.sg/docs/default-source/resources/2025/design-guidelines-for-nature-playgardens-in-singapore.pdf",
+        "https://t.me/s/nparksbuzz"
+      ]
+    },
+    {
+      "name": "BCA Singapore",
+      "link": "https://t.me/BCASingapore",
+      "category": "海外生活",
+      "source_type": "新加坡政府官方（待核实近期活跃度）",
+      "reason": "BCA官方新闻稿曾直接列出Telegram链接，频道自述为BCA官方且有认证标记；本轮未能确认最近30天内的具体更新日期，暂不计入合格候选。",
+      "source_batch": 19,
+      "evidence_urls": [
+        "https://www1.bca.gov.sg/resources/newsroom/resumption-of-all-renovation-projects-subject-to-availability-of-workers/",
+        "https://t.me/s/BCASingapore"
+      ]
+    },
+    {
+      "name": "MYFutureJobs / EIS PERKESO",
+      "link": "https://t.me/eisperkeso",
+      "category": "海外生活",
+      "source_type": "马来西亚PERKESO国家就业服务官方（待核实）",
+      "reason": "马来西亚外交部使领馆页面及PERKESO官方材料列出@eisperkeso，但本轮未能读取频道公开预览或确认近期帖子；先保留待核实。",
+      "source_batch": 22,
+      "evidence_urls": [
+        "https://www.kln.gov.my/web/chl_santiago/post/myfuturejobs-portal",
+        "https://www.perkeso.gov.my/images/hiring_rehiring/130421_-_FAQ_PEGAWAI_DAGANGBM.pdf"
+      ]
+    },
+    {
+      "name": "Kerja Kosong Perak / MYFutureJobs Perak",
+      "link": "https://t.me/myfuturejobperak",
+      "category": "海外生活",
+      "source_type": "PERKESO霹雳州就业服务（待核实官方归属）",
+      "reason": "Telegram公开预览显示2026-12招聘信息并使用MYFutureJobs报名链接，但本轮未找到PERKESO或州政府官网直接列出该频道的证据；先保留待核实。",
+      "source_batch": 22,
+      "evidence_urls": [
+        "https://t.me/s/myfuturejobperak"
+      ]
+    },
+    {
+      "name": "Jawatan Kosong di Pahang & Temu Duga Anjuran PERKESO",
+      "link": "https://t.me/InfoKerjaKosongNegeriPahang",
+      "category": "海外生活",
+      "source_type": "PERKESO彭亨州就业服务（待核实官方归属）",
+      "reason": "Telegram公开预览显示PERKESO招聘与面试内容，但本轮未找到官方PERKESO/州政府网站直接链接，且公开样本较旧；先保留待核实。",
+      "source_batch": 22,
+      "evidence_urls": [
+        "https://t.me/s/InfoKerjaKosongNegeriPahang"
+      ]
+    },
+    {
+      "name": "Info Jawatan PERKESO Terengganu",
+      "link": "https://t.me/kerjayaterengganu",
+      "category": "海外生活",
+      "source_type": "PERKESO登嘉楼州就业服务（待核实官方归属）",
+      "reason": "Telegram公开预览自称PERKESO登嘉楼州招聘频道，内容含外部Linktree报名入口；尚未找到PERKESO官网直接链接及完整外链核验，先保留待核实。",
+      "source_batch": 22,
+      "evidence_urls": [
+        "https://t.me/s/kerjayaterengganu"
+      ]
+    },
+    {
+      "name": "Pejabat Pasport Malaysia",
+      "link": "https://t.me/PejabatPasport",
+      "category": "海外生活",
+      "source_type": "马来西亚移民局护照事务官方（待核实）",
+      "reason": "RTM新闻报道曾直接列出该护照事务Telegram入口，但本轮无法读取公开预览，无法确认频道目前是否仍活跃及入口是否有效；暂列待核实。",
+      "source_batch": 23,
+      "evidence_urls": [
+        "https://berita.rtm.gov.my/nasional/senarai-berita-nasional/senarai-artikel/pejabat-pasport-putrajaya-dan-kuala-lumpur-sesak/",
+        "https://t.me/PejabatPasport"
+      ]
+    },
+    {
+      "name": "Wilayah Ku",
+      "link": "https://t.me/wilayahku",
+      "category": "新闻资讯",
+      "source_type": "吉隆坡联邦直辖区官方资讯（待核实）",
+      "reason": "Wilayah Persekutuan官方出版物列出该Telegram频道，但本轮无法读取公开预览或确认最近30天更新，暂列待核实。",
+      "source_batch": 23,
+      "evidence_urls": [
+        "https://www.wipers.gov.my/wp-content/uploads/2023/08/Wilayahku%2012-18Mei2023.pdf",
+        "https://t.me/wilayahku"
+      ]
+    },
+    {
+      "name": "SG Best Buys",
+      "link": "https://t.me/sgbestbuys",
+      "category": "购物优惠",
+      "source_type": "第三方优惠平台（Telegram Collective，待核实）",
+      "reason": "由可访问的TCO关联频道交叉提及，账号归属初步可见，但本轮公开预览无法读取该频道的具体商品内容和外链，暂不计入合格候选。",
+      "source_batch": 30,
+      "evidence_urls": [
+        "https://t.me/s/sgstudentpromos",
+        "https://t.me/sgbestbuys"
+      ]
+    },
+    {
+      "name": "Reno Deals SG",
+      "link": "https://t.me/renodealssg",
+      "category": "购物优惠",
+      "source_type": "第三方家装优惠平台（Telegram Collective，待核实）",
+      "reason": "由TCO关联频道交叉提及，但本轮无法读取公开预览；装修商家、报价和承包商资质未能核实，暂不计入合格候选。",
+      "source_batch": 30,
+      "evidence_urls": [
+        "https://t.me/s/sgstudentpromos",
+        "https://t.me/renodealssg"
+      ]
+    },
+    {
+      "name": "JB Weekend Plans",
+      "link": "https://t.me/JBweekendplans",
+      "category": "活动专区",
+      "source_type": "第三方柔佛活动资讯平台（Telegram Collective，待核实）",
+      "reason": "频道简介显示约10.5K订阅者并链接TCO网络，但本轮未能读取近期帖子和活动来源，暂列待核实。",
+      "source_batch": 30,
+      "evidence_urls": [
+        "https://t.me/JBweekendplans",
+        "https://t.me/s/sgtravelpromos"
+      ]
+    },
+    {
+      "name": "SG Fitness & Health",
+      "link": "https://t.me/sgfitnesshealth",
+      "category": "实用工具",
+      "source_type": "第三方健身生活资讯平台（Telegram Collective，待核实）",
+      "reason": "频道内容涉及健身、营养、健康产品推广及活动；可见样本主要为2026年8至9月，未确认最近30天持续更新，健康类推广也需额外核验，暂列待核实。",
+      "source_batch": 30,
+      "evidence_urls": [
+        "https://t.me/s/sgfitnesshealth",
+        "https://tco.sg/telegramcollective"
+      ]
+    },
+    {
+      "name": "Embassy of Indonesia in Moscow",
+      "link": "https://t.me/indonesiainmoskow",
+      "category": "海外生活",
+      "source_type": "印度尼西亚驻莫斯科使馆官方（待核实）",
+      "reason": "印度尼西亚外交部官方投资指南列出使馆Telegram账号@indonesiainmoskow，但本轮Telegram公开预览无法读取，无法核验近期更新和内容；暂不计入合格候选。",
+      "source_batch": 31,
+      "evidence_urls": [
+        "https://kemlu.go.id/files/repositori/74487/1734183308675d898c5801b_7__Investing_in_Indonesia.pdf",
+        "https://t.me/indonesiainmoskow"
+      ]
+    },
+    {
+      "name": "高雄市立社會教育館 KMSEH",
+      "link": "https://t.me/kmseh",
+      "category": "活动专区",
+      "source_type": "高雄市政府社教馆官方（待核实活跃度）",
+      "reason": "高雄市政府官网直接提供该Telegram频道加入说明，但本轮公开预览无法读取，未确认当前活动内容和近期更新，暂列待核实。",
+      "source_batch": 32,
+      "evidence_urls": [
+        "https://www.kmseh.gov.tw/01_news/01_main.php?bull_id=13226",
+        "https://t.me/kmseh"
+      ]
+    },
+    {
+      "name": "僑務委員會-僑商機頻道",
+      "link": "https://t.me/OCACbusiness",
+      "category": "海外生活",
+      "source_type": "臺灣僑務委員會官方（待核实活跃度）",
+      "reason": "僑務委員會官方文件直接列出该Telegram频道，但本轮公开预览无法读取，暂不计入合格候选。",
+      "source_batch": 32,
+      "evidence_urls": [
+        "https://www.ocac.gov.tw/OCAC/file/attach/46964527/file_354638.pdf",
+        "https://t.me/OCACbusiness"
+      ]
+    },
+    {
+      "name": "新北運動聚點",
+      "link": "https://t.me/ntpsport",
+      "category": "活动专区",
+      "source_type": "新北市政府教育局体育资讯官方（待核实）",
+      "reason": "新北市政府教育局官方Telegram加入指南列出@ntpsport，但本轮公开预览无法读取，尚未核验近期内容，暂列待核实。",
+      "source_batch": 32,
+      "evidence_urls": [
+        "https://nas.cyes.ntpc.edu.tw/2019nCoV/Telegram新北學Bar資訊站操作步驟.pdf",
+        "https://t.me/ntpsport"
+      ]
+    },
+    {
+      "name": "新北幼! YOUMEGO!",
+      "link": "https://t.me/youmego",
+      "category": "学习教育",
+      "source_type": "新北市政府教育局幼教家庭资讯官方（待核实）",
+      "reason": "新北市政府教育局官方Telegram加入指南列出@youmego，但本轮公开预览无法读取，尚未核验近期内容，暂列待核实。",
+      "source_batch": 32,
+      "evidence_urls": [
+        "https://nas.cyes.ntpc.edu.tw/2019nCoV/Telegram新北學Bar資訊站操作步驟.pdf",
+        "https://t.me/youmego"
+      ]
+    },
+    {
+      "name": "恒毅中學 HCHSNTPC Official Telegram",
+      "link": "https://t.me/hchsntpc",
+      "category": "学习教育",
+      "source_type": "新北市恒毅中學官方（待核实活跃度）",
+      "reason": "學校官方PDF明確公告啟用Telegram官方頻道，但本輪公開預覽無法讀取，未確認目前內容與近期活躍度，暫列待核實。",
+      "source_batch": 33,
+      "evidence_urls": [
+        "https://www.hchs.ntpc.edu.tw/var/file/0/1000/img/6/468748844.pdf",
+        "https://t.me/hchsntpc"
+      ]
+    }
+  ],
+  "excluded_or_frozen": [
+    {
+      "name": "菲龙网新闻频道",
+      "link": "https://t.me/feilongwang",
+      "status": "排除",
+      "reason": "公开可见内容出现博彩/赌场推广，不符合平台收录标准。"
+    },
+    {
+      "name": "DLSU USG",
+      "link": "https://t.me/usg_dlsu",
+      "status": "安全冻结",
+      "reason": "第三方监测页面曾显示Scam、Fake、Blocked风险标记，且未获得学校官方对频道及风险标签的正式确认；不得上线。"
+    },
+    {
+      "name": "NEA Singapore",
+      "link": "https://t.me/neasingapore",
+      "status": "排除（已迁移离开Telegram）",
+      "reason": "Telegram频道明确通知用户迁移至WhatsApp，并提示后续环境资讯转至WhatsApp；旧Telegram频道不再作为当前更新入口。"
+    },
+    {
+      "name": "DLSU / De La Salle University",
+      "link": "https://t.me/DeLaSalleUniversity",
+      "status": "排除（长期不活跃且身份未交叉确认）",
+      "reason": "公开预览可见帖子主要停留在2023年，未找到学校官网直接链接该Telegram账号，当前不具备活跃推荐价值。"
+    },
+    {
+      "name": "Singapore High Commission in Kuala Lumpur",
+      "link": "https://t.me/SHCKL",
+      "status": "排除（长期不活跃）",
+      "reason": "高级专员公署官网曾直接列出频道，但公开预览可见内容主要停留在2022年，未发现近期更新，不作为当前活跃资源。"
+    },
+    {
+      "name": "华语社区PH官方频道",
+      "link": "https://t.me/huayushequPH",
+      "status": "排除（内容风险）",
+      "reason": "公开帖子涉及狗推/博彩灰产从业叙述、灰产招聘和换汇内容，频道简介与实际内容不符，不符合导航平台收录标准。"
+    },
+    {
+      "name": "菲律宾华人圈",
+      "link": "https://t.me/huarenquan08",
+      "status": "排除（内容风险）",
+      "reason": "公开简介和索引内容涉及狗推、灰产招聘、换汇等高风险主题，不符合导航平台安全收录标准。"
+    },
+    {
+      "name": "NUS_Alumni (unverified alternate handle)",
+      "link": "https://t.me/NUS_Alumni",
+      "status": "安全冻结",
+      "reason": "NUS官网明确链接的是@NUSAlumni（无下划线）；未找到官方来源将@NUS_Alumni与NUS关联，严禁作为NUS官方资源推荐。"
+    },
+    {
+      "name": "TODAY Telegram",
+      "link": "https://t.me/todayonlinesg",
+      "status": "排除（频道已停止更新）",
+      "reason": "TODAY频道公告称账号自2026-12-01起停止更新，并引导用户改用CNA网站及其他社交媒体；不作为当前活跃Telegram资源。"
+    },
+    {
+      "name": "Ministry of Finance Singapore (MOFSpore)",
+      "link": "https://t.me/MOFSpore",
+      "status": "安全冻结（疑似冒名/官方身份冲突）",
+      "reason": "虽有旧政府文件曾列出该Telegram账号，但新加坡警方2026年官方提醒明确表示财政部没有Telegram频道；官方身份冲突未解决前，禁止作为财政部官方资源推荐。"
+    },
+    {
+      "name": "Hong Kong Anti-epidemic Information Channel",
+      "link": "https://t.me/HKFIGHTCOVID19",
+      "status": "排除（历史疫情频道，已过时）",
+      "reason": "香港政府官方频道于2020年为COVID-19疫情信息设立；本轮未发现近期更新，疫情专项内容已过时，不作为当前活跃资源推荐。政府曾多次提醒警惕仿冒频道，若保留历史链接必须通过政府原始公告访问。"
+    },
+    {
+      "name": "中央社 CNA Telegram",
+      "link": "https://t.me/cnanewstw",
+      "status": "排除（已停止更新）",
+      "reason": "中央社官方Telegram频道明确公告因经营策略调整已停止更新，建议用户改用中央社App及LINE；不作为当前活跃资源。"
+    },
+    {
+      "name": "戀戀水綠 臺北水利",
+      "link": "https://t.me/taipeiheo",
+      "status": "排除（长期不活跃）",
+      "reason": "臺北市政府官方文件曾列出该频道，但公开预览最新可见内容主要为2021年，当前已不具备活跃推荐价值。"
+    }
+  ],
+  "research_batches": [
+    {
+      "batch": 1,
+      "file": "resource_candidates/phase_1.json",
+      "qualified_added": 8,
+      "pending_entries": 3,
+      "purpose": "仅供人工审核的候选资源清单，不是生产索引数据。"
+    },
+    {
+      "batch": 2,
+      "file": "resource_candidates/phase_2.json",
+      "qualified_added": 3,
+      "pending_entries": 4,
+      "purpose": "第二批研究候选清单；独立于生产索引，仅供审核。"
+    },
+    {
+      "batch": 3,
+      "file": "resource_candidates/phase_3.json",
+      "qualified_added": 0,
+      "pending_entries": 3,
+      "purpose": "第三批研究记录；本批新增资源均未达到独立交叉核验标准，暂不计入合格候选。"
+    },
+    {
+      "batch": 4,
+      "file": "resource_candidates/phase_4.json",
+      "qualified_added": 0,
+      "pending_entries": 1,
+      "purpose": "第四批菲律宾高校与公共资讯线索筛查记录；仅保留待核实线索，不降低官方认证标准。"
+    },
+    {
+      "batch": 5,
+      "file": "resource_candidates/phase_5.json",
+      "qualified_added": 1,
+      "pending_entries": 3,
+      "purpose": "第五批新增经过官方来源交叉确认的教育资讯候选，并记录其他官方渠道线索的核验状态。"
+    },
+    {
+      "batch": 6,
+      "file": "resource_candidates/phase_6.json",
+      "qualified_added": 1,
+      "pending_entries": 1,
+      "purpose": "第六批新加坡公共服务与交通资讯频道核查记录。"
+    },
+    {
+      "batch": 7,
+      "file": "resource_candidates/phase_7.json",
+      "qualified_added": 0,
+      "pending_entries": 3,
+      "purpose": "第七批新加坡官方就业及公共资讯Telegram线索核查；仅将官方来源与近期频道内容均可验证的资源列为候选。"
+    },
+    {
+      "batch": 8,
+      "file": "resource_candidates/phase_8.json",
+      "qualified_added": 1,
+      "pending_entries": 1,
+      "purpose": "菲律宾本地教育与奖学金资源核验，优先收录政府官网直接链接且Telegram频道近期持续发布实用信息的资源。"
+    },
+    {
+      "batch": 9,
+      "file": "resource_candidates/phase_9.json",
+      "qualified_added": 0,
+      "pending_entries": 2,
+      "purpose": "菲律宾教育、大学资讯、旅游与马尼拉公共交通Telegram资源核查；仅将官网交叉确认且内容安全的频道列为合格候选。"
+    },
+    {
+      "batch": 10,
+      "file": "resource_candidates/phase_10.json",
+      "qualified_added": 0,
+      "pending_entries": 0,
+      "purpose": "菲律宾正规银行、电子支付、金融监管与政府就业资源的Telegram入口核查；仅收录由机构官网直接确认且内容安全的Telegram频道。"
+    },
+    {
+      "batch": 11,
+      "file": "resource_candidates/phase_11.json",
+      "qualified_added": 0,
+      "pending_entries": 0,
+      "purpose": "菲律宾官方医疗资讯、医疗保险、医院求助与紧急救援资源的Telegram入口核查；仅收录由机构官网直接确认且内容安全的Telegram频道。"
+    },
+    {
+      "batch": 12,
+      "file": "resource_candidates/phase_12.json",
+      "qualified_added": 0,
+      "pending_entries": 0,
+      "purpose": "菲律宾官方交通、机场、航空公司及铁路公共交通资讯Telegram入口核查；仅收录由机构官网直接确认且内容安全的Telegram频道或官方服务入口。"
+    },
+    {
+      "batch": 13,
+      "file": "resource_candidates/phase_13.json",
+      "qualified_added": 0,
+      "pending_entries": 0,
+      "purpose": "菲律宾官方旅游、签证、移民、外交及领事服务Telegram入口核查。只将官网直接确认且近期内容可核验的Telegram入口列为候选。"
+    },
+    {
+      "batch": 14,
+      "file": "resource_candidates/phase_14.json",
+      "qualified_added": 0,
+      "pending_entries": 4,
+      "purpose": "菲律宾华人本地生活、互助、二手交易、美食外卖和社区资讯Telegram资源筛查。"
+    },
+    {
+      "batch": 15,
+      "file": "resource_candidates/phase_15.json",
+      "qualified_added": 0,
+      "pending_entries": 0,
+      "purpose": "菲律宾学校、大学、政府教育机构及奖学金Telegram入口核查；复核既有DLSU、Kolehiyo Updates和Pasig City Scholarship资源，不重复计数。"
+    },
+    {
+      "batch": 17,
+      "file": "resource_candidates/phase_17.json",
+      "qualified_added": 0,
+      "pending_entries": 0,
+      "purpose": "菲律宾正规医疗、医院预约、公共卫生热线及医疗保险Telegram入口核查；整理DOH、PhilHealth、PCMC、PGH、QCGH及NCMH官方网页/电话替代入口，不降低官方认证标准。"
+    }
+  ],
+  "next_review_rules": [
+    "逐条打开Telegram公开预览，确认链接仍有效及近期内容仍符合平台定位。",
+    "官方资源必须由机构官网或经官网确认的社交媒体入口直接交叉验证。",
+    "第三方资源需标注第三方身份，并检查外链、广告、博彩、诈骗、投资及招聘风险。",
+    "确认分类、服务地区、语言、更新频率和用户实际价值。",
+    "待核实与安全冻结项目不得进入生产资源列表。",
+    "只有经用户明确批准后，才另行准备生产资源变更；本总表本身不触发上线或部署。"
+  ],
+  "latest_reaudit": {
+    "audit_date": "2026-12-10",
+    "method": "通过Telegram公开预览页面和机构官网/已存证据交叉抽查；网页抓取可访问不等于实时人工逐帖审核。",
+    "results": [
+      {
+        "id": "R001",
+        "status": "public_preview_accessible",
+        "finding": "Telegram公开预览可访问，认证标记和官方说明可见；页面展示产品功能更新。",
+        "source": "https://t.me/s/telegram",
+        "citation_refs": [
+          "turn921382view0"
+        ]
+      },
+      {
+        "id": "R002",
+        "status": "public_preview_accessible",
+        "finding": "公开预览可访问，认证标记、Bot API官方来源说明及core.telegram.org/bots链接可见。",
+        "source": "https://t.me/s/BotNews",
+        "citation_refs": [
+          "turn921382view1"
+        ]
+      },
+      {
+        "id": "R003",
+        "status": "public_preview_accessible",
+        "finding": "公开预览可访问，认证标记、政府公告说明及政府服务内容可见。",
+        "source": "https://t.me/s/govsg",
+        "citation_refs": [
+          "turn921382view2"
+        ]
+      },
+      {
+        "id": "R004",
+        "status": "public_preview_accessible",
+        "finding": "公开预览可访问，帖子持续链接至gcs.gov.mo政府新闻页面。",
+        "source": "https://t.me/s/macaogcs",
+        "citation_refs": [
+          "turn921382view3"
+        ]
+      },
+      {
+        "id": "R005",
+        "status": "preview_not_retrieved",
+        "finding": "本轮网页抓取无法读取该公开预览；不能据此判断频道失效，需人工复核链接及近期内容。",
+        "source": "https://t.me/ChineseLanguageSelfStudy",
+        "citation_refs": [
+          "turn921382view4"
+        ]
+      },
+      {
+        "id": "R006",
+        "status": "preview_not_retrieved",
+        "finding": "本轮网页抓取无法读取该公开预览；需人工复核近期内容、推广信息及外链。",
+        "source": "https://t.me/Learn_Mandarin",
+        "citation_refs": [
+          "turn921382view5"
+        ]
+      },
+      {
+        "id": "R007",
+        "status": "preview_not_retrieved",
+        "finding": "本轮网页抓取无法读取该公开预览；需人工复核近期内容质量及外链。",
+        "source": "https://t.me/ChineseGrammar_YuFa",
+        "citation_refs": [
+          "turn921382view6"
+        ]
+      },
+      {
+        "id": "R008",
+        "status": "public_preview_accessible",
+        "finding": "公开预览可访问，近期样本链接至GMA News报道；仍为第三方新闻聚合，不能视为官方媒体。",
+        "source": "https://t.me/s/PHLNews",
+        "citation_refs": [
+          "turn921382view7"
+        ]
+      },
+      {
+        "id": "R009",
+        "status": "preview_not_retrieved",
+        "finding": "本轮网页抓取无法读取该公开预览；需人工复核频道、配套群和近期外链。",
+        "source": "https://t.me/chineselanguagebasic",
+        "citation_refs": [
+          "turn921382view8"
+        ]
+      },
+      {
+        "id": "R010",
+        "status": "preview_not_retrieved",
+        "finding": "本轮网页抓取无法读取该公开预览；需人工复核HSK分级内容及近期外链。",
+        "source": "https://t.me/HSK_Chinese_Learning",
+        "citation_refs": [
+          "turn921382view9"
+        ]
+      },
+      {
+        "id": "R011",
+        "status": "public_preview_accessible",
+        "finding": "公开预览可访问，频道链接wtstravel.com.sg并发布旅游产品促销；标注为商业第三方，推广内容需谨慎。",
+        "source": "https://t.me/s/wtstravel",
+        "citation_refs": [
+          "turn921382view10"
+        ]
+      },
+      {
+        "id": "R012",
+        "status": "public_preview_accessible",
+        "finding": "公开预览可访问，频道链接NUS官方新闻与学校网站，内容为NUS校园和研究资讯。",
+        "source": "https://t.me/s/nusnews",
+        "citation_refs": [
+          "turn921382view11"
+        ]
+      },
+      {
+        "id": "R013",
+        "status": "public_preview_accessible",
+        "finding": "公开预览可访问，认证标记和LTA署名可见，内容为新加坡陆路交通资讯。",
+        "source": "https://t.me/s/LTASingapore",
+        "citation_refs": [
+          "turn921382view12"
+        ]
+      },
+      {
+        "id": "R014",
+        "status": "public_preview_accessible",
+        "finding": "公开预览可访问，频道自述为Pasig City Scholarships and Awards Section官方更新；Pasig City官网页面直接列出Telegram链接。近期内容含奖学金申请和说明会信息。",
+        "source": "https://t.me/s/pasigscholarship",
+        "citation_refs": [
+          "turn921382view13",
+          "turn628160search3",
+          "turn628160search4"
+        ]
+      }
+    ],
+    "summary": {
+      "preview_accessible": 9,
+      "preview_not_retrieved": 5,
+      "interpretation": "9条本轮可直接读取Telegram公开预览；5条是网页抓取未能读取，不等同于链接失效。所有14条均保留原审核分类，但5条暂不应视为已完成最新内容复核。"
+    },
+    "action_required": [
+      "R005-R007、R009-R010需人工打开Telegram链接，检查频道是否存在、近30天是否更新、外链和推广内容是否安全。",
+      "R006、R011为第三方商业/推广属性，需特别检查广告与导流；R008为第三方新闻聚合，需持续检查新闻来源。",
+      "R014只面向Pasig City相关奖学金对象，描述中必须保留地区限制，并提醒通过pasigcity.gov.ph官方渠道核验申请。"
+    ]
+  },
+  "latest_batch_review": {
+    "batch": 17,
+    "qualified_added": 0,
+    "new_pending": 0,
+    "existing_items_reassessed": 2,
+    "official_institutions_checked": 7,
+    "note": "未发现达到官网直接交叉确认标准的新医疗类Telegram入口。已整理官方医院预约、DOH医疗机构名录、PhilHealth会员服务及公共卫生热线作为非Telegram替代资源；不修改既有候选或待核实项。"
+  },
+  "latest_education_review": {
+    "date": "2026-12-10",
+    "institutions_checked": [
+      "DepEd",
+      "TESDA",
+      "DOST-SEI",
+      "CHED/UniFAST"
+    ],
+    "findings": [
+      "本轮未找到上述教育主管机构官网直接确认的新Telegram入口。",
+      "DepEd与TESDA可检索到的官方社交媒体清单未列Telegram。",
+      "DOST-SEI官方奖学金资讯及帮助台应从sei.dost.gov.ph进入。",
+      "UniFAST/CHED官方材料提供官网、社交媒体与区域邮箱，未确认Telegram入口。"
+    ],
+    "evidence_urls": [
+      "https://depedcalabarzon.ph/wp-content/uploads/2021/10/PAS-OD-2021-051.pdf",
+      "https://www.tesda.gov.ph/Uploads/File/Resources/%5BFINAL%5D%20TESDA%202024%20ANNUAL%20REPORT.pdf",
+      "https://sei.dost.gov.ph/",
+      "https://helpdesk.sei.dost.gov.ph/",
+      "https://ched.gov.ph/wp-content/uploads/Full_2025-UAQTEA-Trifold-Brochure-04.03.25-Approved-Version.pdf",
+      "https://psa.gov.ph/content/public-advisory-108"
+    ]
+  },
+  "latest_medical_review": {
+    "date": "2026-12-10",
+    "institutions_checked": [
+      "DOH/HFSRB",
+      "PhilHealth",
+      "Philippine Children’s Medical Center (PCMC)",
+      "UP Philippine General Hospital (PGH)",
+      "Quezon City General Hospital (QCGH)",
+      "DOH One Hospital Command Center",
+      "National Center for Mental Health (NCMH)"
+    ],
+    "findings": [
+      "本批未找到由上述机构官网直接确认的新医疗类Telegram频道或预约账号。",
+      "DOH HFSRB及National Health Facility Registry可用于查询医疗机构名录/资质。",
+      "PCMC、PGH及QCGH均有官方网页预约/咨询入口，具体适用科室与预约条件以医院网站为准。",
+      "PhilHealth通过官网Member Portal及Action Center提供会员服务；官方警告仿冒网站和索取敏感资料的诈骗。",
+      "公共卫生紧急求助应使用911、DOH One Hospital Command Center及NCMH官方热线，不等待Telegram私信。"
+    ],
+    "evidence_urls": [
+      "https://hfsrb.doh.gov.ph/list-of-licensed-health-facilities/",
+      "https://nhfr.doh.gov.ph/VActivefacilitiesList",
+      "https://www.philhealth.gov.ph/services/",
+      "https://eappointment.pcmc.gov.ph/",
+      "https://pgh.gov.ph/",
+      "https://quezoncity.gov.ph/departments/quezon-city-general-hospital/",
+      "https://caro.doh.gov.ph/doh-hospital-hotlines/",
+      "https://ncmh.gov.ph/images/pdf/docs/ncmhcovid19publicadvise5.pdf",
+      "https://ehotlines.e.gov.ph/"
+    ]
+  },
+  "latest_reaudit_details": {
+    "date": "2026-12-10",
+    "accessible_telegram_previews": 10,
+    "direct_preview_fetch_failed": 4,
+    "promoted_from_pending": [
+      {
+        "candidate_id": "R015",
+        "name": "Wisma Putra / MFA Malaysia",
+        "reason": "官方使馆网站直接列出Telegram链接，且频道近期公开内容可见。",
+        "evidence_urls": [
+          "https://www.kln.gov.my/web/bhr_manama/post/new-ministry-s-social-media-telegram",
+          "https://t.me/s/MOFAMalaysia"
+        ]
+      },
+      {
+        "candidate_id": "R016",
+        "name": "SG Ministry of Manpower",
+        "reason": "MOM官方文件列出频道，且Telegram公开预览显示认证标记及2026年12月近期内容。",
+        "evidence_urls": [
+          "https://www.mom.gov.sg/-/media/mom/documents/safety-health/checksafe/checksafe-guide.pdf",
+          "https://t.me/s/sgministryofmanpower"
+        ]
+      }
+    ],
+    "downgraded_to_pending": [
+      {
+        "name": "Chinese language (self-study)",
+        "link": "https://t.me/ChineseLanguageSelfStudy",
+        "reason": "本轮Telegram公开预览抓取失败，无法独立核验最近30天帖子、内容质量及外链；先降为待核实，不据频道简介单独保留合格状态。"
+      },
+      {
+        "name": "Learn Chinese Mandarin",
+        "link": "https://t.me/Learn_Mandarin",
+        "reason": "本轮Telegram公开预览抓取失败。第三方目录虽显示近期活动，但不足以替代对原频道帖子、推广内容和外链的直接安全抽查；先降为待核实。"
+      },
+      {
+        "name": "Chinese Grammar 语法",
+        "link": "https://t.me/ChineseGrammar_YuFa",
+        "reason": "本轮Telegram公开预览抓取失败。第三方目录虽显示近期活动，但不足以替代对原频道帖子、推广内容和外链的直接安全抽查；先降为待核实。"
+      },
+      {
+        "name": "Chinese Basic + HSK1 (Self Study)",
+        "link": "https://t.me/chineselanguagebasic",
+        "reason": "本轮Telegram公开预览抓取失败，现有索引信息不足以确认最近30天持续更新及近期内容质量；先降为待核实。"
+      },
+      {
+        "name": "Learn Chinese With Me / HSK学习",
+        "link": "https://t.me/HSK_Chinese_Learning",
+        "reason": "公开预览解析为Learn Chinese With Me的分级频道入口页，未能直接确认该入口本身的近期帖子和维护状态；先降为待核实。"
+      },
+      {
+        "name": "WTS Travel",
+        "link": "https://t.me/wtstravel",
+        "reason": "Telegram预览可见近期旅游推广并链接WTS官网，但本轮在企业官网未找到反向列出的Telegram入口，尚不足以独立确认账号归属；先列为第三方商业资源待核实。"
+      }
+    ],
+    "additional_notes": [
+      "Kementerian Pendidikan Malaysia官方社交媒体目录未列Telegram；频道自述不足以认证。",
+      "WSG Jobs旧公开频道页面提示已迁移至新频道，旧链接不应作为有效入口。",
+      "NUS Alumni官网直接提供Telegram链接，但本轮未能读取Telegram公开预览，暂不计入合格候选。",
+      "REACH官网直接列出Telegram链接，但本轮无法确认频道近期活跃内容，继续待核实。",
+      "DLSU USG有近期内容及学生政府自述，但历史第三方风险标签尚未由学校正式解释，继续冻结。",
+      "Kolehiyo Updates近期活跃，但外部表单和短链接尚未逐项回到学校/机构官网核验，继续待核实。"
+    ]
+  },
+  "latest_research_round_19": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R017 CPF Board",
+      "R018 PUB Flood Alerts"
+    ],
+    "pending_added": [
+      "NParks Buzz",
+      "BCA Singapore",
+      "Singapore High Commission in Kuala Lumpur"
+    ],
+    "evidence_and_review": [
+      "CPF Board：CPF官方材料列出Telegram链接，频道有认证标记、官方域名入口和近期内容。",
+      "PUB Flood Alerts：SCDF 2026年紧急手册直接列出频道，公开预览显示认证标记及闪洪预警。",
+      "NParks Buzz：官方出版物交叉确认，但当前可见样本不足以证明最近30天持续更新。",
+      "BCA Singapore：BCA官方新闻稿交叉确认，频道为认证账号，但最近30天更新日期未完成核实。",
+      "Singapore High Commission in Kuala Lumpur：官网交叉确认，但公开预览最新可见内容主要为2022年，标记不活跃。"
+    ]
+  },
+  "latest_research_round_20": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R020",
+      "R021",
+      "R022",
+      "R023",
+      "R024",
+      "R025",
+      "R026"
+    ],
+    "evidence_and_review": [
+      "PDRM：皇家警察官网直链，2026-12-09公开内容。",
+      "MKN Rasmi：政府安全提醒PDF列出频道，认证账号有近期公共安全内容。",
+      "NTU Alumni：NTU官网直链，2026-12-08中文校友活动内容可见。",
+      "PMO Info Channel：首相署官方刊物列出频道，认证账号发布2026年政府信息。",
+      "CPRC KKM：卫生部官方新闻稿直链，认证频道有近期公共卫生及季风防灾内容。",
+      "MOH Malaysia：卫生部年报列出官方Telegram社交账号；当前同名认证频道有近期健康信息，记录用户名历史变更提示。",
+      "Sihat Milikku：卫生部官方健康杂志列出链接，健康教育司频道有近期内容。"
+    ]
+  },
+  "latest_research_round_21": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R028 HDB Singapore",
+      "R029 Jabatan Imigresen Malaysia",
+      "R030 CIDB Malaysia"
+    ],
+    "evidence_and_review": [
+      "NUS官方校友网站实际链接@NUSAlumni（无下划线），但该账号公开预览无法读取，降为待核实。",
+      "先前发现的@NUS_Alumni账号并非NUS官网所链接账号，未获官方交叉确认，冻结待核实。",
+      "HDB Singapore：HDB官方指南列出SingaporeHDB，认证频道有2026-12住房政策更新。",
+      "JIM Malaysia：移民局官方宣传册列出t.me/imigresen，认证频道有2026年护照、签证和服务公告。",
+      "CIDB Malaysia：CIDB官网直接链接t.me/cidbmy，频道发布2026-11至12行业和培训资讯。"
+    ]
+  },
+  "latest_research_round_22": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R031 Kelantan Career Centre"
+    ],
+    "pending_added": [
+      "https://t.me/eisperkeso",
+      "https://t.me/myfuturejobperak",
+      "https://t.me/InfoKerjaKosongNegeriPahang",
+      "https://t.me/kerjayaterengganu"
+    ],
+    "evidence_and_review": [
+      "Kelantan Career Centre：州政府网站直接列出Telegram频道；频道自述由PERKESO吉兰丹州官员监管，近期招聘活动通过myfuturejobs.gov.my报名。",
+      "MYFutureJobs/EIS PERKESO国家频道：官方来源列出账号，但公开预览无法读取，暂不计入合格。",
+      "Perak、Pahang及Terengganu地区招聘频道：可见招聘内容，但缺少本轮确认的官方反向链接或完整报名链路，暂列待核实。"
+    ]
+  },
+  "latest_research_round_23": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R032",
+      "R033"
+    ],
+    "pending_added": [
+      "https://t.me/PejabatPasport",
+      "https://t.me/wilayahku"
+    ],
+    "evidence_and_review": [
+      "JAPEN：政府出版物直接列出官方Telegram，认证频道可见2026年12月公共政策与民生信息。",
+      "METMalaysia：RTM报道直接引用官方Telegram入口，频道公开预览显示2026-12-08至12-10连续发布天气预警。",
+      "Pejabat Pasport：RTM曾列出官方入口，但当前公开预览无法读取，保留待核实。",
+      "Wilayah Ku：联邦直辖区官方出版物列出频道，但近期活跃度未核实，保留待核实。"
+    ]
+  },
+  "latest_research_round_24": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R034 Bahagian Pengambilan Pelajar UiTM"
+    ],
+    "evidence_and_review": [
+      "UiTM招生官网首页和FAQ直接列出Telegram入口；公开预览显示2026-12-04面试通知、2026年12月MUET报名及2027年3月入学申请。",
+      "频道帖子中的短链接和表单不作为官方主入口；用户办理申请应返回UiTM及UPU官方门户。"
+    ]
+  },
+  "latest_correction_2026_12_10": {
+    "date": "2026-12-10",
+    "correction": "NUS alumni Telegram handle mismatch",
+    "official_link": "https://t.me/NUSAlumni",
+    "unverified_alternate": "https://t.me/NUS_Alumni",
+    "action": "Both handles are excluded from qualified count; official handle pending public-preview check; alternate handle frozen pending ownership proof."
+  },
+  "latest_research_round_25": {
+    "date": "2026-12-10",
+    "excluded_or_frozen": [
+      {
+        "name": "菲律宾华人圈",
+        "link": "https://t.me/huarenquan08"
+      },
+      {
+        "name": "NEA Singapore",
+        "link": "https://t.me/neasingapore"
+      }
+    ],
+    "details": [
+      "NEA Singapore：频道公告明确迁移至WhatsApp，旧Telegram不再作为当前入口。",
+      "DLSU主频道：公开帖子主要停留在2023年，且缺少学校官网反向链接。",
+      "SHCKL：官方入口虽有历史交叉链接，但频道公开内容主要停留在2022年。",
+      "华语社区PH：实际帖子涉及狗推/博彩灰产从业内容、招聘及换汇。",
+      "菲律宾华人圈：公开简介涉及狗推、灰产招聘和换汇。",
+      "NUS_Alumni：NUS官方页面链接的是@NUSAlumni而非@NUS_Alumni，后者冻结。"
+    ]
+  },
+  "latest_research_round_26": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R035",
+      "R036"
+    ],
+    "pending_added": [
+      "The MileLion article-alert channel",
+      "Ministry of Finance Singapore (MOFSpore)"
+    ],
+    "excluded_added": [
+      "TODAY Telegram"
+    ],
+    "evidence_and_review": [
+      "The Straits Times：官网直接链接认证Telegram频道，公开预览显示2026-12-10持续更新。",
+      "The MileLion：官网直接链接Telegram旅行积分群，群组公开资料显示约35,720成员及约1,837人在线，官网2026-10文章仍引用群组。",
+      "MileLionRoars：官网群组资料提及该文章推送频道，但公开预览未能读取，待核实。",
+      "MOFSpore：政府旧材料列出该账号，但新加坡警方明确提醒财政部没有Telegram频道；在身份矛盾解决前冻结待核实。",
+      "TODAY Telegram：频道公告自2026-12-01停止更新，排除。"
+    ]
+  },
+  "latest_research_round_27": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R037",
+      "R038",
+      "R039"
+    ],
+    "excluded_added": [
+      "Ministry of Finance Singapore (MOFSpore)"
+    ],
+    "evidence_and_review": [
+      "Mothership：官网文章直链，认证频道约247K订阅者，2026-12-10持续更新。",
+      "MS News：官网专题直链，认证频道约55K订阅者，2026-12近期更新。",
+      "ShopBack Moolah Savers：ShopBack官方帮助中心列为官方社交账号，频道持续发布ShopBack App内优惠。",
+      "MOFSpore：因警方明确说明财政部没有Telegram频道，移出待核实并安全冻结，不能以旧文件作官方认证。"
+    ]
+  },
+  "latest_research_round_28": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R040",
+      "R041",
+      "R042",
+      "R043",
+      "R044",
+      "R045",
+      "R046",
+      "R047"
+    ],
+    "evidence_and_review": [
+      "Klook SG：Klook官方博客直接链接认证频道，2026-12-10发布当月旅行促销。",
+      "TheSmartLocal：认证频道链接品牌官网，2026-12持续更新本地活动和周末攻略。",
+      "Eatbook：认证频道关联TSL Media，2026-12更新餐厅开业与美食资讯。",
+      "ConfirmGood：频道列出品牌域名邮箱，2026-12更新活动、餐饮和消费资讯，按第三方媒体标注。",
+      "SG Weekend Plans、SG Food Deals、SG Tech & Games、SG Travel Promos：均链接TCO官方表单/网络主页，公开预览显示活跃内容及明确分类，作为第三方聚合平台收录。"
+    ]
+  },
+  "latest_research_round_29": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R048 MileLion Roars"
+    ],
+    "promoted_from_pending": [
+      "The MileLion article-alert channel"
+    ],
+    "evidence_and_review": [
+      "The MileLion创办人官网文章明确介绍MileLion Roars为官方广播频道；频道公开预览显示36.6K订阅者及2026-12-09近期内容。"
+    ]
+  },
+  "latest_research_round_30": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R049 SG Student Promos"
+    ],
+    "pending_added": [
+      "SG Best Buys",
+      "Reno Deals SG",
+      "JB Weekend Plans",
+      "SG Fitness & Health"
+    ],
+    "evidence_and_review": [
+      "SG Student Promos：TCO官方网络主页和反馈表链接，51.9K订阅者，2026-12学生优惠及活动内容可见。",
+      "SG Best Buys、Reno Deals SG、JB Weekend Plans：TCO关联账号，但本轮无法读取公开预览，暂不计入合格。",
+      "SG Fitness & Health：公开样本主要在2026年8至9月，健康类推广需额外审查，保留待核实。"
+    ]
+  },
+  "latest_research_round_31": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R050 InaTEWS BMKG"
+    ],
+    "pending_added": [
+      "Embassy of Indonesia in Moscow"
+    ],
+    "evidence_and_review": [
+      "BMKG官方安全手册及2026-12地震通报重复列出@InaTEWS_BMKG单下划线账号，公开预览显示12月9-10日实时地震/海啸信息。",
+      "该频道帖子中有双下划线近似账号@InaTEWS__BMKG，未获官方确认，已在安全说明中明确警示。",
+      "印尼驻莫斯科使馆账号由外交部官方指南列出，但本轮公开预览无法读取，保留待核实。"
+    ]
+  },
+  "latest_research_round_32": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R051 新北學Bar資訊站"
+    ],
+    "pending_added": [
+      "臺北市水利工程處 Taipei HEO",
+      "高雄市立社會教育館 KMSEH",
+      "僑務委員會-僑商機頻道",
+      "新北運動聚點",
+      "新北幼! YOUMEGO!"
+    ],
+    "excluded_added": [
+      "Hong Kong Anti-epidemic Information Channel"
+    ],
+    "evidence_and_review": [
+      "新北市教育局官方新媒体家族网站和学校官网直接链接@ntpcedu，频道近期发布教育政策与校园活动。",
+      "臺北水利、高雄社教馆、僑務委員會及新北运动/幼教频道有官方来源链接，但本轮公开预览无法读取，继续待核实。",
+      "香港抗疫频道为2020年COVID专项信息源，当前无近期内容，排除为过时资源。"
+    ]
+  },
+  "latest_research_round_33": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R052 公視新聞網 PTS News"
+    ],
+    "pending_added": [
+      "恒毅中學 HCHSNTPC Official Telegram"
+    ],
+    "excluded_added": [
+      "中央社 CNA Telegram",
+      "戀戀水綠 臺北水利"
+    ],
+    "evidence_and_review": [
+      "公視新聞網官方节目页及最新影音页直接列出@PTS_TW_NEWS，频道公开预览显示2026-11-27至12-04持续更新。",
+      "中央社Telegram频道明确公告已停止更新，排除。",
+      "臺北水利频道虽为官方账号，但公开内容主要停留在2021年，排除为不活跃资源。",
+      "恒毅中学官方PDF列出Telegram频道，但本轮无法读取公开预览，待核实。"
+    ]
+  },
+  "latest_research_round_34": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R053 Anwar Ibrahim (official)"
+    ],
+    "promoted_from_pending": [
+      "Anwar Ibrahim (official)"
+    ],
+    "evidence_and_review": [
+      "Telegram页面显示官方认证标记，账号简介链接安华官方Facebook、Instagram和X账号；公开预览显示2026-12-10当天外交访问和政策动态。",
+      "资源分类为首相个人官方频道，不标注为政府公文或独立新闻来源。"
+    ]
+  },
+  "latest_research_round_35": {
+    "date": "2026-12-10",
+    "qualified_added": [
+      "R054 NUS’ Official Telegram Channel (NUS Buzz)",
+      "R055 NTU Students’ Union (NTUSU)",
+      "R056 NUS Pharmaceutical Society"
+    ],
+    "promoted_from_pending": [],
+    "evidence_and_review": [
+      "R054 NUS Buzz：NUS官方Social Media Guidelines直接列出@nusbuzz；公开频道可见2026年校园活动、学生生活、职业发展及海外学习内容。与既有R012 @nusnews为不同频道。",
+      "R055 NTUSU：NTUSU官网和新生手册可确认学生会身份及@ntusu入口；NTU官网将NTUSU描述为代表学生利益的学生组织；公开频道可见2026年校园活动及学生服务。",
+      "R056 NUS Pharmaceutical Society：NUS Pharmacy官方页面直接链接@nusps；社团官网明确其为自治注册学生社团、非NUS法人；公开频道可见2026年12月专业活动与社团资讯。"
+    ],
+    "safety_notes": [
+      "学生会/学生社团资源与大学行政部门分开标注。",
+      "报名、资格、政策及学籍信息以相应机构官网为准。",
+      "不修改生产data.json、数据库、订单、环境变量或Render配置。"
+    ]
+  },
+  "latest_research_round_36": {
+    "date": "2026-12-11",
+    "title": "48条资源内容重叠与独立价值初审",
+    "scope": "依据48条候选记录的名称、分类、内容摘要、运营主体和已收集证据，并抽查当前可访问的Telegram公开频道样本。此轮是资源层级重叠审查，不是48个频道逐帖全文比对。",
+    "findings": [
+      {
+        "group": [
+          "R012",
+          "R054"
+        ],
+        "overlap": "medium",
+        "decision": "retain_separately",
+        "reason": "均为NUS官方渠道但信息重心不同：R012以NUS新闻、研究成果和大学影响力为主；R054以校园活动、学生生活、职业发展及校园交流为主。可交叉覆盖部分校内新闻，但不是同一频道或完全重复。",
+        "display": "分别标注“NUS新闻/研究”与“NUS校园/学生生活”。"
+      },
+      {
+        "group": [
+          "R041",
+          "R044"
+        ],
+        "overlap": "medium",
+        "decision": "retain_separately",
+        "reason": "TheSmartLocal为综合本地生活、景点、美食与周末内容；SG Weekend Plans专注活动清单、展览、体验和周末行程。存在活动主题重叠，但R044内容更偏活动聚合和报名入口，R041覆盖更广。",
+        "display": "R041标注“本地生活媒体”；R044标注“活动/周末清单”。"
+      },
+      {
+        "group": [
+          "R044",
+          "R045"
+        ],
+        "overlap": "medium_high",
+        "decision": "retain_with_cross_promotion_note",
+        "reason": "两者同属Telegram Collective商业网络，且公开样本出现互相转发、邻里群推广及活动/餐饮交叉内容。R044以活动体验为主，R045以餐饮折扣与兑换为主，存在部分共同内容而非完全重复。",
+        "display": "同一网络可折叠展示运营方信息；仍保留“活动”与“餐饮优惠”两个入口。"
+      },
+      {
+        "group": [
+          "R035",
+          "R037",
+          "R038",
+          "R008"
+        ],
+        "overlap": "topic_high_source_independence_varies",
+        "decision": "retain_distinct_but_label_aggregation",
+        "reason": "均可能覆盖新加坡或菲律宾新闻主题，但R035为The Straits Times媒体渠道，R037为Mothership，R038为MS News；三者有不同编辑品牌。R008主要聚合菲律宾第三方媒体报道，增量编辑价值较低且运营主体未确认。不能因新闻主题重叠就合并前三者；R008需保留pending并标注聚合属性。",
+        "display": "标注各自媒体品牌及地域；R008不得标为独立编辑部或官方媒体。"
+      },
+      {
+        "group": [
+          "R024",
+          "R025",
+          "R026"
+        ],
+        "overlap": "medium",
+        "decision": "retain_separately",
+        "reason": "均为马来西亚卫生部体系，但R024偏公共卫生危机/应急风险，R025为卫生部综合公告，R026为健康教育与生活方式内容，功能不同。",
+        "display": "分别标注“公共卫生应急”“卫生部公告”“健康教育”。"
+      },
+      {
+        "group": [
+          "R036",
+          "R048"
+        ],
+        "overlap": "low_to_medium",
+        "decision": "retain_separately",
+        "reason": "同属The MileLion生态，但R036是成员讨论、问答与经验交流社区，R048是文章和优惠广播频道；信息形式互补，不能互相替代。",
+        "display": "分别标注“里程旅行交流群”与“里程/信用卡资讯广播”；商业推广利益关系按具体帖子提示。"
+      },
+      {
+        "group": [
+          "R040",
+          "R047"
+        ],
+        "overlap": "medium",
+        "decision": "retain_separately",
+        "reason": "均覆盖新加坡出发旅行优惠，但R040是Klook官方商业渠道，R047是Telegram Collective第三方跨品牌聚合频道；来源性质和优惠范围不同。",
+        "display": "明确区分品牌官方优惠与第三方聚合促销。"
+      },
+      {
+        "group": [
+          "R017",
+          "R024",
+          "R025",
+          "R026"
+        ],
+        "overlap": "low",
+        "decision": "retain_separately",
+        "reason": "虽然均涉及财务/健康保障或公共健康，但CPF Board为公积金、退休及账户安全信息，马来西亚卫生部各频道属于健康/医疗信息，主题并不构成实质重复。",
+        "display": "保持现有类别，不因关键词交集合并。"
+      }
+    ],
+    "sample_observations": [
+      {
+        "candidate_id": "R044",
+        "source": "https://t.me/s/sgweekend",
+        "observed": "公开样本包含周末活动清单、景点体验、活动报名短链；部分内容与R045的餐饮优惠相互推广。",
+        "source_ref": "turn344628search2"
+      },
+      {
+        "candidate_id": "R045",
+        "source": "https://t.me/s/SGFoodDeals",
+        "observed": "公开样本含餐饮折扣、优惠码、商家兑换、赠品活动；可见转发R044邻里群/活动推广。",
+        "source_ref": "turn344628search0"
+      },
+      {
+        "candidate_id": "R012",
+        "source": "https://t.me/s/nusnews",
+        "observed": "样本以NUS新闻周报、研究成果、校级活动报道为主。",
+        "source_ref": "turn344628search7"
+      },
+      {
+        "candidate_id": "R054",
+        "source": "https://t.me/s/nusbuzz",
+        "observed": "既有官方指南确认其为NUS校园频道；与NUS News定位不同。当前本轮未重新取得足够的同日公开帖样本。",
+        "source_ref": "existing_official_evidence"
+      },
+      {
+        "candidate_id": "R037",
+        "source": "https://t.me/s/mothershipsg",
+        "observed": "近期公开样本显示本地新闻、社会、消费及国际话题；另有明确标记[Ad]的广告样本，说明可见的商业帖可能标注，但不能据单条推断所有帖文。",
+        "source_ref": "turn596403search14"
+      },
+      {
+        "candidate_id": "R038",
+        "source": "https://t.me/s/mustsharenews",
+        "observed": "公开样本以本地新闻报道为主，链接使用tsl.to；与R037主题相似但品牌与报道条目不同。",
+        "source_ref": "turn596403search1"
+      },
+      {
+        "candidate_id": "R041",
+        "source": "https://t.me/s/tslmedia",
+        "observed": "公开样本包含新加坡景点、活动及本地生活内容；与R044在周末活动主题上有交集。",
+        "source_ref": "turn596403search5"
+      }
+    ],
+    "limitations": [
+      "本轮比较的是资源定位和有限公开样本，不是完整历史帖文语料的机器级重复检测。",
+      "Telegram公开预览搜索结果可能缓存不同日期的内容；不能据此推断全部频道实时发帖频率。",
+      "未对所有外链逐一访问，也未下载媒体文件或执行登录、付款、表单提交。",
+      "相同商户、新闻事件或主题不等于复制内容；只有出现同文、同素材或明确转发才记录为直接重复。"
+    ],
+    "summary": {
+      "candidate_count": 48,
+      "overlap_groups_reviewed": 8,
+      "confirmed_exact_duplicate_channel_pairs": 0,
+      "confirmed_cross_promotion_or_forwarding_overlap": "R044/R045",
+      "medium_or_higher_thematic_overlap_groups": 6,
+      "recommended_removals": 0,
+      "recommended_merges": 0,
+      "pending_ids": [
+        "R008",
+        "R036"
+      ],
+      "conclusion": "未发现足以支持删除或合并现有48条候选资源的证据。发现若干主题重叠和网络内交叉推广，应通过差异化标签、运营方分组和来源属性标识处理，而不是简单删减。R008、R036维持pending。"
+    },
+    "safety_notes": [
+      "此轮只编辑研究分支审核材料。",
+      "不修改生产资源清单、数据库、订单、环境变量或Render部署。",
+      "不合并PR #15；R008与R036维持pending。"
+    ]
+  },
+  "latest_research_round_37": {
+    "audit_date": "2026-12-11",
+    "title": "48条资源价值评分与推荐分级（研究性初评）",
+    "rubric": {
+      "max_score": 100,
+      "dimensions": [
+        {
+          "name": "来源可信度",
+          "weight": 30,
+          "description": "官方反向链接、可验证运营主体、身份范围及来源一致性。"
+        },
+        {
+          "name": "近期活跃度",
+          "weight": 20,
+          "description": "可核实的近期Telegram内容；官网更新不能替代Telegram发帖证据。"
+        },
+        {
+          "name": "实际实用性",
+          "weight": 20,
+          "description": "对目标用户的具体帮助、可操作性和信息时效性。"
+        },
+        {
+          "name": "独立价值",
+          "weight": 15,
+          "description": "相对其他候选的差异化定位、专业性及内容增量。"
+        },
+        {
+          "name": "安全与透明度",
+          "weight": 15,
+          "description": "外链、商业关系、账号风险、隐私及适用范围的透明程度。"
+        }
+      ],
+      "tier_bands": [
+        {
+          "tier": "A",
+          "range": "85–100",
+          "label": "优先推荐",
+          "rule": "来源可信、用途明确且综合价值较高；仍需上线前链接复查。"
+        },
+        {
+          "tier": "B",
+          "range": "75–84",
+          "label": "普通推荐",
+          "rule": "有明确使用场景，但存在受众范围、商业属性或活跃度限制。"
+        },
+        {
+          "tier": "C",
+          "range": "60–74",
+          "label": "附条件展示",
+          "rule": "身份、时效、商业透明度或专业范围有待补证。"
+        },
+        {
+          "tier": "P",
+          "range": "0–59",
+          "label": "暂缓收录",
+          "rule": "存在关键未解决风险或治理证据不足。"
+        }
+      ],
+      "caution": "分数为基于现有研究材料的专家式启发评分，不是用户点击/留存数据，不代表安全认证、官方背书或生产批准。未取得完整逐帖数据的候选，其活跃度和安全项采用保守判断。"
+    },
+    "results": [
+      {
+        "candidate_id": "R001",
+        "name": "Telegram News",
+        "category": "新闻资讯",
+        "score": 94,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R002",
+        "name": "BotNews",
+        "category": "实用工具",
+        "score": 92,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R003",
+        "name": "gov.sg",
+        "category": "海外生活",
+        "score": 94,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R004",
+        "name": "澳門特區政府新聞局－政府新聞頻道",
+        "category": "新闻资讯",
+        "score": 89,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R008",
+        "name": "Philippine News",
+        "category": "新闻资讯",
+        "score": 42,
+        "tier": "P",
+        "label": "暂缓收录",
+        "decision": "pending",
+        "evidence_confidence": "有限/需保留提示",
+        "reason": "运营主体、编辑责任及第三方风险标签未解决；保持暂缓。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R012",
+        "name": "NUS News",
+        "category": "学习教育",
+        "score": 88,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R013",
+        "name": "LTASingapore",
+        "category": "海外生活",
+        "score": 89,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R014",
+        "name": "AGOS - Pasig City Scholarship",
+        "category": "学习教育",
+        "score": 76,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "keep_with_caveat",
+        "evidence_confidence": "有限/需保留提示",
+        "reason": "Pasig City地方奖学金信息有用，但地域适用范围窄，申请日期需回官网核验。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R015",
+        "name": "Wisma Putra / MFA Malaysia",
+        "category": "海外生活",
+        "score": 82,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "官方身份证据强，Telegram近期发帖频率仍需复核。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R016",
+        "name": "SG Ministry of Manpower",
+        "category": "海外生活",
+        "score": 87,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R017",
+        "name": "CPF Board",
+        "category": "实用工具",
+        "score": 91,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R018",
+        "name": "PUB Flood Alerts",
+        "category": "海外生活",
+        "score": 92,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R020",
+        "name": "Royal Malaysia Police (PDRM) Official",
+        "category": "新闻资讯",
+        "score": 92,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R021",
+        "name": "Majlis Keselamatan Negara (MKN Rasmi)",
+        "category": "新闻资讯",
+        "score": 88,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "官方身份较强，但实时活跃度证据不如身份确认证据充分。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R022",
+        "name": "NTU Alumni Official Channel",
+        "category": "学习教育",
+        "score": 84,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R023",
+        "name": "PMO Info Channel Malaysia",
+        "category": "新闻资讯",
+        "score": 82,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "首相署历史官方链接和认证信息支持身份；近期Telegram发帖日期仍需核验。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R024",
+        "name": "CPRC Kementerian Kesihatan Malaysia",
+        "category": "实用工具",
+        "score": 87,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R025",
+        "name": "Official Kementerian Kesihatan Malaysia",
+        "category": "实用工具",
+        "score": 68,
+        "tier": "C",
+        "label": "附条件展示",
+        "decision": "keep_with_caveat",
+        "evidence_confidence": "有限/需保留提示",
+        "reason": "卫生部账号用户名与历史年报记录不一致，官方归属存在保留。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R026",
+        "name": "Sihat Milikku - Kementerian Kesihatan Malaysia",
+        "category": "实用工具",
+        "score": 88,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R028",
+        "name": "HDB Singapore",
+        "category": "海外生活",
+        "score": 84,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R029",
+        "name": "Jabatan Imigresen Malaysia (JIM)",
+        "category": "海外生活",
+        "score": 86,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R030",
+        "name": "CIDB Malaysia",
+        "category": "学习教育",
+        "score": 84,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R031",
+        "name": "Kelantan Career Centre",
+        "category": "海外生活",
+        "score": 83,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R032",
+        "name": "Jabatan Penerangan Malaysia (JAPEN)",
+        "category": "新闻资讯",
+        "score": 86,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R033",
+        "name": "MET Malaysia",
+        "category": "实用工具",
+        "score": 92,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R034",
+        "name": "Bahagian Pengambilan Pelajar UiTM",
+        "category": "学习教育",
+        "score": 88,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R035",
+        "name": "The Straits Times",
+        "category": "新闻资讯",
+        "score": 91,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R036",
+        "name": "The MileLion Telegram Group",
+        "category": "交流群",
+        "score": 56,
+        "tier": "P",
+        "label": "暂缓收录",
+        "decision": "pending",
+        "evidence_confidence": "有限/需保留提示",
+        "reason": "群组运营关联、群规和管理员名单已有证据，但管理权限、举报处理及反诈骗执行仍未验证。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R037",
+        "name": "Mothership",
+        "category": "新闻资讯",
+        "score": 86,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R038",
+        "name": "MS News",
+        "category": "新闻资讯",
+        "score": 85,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R039",
+        "name": "ShopBack Moolah Savers",
+        "category": "优惠福利",
+        "score": 85,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "ShopBack官方入口有历史证据，但本轮网页预览未能读取，需客户端确认。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R040",
+        "name": "Klook SG Deals & Travel Tips",
+        "category": "海外生活",
+        "score": 84,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R041",
+        "name": "TheSmartLocal",
+        "category": "活动专区",
+        "score": 80,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R042",
+        "name": "Eatbook",
+        "category": "新闻资讯",
+        "score": 80,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R043",
+        "name": "ConfirmGood Singapore",
+        "category": "活动专区",
+        "score": 72,
+        "tier": "C",
+        "label": "附条件展示",
+        "decision": "keep_third_party",
+        "evidence_confidence": "第三方证据",
+        "reason": "第三方生活媒体具有一定实用性，但账号历史连续性和逐帖商业披露仍需复核。",
+        "freshness_note": "按现有记录初步评估"
+      },
+      {
+        "candidate_id": "R044",
+        "name": "SG Weekend Plans",
+        "category": "活动专区",
+        "score": 78,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "keep_third_party",
+        "evidence_confidence": "第三方证据",
+        "reason": "活动聚合实用且活跃；商业网络属性明确，需标注推广性质及有效期。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R045",
+        "name": "SG Food Deals",
+        "category": "购物优惠",
+        "score": 78,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "keep_third_party",
+        "evidence_confidence": "第三方证据",
+        "reason": "餐饮优惠实用且活跃；商户兑换条款和商业推广比例需逐帖核验。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R046",
+        "name": "SG Tech & Games",
+        "category": "游戏娱乐",
+        "score": 72,
+        "tier": "C",
+        "label": "附条件展示",
+        "decision": "keep_third_party",
+        "evidence_confidence": "第三方证据",
+        "reason": "科技/游戏内容覆盖面较窄；下载入口需严格回开发者官网或正规应用商店。",
+        "freshness_note": "按现有记录初步评估"
+      },
+      {
+        "candidate_id": "R047",
+        "name": "SG Travel Promos",
+        "category": "海外生活",
+        "score": 78,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "keep_third_party",
+        "evidence_confidence": "第三方证据",
+        "reason": "旅游促销有实用性，但保险、信用卡及旅行产品必须逐项核对官方条款。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R048",
+        "name": "MileLion Roars",
+        "category": "新闻资讯",
+        "score": 82,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R049",
+        "name": "SG Student Promos",
+        "category": "购物优惠",
+        "score": 75,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "keep_third_party",
+        "evidence_confidence": "第三方证据",
+        "reason": "学生优惠有明确场景价值，但须核对学生资格、商家和有效期。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R050",
+        "name": "InaTEWS BMKG",
+        "category": "官方频道",
+        "score": 68,
+        "tier": "C",
+        "label": "附条件展示",
+        "decision": "keep_with_caveat",
+        "evidence_confidence": "有限/需保留提示",
+        "reason": "BMKG官方单下划线账号有官方材料支持，但官方文件出现用户名字符差异，必须保持链接谨慎。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R051",
+        "name": "新北學Bar資訊站",
+        "category": "学习教育",
+        "score": 88,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "身份与用途有现有交叉证据；具体新鲜度和使用价值须按上线前检查持续更新。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R052",
+        "name": "公視新聞網 PTS News",
+        "category": "新闻资讯",
+        "score": 85,
+        "tier": "A",
+        "label": "优先推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "公共媒体身份明确，Telegram最近发帖日期证据不充分，需上线前复查。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R053",
+        "name": "Anwar Ibrahim (official)",
+        "category": "新闻资讯",
+        "score": 72,
+        "tier": "C",
+        "label": "附条件展示",
+        "decision": "keep_with_caveat",
+        "evidence_confidence": "有限/需保留提示",
+        "reason": "首相个人认证频道有信息价值，但不是政府部门公告渠道。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R054",
+        "name": "NUS’ Official Telegram Channel (NUS Buzz)",
+        "category": "学习教育",
+        "score": 82,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "preliminary_keep",
+        "evidence_confidence": "较强",
+        "reason": "NUS官方频道身份明确，校园生活资讯有用；与R012互补。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R055",
+        "name": "NTU Students’ Union (NTUSU)",
+        "category": "学习教育",
+        "score": 78,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "keep_with_caveat",
+        "evidence_confidence": "有限/需保留提示",
+        "reason": "学生会信息有用，但属于自治学生组织，不是NTU行政公告。",
+        "freshness_note": "上线前复查最新帖"
+      },
+      {
+        "candidate_id": "R056",
+        "name": "NUS Pharmaceutical Society",
+        "category": "学习教育",
+        "score": 76,
+        "tier": "B",
+        "label": "普通推荐",
+        "decision": "keep_with_caveat",
+        "evidence_confidence": "有限/需保留提示",
+        "reason": "药学专业学生社团较垂直，受众有限；不是NUS行政官方频道。",
+        "freshness_note": "上线前复查最新帖"
+      }
+    ],
+    "summary": {
+      "total": 48,
+      "A": 23,
+      "B": 18,
+      "C": 5,
+      "P": 2,
+      "pending_ids": [
+        "R008",
+        "R036"
+      ],
+      "no_production_approval": true
+    },
+    "recommended_display_rules": [
+      "官方机构频道显示机构名称、国家/地区及官方入口证据；不把个人账号、学生组织或关联社团误标为行政部门。",
+      "第三方媒体与商业频道展示运营方/商业网络标签；赞助、联盟佣金和优惠条款按帖文披露。",
+      "涉及政府申请、移民、教育招生、医疗、金融、保险及灾害预警的内容，附主管机构官网核验提示。",
+      "不以订阅人数单独决定推荐排序；关注信息可信度、近期内容、实用性及风险透明度。",
+      "R008、R036继续pending，不进入推荐分级的正式上架候选。"
+    ],
+    "production_approval": false
+  },
+  "latest_research_round_38": {
+    "audit_date": "2026-12-11",
+    "title": "48条资源目录导航与推荐展示结构（研究设计）",
+    "status": "research_design_only",
+    "entry_count": 48,
+    "navigation": {
+      "primary_entry": "先选使用场景，再按国家/地区筛选；国家/地区标签始终显示，避免跨国服务误用。",
+      "regions": [
+        {
+          "id": "global",
+          "label": "全球/平台",
+          "candidate_ids": [
+            "R001",
+            "R002"
+          ]
+        },
+        {
+          "id": "singapore",
+          "label": "新加坡",
+          "candidate_ids": [
+            "R003",
+            "R018",
+            "R017",
+            "R035",
+            "R013",
+            "R012",
+            "R016",
+            "R037",
+            "R038",
+            "R039",
+            "R022",
+            "R028",
+            "R040",
+            "R048",
+            "R054",
+            "R041",
+            "R042",
+            "R044",
+            "R045",
+            "R047",
+            "R055",
+            "R056",
+            "R049",
+            "R043",
+            "R046",
+            "R036"
+          ]
+        },
+        {
+          "id": "malaysia",
+          "label": "马来西亚",
+          "candidate_ids": [
+            "R020",
+            "R033",
+            "R021",
+            "R026",
+            "R034",
+            "R024",
+            "R029",
+            "R032",
+            "R030",
+            "R031",
+            "R015",
+            "R023",
+            "R053",
+            "R025"
+          ]
+        },
+        {
+          "id": "philippines",
+          "label": "菲律宾",
+          "candidate_ids": [
+            "R014",
+            "R008"
+          ]
+        },
+        {
+          "id": "macau",
+          "label": "澳门",
+          "candidate_ids": [
+            "R004"
+          ]
+        },
+        {
+          "id": "indonesia",
+          "label": "印度尼西亚",
+          "candidate_ids": [
+            "R050"
+          ]
+        },
+        {
+          "id": "taiwan",
+          "label": "台湾",
+          "candidate_ids": [
+            "R051",
+            "R052"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "official_alerts",
+          "label": "官方公告与紧急预警",
+          "candidate_ids": [
+            "R003",
+            "R018",
+            "R020",
+            "R033",
+            "R013",
+            "R021",
+            "R032",
+            "R023",
+            "R050"
+          ]
+        },
+        {
+          "id": "news",
+          "label": "新闻与公共资讯",
+          "candidate_ids": [
+            "R001",
+            "R035",
+            "R004",
+            "R037",
+            "R038",
+            "R052",
+            "R053",
+            "R008"
+          ]
+        },
+        {
+          "id": "work_education",
+          "label": "求职、教育与校园",
+          "candidate_ids": [
+            "R012",
+            "R034",
+            "R051",
+            "R022",
+            "R030",
+            "R031",
+            "R054",
+            "R055",
+            "R014",
+            "R056"
+          ]
+        },
+        {
+          "id": "public_services",
+          "label": "政府生活服务",
+          "candidate_ids": [
+            "R003",
+            "R017",
+            "R026",
+            "R016",
+            "R024",
+            "R029",
+            "R028",
+            "R015",
+            "R025"
+          ]
+        },
+        {
+          "id": "health_safety",
+          "label": "健康与公共安全",
+          "candidate_ids": [
+            "R018",
+            "R020",
+            "R033",
+            "R021",
+            "R026",
+            "R024",
+            "R025",
+            "R050"
+          ]
+        },
+        {
+          "id": "travel_miles",
+          "label": "旅行、里程与信用卡积分",
+          "candidate_ids": [
+            "R040",
+            "R048",
+            "R047",
+            "R036"
+          ]
+        },
+        {
+          "id": "deals_shopping",
+          "label": "优惠、返现与购物",
+          "candidate_ids": [
+            "R039",
+            "R045",
+            "R049",
+            "R046"
+          ]
+        },
+        {
+          "id": "events_lifestyle",
+          "label": "活动与本地生活",
+          "candidate_ids": [
+            "R041",
+            "R042",
+            "R044",
+            "R043"
+          ]
+        },
+        {
+          "id": "developer_tools",
+          "label": "开发者工具",
+          "candidate_ids": [
+            "R002"
+          ]
+        }
+      ]
+    },
+    "operator_groups": [
+      {
+        "id": "tsl_media_group",
+        "label": "TSL Media Group / TheSmartLocal网络",
+        "candidate_ids": [
+          "R038",
+          "R041",
+          "R042"
+        ],
+        "display_note": "三个品牌/频道分开保留，但标注同一媒体集团关系；主题交集不等于完全重复。"
+      },
+      {
+        "id": "telegram_collective",
+        "label": "Telegram Collective商业网络",
+        "candidate_ids": [
+          "R044",
+          "R045",
+          "R047",
+          "R049",
+          "R046"
+        ],
+        "display_note": "标注同一商业运营网络；注意交叉推广和广告/优惠属性。"
+      },
+      {
+        "id": "milelion",
+        "label": "The MileLion媒体与社区",
+        "candidate_ids": [
+          "R048",
+          "R036"
+        ],
+        "display_note": "群组讨论与广播频道用途不同；R036继续暂缓。"
+      }
+    ],
+    "display_rules": [
+      "默认按场景浏览；国家/地区、来源类型、推荐等级作为筛选器。",
+      "默认排序：等级（A、B、C），同等级内按研究分数降序；不将P级加入普通结果。",
+      "每张资源卡显示名称、国家/地区、用途、官方/第三方身份、评分等级、最近复核日期及安全提示。",
+      "第三方商业频道必须显示第三方/商业网络标签；不与政府官方频道混排成同一可信来源。",
+      "对申请、移民、就业、医疗、金融、保险和灾害预警等高影响信息，显示“以主管机构官网为准”的核验提醒。",
+      "地区专属服务默认不跨地区推荐；用户未选地区时，先显示地区选择/全球平台入口。",
+      "R008、R036为P级暂缓项目，不进入公开推荐列表；内部审核页仍保留其记录和待办原因。",
+      "R025、R050等身份/链接有保留项的资源只可附条件展示，必须保留醒目说明。"
+    ],
+    "caveats": [
+      "同一候选可出现在多个场景入口，底层仍只保留一个candidate_id，避免重复建档。",
+      "分数是研究性初评，不是个性化用户价值、真实点击表现或安全认证。",
+      "该结构尚未实现到机器人代码、数据库或生产索引。"
+    ],
+    "production_approval": false,
+    "validation": {
+      "region_assignment": "48/48 unique candidate IDs assigned exactly once",
+      "unknown_candidate_ids": [],
+      "duplicate_region_assignments": 0,
+      "scenario_ids_valid": true,
+      "operator_group_ids_valid": true
+    }
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "project": "搜搜综合导航平台资源库扩充",
+  "target_count": 48,
+  "batch": 1,
+  "purpose": "仅供人工审核的候选资源清单，不是生产索引数据。",
+  "scope": {
+    "audience": "中文用户为主，兼顾全球通用资源及菲律宾、东南亚生活资源",
+    "preserve_existing_resources": true,
+    "production_data_changed": false,
+    "production_orders_changed": false,
+    "environment_variables_changed": false,
+    "deployment_requested": false
+  },
+  "review_policy": [
+    "仅收录可公开访问的 Telegram 频道或群组。",
+    "分别记录官方、第三方及待核实来源，不把第三方描述为官方。",
+    "核查公开预览、频道简介及可见近期内容；无法完成核查的条目标记待核实，不进入可上线清单。",
+    "排除博彩导流、色情、盗版破解、诈骗、可疑支付代付及来源不明客服入口。",
+    "本清单不自动写入 data.json；上线须另行审核并通过链接及内容检查。"
+  ],
+  "candidates": [
+    {
+      "candidate_id": "R001",
+      "name": "Telegram News",
+      "link": "https://t.me/telegram",
+      "category": "新闻资讯",
+      "source_type": "官方",
+      "verification_status": "公开预览已核查；官方身份有Telegram认证标记",
+      "content_summary": "Telegram官方产品公告、功能更新和平台资讯。",
+      "verification_notes": "公开频道预览显示认证标记及官方频道说明；近期可见内容为Telegram产品功能更新。",
+      "evidence_urls": [
+        "https://t.me/s/telegram",
+        "https://telegram.org/"
+      ],
+      "safety_notes": "本条仅指Telegram官方公告频道，不代表其他相似名称频道均为官方。"
+    },
+    {
+      "candidate_id": "R002",
+      "name": "BotNews",
+      "link": "https://t.me/BotNews",
+      "category": "实用工具",
+      "source_type": "官方",
+      "verification_status": "公开预览已核查；官方身份有Telegram认证标记",
+      "content_summary": "Telegram Bot API官方新闻、开发者功能和接口更新。",
+      "verification_notes": "公开预览显示认证标记，并明确说明是Telegram Bot API官方消息来源；简介链接指向core.telegram.org/bots。",
+      "evidence_urls": [
+        "https://t.me/s/BotNews",
+        "https://core.telegram.org/bots"
+      ],
+      "safety_notes": "适合机器人开发者；不属于普通生活服务频道。"
+    },
+    {
+      "candidate_id": "R003",
+      "name": "gov.sg",
+      "link": "https://t.me/govsg",
+      "category": "海外生活",
+      "source_type": "官方",
+      "verification_status": "公开预览已核查；频道显示认证标记及政府公告说明",
+      "content_summary": "新加坡政府公告、公共服务、政策及防诈骗提醒。",
+      "verification_notes": "Telegram公开预览显示认证标记，简介为接收政府重要公告和更新；可见内容链接到gov.sg相关政府服务页面。",
+      "evidence_urls": [
+        "https://t.me/s/govsg",
+        "https://www.gov.sg/"
+      ],
+      "safety_notes": "新加坡政府信息源；非菲律宾政府服务入口。"
+    },
+    {
+      "candidate_id": "R004",
+      "name": "澳門特區政府新聞局－政府新聞頻道",
+      "link": "https://t.me/macaogcs",
+      "category": "新闻资讯",
+      "source_type": "官方",
+      "verification_status": "公开预览及政府网站关联已核查",
+      "content_summary": "澳门特区政府新闻、公共卫生、交通、文体及公共服务公告。",
+      "verification_notes": "Telegram公开预览持续发布带有政府部门来源标记的新闻；此前核查到澳门政府新闻局官网社交媒体目录列出该Telegram频道。",
+      "evidence_urls": [
+        "https://t.me/s/macaogcs",
+        "https://www.gcs.gov.mo/"
+      ],
+      "safety_notes": "澳门特区政府官方新闻渠道。"
+    },
+    {
+      "candidate_id": "R005",
+      "name": "Chinese language (self-study)",
+      "link": "https://t.me/ChineseLanguageSelfStudy",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "verification_status": "公开预览及频道简介已核查；非官方教育资源",
+      "content_summary": "语言自学资料分享，面向自主学习者。",
+      "verification_notes": "Telegram公开页面可访问，简介说明频道用于语言自学；不宣称由学校或政府运营。",
+      "evidence_urls": [
+        "https://t.me/ChineseLanguageSelfStudy"
+      ],
+      "safety_notes": "第三方学习资料频道；收录前建议抽查近期帖文和外链。"
+    },
+    {
+      "candidate_id": "R006",
+      "name": "Learn Chinese Mandarin",
+      "link": "https://t.me/Learn_Mandarin",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "verification_status": "公开预览及频道简介已核查；非官方教育资源",
+      "content_summary": "普通话学习内容、词汇和基础语言练习。",
+      "verification_notes": "Telegram公开页面可访问，简介为中文学习用途；频道同时出现推广联系信息，因此按第三方商业/推广频道处理，不标为官方。",
+      "evidence_urls": [
+        "https://t.me/Learn_Mandarin"
+      ],
+      "safety_notes": "需持续抽查推广内容和外链；如出现高风险导流则剔除。"
+    },
+    {
+      "candidate_id": "R007",
+      "name": "Chinese Grammar 语法",
+      "link": "https://t.me/ChineseGrammar_YuFa",
+      "category": "学习教育",
+      "source_type": "第三方",
+      "verification_status": "公开预览及频道简介已核查；非官方教育资源",
+      "content_summary": "中文语法学习及语言练习内容。",
+      "verification_notes": "Telegram公开页面可访问，频道名称和简介指向中文语法学习；不宣称官方身份。",
+      "evidence_urls": [
+        "https://t.me/ChineseGrammar_YuFa"
+      ],
+      "safety_notes": "第三方学习频道；建议在正式收录前抽查近期帖文质量。"
+    },
+    {
+      "candidate_id": "R008",
+      "name": "Philippine News",
+      "link": "https://t.me/PHLNews",
+      "category": "新闻资讯",
+      "source_type": "第三方",
+      "verification_status": "公开预览及样本内容已核查；运营主体未独立确认",
+      "content_summary": "菲律宾新闻聚合，公开帖文可见引用GMA News、Philstar等媒体报道。",
+      "verification_notes": "Telegram公开预览可访问，频道简介称汇集可信及官方来源新闻；抽样可见帖文链接至菲律宾主流新闻媒体。频道本身不是政府官方频道。",
+      "evidence_urls": [
+        "https://t.me/s/PHLNews",
+        "https://www.gmanetwork.com/news/",
+        "https://www.philstar.com/"
+      ],
+      "safety_notes": "第三方新闻聚合；不得将频道自身的“trusted and official sources”描述等同于政府背书。"
+    }
+  ],
+  "pending_review": [
+    {
+      "name": "Wisma Putra / MFA Malaysia",
+      "link": "https://t.me/MOFAMalaysia",
+      "category": "海外生活",
+      "source_type": "待核实",
+      "reason": "Telegram简介自称马来西亚外交部官方频道，但本轮尚未找到足以独立确认该Telegram链接的马来西亚外交部官网交叉链接。"
+    },
+    {
+      "name": "Kementerian Pendidikan Malaysia",
+      "link": "https://t.me/moeKPM",
+      "category": "学习教育",
+      "source_type": "待核实",
+      "reason": "Telegram页面描述为马来西亚教育部频道；仍需从教育部官方网站交叉确认。"
+    },
+    {
+      "name": "Anwar Ibrahim (official)",
+      "link": "https://t.me/anwaribrahim_official",
+      "category": "新闻资讯",
+      "source_type": "待核实",
+      "reason": "Telegram页面显示认证标记及本人社交媒体链接，但考虑到平台以实用导航为主，暂不纳入本批通用资源候选；后续可评估是否单设公共人物资讯分类。"
+    }
+  ],
+  "progress": {
+    "target": 48,
+    "reviewed_candidates_in_batch": 8,
+    "pending_independent_verification": 3,
+    "remaining_to_research": 40,
+    "note": "本批为第一批候选，不代表48条目标已完成，也不代表候选已获准上线。"
+  }
+}

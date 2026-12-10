@@ -1,0 +1,99 @@
+{
+  "project": "搜搜综合导航平台资源库扩充",
+  "target_count": 48,
+  "batch": 5,
+  "purpose": "第五批新增经过官方来源交叉确认的教育资讯候选，并记录其他官方渠道线索的核验状态。",
+  "scope": {
+    "audience": "中文用户为主，兼顾东南亚教育、公共资讯及生活服务",
+    "preserve_existing_resources": true,
+    "production_data_changed": false,
+    "production_orders_changed": false,
+    "production_database_changed": false,
+    "deployment_requested": false
+  },
+  "review_policy": [
+    "官方Telegram入口必须由机构官网或官方发布材料直接列出。",
+    "还需检查Telegram公开预览和近期内容；无法检查的线索只放待核实区。",
+    "第三方监测站点的风险标签作为复核信号，不冒充Telegram官方裁定。",
+    "不为凑数纳入没有足够价值或安全证据的频道。"
+  ],
+  "candidates": [
+    {
+      "candidate_id": "R012",
+      "name": "NUS News",
+      "link": "https://t.me/nusnews",
+      "category": "学习教育",
+      "source_type": "官方",
+      "verification_status": "NUS官方渠道交叉确认；Telegram公开预览及近期内容已抽查",
+      "content_summary": "新加坡国立大学新闻、研究成果、校园活动及教育资讯。",
+      "verification_notes": "NUS官方社交媒体政策PDF明确列出Telegram频道https://t.me/nusnews；Telegram公开预览可访问，频道简介链接至news.nus.edu.sg及nus.edu.sg，近期可见内容为NUS研究、毕业生、校园与学术新闻。",
+      "evidence_urls": [
+        "https://nus.edu.sg/docs/default-source/corporate-files/social-media-guidelines.pdf",
+        "https://t.me/s/nusnews",
+        "https://news.nus.edu.sg/"
+      ],
+      "safety_notes": "大学官方新闻频道；内容以英文为主，面向东南亚教育资讯用户。"
+    }
+  ],
+  "pending_review": [
+    {
+      "name": "NUS Alumni",
+      "link": "https://t.me/NUSAlumni",
+      "category": "学习教育",
+      "source_type": "待核实",
+      "reason": "NUS校友官网明确引导用户通过此Telegram接收校友故事、活动与新闻，官方入口证据充分；但本轮Telegram公开预览无法成功读取，近期频道内容未完成抽查，因此暂不计入合格候选。",
+      "evidence_urls": [
+        "https://www.nus.edu.sg/alumnet/publications/social-media",
+        "https://t.me/NUSAlumni"
+      ]
+    },
+    {
+      "name": "NEA Singapore",
+      "link": "https://t.me/neasingapore",
+      "category": "海外生活",
+      "source_type": "待核实",
+      "reason": "新加坡国家环境局官方材料列出Telegram账号@NEASingapore，官方身份交叉证据较强；但本轮未能读取Telegram公开预览并检查近期帖子，暂不计入合格候选。",
+      "evidence_urls": [
+        "https://www.nea.gov.sg/docs/default-source/itm/obc-guides/guide-on-tender-evaluation-for-outcome-based-cleaning-contracts-2021.pdf",
+        "https://t.me/neasingapore"
+      ]
+    },
+    {
+      "name": "Cambodia Tourism Board",
+      "link": "https://t.me/CTB_Cambodia",
+      "category": "海外生活",
+      "source_type": "待核实",
+      "reason": "Telegram公开预览自称由Cambodia Tourism Board管理，近期内容涉及柬埔寨旅游目的地和旅游资讯；但本轮未找到柬埔寨旅游主管机构官网直接链接此Telegram入口，不能仅凭频道自述认证官方身份。",
+      "evidence_urls": [
+        "https://t.me/s/CTB_Cambodia",
+        "https://tourismcambodia.org/"
+      ]
+    }
+  ],
+  "safety_alerts": [
+    {
+      "name": "DLSU USG",
+      "link": "https://t.me/usg_dlsu",
+      "status": "冻结待复核，不得上线",
+      "reason": "第三方频道监测页面显示该频道曾被Telegram标示为Scam、Fake及Blocked。此为第三方页面对Telegram状态的转述，尚未从Telegram原始页面独立复核；但风险级别足够高，暂停该候选。",
+      "evidence_urls": [
+        "https://telemetr.io/en/channels/1623438746-usg_dlsu/about",
+        "https://telemetr.io/en/channels/1623438746-usg_dlsu/posts"
+      ]
+    }
+  ],
+  "excluded": [],
+  "progress": {
+    "batch_1_candidates": 8,
+    "batch_2_candidates": 3,
+    "batch_3_qualified_candidates": 0,
+    "batch_4_qualified_candidates": 0,
+    "batch_5_qualified_candidates": 1,
+    "candidates_total": 12,
+    "pending_review_total": 14,
+    "frozen_safety_alerts": 1,
+    "excluded_total": 2,
+    "remaining_to_research": 36,
+    "note": "第五批新增1条合格候选、3条待核实线索；DLSU USG已从普通待核实提升为安全冻结，不计为合格资源。"
+  }
+}

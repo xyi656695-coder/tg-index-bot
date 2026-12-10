@@ -1,0 +1,82 @@
+{
+  "project": "搜搜综合导航平台资源库扩充",
+  "target_count": 48,
+  "batch": 11,
+  "purpose": "菲律宾官方医疗资讯、医疗保险、医院求助与紧急救援资源的Telegram入口核查；仅收录由机构官网直接确认且内容安全的Telegram频道。",
+  "scope": {
+    "audience": "菲律宾本地用户及关注菲律宾医疗、公共卫生与紧急求助信息的中文用户",
+    "preserve_existing_resources": true,
+    "production_data_changed": false,
+    "production_orders_changed": false,
+    "production_database_changed": false,
+    "deployment_requested": false
+  },
+  "candidates": [],
+  "pending_review": [],
+  "excluded_or_not_found": [
+    {
+      "name": "Department of Health (DOH) Philippines",
+      "category": "新闻资讯",
+      "result": "本轮未找到DOH官网或其官方社交媒体清单直接确认的Telegram频道。DOH CAR公布的官方平台包括官网、Facebook、X、Instagram、YouTube、TikTok及LinkedIn；未列Telegram。DOH另有医院热线及远程医疗服务入口，适合作为非Telegram官方资源线索。",
+      "evidence_urls": [
+        "https://caro.doh.gov.ph/get-the-latest-information-on-health-and-be-part-of-a-healthy-pilipinas-through-the-following-doh-social-media-platforms/",
+        "https://caro.doh.gov.ph/doh-hospital-hotlines/"
+      ]
+    },
+    {
+      "name": "PhilHealth",
+      "category": "新闻资讯",
+      "result": "本轮未找到PhilHealth官网直接确认的Telegram频道。PhilHealth官方网络安全提醒指出，其社交媒体仅用于官方信息发布和一般咨询，不应在社交媒体提交个人敏感资料；官方查询应通过网站、热线及正式客服渠道。",
+      "evidence_urls": [
+        "https://www.philhealth.gov.ph/news/up/article/2025/news_68fb16bbcf30a.php",
+        "https://www.philhealth.gov.ph/advisories/2023/PA2023-0040.pdf"
+      ],
+      "safety_notes": [
+        "不要在Telegram或公开社交媒体发送PhilHealth Identification Number、身份证件、完整地址或出生日期。",
+        "不要相信冒充PhilHealth官员索取捐款、转账或个人银行信息的账号。"
+      ]
+    },
+    {
+      "name": "Philippine Red Cross",
+      "category": "海外生活",
+      "result": "本轮未找到菲律宾红十字会官网直接确认的Telegram频道。官网提供全国紧急热线143、总机及24/7 Operations Center和Emergency Response Unit资料，可作为非Telegram紧急求助资源。",
+      "evidence_urls": [
+        "https://redcross.org.ph/contact-us/",
+        "https://redcross.org.ph/operations-center/",
+        "https://redcross.org.ph/emergency-response-unit/"
+      ]
+    },
+    {
+      "name": "Philippines Emergency Hotlines (eGov)",
+      "category": "海外生活",
+      "result": "菲律宾政府eGov紧急热线门户提供911国家紧急热线、NDRRMC及Red Cross等官方联系方式。本轮未发现该门户提供官方Telegram入口；应收录其官网网址而不是未经证实的Telegram账号。",
+      "evidence_urls": [
+        "https://ehotlines.e.gov.ph/"
+      ]
+    },
+    {
+      "name": "DOH One Hospital Command Center / DOH hospital hotline directory",
+      "category": "海外生活",
+      "result": "DOH官方页面提供医院热线目录及One Hospital Command Center联系方式，并链接远程医疗服务提供者。本轮未发现官网确认的Telegram服务账号；医疗求助应通过官方热线、医院官网或持牌医疗服务渠道。",
+      "evidence_urls": [
+        "https://caro.doh.gov.ph/doh-hospital-hotlines/"
+      ]
+    }
+  ],
+  "safety_notes": [
+    "紧急危险或需要即时救援时，优先拨打菲律宾国家紧急热线911；不要等待Telegram回复。",
+    "菲律宾红十字会官网列出的紧急热线为143；使用前可在官网再次核对联系方式。",
+    "不要通过陌生Telegram账号购买处方药、支付医疗押金或发送身份证件、保险会员号、OTP及银行资料。",
+    "DOH医院热线目录和远程医疗服务链接应以DOH官网为准；不要把第三方医生群描述为政府医疗服务。",
+    "医疗资源上线前还需核验服务地区、开放时间、费用及是否为持牌机构。"
+  ],
+  "progress": {
+    "previous_qualified_candidates": 14,
+    "batch_11_qualified_candidates": 0,
+    "candidates_total": 14,
+    "pending_review_total": 20,
+    "excluded_total": 2,
+    "remaining_to_research": 34,
+    "note": "本批未发现由DOH、PhilHealth、Philippine Red Cross或政府紧急热线门户官网直接确认的Telegram入口。保留经官方来源确认的非Telegram热线和医疗服务目录作为后续网站资源研究线索，不增加候选或待核实Telegram频道。"
+  }
+}

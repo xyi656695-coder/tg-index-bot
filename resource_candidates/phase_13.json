@@ -1,0 +1,100 @@
+{
+  "project": "搜搜综合导航平台资源扩充",
+  "target_count": 48,
+  "batch": 13,
+  "purpose": "菲律宾官方旅游、签证、移民、外交及领事服务Telegram入口核查。只将官网直接确认且近期内容可核验的Telegram入口列为候选。",
+  "scope": {
+    "audience": "菲律宾本地居民、在菲华人及赴菲旅行者",
+    "preserve_existing_resources": true,
+    "production_data_changed": false,
+    "production_orders_changed": false,
+    "production_database_changed": false,
+    "deployment_requested": false
+  },
+  "review_policy": [
+    "政府或使领馆官方Telegram身份必须由机构官网或正式政府材料直接交叉确认。",
+    "签证、移民、护照、领事协助等高风险事项不收录私人代办、保证签证、收费咨询或要求私聊转账的频道。",
+    "仅因搜索结果出现Telegram字样，不认定机构拥有官方Telegram账号。",
+    "如果机构官网只列Facebook、X、Instagram、Email、电话或在线门户，应记录官方替代入口，不虚构Telegram频道。"
+  ],
+  "candidates": [],
+  "pending_review": [],
+  "excluded_or_not_found": [
+    {
+      "name": "Bureau of Immigration (BI) Philippines",
+      "category": "海外生活",
+      "result": "未发现由菲律宾移民局官网确认的Telegram频道。BI官方联系页面列出官网、Facebook、X、Instagram及官方邮箱；BI质量手册还列出官方Helpline及TikTok等渠道，未列Telegram。",
+      "official_channels": [
+        "https://immigration.gov.ph/",
+        "https://immigration.gov.ph/contacts/"
+      ],
+      "evidence_urls": [
+        "https://immigration.gov.ph/contacts/",
+        "https://immigration.gov.ph/wp-content/uploads/2024/05/qmsManual2024May03.pdf"
+      ],
+      "safety_notes": [
+        "签证、延期、ACR I-Card、入境记录等事项请从immigration.gov.ph进入官方eServices。",
+        "警惕Telegram私聊代办、保证快速签证、要求转账或索取OTP/护照资料的账号。"
+      ]
+    },
+    {
+      "name": "Department of Foreign Affairs (DFA) Philippines",
+      "category": "海外生活",
+      "result": "未发现由DFA官网或DFA Citizen's Charter确认的官方Telegram频道。DFA正式服务材料列出的官方社交媒体包括Facebook、X及Instagram。",
+      "official_channels": [
+        "https://dfa.gov.ph/",
+        "https://www.facebook.com/dfaphl",
+        "https://x.com/DFAPHL",
+        "https://www.instagram.com/dfaphl"
+      ],
+      "evidence_urls": [
+        "https://dfa.gov.ph/images/2024/transparency/DFA_Citizens_Charter_2024_1st_Edition.pdf"
+      ],
+      "safety_notes": [
+        "护照、领事协助、海外菲律宾人援助等事项应使用DFA官网或对应使领馆官网公布的联系方式。",
+        "不要把未经官网确认的Telegram使馆账号视为正式领事服务渠道。"
+      ]
+    },
+    {
+      "name": "Department of Tourism (DOT) Philippines",
+      "category": "海外生活",
+      "result": "未发现由菲律宾旅游部官网确认的Telegram频道。官方游客援助渠道包括24/7 Tourist Assistance Call Center、电话、手机、Email、Facebook Messenger及官方网站。",
+      "official_channels": [
+        "https://www.tourism.gov.ph/",
+        "151-TOUR / 151-8687",
+        "+63 954 253 3215",
+        "touristassistance@tourism.gov.ph"
+      ],
+      "evidence_urls": [
+        "https://pia.gov.ph/news/dot-assures-support-to-tourists-and-tourism-stakeholders-lines-remain-open-amid-weather-disruptions/",
+        "https://www.pna.gov.ph/articles/1248116"
+      ],
+      "safety_notes": [
+        "游客紧急协助优先使用官方游客援助热线，不要等待Telegram账号回复。",
+        "旅行社、酒店和旅游经营者应通过DOT官网核对认证状态。"
+      ]
+    },
+    {
+      "name": "Philippine Embassies and Consulates",
+      "category": "海外生活",
+      "result": "本轮未发现能够由菲律宾外交部或相关使领馆官网直接确认的统一Telegram频道。不同国家/地区的使领馆需逐一按其官网核查，不能把名称相似的Telegram频道当作官方入口。",
+      "official_channels": [
+        "https://dfa.gov.ph/"
+      ],
+      "evidence_urls": [
+        "https://dfa.gov.ph/images/2024/transparency/DFA_Citizens_Charter_2024_1st_Edition.pdf",
+        "https://x.com/DFAPHL"
+      ],
+      "safety_notes": [
+        "领事预约、护照、签证和紧急协助应以对应使领馆官网发布的信息为准。",
+        "不收录私人签证中介或要求用户通过Telegram转账的服务账号。"
+      ]
+    }
+  ],
+  "summary": {
+    "new_qualified_candidates": 0,
+    "new_pending_telegram_channels": 0,
+    "note": "本批没有找到足以达到官网直接确认标准的菲律宾官方旅游、移民、外交或领事Telegram入口；记录可核验的官方替代渠道，不为凑数增加候选。"
+  },
+  "evidence_note": "网页检索及官方材料核查来源包括菲律宾移民局Contacts与Quality Manual、DFA Citizen's Charter、菲律宾旅游部游客援助热线公告。"
+}
