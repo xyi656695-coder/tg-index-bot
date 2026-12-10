@@ -21,7 +21,7 @@ def item(name, **kwargs):
 
 class DirectoryNavigationTests(unittest.TestCase):
     def test_filter_only_returns_approved_items(self):
-        resources = [item("A"), item("B", publication_status="pending"), item("C", region_code="malaysia")]
+        resources = [item("A"), item("B", publication_status="pending"), item("C", region_code="malaysia", scenario_tags=["other"])]
         self.assertEqual([x["name"] for x in filter_resources(resources, "scenario", "news")], ["A"])
         self.assertEqual([x["name"] for x in filter_resources(resources, "region", "singapore")], ["A"])
 
