@@ -67,7 +67,7 @@ def transition_approval(
     when = _timestamp(timestamp)
     reason = str(rationale or "").strip()
     caveat = str(public_caveat or "").strip()
-    if target in REASON_REQUIRED and not reason:
+    if not reason:
         raise ApprovalError(f"rationale is required for {target}")
 
     previous = dict(current or {})
