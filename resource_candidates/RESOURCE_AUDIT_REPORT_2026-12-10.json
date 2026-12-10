@@ -2009,5 +2009,267 @@
       "R008、R036继续pending，不进入推荐分级的正式上架候选。"
     ],
     "production_approval": false
+  },
+  "directory_information_architecture": {
+    "audit_date": "2026-12-11",
+    "title": "48条资源目录导航与推荐展示结构（研究设计）",
+    "status": "research_design_only",
+    "entry_count": 48,
+    "navigation": {
+      "primary_entry": "先选使用场景，再按国家/地区筛选；国家/地区标签始终显示，避免跨国服务误用。",
+      "regions": [
+        {
+          "id": "global",
+          "label": "全球/平台",
+          "candidate_ids": [
+            "R001",
+            "R002"
+          ]
+        },
+        {
+          "id": "singapore",
+          "label": "新加坡",
+          "candidate_ids": [
+            "R003",
+            "R018",
+            "R017",
+            "R035",
+            "R013",
+            "R012",
+            "R016",
+            "R037",
+            "R038",
+            "R039",
+            "R022",
+            "R028",
+            "R040",
+            "R048",
+            "R054",
+            "R041",
+            "R042",
+            "R044",
+            "R045",
+            "R047",
+            "R055",
+            "R056",
+            "R049",
+            "R043",
+            "R046",
+            "R036"
+          ]
+        },
+        {
+          "id": "malaysia",
+          "label": "马来西亚",
+          "candidate_ids": [
+            "R020",
+            "R033",
+            "R021",
+            "R026",
+            "R034",
+            "R024",
+            "R029",
+            "R032",
+            "R030",
+            "R031",
+            "R015",
+            "R023",
+            "R025"
+          ]
+        },
+        {
+          "id": "philippines",
+          "label": "菲律宾",
+          "candidate_ids": [
+            "R014",
+            "R008"
+          ]
+        },
+        {
+          "id": "macau",
+          "label": "澳门",
+          "candidate_ids": [
+            "R004"
+          ]
+        },
+        {
+          "id": "indonesia",
+          "label": "印度尼西亚",
+          "candidate_ids": [
+            "R050"
+          ]
+        },
+        {
+          "id": "taiwan",
+          "label": "台湾",
+          "candidate_ids": [
+            "R051",
+            "R052"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "official_alerts",
+          "label": "官方公告与紧急预警",
+          "candidate_ids": [
+            "R003",
+            "R018",
+            "R020",
+            "R033",
+            "R013",
+            "R021",
+            "R032",
+            "R023",
+            "R050"
+          ]
+        },
+        {
+          "id": "news",
+          "label": "新闻与公共资讯",
+          "candidate_ids": [
+            "R001",
+            "R035",
+            "R004",
+            "R037",
+            "R038",
+            "R052",
+            "R053",
+            "R008"
+          ]
+        },
+        {
+          "id": "work_education",
+          "label": "求职、教育与校园",
+          "candidate_ids": [
+            "R012",
+            "R034",
+            "R051",
+            "R022",
+            "R030",
+            "R031",
+            "R054",
+            "R055",
+            "R014",
+            "R056"
+          ]
+        },
+        {
+          "id": "public_services",
+          "label": "政府生活服务",
+          "candidate_ids": [
+            "R003",
+            "R017",
+            "R026",
+            "R016",
+            "R024",
+            "R029",
+            "R028",
+            "R015",
+            "R025"
+          ]
+        },
+        {
+          "id": "health_safety",
+          "label": "健康与公共安全",
+          "candidate_ids": [
+            "R018",
+            "R020",
+            "R033",
+            "R021",
+            "R026",
+            "R024",
+            "R025",
+            "R050"
+          ]
+        },
+        {
+          "id": "travel_miles",
+          "label": "旅行、里程与信用卡积分",
+          "candidate_ids": [
+            "R040",
+            "R048",
+            "R047",
+            "R036"
+          ]
+        },
+        {
+          "id": "deals_shopping",
+          "label": "优惠、返现与购物",
+          "candidate_ids": [
+            "R039",
+            "R045",
+            "R049",
+            "R046"
+          ]
+        },
+        {
+          "id": "events_lifestyle",
+          "label": "活动与本地生活",
+          "candidate_ids": [
+            "R041",
+            "R042",
+            "R044",
+            "R043"
+          ]
+        },
+        {
+          "id": "developer_tools",
+          "label": "开发者工具",
+          "candidate_ids": [
+            "R002"
+          ]
+        }
+      ]
+    },
+    "operator_groups": [
+      {
+        "id": "tsl_media_group",
+        "label": "TSL Media Group / TheSmartLocal网络",
+        "candidate_ids": [
+          "R038",
+          "R041",
+          "R042"
+        ],
+        "display_note": "三个品牌/频道分开保留，但标注同一媒体集团关系；主题交集不等于完全重复。"
+      },
+      {
+        "id": "telegram_collective",
+        "label": "Telegram Collective商业网络",
+        "candidate_ids": [
+          "R044",
+          "R045",
+          "R047",
+          "R049",
+          "R046"
+        ],
+        "display_note": "标注同一商业运营网络；注意交叉推广和广告/优惠属性。"
+      },
+      {
+        "id": "milelion",
+        "label": "The MileLion媒体与社区",
+        "candidate_ids": [
+          "R048",
+          "R036"
+        ],
+        "display_note": "群组讨论与广播频道用途不同；R036继续暂缓。"
+      }
+    ],
+    "display_rules": [
+      "默认按场景浏览；国家/地区、来源类型、推荐等级作为筛选器。",
+      "默认排序：等级（A、B、C），同等级内按研究分数降序；不将P级加入普通结果。",
+      "每张资源卡显示名称、国家/地区、用途、官方/第三方身份、评分等级、最近复核日期及安全提示。",
+      "第三方商业频道必须显示第三方/商业网络标签；不与政府官方频道混排成同一可信来源。",
+      "对申请、移民、就业、医疗、金融、保险和灾害预警等高影响信息，显示“以主管机构官网为准”的核验提醒。",
+      "地区专属服务默认不跨地区推荐；用户未选地区时，先显示地区选择/全球平台入口。",
+      "R008、R036为P级暂缓项目，不进入公开推荐列表；内部审核页仍保留其记录和待办原因。",
+      "R025、R050等身份/链接有保留项的资源只可附条件展示，必须保留醒目说明。"
+    ],
+    "caveats": [
+      "同一候选可出现在多个场景入口，底层仍只保留一个candidate_id，避免重复建档。",
+      "分数是研究性初评，不是个性化用户价值、真实点击表现或安全认证。",
+      "该结构尚未实现到机器人代码、数据库或生产索引。"
+    ],
+    "production_approval": false
   }
 }
