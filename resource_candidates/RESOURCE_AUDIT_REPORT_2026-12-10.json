@@ -869,5 +869,120 @@
       ]
     },
     "conclusion": "本轮45/48公开预览可读取，3条仅为网页读取未成功，不能直接判定链接失效。该轮不构成逐条外链目的地安全扫描，也不替代官方主体核验、内容风险审核或用户最终上架批准。R008与R036继续pending。"
+  },
+  "third_party_external_link_audit": {
+    "audit_date": "2026-12-11",
+    "scope": "对第三方/商业资源的Telegram公开预览、近期样本外链及可访问的重定向目标进行第一轮抽样核验；不代表全部历史链接逐条扫描。",
+    "method": [
+      "优先从Telegram公开预览读取频道简介及最新可见帖子。",
+      "对可点击的短链接跟随跳转，记录最终可读取的目标域名及页面用途。",
+      "若网页工具无法解析短链，仅记录为未验证，不据此判定恶意。",
+      "未执行文件下载、APK安装、登录、付款、表单提交或提供个人资料。"
+    ],
+    "channel_results": [
+      {
+        "candidate_id": "R008",
+        "status": "sampled_channel_content_readable",
+        "finding": "公开预览可访问，近期样本链接直接指向philstar.com等新闻媒体。频道运营者身份、编辑审核责任仍未确认；保留pending。"
+      },
+      {
+        "candidate_id": "R036",
+        "status": "external_link_sample_not_completed",
+        "finding": "本轮网页工具未成功读取公开群预览；用户此前提供的群规与管理员页面人工核验材料不包含可供抽样追踪的具体外链。不能据此判断群内链接安全，继续pending。"
+      },
+      {
+        "candidate_id": "R037",
+        "status": "sampled_channel_content_readable",
+        "finding": "Mothership公开预览可读；抽样bit.ly短链成功跳转至mothership.sg新闻文章。其他bit.ly链接本轮未能解析，未据此判为恶意。"
+      },
+      {
+        "candidate_id": "R038",
+        "status": "sampled_channel_content_readable",
+        "finding": "MS News公开预览可读；样本使用tsl.to/tg/...短链。网页工具无法解析样本跳转目标，最终目的域名未验证；不判定为恶意，展示时应将短链视为未核验推广链接。"
+      },
+      {
+        "candidate_id": "R041",
+        "status": "sampled_channel_content_readable",
+        "finding": "TheSmartLocal公开预览可读，简介链接指向thesmartlocal.com及tsl.to社媒入口；样本tsl.to文章链接无法由网页工具解析，目标域名未验证。"
+      },
+      {
+        "candidate_id": "R042",
+        "status": "sampled_channel_content_readable",
+        "finding": "Eatbook公开预览可读，样本文章链接使用tsl.to/tg/...；本轮无法解析跳转目标，未验证最终域名。频道简介与内容定位为新加坡美食评测/推荐。"
+      },
+      {
+        "candidate_id": "R043",
+        "status": "sampled_redirects_resolved",
+        "finding": "ConfirmGood公开预览可读；抽样3条bit.ly短链均成功跳转至confirmgood.com站内文章。文章中存在商户官网、品牌购物站及SevenRooms订位链接，属于商业内容/推广环境；样本未见要求向陌生个人账号付款或提交Telegram验证码的迹象。个别商户站点仍需用户交易前自行核验。"
+      },
+      {
+        "candidate_id": "R044",
+        "status": "sampled_channel_content_readable_redirect_unresolved",
+        "finding": "SG Weekend Plans公开预览可读，简介及活动帖子使用tco.sg短链接；样本跳转本轮无法解析，最终目的域名未验证。样本包括活动介绍及匿名年龄/性别投票；投票本身不等于收集可识别个人资料。"
+      },
+      {
+        "candidate_id": "R045",
+        "status": "sampled_channel_content_readable_redirect_unresolved",
+        "finding": "SG Food Deals公开预览可读；抽样帖子链接使用tco.sg，跳转目标未能由网页工具解析。样本主要为餐饮优惠、活动和商户促销；优惠期限、兑换条件需回商家官方渠道核验。"
+      },
+      {
+        "candidate_id": "R046",
+        "status": "sampled_channel_content_readable_redirect_unresolved",
+        "finding": "SG Tech & Games公开预览可读；样本列出AI工具、Photopea、Suno等服务名称，但文章/活动入口使用tco.sg短链，最终目的域名未验证。本轮未发现直接APK下载样本；任何软件安装链接仍需指向开发者官网或正规应用商店。"
+      },
+      {
+        "candidate_id": "R047",
+        "status": "sampled_channel_content_readable_redirect_unresolved",
+        "finding": "SG Travel Promos公开预览可读；样本包括旅游保险抽奖、GXS信用卡返现、Scoot/ZIPAIR促销及邮轮预订，均通过tco.sg短链。最终目的域名未验证。因涉及保险、信用卡申请、旅行付款及促销资格，交易前必须在保险公司、银行、航空公司或邮轮运营方官网确认完整条款。"
+      },
+      {
+        "candidate_id": "R048",
+        "status": "sampled_channel_content_readable",
+        "finding": "MileLion Roars公开预览可读；近期样本文章链接直接指向milelion.com，内容包括KrisShop里程促销及DBS积分/里程计划讨论。涉及信用卡、里程购买及支付计划时须核对银行与航空公司原始条款；不能将编辑内容视为个性化金融建议。"
+      },
+      {
+        "candidate_id": "R049",
+        "status": "sampled_channel_content_readable_redirect_unresolved",
+        "finding": "SG Student Promos公开预览可读；样本学生优惠链接使用tco.sg短链，跳转目标未能由网页工具解析。样本展示商户优惠与学生证要求；核对适用门店、有效期和资格后，只通过商家官方渠道兑换。"
+      }
+    ],
+    "redirect_samples": [
+      {
+        "source": "ConfirmGood Telegram sample",
+        "short_domain": "bit.ly",
+        "result": "3 sampled links resolved to confirmgood.com articles",
+        "status": "destination_domain_verified"
+      },
+      {
+        "source": "Mothership Telegram sample",
+        "short_domain": "bit.ly",
+        "result": "1 sampled link resolved to mothership.sg article; 2 other sampled links could not be retrieved",
+        "status": "partially_verified"
+      },
+      {
+        "source": "MS News / TheSmartLocal / Eatbook Telegram samples",
+        "short_domain": "tsl.to",
+        "result": "web retrieval tool could not resolve sampled redirects",
+        "status": "destination_domain_unverified"
+      },
+      {
+        "source": "SG Weekend Plans / SG Food Deals / SG Tech & Games / SG Travel Promos / SG Student Promos samples",
+        "short_domain": "tco.sg",
+        "result": "web retrieval tool could not resolve sampled redirects",
+        "status": "destination_domain_unverified"
+      }
+    ],
+    "overall_result": {
+      "confirmed_malicious_redirects": 0,
+      "confirmed_credential_harvesting": 0,
+      "confirmed_malware_or_apk_delivery": 0,
+      "unresolved_short_link_families": [
+        "tsl.to",
+        "tco.sg",
+        "some bit.ly samples"
+      ],
+      "conclusion": "本轮抽样未确认恶意跳转、凭据收集或恶意软件下载，但多个短链域名的最终目的地未能验证，因此不能得出“全部外链安全”的结论。第三方及商业推广资源须保留身份标签；付款、申请、信用卡、保险、旅游预订和软件安装必须回到对应官方渠道。R008、R036仍pending。"
+    },
+    "production_approval": false
   }
 }
