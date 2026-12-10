@@ -41,9 +41,11 @@
           "https://telemetr.io/en/channels/1221035451-phlnews/posts?cursor=IBQ%3D",
           "https://www.gmanetwork.com/news/",
           "https://www.philstar.com/",
-          "https://newsinfo.inquirer.net/"
+          "https://newsinfo.inquirer.net/",
+          "https://tgmarket.io/c/phlnews",
+          "https://telegramgroups.co/channel/phlnews"
         ],
-        "finding": "本轮复核确认频道仍以菲律宾新闻聚合为主要用途，公开频道页约2.13K订阅者，帖子链接至GMA News、Philstar及Inquirer等媒体；第三方Telemetr索引于2026-12-08仍显示多条来自这些媒体的新闻聚合帖。该证据支持近期内容活跃及聚合用途，但没有找到频道运营者的独立身份披露或主流媒体/政府官网对该频道的背书。Telemetr旧页面另有“Cheater”标签，属于第三方平台风险信号，不能直接视为事实定论，但也不宜忽略。维持pending：若后续能独立确认运营主体、内容审核方式和流量质量，再考虑转为第三方保留；不得称为官方新闻频道。"
+        "finding": "补充复核（2026-12-10）：频道@PHLNews/@phlnews的公开内容仍是菲律宾新闻聚合，帖子链接GMA News、Philstar等媒体；但本轮新检索到的TGMarket快照（数据截至2026-11-10）称最近采集到的帖子为2026-10-31，且过去7天无帖子，与此前Telemetr索引截至12-08显示近期帖文的记录不一致。Telegram公开预览的抓取结果也未能独立确认12月10日仍持续发帖。订阅者约2.1K、历史上大量外链只能证明频道存在及聚合模式，不能证明运营者身份、编辑审核质量或流量真实性。TGMarket等第三方目录对频道描述为“trusted and official sources”是频道简介/目录文本，不是政府或媒体机构背书；Telemetr旧页面“Cheater”标签亦只是第三方风险信号，不能据此直接认定欺诈。由于近期活跃度证据相互矛盾且运营主体仍未独立确认，继续pending；不得标为官方新闻频道，也不建议进入优先推荐。解除条件：由可验证的运营主体公开说明归属、来源审核与纠错机制，并提供可交叉验证的近期发帖和流量质量证据。"
       },
       {
         "candidate_id": "R036",
@@ -51,9 +53,11 @@
           "https://milelion.com/2017/12/02/join-milelions-telegram-group/",
           "https://milelion.com/2026/10/29/world-of-hyatt-offering-elite-qualifying-nights-or-cat-1-4-free-night-award-for-hotel-dining/",
           "https://t.me/milelion",
-          "https://milelion.com/2026/12/09/instarem-outage-the-longest-hour/"
+          "https://milelion.com/2026/12/09/instarem-outage-the-longest-hour/",
+          "https://tgmarket.io/c/milelion",
+          "https://telegram.exposed/groups/finance/en"
         ],
-        "finding": "本轮复核再次确认The MileLion官网历史加入文章直接链接该群；官网2026-10-29文章仍引用该Telegram群。另查到The MileLion于2026-12-09发布的Instarem故障复盘，文中记载Telegram群成员于12月2日首先报告服务异常，且12月4日有业务邮件在群内流传；这提供了比旧第三方抓取更近期的群组实际使用线索。Telegram公开页面约35.5K成员、约6.1K在线，仅说明群组规模及页面访问时在线情况。上述证据支持群组与The MileLion的持续关联及近期被使用，但仍无法从公开资料独立核实群内讨论质量、管理员响应、垃圾信息控制或成员安全。维持pending：上线前仍需人工加入抽样检查群规、管理员身份、广告/诈骗治理和近期讨论质量；不得将成员数或在线数当作内容质量证明。"
+        "finding": "补充复核（2026-12-10）：The MileLion创办人2017年官网文章直接宣布建立该Telegram群，并说明用途为里程/旅行技巧、限时优惠、即时问答及成员分享；The MileLion 2026-12-09文章又记载群成员于12-02首先报告Instarem服务异常，12-04有业务邮件在群内流传，支持群组近期仍被实际使用。Telegram公开页及第三方目录显示约35.5K成员；Telegram.Exposed近期索引也显示群组活跃，但此类成员数、在线数和发言活动指标不能证明讨论质量、管理员响应、反垃圾治理或诈骗处置有效。TGMarket所示帖子采集时间较旧（截至2026-11-10），不应作为12月活跃度证明。官方运营关联及近期使用线索比此前更强，但核心安全与治理风险仍无法通过公开资料解决。继续pending；生产收录前须人工加入抽样检查当前群规、管理员身份、举报/禁言响应、广告与诈骗治理，以及近期讨论内容；不能仅凭官网关联或群规模解除暂缓。"
       },
       {
         "candidate_id": "R002",
