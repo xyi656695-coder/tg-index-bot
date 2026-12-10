@@ -66,6 +66,20 @@ def callback_data(kind, key, page=0):
 
 def parse_callback(payload):
     parts = str(payload or "").split("|")
+    if parts == ["dir", "home"]:
+        return {"action": "home"}
+    if parts == ["dir", "regions"]:
+        return {"action": "regions"}
+    if parts == ["dir", "scenarios"]:
+        return {"action": "scenarios"}
+    if parts == ["dir", "categories"]:
+        return {"action": "categories"}
+    if len(parts) == 3 and parts[:2] == ["dir", "v"]:
+        try:
+            candidate_id = _safe_key(parts[2])
+        except ValueError:
+            return None
+        return {"action": "view", "candidate_id": candidate_id}
     if len(parts) != 4 or parts[0] != "dir":
         return None
     kind_map = {"s": "scenario", "r": "region", "c": "category"}
@@ -80,6 +94,14 @@ def parse_callback(payload):
     if page < 0:
         return None
     return {"kind": kind, "key": key, "page": page}
+
+
+def resource_callback_data(candidate_id):
+    candidate_id = _safe_key(candidate_id)
+    payload = f"dir|v|{candidate_id}"
+    if len(payload.encode("utf-8")) > MAX_CALLBACK_BYTES:
+        raise ValueError("callback data exceeds Telegram limit")
+    return payload
 
 
 def filter_resources(resources, kind, key):
