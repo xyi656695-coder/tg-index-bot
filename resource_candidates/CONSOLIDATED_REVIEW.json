@@ -196,9 +196,9 @@
       ],
       "source_batch": 8,
       "candidate_id": "R014",
-      "verification_status": "Pasig City政府官网直接列出Telegram链接；官方关联成立；本轮未独立确认候选资料所称2026年12月9日至10日近期帖文",
+      "verification_status": "Pasig City政府官网直接列出Telegram链接；公开预览可读并显示2026-11-27近期内容；候选资料所称2026-12-09至10说明会仍未独立确认",
       "content_summary": "Pasig City Scholarships and Awards Section官方奖学金资讯频道，发布奖学金申请、续期、材料提交、名单及说明会通知。适用于Pasig City相关学生和奖学金申请者，并非全国通用奖学金频道。",
-      "verification_notes": "Pasig City政府官网页面直接列出Telegram频道链接，支持官方关联。现有可核验官网申请安排主要为2026年8月至9月；候选资料所称2026年12月9日至10日说明会帖文尚未从公开网页独立确认，因此不将其标为已验证的近期活跃证据。",
+      "verification_notes": "Pasig City政府官网页面直接列出Telegram频道链接，支持官方关联。2026-12-11本轮打开Telegram公开预览，确认2026-11-27有奖学金材料提交通知，说明频道在最近30天有可见更新；但候选资料所称2026-12-09至10说明会帖文仍未从公开网页独立确认。仅适用于Pasig City相关申请者，具体申请安排须回到政府官网确认。",
       "safety_notes": [
         "频道内容涉及奖学金申请与个人材料；用户应通过pasigcity.gov.ph及官方办公室再次确认申请要求。",
         "不得向未经核实的个人账号转账或提供OTP、银行密码。",
@@ -842,9 +842,9 @@
       "link": "https://t.me/nusps",
       "category": "学习教育",
       "source_type": "NUS Pharmaceutical Society（注册学生社团，独立自治，非NUS法人）",
-      "verification_status": "NUS关联自治学生社团；NUS Pharmacy官方页面曾直接链接Telegram入口；本轮未独立确认2026年12月近期帖文",
+      "verification_status": "NUS关联自治学生社团；NUS Pharmacy官方页面提供Telegram入口；本轮公开预览可见2026-12-05活动内容",
       "content_summary": "药学与药物科学学生社团公告、专业活动、学术竞赛、志愿服务及学生生活。",
-      "verification_notes": "NUS Pharmacy官方页面提供@nusps入口，NUSPS官网说明该社团由学生组成并自主管理、不是NUS法人实体。现有第三方监测可见样本记录至2026年11月3日；本轮未从Telegram官方公开页面独立确认2026年12月近期更新，不将其描述为已验证的12月活跃频道。",
+      "verification_notes": "NUS Pharmacy官方页面提供@nusps入口，NUSPS官网说明该社团由学生组成并自主管理、不是NUS法人实体。2026-12-11本轮Telegram公开预览可见2026-12-05的药学学术竞赛及活动报名内容，支持近期活跃；展示时必须标注为NUS关联自治学生社团，而非NUS行政部门官方频道。",
       "evidence_urls": [
         "https://pharmacy.nus.edu.sg/newsletter/pharmconnect-0724-a03/",
         "https://nusps.org/",
