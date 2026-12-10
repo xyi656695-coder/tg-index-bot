@@ -1185,5 +1185,170 @@
       },
       "production_approval": false
     }
+  },
+  "content_overlap_audit": {
+    "audit_date": "2026-12-11",
+    "branch": "research/resources-audit-2026-12-10",
+    "commit_basis": "6dd52b196c03bb4881cfc1d6ae516c51ea1b7202",
+    "date": "2026-12-11",
+    "title": "48条资源内容重叠与独立价值初审",
+    "scope": "依据48条候选记录的名称、分类、内容摘要、运营主体和已收集证据，并抽查当前可访问的Telegram公开频道样本。此轮是资源层级重叠审查，不是48个频道逐帖全文比对。",
+    "findings": [
+      {
+        "group": [
+          "R012",
+          "R054"
+        ],
+        "overlap": "medium",
+        "decision": "retain_separately",
+        "reason": "均为NUS官方渠道但信息重心不同：R012以NUS新闻、研究成果和大学影响力为主；R054以校园活动、学生生活、职业发展及校园交流为主。可交叉覆盖部分校内新闻，但不是同一频道或完全重复。",
+        "display": "分别标注“NUS新闻/研究”与“NUS校园/学生生活”。"
+      },
+      {
+        "group": [
+          "R041",
+          "R044"
+        ],
+        "overlap": "medium",
+        "decision": "retain_separately",
+        "reason": "TheSmartLocal为综合本地生活、景点、美食与周末内容；SG Weekend Plans专注活动清单、展览、体验和周末行程。存在活动主题重叠，但R044内容更偏活动聚合和报名入口，R041覆盖更广。",
+        "display": "R041标注“本地生活媒体”；R044标注“活动/周末清单”。"
+      },
+      {
+        "group": [
+          "R044",
+          "R045"
+        ],
+        "overlap": "medium_high",
+        "decision": "retain_with_cross_promotion_note",
+        "reason": "两者同属Telegram Collective商业网络，且公开样本出现互相转发、邻里群推广及活动/餐饮交叉内容。R044以活动体验为主，R045以餐饮折扣与兑换为主，存在部分共同内容而非完全重复。",
+        "display": "同一网络可折叠展示运营方信息；仍保留“活动”与“餐饮优惠”两个入口。"
+      },
+      {
+        "group": [
+          "R035",
+          "R037",
+          "R038",
+          "R008"
+        ],
+        "overlap": "topic_high_source_independence_varies",
+        "decision": "retain_distinct_but_label_aggregation",
+        "reason": "均可能覆盖新加坡或菲律宾新闻主题，但R035为The Straits Times媒体渠道，R037为Mothership，R038为MS News；三者有不同编辑品牌。R008主要聚合菲律宾第三方媒体报道，增量编辑价值较低且运营主体未确认。不能因新闻主题重叠就合并前三者；R008需保留pending并标注聚合属性。",
+        "display": "标注各自媒体品牌及地域；R008不得标为独立编辑部或官方媒体。"
+      },
+      {
+        "group": [
+          "R024",
+          "R025",
+          "R026"
+        ],
+        "overlap": "medium",
+        "decision": "retain_separately",
+        "reason": "均为马来西亚卫生部体系，但R024偏公共卫生危机/应急风险，R025为卫生部综合公告，R026为健康教育与生活方式内容，功能不同。",
+        "display": "分别标注“公共卫生应急”“卫生部公告”“健康教育”。"
+      },
+      {
+        "group": [
+          "R036",
+          "R048"
+        ],
+        "overlap": "low_to_medium",
+        "decision": "retain_separately",
+        "reason": "同属The MileLion生态，但R036是成员讨论、问答与经验交流社区，R048是文章和优惠广播频道；信息形式互补，不能互相替代。",
+        "display": "分别标注“里程旅行交流群”与“里程/信用卡资讯广播”；商业推广利益关系按具体帖子提示。"
+      },
+      {
+        "group": [
+          "R040",
+          "R047"
+        ],
+        "overlap": "medium",
+        "decision": "retain_separately",
+        "reason": "均覆盖新加坡出发旅行优惠，但R040是Klook官方商业渠道，R047是Telegram Collective第三方跨品牌聚合频道；来源性质和优惠范围不同。",
+        "display": "明确区分品牌官方优惠与第三方聚合促销。"
+      },
+      {
+        "group": [
+          "R017",
+          "R024",
+          "R025",
+          "R026"
+        ],
+        "overlap": "low",
+        "decision": "retain_separately",
+        "reason": "虽然均涉及财务/健康保障或公共健康，但CPF Board为公积金、退休及账户安全信息，马来西亚卫生部各频道属于健康/医疗信息，主题并不构成实质重复。",
+        "display": "保持现有类别，不因关键词交集合并。"
+      }
+    ],
+    "sample_observations": [
+      {
+        "candidate_id": "R044",
+        "source": "https://t.me/s/sgweekend",
+        "observed": "公开样本包含周末活动清单、景点体验、活动报名短链；部分内容与R045的餐饮优惠相互推广。",
+        "source_ref": "turn344628search2"
+      },
+      {
+        "candidate_id": "R045",
+        "source": "https://t.me/s/SGFoodDeals",
+        "observed": "公开样本含餐饮折扣、优惠码、商家兑换、赠品活动；可见转发R044邻里群/活动推广。",
+        "source_ref": "turn344628search0"
+      },
+      {
+        "candidate_id": "R012",
+        "source": "https://t.me/s/nusnews",
+        "observed": "样本以NUS新闻周报、研究成果、校级活动报道为主。",
+        "source_ref": "turn344628search7"
+      },
+      {
+        "candidate_id": "R054",
+        "source": "https://t.me/s/nusbuzz",
+        "observed": "既有官方指南确认其为NUS校园频道；与NUS News定位不同。当前本轮未重新取得足够的同日公开帖样本。",
+        "source_ref": "existing_official_evidence"
+      },
+      {
+        "candidate_id": "R037",
+        "source": "https://t.me/s/mothershipsg",
+        "observed": "近期公开样本显示本地新闻、社会、消费及国际话题；另有明确标记[Ad]的广告样本，说明可见的商业帖可能标注，但不能据单条推断所有帖文。",
+        "source_ref": "turn596403search14"
+      },
+      {
+        "candidate_id": "R038",
+        "source": "https://t.me/s/mustsharenews",
+        "observed": "公开样本以本地新闻报道为主，链接使用tsl.to；与R037主题相似但品牌与报道条目不同。",
+        "source_ref": "turn596403search1"
+      },
+      {
+        "candidate_id": "R041",
+        "source": "https://t.me/s/tslmedia",
+        "observed": "公开样本包含新加坡景点、活动及本地生活内容；与R044在周末活动主题上有交集。",
+        "source_ref": "turn596403search5"
+      }
+    ],
+    "limitations": [
+      "本轮比较的是资源定位和有限公开样本，不是完整历史帖文语料的机器级重复检测。",
+      "Telegram公开预览搜索结果可能缓存不同日期的内容；不能据此推断全部频道实时发帖频率。",
+      "未对所有外链逐一访问，也未下载媒体文件或执行登录、付款、表单提交。",
+      "相同商户、新闻事件或主题不等于复制内容；只有出现同文、同素材或明确转发才记录为直接重复。"
+    ],
+    "summary": {
+      "candidate_count": 48,
+      "overlap_groups_reviewed": 8,
+      "confirmed_exact_duplicate_channel_pairs": 0,
+      "confirmed_cross_promotion_or_forwarding_overlap": "R044/R045",
+      "medium_or_higher_thematic_overlap_groups": 6,
+      "recommended_removals": 0,
+      "recommended_merges": 0,
+      "pending_ids": [
+        "R008",
+        "R036"
+      ],
+      "conclusion": "未发现足以支持删除或合并现有48条候选资源的证据。发现若干主题重叠和网络内交叉推广，应通过差异化标签、运营方分组和来源属性标识处理，而不是简单删减。R008、R036维持pending。"
+    },
+    "safety_notes": [
+      "此轮只编辑研究分支审核材料。",
+      "不修改生产资源清单、数据库、订单、环境变量或Render部署。",
+      "不合并PR #15；R008与R036维持pending。"
+    ],
+    "production_approval": false
   }
 }
