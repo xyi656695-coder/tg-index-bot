@@ -2074,6 +2074,7 @@
             "R031",
             "R015",
             "R023",
+            "R053",
             "R025"
           ]
         },
@@ -2270,6 +2271,13 @@
       "分数是研究性初评，不是个性化用户价值、真实点击表现或安全认证。",
       "该结构尚未实现到机器人代码、数据库或生产索引。"
     ],
-    "production_approval": false
+    "production_approval": false,
+    "validation": {
+      "region_assignment": "48/48 unique candidate IDs assigned exactly once",
+      "unknown_candidate_ids": [],
+      "duplicate_region_assignments": 0,
+      "scenario_ids_valid": true,
+      "operator_group_ids_valid": true
+    }
   }
 }
