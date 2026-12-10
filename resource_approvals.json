@@ -1,4 +1,110 @@
 {
   "schema_version": 1,
-  "approvals": {}
+  "approvals": {
+    "R001": {
+      "candidate_id": "R001",
+      "name": "Telegram News",
+      "link": "https://t.me/telegram",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-10T20:42:52.286Z",
+      "public_caveat": "近期发帖活跃度较低；本频道仅作为Telegram官方产品公告入口，重要信息以Telegram官方最新公告为准。",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-10T20:42:52.286Z",
+      "rationale": "用户于2026-12-11在对话中明确批准首批5条资源统一纳入正式批准清单；依据研究评分、公开身份交叉证据及首轮复核记录批准。此批准记录不等同于已部署或已公开上架；发布前仍须复查Telegram链接及内容时效。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-10T20:42:52.286Z",
+          "rationale": "用户于2026-12-11在对话中明确批准首批5条资源统一纳入正式批准清单；依据研究评分、公开身份交叉证据及首轮复核记录批准。此批准记录不等同于已部署或已公开上架；发布前仍须复查Telegram链接及内容时效。"
+        }
+      ]
+    },
+    "R002": {
+      "candidate_id": "R002",
+      "name": "BotNews",
+      "link": "https://t.me/BotNews",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-10T20:42:52.286Z",
+      "public_caveat": "仅用于Telegram Bot API及开发者产品公告；技术变更以官方文档为准。",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-10T20:42:52.286Z",
+      "rationale": "用户于2026-12-11在对话中明确批准首批5条资源统一纳入正式批准清单；依据研究评分、公开身份交叉证据及首轮复核记录批准。此批准记录不等同于已部署或已公开上架；发布前仍须复查Telegram链接及内容时效。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-10T20:42:52.286Z",
+          "rationale": "用户于2026-12-11在对话中明确批准首批5条资源统一纳入正式批准清单；依据研究评分、公开身份交叉证据及首轮复核记录批准。此批准记录不等同于已部署或已公开上架；发布前仍须复查Telegram链接及内容时效。"
+        }
+      ]
+    },
+    "R003": {
+      "candidate_id": "R003",
+      "name": "gov.sg",
+      "link": "https://t.me/govsg",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-10T20:42:52.286Z",
+      "public_caveat": "新加坡政府官方信息渠道；政策、申请及公共服务事项须回到主管部门官网核对。",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-10T20:42:52.286Z",
+      "rationale": "用户于2026-12-11在对话中明确批准首批5条资源统一纳入正式批准清单；依据研究评分、公开身份交叉证据及首轮复核记录批准。此批准记录不等同于已部署或已公开上架；发布前仍须复查Telegram链接及内容时效。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-10T20:42:52.286Z",
+          "rationale": "用户于2026-12-11在对话中明确批准首批5条资源统一纳入正式批准清单；依据研究评分、公开身份交叉证据及首轮复核记录批准。此批准记录不等同于已部署或已公开上架；发布前仍须复查Telegram链接及内容时效。"
+        }
+      ]
+    },
+    "R018": {
+      "candidate_id": "R018",
+      "name": "PUB Flood Alerts",
+      "link": "https://t.me/PUBFloodAlerts",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-10T20:42:52.286Z",
+      "public_caveat": "新加坡本地洪水预警信息；不得替代现场指示及主管机关实时警报。",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-10T20:42:52.286Z",
+      "rationale": "用户于2026-12-11在对话中明确批准首批5条资源统一纳入正式批准清单；依据研究评分、公开身份交叉证据及首轮复核记录批准。此批准记录不等同于已部署或已公开上架；发布前仍须复查Telegram链接及内容时效。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-10T20:42:52.286Z",
+          "rationale": "用户于2026-12-11在对话中明确批准首批5条资源统一纳入正式批准清单；依据研究评分、公开身份交叉证据及首轮复核记录批准。此批准记录不等同于已部署或已公开上架；发布前仍须复查Telegram链接及内容时效。"
+        }
+      ]
+    },
+    "R020": {
+      "candidate_id": "R020",
+      "name": "Royal Malaysia Police (PDRM) Official",
+      "link": "https://t.me/PDRMsia_Official",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-10T20:42:52.286Z",
+      "public_caveat": "马来西亚警方官方资讯；紧急事件应使用当地正式紧急求助渠道，不通过频道私信处理。",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-10T20:42:52.286Z",
+      "rationale": "用户于2026-12-11在对话中明确批准首批5条资源统一纳入正式批准清单；依据研究评分、公开身份交叉证据及首轮复核记录批准。此批准记录不等同于已部署或已公开上架；发布前仍须复查Telegram链接及内容时效。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-10T20:42:52.286Z",
+          "rationale": "用户于2026-12-11在对话中明确批准首批5条资源统一纳入正式批准清单；依据研究评分、公开身份交叉证据及首轮复核记录批准。此批准记录不等同于已部署或已公开上架；发布前仍须复查Telegram链接及内容时效。"
+        }
+      ]
+    }
+  }
 }

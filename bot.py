@@ -23,7 +23,7 @@ from directory_navigation import (
     filter_resources, paginate, parse_callback as parse_directory_callback,
     resource_callback_data, resource_detail_text,
 )
-from resource_catalog import validate_public_catalog
+from resource_catalog import build_public_catalog, validate_public_catalog
 from resource_approval import ApprovalError, transition_approval
 from resource_approval_store import ApprovalStoreError, load_manifest as load_local_approval_manifest, save_manifest as save_local_approval_manifest
 import resource_approval_github_store
@@ -950,6 +950,28 @@ async def feedback_stats_command(update: Update, context: ContextTypes.DEFAULT_T
         logger.exception("读取资源反馈统计失败")
         await update.effective_message.reply_text("❌ 统计失败，请检查 PostgreSQL 和 Render Logs。")
 
+
+
+
+def load_checked_in_public_resource_catalog() -> list[dict[str, Any]]:
+    """Build the public directory only from the checked-in research and explicit approval ledger."""
+    research_file = RESOURCE_RESEARCH_FILE
+    approval_file = Path(__file__).resolve().parent / "resource_approvals.json"
+    try:
+        research = json.loads(research_file.read_text(encoding="utf-8"))
+        manifest = json.loads(approval_file.read_text(encoding="utf-8"))
+        approvals = manifest.get("approvals", {})
+        if not isinstance(approvals, dict):
+            raise ValueError("resource_approvals.json approvals must be an object")
+        catalog = build_public_catalog(research, approvals)
+        errors = validate_public_catalog(catalog)
+        if errors:
+            raise ValueError("public catalog validation failed: " + "; ".join(errors))
+        logger.info("已加载经明确批准的公开资源：%s 条。", len(catalog))
+        return catalog
+    except (OSError, json.JSONDecodeError, ValueError):
+        logger.exception("读取或构建公开资源目录失败；本次保持空目录，不影响原有目录和数据库。")
+        return []
 
 def get_public_resource_catalog(context: ContextTypes.DEFAULT_TYPE) -> list[dict[str, Any]]:
     """Read only an explicitly injected, validated public catalog; default is empty."""
@@ -3789,6 +3811,7 @@ def main() -> None:
         logger.info("未配置 DATABASE_URL，商业订单功能保持关闭。")
     health_server = start_health_server()
     application = Application.builder().token(BOT_TOKEN).post_init(post_init).build()
+    application.bot_data["public_resource_catalog"] = load_checked_in_public_resource_catalog()
 
     application.add_handler(CommandHandler("start", start))
     application.add_handler(CommandHandler("rules", show_group_rules))

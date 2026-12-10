@@ -64,5 +64,17 @@ class PublicCatalogGateTests(unittest.TestCase):
         self.assertEqual(set(ids), {item["candidate_id"] for item in RESEARCH["candidates"]})
 
 
+    def test_checked_in_approval_manifest_exposes_only_the_five_explicitly_approved_resources(self):
+        manifest = json.loads((ROOT / "resource_approvals.json").read_text(encoding="utf-8"))
+        catalog = build_public_catalog(RESEARCH, manifest.get("approvals", {}))
+        self.assertEqual(
+            {item["candidate_id"] for item in catalog},
+            {"R001", "R002", "R003", "R018", "R020"},
+        )
+        self.assertEqual(validate_public_catalog(catalog), [])
+        self.assertNotIn("R008", {item["candidate_id"] for item in catalog})
+        self.assertNotIn("R036", {item["candidate_id"] for item in catalog})
+
+
 if __name__ == "__main__":
     unittest.main()
