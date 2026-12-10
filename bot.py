@@ -1473,7 +1473,7 @@ async def _resource_approval_transition_command(
     raw = " ".join(context.args).strip()
     parts = [part.strip() for part in raw.split("|")]
     if len(parts) < 2 or not parts[0] or not parts[1]:
-        usage = "/resourceapprove R001 | 审核理由 | 公开提示（C级必填）" if target_status == "approved" else f"/resource{target_status} R001 | 处理理由"
+        usage = ("/resourceapprove R001 | 审核理由 | 公开提示（C级必填）" if target_status == "approved" else { "hold": "/resourcehold R001 | 处理理由", "rejected": "/resourcereject R001 | 处理理由", "revoked": "/resourcerevoke R001 | 处理理由" }.get(target_status, "/resourceaudit"))
         await message.reply_text("用法：" + usage)
         return
     candidate_id, rationale = parts[0].upper(), parts[1]
