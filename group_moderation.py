@@ -6,6 +6,7 @@ except /unban which accepts a numeric Telegram user ID.
 """
 from __future__ import annotations
 
+import logging
 import os
 from datetime import datetime, timedelta, timezone
 
@@ -13,6 +14,28 @@ from telegram import ChatPermissions, Update
 from telegram.ext import ContextTypes
 
 import database as db
+
+
+logger = logging.getLogger(__name__)
+
+
+def _record_action_safely(update: Update, action: str, target_user_id: int,
+                          **details: object) -> None:
+    """Audit a completed Telegram action; audit failure must not undo moderation."""
+    chat = update.effective_chat
+    actor = update.effective_user
+    if not chat or not actor:
+        return
+    try:
+        db.record_group_moderation_action(
+            chat_id=chat.id,
+            actor_user_id=actor.id,
+            action=action,
+            target_user_id=target_user_id,
+            details=details,
+        )
+    except Exception:
+        logger.exception("群管理操作已执行，但审计日志写入失败：action=%s chat_id=%s", action, chat.id)
 
 
 def _admin_id() -> int | None:
@@ -112,6 +135,10 @@ async def warn_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     except Exception:
         await message.reply_text("❌ 警告记录保存失败，请检查 Render Logs 和 PostgreSQL 连接。")
         return
+    _record_action_safely(
+        update, "warn", target.id,
+        reason=record["reason"], warning_count=record["warning_count"],
+    )
     await message.reply_text(
         f"⚠️ 已记录对 {target.full_name} 的第 {record['warning_count']} 次警告。\n"
         f"原因：{record['reason']}\n"
@@ -131,6 +158,11 @@ async def warn_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
                     user_id=target.id,
                     permissions=ChatPermissions(can_send_messages=False),
                     until_date=until,
+                )
+                _record_action_safely(
+                    update, "mute", target.id,
+                    minutes=settings["mute_minutes"], reason="达到警告阈值自动禁言",
+                    automatic=True, warning_count=record["warning_count"],
                 )
                 await message.reply_text(
                     f"🔇 已按群警告规则自动禁言 {target.full_name} "
@@ -255,6 +287,9 @@ async def mute_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             permissions=ChatPermissions(can_send_messages=False),
             until_date=until,
         )
+        _record_action_safely(
+            update, "mute", target.id, minutes=minutes, reason=reason[:250],
+        )
         await message.reply_text(
             f"🔇 已禁言 {target.full_name}，时长 {minutes} 分钟。"
             + (f"\n原因：{reason[:250]}" if reason else "")
@@ -288,6 +323,7 @@ async def unmute_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
                 can_add_web_page_previews=True,
             ),
         )
+        _record_action_safely(update, "unmute", target.id)
         await message.reply_text(f"✅ 已解除 {target.full_name} 的禁言。")
     except Exception:
         await message.reply_text("❌ 解除禁言失败，请确认 Bot 管理权限。")
@@ -307,6 +343,7 @@ async def ban_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
             chat_id=update.effective_chat.id,
             user_id=target.id,
         )
+        _record_action_safely(update, "ban", target.id, reason=reason[:250])
         await message.reply_text(f"⛔ 已封禁 {target.full_name}。\n原因：{reason[:250]}")
     except Exception:
         await message.reply_text("❌ 封禁失败，请确认 Bot 是管理员并拥有「封禁成员」权限。")
@@ -330,9 +367,142 @@ async def unban_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             user_id=user_id,
             only_if_banned=True,
         )
+        _record_action_safely(update, "unban", user_id)
         await message.reply_text(f"✅ 已提交解除封禁操作，用户 ID：{user_id}")
     except Exception:
         await message.reply_text("❌ 解除封禁失败，请确认用户 ID 和 Bot 管理权限。")
+
+
+
+
+
+def build_welcome_message(settings: dict, display_name: str) -> str:
+    """Render a welcome message from validated group settings."""
+    name = (display_name or "新朋友").strip() or "新朋友"
+    custom_text = str(settings.get("welcome_text") or "").strip()
+    if custom_text:
+        return custom_text.replace("{name}", name)
+    rules_line = (
+        "📜 完整群规：发送 /rules 查看，群内置顶消息也可查看\n\n"
+        if settings.get("rules_enabled", True) else ""
+    )
+    return (
+        f"🐺 欢迎 {name} 加入「搜搜｜官方交流群」！\n\n"
+        "🎉 很高兴认识你！这里是搜搜综合导航交流社区。\n\n"
+        "🔎 资源导航：使用 @bqyc_bot 打开导航目录、搜索资源\n"
+        "💬 友好交流：欢迎分享经验、提出建议\n"
+        "🎧 问题反馈：遇到使用问题请联系平台客服\n"
+        "🏪 商家合作：请通过机器人内的「商家入驻 / 广告推广」入口申请\n"
+        + rules_line
+        + "📌 温馨提醒：请遵守群规，不刷屏、不发布未经允许的广告；"
+        "不要向陌生人转账或泄露验证码、密码等敏感信息。\n\n"
+        "祝你在搜搜玩得愉快！"
+    )
+
+
+async def welcome_settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    if not await _require_group_admin(update):
+        return
+    try:
+        settings = db.get_group_welcome_settings(update.effective_chat.id)
+    except Exception:
+        await update.effective_message.reply_text("❌ 读取欢迎设置失败，请检查 PostgreSQL。")
+        return
+    await update.effective_message.reply_text(
+        "⚙️ 群欢迎设置\n\n"
+        f"新成员欢迎：{'开启' if settings['enabled'] else '关闭'}\n"
+        f"欢迎语中显示群规入口：{'开启' if settings['rules_enabled'] else '关闭'}\n"
+        f"自定义欢迎语：{'已设置' if settings['welcome_text'] else '使用默认欢迎语'}\n\n"
+        "命令：\n/welcometoggle on|off\n"
+        "/welcomerulestoggle on|off\n"
+        "/welcometext 欢迎语内容（可使用 {name} 代表新成员昵称）"
+    )
+
+
+async def _change_welcome_setting(update: Update, key: str) -> None:
+    if not await _require_group_admin(update):
+        return
+    args = update.effective_message.text.split(maxsplit=1)
+    if len(args) != 2 or args[1].strip().lower() not in {"on", "off"}:
+        await update.effective_message.reply_text("用法：命令 on 或 off")
+        return
+    try:
+        settings = db.get_group_welcome_settings(update.effective_chat.id)
+        settings[key] = args[1].strip().lower() == "on"
+        saved = db.set_group_welcome_settings(
+            update.effective_chat.id, update.effective_user.id, settings
+        )
+    except Exception:
+        await update.effective_message.reply_text("❌ 保存欢迎设置失败，请检查 PostgreSQL。")
+        return
+    label = "新成员欢迎" if key == "enabled" else "欢迎语群规入口"
+    await update.effective_message.reply_text(
+        f"✅ {label}已{'开启' if saved[key] else '关闭'}，设置已保存。"
+    )
+
+
+async def welcome_toggle(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    await _change_welcome_setting(update, "enabled")
+
+
+async def welcome_rules_toggle(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    del context
+    await _change_welcome_setting(update, "rules_enabled")
+
+
+async def set_welcome_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await _require_group_admin(update):
+        return
+    raw = " ".join(context.args).strip()
+    if not raw:
+        await update.effective_message.reply_text(
+            "用法：/welcometext 欢迎语内容\n可使用 {name} 代表新成员昵称。"
+        )
+        return
+    if len(raw) > 2500:
+        await update.effective_message.reply_text("欢迎语不能超过2500个字符。")
+        return
+    try:
+        settings = db.get_group_welcome_settings(update.effective_chat.id)
+        settings["welcome_text"] = raw
+        db.set_group_welcome_settings(update.effective_chat.id, update.effective_user.id, settings)
+    except Exception:
+        await update.effective_message.reply_text("❌ 保存欢迎语失败，请检查 PostgreSQL。")
+        return
+    await update.effective_message.reply_text("✅ 自定义欢迎语已保存。可使用 {name} 自动替换新成员昵称。")
+
+
+async def group_audit(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show the latest successful group moderation actions to the superadmin."""
+    del context
+    if not await _require_group_admin(update):
+        return
+    try:
+        rows = db.list_recent_group_moderation_actions(chat_id=update.effective_chat.id, limit=20)
+    except Exception:
+        logger.exception("读取群管理审计记录失败")
+        await update.effective_message.reply_text("❌ 读取管理操作记录失败，请检查 PostgreSQL 和 Render Logs。")
+        return
+    if not rows:
+        await update.effective_message.reply_text("📭 暂无群管理操作记录。")
+        return
+    labels = {
+        "group_warn": "警告", "group_mute": "禁言", "group_unmute": "解除禁言",
+        "group_ban": "封禁", "group_unban": "解除封禁",
+    }
+    lines = ["📋 最近群管理操作（最多20条）", ""]
+    for index, item in enumerate(rows, start=1):
+        created = item.get("created_at")
+        time_text = created.strftime("%Y-%m-%d %H:%M UTC") if created else "时间未知"
+        details = item.get("details") or {}
+        lines.append(
+            f"{index}. {labels.get(item.get('action'), item.get('action'))}\n"
+            f"目标用户：{item.get('target_id')}｜管理员：{item.get('actor_user_id')}\n"
+            f"群组：{details.get('chat_id', '未知')}｜时间：{time_text}"
+        )
+    await update.effective_message.reply_text("\n\n".join(lines))
 
 
 async def group_notice(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
