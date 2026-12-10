@@ -2,7 +2,7 @@ import unittest
 
 from directory_navigation import (
     build_filter_menu, callback_data, filter_resources, paginate,
-    parse_callback, resource_detail_text,
+    parse_callback, resource_callback_data, resource_detail_text,
 )
 
 
@@ -42,6 +42,13 @@ class DirectoryNavigationTests(unittest.TestCase):
         self.assertEqual(parse_callback(payload), {"kind": "scenario", "key": "official_alerts", "page": 2})
         self.assertIsNone(parse_callback("dir|x|bad|0"))
         self.assertIsNone(parse_callback("dir|s|news|-1"))
+
+    def test_root_menu_actions_and_resource_callback(self):
+        self.assertEqual(parse_callback("dir|home"), {"action": "home"})
+        self.assertEqual(parse_callback("dir|regions"), {"action": "regions"})
+        self.assertEqual(parse_callback(resource_callback_data("R036")), {
+            "action": "view", "candidate_id": "R036"
+        })
 
     def test_menu_rows_have_at_most_two_buttons(self):
         rows = build_filter_menu("region", [
