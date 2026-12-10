@@ -1,4 +1,5 @@
 import asyncio
+from datetime import datetime, timezone
 import json
 import logging
 import os
@@ -23,6 +24,8 @@ from directory_navigation import (
     resource_callback_data, resource_detail_text,
 )
 from resource_catalog import validate_public_catalog
+from resource_approval import ApprovalError, transition_approval
+from resource_approval_store import ApprovalStoreError, load_manifest, save_manifest
 
 from telegram.ext import (
     Application,
@@ -40,6 +43,8 @@ CHANNEL_ID = os.getenv("CHANNEL_ID", "").strip()
 USDT_NETWORK = os.getenv("USDT_NETWORK", "").strip().upper()
 USDT_WALLET_ADDRESS = os.getenv("USDT_WALLET_ADDRESS", "").strip()
 ADMIN_USER_ID_RAW = os.getenv("ADMIN_USER_ID", "").strip()
+RESOURCE_APPROVALS_FILE_RAW = os.getenv("RESOURCE_APPROVALS_FILE", "").strip()
+RESOURCE_RESEARCH_FILE = Path(__file__).resolve().parent / "resource_candidates" / "CONSOLIDATED_REVIEW.json"
 DATA_FILE = Path(__file__).resolve().parent / "data.json"
 MESSAGE_LIMIT = 3800
 SEARCH_LIMIT = 15
@@ -1357,6 +1362,169 @@ def parse_pipe_args(context: ContextTypes.DEFAULT_TYPE) -> list[str]:
     return [part.strip() for part in raw.split("|")]
 
 
+
+def _resource_approval_admin_private(update: Update) -> bool:
+    return bool(
+        update.effective_chat
+        and update.effective_chat.type == "private"
+        and update.effective_user
+        and is_admin(update)
+    )
+
+
+async def _require_resource_approval_admin(update: Update) -> bool:
+    if not await require_admin(update):
+        return False
+    if not update.effective_chat or update.effective_chat.type != "private":
+        if update.effective_message:
+            await update.effective_message.reply_text("为避免审核理由公开，请在机器人私聊中使用资源审核命令。")
+        return False
+    if not RESOURCE_APPROVALS_FILE_RAW:
+        if update.effective_message:
+            await update.effective_message.reply_text(
+                "资源研究审核入口目前处于关闭状态。需先配置 RESOURCE_APPROVALS_FILE，"
+                "并指向持久化磁盘上的绝对路径；未配置前不会写入任何审核记录。"
+            )
+        return False
+    return True
+
+
+def _load_resource_research() -> dict:
+    try:
+        return json.loads(RESOURCE_RESEARCH_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ApprovalStoreError("研究候选文件无法读取") from exc
+
+
+def _resource_score_index(research: dict) -> dict:
+    return {
+        str(item.get("candidate_id")): item
+        for item in (research.get("latest_research_round_37") or {}).get("results", [])
+        if isinstance(item, dict) and item.get("candidate_id")
+    }
+
+
+async def resource_audit_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await _require_resource_approval_admin(update):
+        return
+    message = update.effective_message
+    if not message:
+        return
+    try:
+        research = _load_resource_research()
+        manifest = load_manifest(RESOURCE_APPROVALS_FILE_RAW)
+        candidates = research.get("candidates", [])
+        scores = _resource_score_index(research)
+        if context.args:
+            candidate_id = context.args[0].strip().upper()
+            candidate = next((item for item in candidates if item.get("candidate_id") == candidate_id), None)
+            if not candidate:
+                await message.reply_text("没有找到这个候选编号。")
+                return
+            approval = manifest["approvals"].get(candidate_id, {})
+            score = scores.get(candidate_id, {})
+            lines = [
+                f"🔎 资源审核详情：{candidate_id}",
+                f"名称：{candidate.get('name', '')}",
+                f"分类：{candidate.get('category', '')}",
+                f"链接：{candidate.get('link', '')}",
+                f"评分：{score.get('score', '未评分')}｜层级：{score.get('tier', '未定')}｜研究决定：{score.get('decision', '未记录')}",
+                f"审核状态：{approval.get('publication_status', 'pending')}",
+                f"核验说明：{candidate.get('verification_notes', '')}",
+                f"安全提示：{candidate.get('safety_notes', '')}",
+                "证据链接：" + "、".join(candidate.get("evidence_urls", [])),
+            ]
+            await message.reply_text("\n".join(lines), disable_web_page_preview=True)
+            return
+
+        pending = []
+        for candidate in candidates:
+            cid = str(candidate.get("candidate_id") or "")
+            approval = manifest["approvals"].get(cid, {})
+            status = str(approval.get("publication_status") or "pending")
+            if status == "pending":
+                score = scores.get(cid, {})
+                pending.append(
+                    f"{cid}｜{candidate.get('name', '')}｜{score.get('tier', '-')}级｜{score.get('score', '-')}分"
+                )
+        if not pending:
+            await message.reply_text("当前没有待审核候选资源。")
+            return
+        await message.reply_text(
+            "📋 资源候选审核队列（仅研究清单，不代表已公开）\n\n"
+            + "\n".join(pending[:24])
+            + ("\n……其余请用 /resourceaudit 编号 查看。" if len(pending) > 24 else "")
+            + "\n\n查看详情：/resourceaudit R001"
+        )
+    except (ApprovalStoreError, OSError, ValueError) as exc:
+        logger.warning("读取资源审核清单失败：%s", exc)
+        await message.reply_text("❌ 审核清单读取失败，请检查研究文件和审核存储路径。")
+
+
+async def _resource_approval_transition_command(
+    update: Update, context: ContextTypes.DEFAULT_TYPE, target_status: str
+) -> None:
+    if not await _require_resource_approval_admin(update):
+        return
+    message = update.effective_message
+    user = update.effective_user
+    if not message or not user:
+        return
+    raw = " ".join(context.args).strip()
+    parts = [part.strip() for part in raw.split("|")]
+    if len(parts) < 2 or not parts[0] or not parts[1]:
+        usage = "/resourceapprove R001 | 审核理由 | 公开提示（C级必填）" if target_status == "approved" else f"/resource{target_status} R001 | 处理理由"
+        await message.reply_text("用法：" + usage)
+        return
+    candidate_id, rationale = parts[0].upper(), parts[1]
+    public_caveat = parts[2] if len(parts) > 2 else ""
+    if len(parts) > 3 or (target_status != "approved" and public_caveat):
+        await message.reply_text("参数格式不正确；请使用编号 | 理由，批准 C 级资源时再增加 | 公开提示。")
+        return
+    try:
+        research = _load_resource_research()
+        manifest = load_manifest(RESOURCE_APPROVALS_FILE_RAW)
+        current = manifest["approvals"].get(candidate_id)
+        record = transition_approval(
+            research,
+            candidate_id,
+            current=current,
+            target_status=target_status,
+            actor=str(user.id),
+            timestamp=datetime.now(timezone.utc).isoformat(),
+            rationale=rationale,
+            public_caveat=public_caveat,
+        )
+        manifest["approvals"][candidate_id] = record
+        save_manifest(RESOURCE_APPROVALS_FILE_RAW, manifest)
+        await message.reply_text(
+            f"✅ 研究候选审核记录已更新\n编号：{candidate_id}\n状态：{target_status}\n"
+            f"审核人：{user.id}\n理由：{rationale}\n"
+            "注意：此操作只更新独立审核清单，不会自动发布到机器人目录。"
+        )
+    except ApprovalError as exc:
+        await message.reply_text("⛔ 未执行审核：" + str(exc))
+    except (ApprovalStoreError, OSError, ValueError):
+        logger.exception("写入资源审核记录失败")
+        await message.reply_text("❌ 审核记录写入失败；请检查持久化路径，勿重复提交。")
+
+
+async def resource_approve_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await _resource_approval_transition_command(update, context, "approved")
+
+
+async def resource_hold_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await _resource_approval_transition_command(update, context, "hold")
+
+
+async def resource_reject_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await _resource_approval_transition_command(update, context, "rejected")
+
+
+async def resource_revoke_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await _resource_approval_transition_command(update, context, "revoked")
+
+
 async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     del context
     if not await require_admin(update):
@@ -1393,7 +1561,12 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/resourcefeedback [资源编号] - 查看评分排行或单项评价\n"
         "/pendingresources 查看待审核资源\n"
         "/approveresource 编号\n"
-        "/rejectresource 编号 原因\n\n"
+        "/rejectresource 编号 原因\n"
+        "/resourceaudit [候选编号] - 查看研究候选审核队列或详情\n"
+        "/resourceapprove 编号 | 理由 | C级公开提示\n"
+        "/resourcehold 编号 | 理由\n"
+        "/resourcereject 编号 | 理由\n"
+        "/resourcerevoke 编号 | 理由\n\n"
         "用户提交：/submitresource 或首页「提交资源」按钮\n"
         "添加示例：\n/addgroup 交流群|官方交流群|https://t.me/example|欢迎加入\n\n"
         "频道命令（仅超级管理员）：\n"
@@ -3617,6 +3790,11 @@ def main() -> None:
     application.add_handler(CommandHandler("pendingresources", pending_resources_command))
     application.add_handler(CommandHandler("approveresource", approve_resource_command))
     application.add_handler(CommandHandler("rejectresource", reject_resource_command))
+    application.add_handler(CommandHandler("resourceaudit", resource_audit_command))
+    application.add_handler(CommandHandler("resourceapprove", resource_approve_command))
+    application.add_handler(CommandHandler("resourcehold", resource_hold_command))
+    application.add_handler(CommandHandler("resourcereject", resource_reject_command))
+    application.add_handler(CommandHandler("resourcerevoke", resource_revoke_command))
     application.add_handler(CommandHandler("resubmitresource", resubmit_resource_command))
     application.add_handler(CommandHandler("requestchanges", request_resource_changes_command))
     application.add_handler(CommandHandler("search", search_keyword))
