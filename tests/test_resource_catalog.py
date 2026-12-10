@@ -19,6 +19,18 @@ class PublicCatalogGateTests(unittest.TestCase):
         }
         self.assertEqual(build_public_catalog(RESEARCH, approvals), [])
 
+    def test_hard_blocked_candidates_stay_hidden_even_if_research_score_changes(self):
+        research = json.loads(json.dumps(RESEARCH))
+        for row in research["latest_research_round_37"]["results"]:
+            if row["candidate_id"] in {"R008", "R036"}:
+                row["decision"] = "keep"
+                row["tier"] = "A"
+        approvals = {
+            cid: {"publication_status": "approved", "approved_by": "owner", "approved_at": "2026-12-11"}
+            for cid in ("R008", "R036")
+        }
+        self.assertEqual(build_public_catalog(research, approvals), [])
+
     def test_approved_a_candidate_exports_only_public_fields(self):
         approvals = {"R001": {"publication_status": "approved", "approved_by": "owner", "approved_at": "2026-12-11"}}
         catalog = build_public_catalog(RESEARCH, approvals)
