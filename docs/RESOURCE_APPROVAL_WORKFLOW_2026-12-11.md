@@ -32,24 +32,24 @@ A held candidate can be reconsidered with a new approval or rejection. Rejected 
 
 ## Storage decision for the current Render Free service
 
-The connected Render service `tg-index-bot` is currently a Free web service. Render's current documentation says persistent disks are available only for paid web services, private services, and background workers. The free service's ordinary filesystem is ephemeral, so the local JSON store must not be enabled there.
+Render's current documentation confirms that Free web services cannot attach persistent disks and their local files are lost on restart, redeploy, or spin-down. Free Key Value does not persist data, and Free Postgres expires after 30 days. Therefore, none of these is suitable as a durable approval ledger for this workflow.
 
-The research branch now includes a GitHub Contents API store as a no-extra-Render-resource alternative:
+A GitHub Contents API backend exists for research-branch-only storage, but it writes a commit directly to `research/resources-audit-2026-12-10`. It does **not** create a reviewable PR for each decision. A fine-grained token with Contents write permission would therefore let the running bot bypass the human PR review gate. For that reason:
 
-- It reads/writes only `resource_approvals.json` on `research/resources-audit-2026-12-10`.
-- It never targets `main`, PostgreSQL, or `data.json`.
-- Configure `GITHUB_RESOURCE_APPROVALS_TOKEN` only after the code is deliberately released. Use a fine-grained token restricted to this repository with Contents read/write permission; never paste the token into chat or commit it.
-- The service selects this backend when the token is present. If running on Render without this token, approval commands fail closed and refuse to use the ephemeral local filesystem.
-- Concurrent updates are rejected rather than silently overwriting another reviewer's change; reload and retry after resolving the conflict.
+- Do not configure `GITHUB_RESOURCE_APPROVALS_TOKEN` on Render.
+- Research-candidate approval commands are deliberately disabled on Render, even if that token is present.
+- Do not configure `RESOURCE_APPROVALS_FILE` on Render Free; its filesystem is ephemeral.
+- The GitHub API backend remains an isolated implementation/test utility, not an enabled production approval path.
+- The safe current workflow is manual, assistant-mediated changes to the empty `resource_approvals.json` on this research branch, with each decision reviewed in PR #15 before any later release.
+- No candidate is approved by this change. R008 and R036 remain blocked.
 
-For local development only, `RESOURCE_APPROVALS_FILE` may still point to an absolute local path. This local file store is not an acceptable production store on the current Free Render service.
+For local development only, `RESOURCE_APPROVALS_FILE` may point to an absolute local path. Local test data must not be treated as the shared or authoritative approval ledger.
 
-The empty `resource_approvals.json` ledger is tracked on the research branch. No approvals are recorded. The existing `resource_approvals.example.json` remains a template. This project change does not configure a token, change Render environment variables, deploy, or modify the production database.
-
+This project change does not configure a token, change Render environment variables, deploy, modify PostgreSQL, or modify `data.json`.
 ## Current state
 
 - Approval transition rules, atomic local JSON store, and GitHub Contents API store are implemented and unit-tested.
-- Admin command handlers remain disabled on Render until the GitHub token is deliberately configured after code release.
+- Admin command handlers remain disabled on Render; a GitHub token is intentionally not sufficient because the current backend commits directly rather than opening a review PR.
 - No approval records have been created.
 - R008 and R036 remain pending and blocked.
 - PR #15 must remain Draft/Open and unmerged.
