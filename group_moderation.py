@@ -88,6 +88,66 @@ def _replied_member(update: Update):
     return member
 
 
+def _activity_period(context: ContextTypes.DEFAULT_TYPE) -> int | None:
+    args = list(getattr(context, "args", []) or [])
+    if not args:
+        return 7
+    try:
+        days = int(args[0])
+    except (TypeError, ValueError):
+        return None
+    return days if 1 <= days <= 30 else None
+
+
+async def group_activity(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show group message activity and new-member counts for 1–30 days."""
+    if not await _require_group_admin(update):
+        return
+    days = _activity_period(context)
+    if days is None:
+        await update.effective_message.reply_text("用法：/groupactivity [天数]（1至30天，默认7天）")
+        return
+    try:
+        stats = db.get_group_activity_summary(update.effective_chat.id, days)
+    except Exception:
+        logger.exception("读取群活跃统计失败：chat_id=%s", update.effective_chat.id)
+        await update.effective_message.reply_text("❌ 读取群活跃统计失败，请检查 PostgreSQL 和 Render Logs。")
+        return
+    await update.effective_message.reply_text(
+        f"📊 群活跃统计（最近 {days} 天）\\n\\n"
+        f"活跃成员：{int(stats.get('active_members', 0))} 人\\n"
+        f"消息总数：{int(stats.get('total_messages', 0))} 条\\n"
+        f"新加入成员：{int(stats.get('new_members', 0))} 人\\n\\n"
+        "统计按菲律宾时间（Asia/Manila）计算。"
+    )
+
+
+async def group_activity_top(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show the top ten group members by message activity."""
+    if not await _require_group_admin(update):
+        return
+    days = _activity_period(context)
+    if days is None:
+        await update.effective_message.reply_text("用法：/grouptop [天数]（1至30天，默认7天）")
+        return
+    try:
+        rows = db.list_group_activity_top(update.effective_chat.id, days, 10)
+    except Exception:
+        logger.exception("读取群活跃排行失败：chat_id=%s", update.effective_chat.id)
+        await update.effective_message.reply_text("❌ 读取活跃排行失败，请检查 PostgreSQL 和 Render Logs。")
+        return
+    if not rows:
+        await update.effective_message.reply_text(f"📭 最近 {days} 天还没有群消息活跃记录。")
+        return
+    lines = [f"🏆 群活跃排行榜（最近 {days} 天）", ""]
+    for index, item in enumerate(rows, start=1):
+        username = item.get("username")
+        first_name = item.get("first_name")
+        label = f"@{username}" if username else (first_name or f"用户 {item['member_user_id']}")
+        lines.append(f"{index}. {label}｜{int(item.get('message_count', 0))} 条消息")
+    await update.effective_message.reply_text("\\n".join(lines))
+
+
 async def group_stats(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     del context
     if not await _require_group_admin(update):
