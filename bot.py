@@ -3791,6 +3791,7 @@ async def post_init(application: Application) -> None:
         BotCommand("search", "搜索关键词"),
         BotCommand("help", "使用帮助"),
         BotCommand("faq", "查看常见问题"),
+        BotCommand("report", "举报可疑群消息"),
         BotCommand("rules", "查看官方群规"),
         BotCommand("advertise", "商家推广申请"),
         BotCommand("myorders", "查看我的订单"),
@@ -3977,6 +3978,7 @@ def main() -> None:
     application.add_handler(CommandHandler("myid", myid_command))
     application.add_handler(CommandHandler("chatid", chatid_command))
     application.add_handler(CommandHandler("groupstats", gm.group_stats))
+    application.add_handler(CommandHandler("report", gm.report_group_message))
     application.add_handler(CommandHandler("groupactivity", gm.group_activity))
     application.add_handler(CommandHandler("grouptop", gm.group_activity_top))
     application.add_handler(CommandHandler("antispam", gam.antispam_command))
