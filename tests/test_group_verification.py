@@ -30,7 +30,12 @@ class NewMemberVerificationTests(unittest.IsolatedAsyncioTestCase):
         message = SimpleNamespace(reply_text=AsyncMock())
         chat = SimpleNamespace(id=-1005635040488)
         member = SimpleNamespace(id=123, username="newbie", first_name="New", full_name="Newbie")
-        bot = SimpleNamespace(restrict_chat_member=AsyncMock())
+        bot = SimpleNamespace(
+            restrict_chat_member=AsyncMock(),
+            get_chat=AsyncMock(return_value=SimpleNamespace(
+                permissions=SimpleNamespace(can_send_messages=True)
+            )),
+        )
         with patch.dict("os.environ", {}, clear=True), patch.object(
             gv.db, "create_group_member_verification", return_value={}
         ):
@@ -70,11 +75,14 @@ class NewMemberVerificationTests(unittest.IsolatedAsyncioTestCase):
             unban_chat_member=AsyncMock(),
             send_message=AsyncMock(),
             restrict_chat_member=AsyncMock(),
+            get_chat=AsyncMock(return_value=SimpleNamespace(
+                permissions=SimpleNamespace(can_send_messages=True)
+            )),
         )
         context = SimpleNamespace(bot=bot)
         item = {"chat_id": -1005635040488, "member_user_id": 123}
         with patch.object(gv.db, "list_expired_group_member_verifications", return_value=[item]), patch.object(
-            gv.db, "expire_group_member_verification"
+            gv.db, "expire_group_member_verification", return_value=True
         ) as expire:
             await gv.expire_pending_verifications(context)
         expire.assert_called_once_with(-1005635040488, 123)
@@ -87,16 +95,19 @@ class NewMemberVerificationTests(unittest.IsolatedAsyncioTestCase):
             unban_chat_member=AsyncMock(),
             send_message=AsyncMock(),
             restrict_chat_member=AsyncMock(),
+            get_chat=AsyncMock(return_value=SimpleNamespace(
+                permissions=SimpleNamespace(can_send_messages=True)
+            )),
         )
         context = SimpleNamespace(bot=bot)
         item = {"chat_id": -1005635040488, "member_user_id": 123}
         with patch.object(gv.db, "list_expired_group_member_verifications", return_value=[item]), patch.object(
-            gv.db, "cancel_group_member_verification"
-        ) as cancel:
+            gv.db, "expire_group_member_verification", return_value=True
+        ) as expire:
             await gv.expire_pending_verifications(context)
         bot.restrict_chat_member.assert_awaited_once()
         self.assertTrue(bot.restrict_chat_member.await_args.kwargs["permissions"].can_send_messages)
-        cancel.assert_called_once_with(-1005635040488, 123)
+        expire.assert_called_once_with(-1005635040488, 123)
         bot.send_message.assert_awaited_once()
         self.assertIn("封禁用户", bot.send_message.await_args.kwargs["text"])
 
