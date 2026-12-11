@@ -468,7 +468,7 @@ async def show_home(update: Update, edit: bool = False) -> None:
     if edit and update.callback_query:
         await update.callback_query.edit_message_text(text, reply_markup=home_keyboard(admin=is_admin(update), public_catalog=get_public_resource_catalog(context)))
     elif update.effective_message:
-        await update.effective_message.reply_text(text, reply_markup=home_keyboard(admin=is_admin(update)))
+        await update.effective_message.reply_text(text, reply_markup=home_keyboard(admin=is_admin(update), public_catalog=get_public_resource_catalog(context)))
 
 
 GROUP_RULES_TEXT = (
