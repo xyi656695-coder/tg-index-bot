@@ -40,7 +40,7 @@ def _record_action_safely(update: Update, action: str, target_user_id: int,
 
 
 async def report_group_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Forward a replied-to suspicious group message to the configured superadmin."""
+    """Persist a replied-to suspicious message and notify the configured superadmin."""
     message = update.effective_message
     chat = update.effective_chat
     reporter = update.effective_user
@@ -64,10 +64,7 @@ async def report_group_message(update: Update, context: ContextTypes.DEFAULT_TYP
     if target_message.from_user.is_bot:
         await message.reply_text("机器人消息无需举报。")
         return
-    try:
-        admin_id = int(os.getenv("ADMIN_USER_ID", "").strip())
-    except ValueError:
-        admin_id = None
+    admin_id = _admin_id()
     if admin_id is None:
         await message.reply_text("❌ 举报通知暂不可用，请联系群管理员。")
         return
@@ -81,17 +78,35 @@ async def report_group_message(update: Update, context: ContextTypes.DEFAULT_TYP
 
     target = target_message.from_user
     reason = " ".join(getattr(context, "args", []) or []).strip()[:200] or "未填写"
+    message_text = (target_message.text or target_message.caption or "[非文字消息]")[:500]
+    try:
+        report_id = db.create_group_message_report(
+            chat_id=chat.id,
+            reporter_user_id=reporter.id,
+            reported_user_id=target.id,
+            message_id=target_message.message_id,
+            reason=reason,
+            message_text=message_text,
+        )
+    except Exception:
+        logger.exception("保存群消息举报失败：chat_id=%s reporter_id=%s", chat.id, reporter.id)
+        await message.reply_text("❌ 举报记录保存失败，请稍后重试或联系管理员。")
+        return
+
     detail = (
-        "🚨 群消息举报\n"
+        f"🚨 群消息举报 #{report_id}（待审核）\n"
         f"群组：{chat.title or chat.id}（{chat.id}）\n"
         f"举报人：{reporter.full_name}（{reporter.id}）\n"
         f"被举报成员：{target.full_name}（{target.id}）\n"
         f"举报原因：{reason}\n"
         f"原消息 ID：{target_message.message_id}\n"
-        f"消息内容：{(target_message.text or target_message.caption or '[非文字消息]')[:500]}"
+        f"消息内容：{message_text}\n\n"
+        f"审核命令：/groupreportreview {report_id} confirm|false [备注]"
     )
+    notification_sent = False
     try:
         await context.bot.send_message(chat_id=admin_id, text=detail)
+        notification_sent = True
         try:
             await context.bot.forward_message(
                 chat_id=admin_id,
@@ -99,12 +114,108 @@ async def report_group_message(update: Update, context: ContextTypes.DEFAULT_TYP
                 message_id=target_message.message_id,
             )
         except Exception:
-            logger.info("群消息举报已发送文字摘要，但原消息转发失败。")
-        rate[reporter.id] = now
-        await message.reply_text("✅ 举报已转交管理员核查。请勿重复发送，管理员会根据情况处理。")
+            logger.info("群消息举报摘要已发送，但原消息转发失败。")
     except Exception:
-        logger.exception("发送群消息举报通知失败：chat_id=%s reporter_id=%s", chat.id, reporter.id)
-        await message.reply_text("❌ 举报通知发送失败，请直接联系群管理员。")
+        logger.exception("发送群消息举报通知失败：chat_id=%s report_id=%s", chat.id, report_id)
+
+    rate[reporter.id] = now
+    if notification_sent:
+        await message.reply_text(f"✅ 举报已登记，编号 #{report_id}，已转交管理员审核。")
+    else:
+        await message.reply_text(
+            f"✅ 举报已保存，编号 #{report_id}；但管理员通知暂时发送失败，记录仍可通过 /groupreports 查看。"
+        )
+
+
+async def group_message_reports(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """List recent group reports for the authorized superadmin."""
+    if not await _require_group_admin(update):
+        return
+    args = list(getattr(context, "args", []) or [])
+    status = args[0].lower() if args else "pending"
+    aliases = {"pending": "pending", "confirm": "confirmed_violation",
+               "false": "false_positive", "all": "all"}
+    if status not in aliases:
+        await update.effective_message.reply_text(
+            "用法：/groupreports [pending|confirm|false|all]，默认显示待审核举报。"
+        )
+        return
+    try:
+        rows = db.list_group_message_reports(
+            chat_id=update.effective_chat.id, status=aliases[status], limit=10
+        )
+    except Exception:
+        logger.exception("读取群消息举报失败：chat_id=%s", update.effective_chat.id)
+        await update.effective_message.reply_text("❌ 读取举报记录失败，请检查 PostgreSQL。")
+        return
+    if not rows:
+        await update.effective_message.reply_text("📭 当前没有符合条件的群消息举报记录。")
+        return
+    status_labels = {
+        "pending": "待审核", "confirmed_violation": "确认违规",
+        "false_positive": "误报",
+    }
+    lines = [f"📋 群消息举报记录（{status_labels.get(aliases[status], '全部')}，最多10条）", ""]
+    for row in rows:
+        created = row.get("created_at")
+        time_text = created.strftime("%m-%d %H:%M UTC") if created else "时间未知"
+        lines.append(
+            f"#{row['id']}｜{status_labels.get(row['status'], row['status'])}\n"
+            f"被举报用户：{row['reported_user_id']}｜举报人：{row['reporter_user_id']}\n"
+            f"原因：{row.get('reason') or '未填写'}｜时间：{time_text}\n"
+            f"审核：/groupreportreview {row['id']} confirm|false [备注]"
+        )
+    await update.effective_message.reply_text("\n\n".join(lines))
+
+
+async def review_group_message_report(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Mark a report as confirmed or false-positive; never auto-ban the reported user."""
+    if not await _require_group_admin(update):
+        return
+    args = list(getattr(context, "args", []) or [])
+    if len(args) < 2:
+        await update.effective_message.reply_text(
+            "用法：/groupreportreview 举报编号 confirm|false [审核备注]\n"
+            "confirm=确认违规；false=误报。此操作只记录审核结果，不会自动封禁成员。"
+        )
+        return
+    try:
+        report_id = int(args[0])
+        if report_id <= 0:
+            raise ValueError
+    except ValueError:
+        await update.effective_message.reply_text("❌ 举报编号必须是正整数。")
+        return
+    decision = args[1].lower()
+    status_map = {"confirm": "confirmed_violation", "false": "false_positive"}
+    if decision not in status_map:
+        await update.effective_message.reply_text("❌ 审核结果只能填写 confirm 或 false。")
+        return
+    note = " ".join(args[2:]).strip()[:300]
+    try:
+        changed = db.resolve_group_message_report(
+            chat_id=update.effective_chat.id,
+            report_id=report_id,
+            status=status_map[decision],
+            reviewed_by=update.effective_user.id,
+            review_note=note,
+        )
+    except Exception:
+        logger.exception("处理群消息举报失败：chat_id=%s report_id=%s",
+                         update.effective_chat.id, report_id)
+        await update.effective_message.reply_text("❌ 保存审核结果失败，请检查 PostgreSQL。")
+        return
+    if not changed:
+        await update.effective_message.reply_text(
+            "⚠️ 未找到该群的待审核举报，或这条举报已经处理过。"
+        )
+        return
+    label = "已确认违规" if decision == "confirm" else "已标记为误报"
+    await update.effective_message.reply_text(
+        f"✅ 举报 #{report_id}{label}。审核人：{update.effective_user.id}。"
+        + (f"\n备注：{note}" if note else "")
+        + "\n本次只记录审核结果，没有自动封禁成员。"
+    )
 
 
 def _admin_id() -> int | None:
