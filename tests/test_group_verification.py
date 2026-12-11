@@ -37,7 +37,7 @@ class NewMemberVerificationTests(unittest.IsolatedAsyncioTestCase):
             started = await gv.verify_new_member(message, chat, member, bot)
         self.assertTrue(started)
         bot.restrict_chat_member.assert_awaited_once()
-        self.assertFalse(bot.restrict_chat_member.await_args.kwargs["permissions"].values["can_send_messages"])
+        self.assertFalse(bot.restrict_chat_member.await_args.kwargs["permissions"].can_send_messages)
         message.reply_text.assert_awaited_once()
         markup = message.reply_text.await_args.kwargs["reply_markup"]
         self.assertEqual(markup.inline_keyboard[0][0].kwargs["callback_data"], "member_verify:-1005635040488:123")
@@ -53,7 +53,7 @@ class NewMemberVerificationTests(unittest.IsolatedAsyncioTestCase):
             started = await gv.verify_new_member(message, chat, member, bot)
         self.assertFalse(started)
         self.assertEqual(bot.restrict_chat_member.await_count, 2)
-        self.assertTrue(bot.restrict_chat_member.await_args.kwargs["permissions"].values["can_send_messages"])
+        self.assertTrue(bot.restrict_chat_member.await_args.kwargs["permissions"].can_send_messages)
         cancel.assert_called_once_with(chat.id, member.id)
 
     async def test_button_rejects_other_users(self):
