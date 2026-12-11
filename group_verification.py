@@ -165,6 +165,14 @@ async def expire_pending_verifications(context: Any) -> None:
 
     for item in expired:
         chat_id, user_id = int(item["chat_id"]), int(item["member_user_id"])
+        # Atomically claim the expired row before calling Telegram. If the
+        # member verified first, this returns false and the timeout worker skips.
+        try:
+            if not db.expire_group_member_verification(chat_id, user_id):
+                continue
+        except Exception:
+            logger.exception("领取超时验证记录失败：chat_id=%s user_id=%s", chat_id, user_id)
+            continue
         try:
             # Ban then immediately unban to remove the unverified member without
             # permanently blocking a later rejoin.
@@ -172,7 +180,6 @@ async def expire_pending_verifications(context: Any) -> None:
             await context.bot.unban_chat_member(
                 chat_id=chat_id, user_id=user_id, only_if_banned=True
             )
-            db.expire_group_member_verification(chat_id, user_id)
             await context.bot.send_message(
                 chat_id=chat_id,
                 text=f"⏳ 用户 {user_id} 未在 {VERIFY_MINUTES} 分钟内完成入群验证，已移出群组。可重新加入并完成验证。",
@@ -181,10 +188,7 @@ async def expire_pending_verifications(context: Any) -> None:
             if _member_is_already_gone(exc):
                 # A member who left voluntarily needs no further action. Marking
                 # the row terminal prevents the 30-second job retrying forever.
-                try:
-                    db.expire_group_member_verification(chat_id, user_id)
-                except Exception:
-                    logger.exception("清理已离群成员的验证记录失败：chat_id=%s user_id=%s", chat_id, user_id)
+                # The row was atomically marked expired before the Telegram call.
                 continue
 
             logger.exception("移出未完成验证成员失败：chat_id=%s user_id=%s", chat_id, user_id)
@@ -192,10 +196,7 @@ async def expire_pending_verifications(context: Any) -> None:
             # ban-users permission. Fail open rather than leave a member muted
             # indefinitely, and make the permission problem visible to admins.
             if await _restore_member_permissions(context.bot, chat_id, user_id):
-                try:
-                    db.cancel_group_member_verification(chat_id, user_id)
-                except Exception:
-                    logger.exception("取消无法移出成员的验证记录失败：chat_id=%s user_id=%s", chat_id, user_id)
+                # The row is already terminal (expired); do not retry removal forever.
                 try:
                     await context.bot.send_message(
                         chat_id=chat_id,
