@@ -1467,13 +1467,6 @@ async def _require_resource_approval_admin(update: Update) -> bool:
         if update.effective_message:
             await update.effective_message.reply_text("为避免审核理由公开，请在机器人私聊中使用资源审核命令。")
         return False
-    if os.getenv("RENDER", "").strip().lower() == "true":
-        if update.effective_message:
-            await update.effective_message.reply_text(
-                "⛔ Render 运行时审核写入目前已关闭。GitHub Contents API 会直接提交到研究分支，"
-                "并非经过 PR 审查的审批流程；为避免绕过人工复核，机器人端暂不接受研究候选审核写入。"
-            )
-        return False
     if resource_approval_github_store.configured():
         return True
     if not RESOURCE_APPROVALS_FILE_RAW:
@@ -1596,7 +1589,7 @@ async def _resource_approval_transition_command(
         return
     try:
         research = _load_resource_research()
-        manifest = load_manifest(RESOURCE_APPROVALS_FILE_RAW)
+        manifest = _load_approval_manifest()
         current = manifest["approvals"].get(candidate_id)
         record = transition_approval(
             research,
@@ -1609,12 +1602,20 @@ async def _resource_approval_transition_command(
             public_caveat=public_caveat,
         )
         manifest["approvals"][candidate_id] = record
-        _save_approval_manifest(manifest)
-        await message.reply_text(
-            f"✅ 研究候选审核记录已更新\n编号：{candidate_id}\n状态：{target_status}\n"
-            f"审核人：{user.id}\n理由：{rationale}\n"
-            "注意：此操作只更新独立审核清单，不会自动发布到机器人目录。"
-        )
+        submission = _save_approval_manifest(manifest)
+        if isinstance(submission, dict) and submission.get("pull_request_url"):
+            await message.reply_text(
+                f"📝 资源审核变更已提交人工复核 PR\n编号：{candidate_id}\n拟变更状态：{target_status}\n"
+                f"审核人：{user.id}\n理由：{rationale}\n\n"
+                f"PR：{submission['pull_request_url']}\n"
+                "当前为草稿 PR，尚未合并；不会立即改变公开目录。请在 GitHub 检查后再标记 Ready 并合并。"
+            )
+        else:
+            await message.reply_text(
+                f"✅ 研究候选审核记录已更新\n编号：{candidate_id}\n状态：{target_status}\n"
+                f"审核人：{user.id}\n理由：{rationale}\n"
+                "注意：此操作只更新独立审核清单，不会自动发布到机器人目录。"
+            )
     except ApprovalError as exc:
         await message.reply_text("⛔ 未执行审核：" + str(exc))
     except (ApprovalStoreError, OSError, ValueError):
