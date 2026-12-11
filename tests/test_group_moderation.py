@@ -10,7 +10,10 @@ try:
     import telegram  # noqa: F401
 except ModuleNotFoundError:
     telegram_stub = types.ModuleType("telegram")
-    telegram_stub.ChatPermissions = type("ChatPermissions", (), {})
+    class ChatPermissions:
+        def __init__(self, **kwargs):
+            self.values = kwargs
+    telegram_stub.ChatPermissions = ChatPermissions
     telegram_stub.Update = type("Update", (), {})
     telegram_ext_stub = types.ModuleType("telegram.ext")
     telegram_ext_stub.ContextTypes = SimpleNamespace(DEFAULT_TYPE=object)
@@ -207,10 +210,10 @@ class AutoModerationClassifierTests(unittest.TestCase):
         from group_auto_moderation import classify_spam
         self.assertIsNone(classify_spam("大家好，欢迎交流", [], 10.0))
 
-    def test_three_links_are_flagged(self):
+    def test_multiple_resource_links_are_not_flagged(self):
         from group_auto_moderation import classify_spam
-        text = "https://a.example https://b.example https://c.example"
-        self.assertEqual(classify_spam(text, [], 10.0), "multiple_links")
+        text = "频道 https://t.me/channel 群组 https://t.me/group 资源 https://example.org"
+        self.assertIsNone(classify_spam(text, [], 10.0))
 
     def test_old_messages_do_not_count(self):
         from group_auto_moderation import classify_spam
@@ -362,11 +365,11 @@ class AutoModerationSafetyTests(unittest.IsolatedAsyncioTestCase):
         await am.moderate_group_message(update, context)
         message.delete.assert_not_awaited()
 
-    async def test_high_confidence_multiple_links_deleted_when_enabled(self):
+    async def test_multiple_resource_links_are_preserved_when_enabled(self):
         import group_auto_moderation as am
         update, context, message, _ = self.make_context(enabled=True)
         await am.moderate_group_message(update, context)
-        message.delete.assert_awaited_once()
+        message.delete.assert_not_awaited()
 
     async def test_admin_member_is_never_deleted(self):
         import group_auto_moderation as am
