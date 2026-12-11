@@ -517,3 +517,41 @@ class AutoModerationWarningActionTests(unittest.IsolatedAsyncioTestCase):
         context.bot.send_message.assert_awaited_once()
         audit.assert_called_once()
         self.assertTrue(audit.call_args.kwargs["details"]["automatic"])
+
+
+class GroupActivityCommandTests(unittest.IsolatedAsyncioTestCase):
+    def make_update(self):
+        message = SimpleNamespace(reply_text=AsyncMock())
+        return SimpleNamespace(
+            effective_message=message,
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+        )
+
+    async def test_activity_summary_uses_requested_period(self):
+        update = self.make_update()
+        context = SimpleNamespace(args=["14"])
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), \
+             patch.object(gm.db, "get_group_activity_summary", return_value={
+                 "active_members": 4, "total_messages": 80, "new_members": 2
+             }) as fetch:
+            await gm.group_activity(update, context)
+        fetch.assert_called_once_with(-100123, 14)
+        reply = update.effective_message.reply_text.await_args.args[0]
+        self.assertIn("活跃成员：4 人", reply)
+        self.assertIn("新加入成员：2 人", reply)
+
+    async def test_activity_top_shows_member_names(self):
+        update = self.make_update()
+        context = SimpleNamespace(args=[])
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), \
+             patch.object(gm.db, "list_group_activity_top", return_value=[{
+                 "member_user_id": 777, "username": "member", "first_name": "Member",
+                 "message_count": 21
+             }]) as fetch:
+            await gm.group_activity_top(update, context)
+        fetch.assert_called_once_with(-100123, 7, 10)
+        self.assertIn("@member", update.effective_message.reply_text.await_args.args[0])
+
+    async def test_activity_period_is_limited_to_thirty_days(self):
+        context = SimpleNamespace(args=["31"])
+        self.assertIsNone(gm._activity_period(context))
