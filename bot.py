@@ -456,7 +456,7 @@ def is_valid_link(link: str) -> bool:
         return False
 
 
-async def show_home(update: Update, edit: bool = False) -> None:
+async def show_home(update: Update, context: ContextTypes.DEFAULT_TYPE, edit: bool = False) -> None:
     text = (
         "🐺 搜搜｜综合导航中心\n\n"
         "欢迎来到搜搜综合导航平台！\n"
@@ -697,13 +697,11 @@ async def welcome_new_members(update: Update, context: ContextTypes.DEFAULT_TYPE
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    del context
-    await show_home(update)
+    await show_home(update, context)
 
 
 async def index_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    del context
-    await show_home(update)
+    await show_home(update, context)
 
 
 async def chatid_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1293,7 +1291,7 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         context.user_data.pop("resource_report_details", None)
         await query.answer("已取消本次操作。")
     elif payload == "home":
-        await show_home(update, edit=True)
+        await show_home(update, context, edit=True)
     elif payload == "help":
         await query.edit_message_text(
             "📖 使用方法\n\n点击分类查看群组；点击群组按钮即可跳转。\n"
