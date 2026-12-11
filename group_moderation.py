@@ -74,8 +74,8 @@ async def report_group_message(update: Update, context: ContextTypes.DEFAULT_TYP
 
     now = time.monotonic()
     rate = context.chat_data.setdefault("group_report_rate", {})
-    last = float(rate.get(reporter.id, 0.0))
-    if now - last < 30:
+    last = rate.get(reporter.id)
+    if last is not None and now - float(last) < 30:
         await message.reply_text("⏳ 举报提交过于频繁，请稍后再试。")
         return
 
