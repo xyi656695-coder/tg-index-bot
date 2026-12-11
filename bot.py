@@ -3910,6 +3910,15 @@ async def post_init(application: Application) -> None:
     except Exception:
         logger.exception("设置 Telegram 快捷命令菜单失败。")
 
+    if application.job_queue is not None and os.getenv("DATABASE_URL", "").strip():
+        application.job_queue.run_repeating(
+            gv.expire_pending_verifications,
+            interval=30,
+            first=30,
+            name="expire_pending_group_verifications",
+        )
+        logger.info("新人验证超时清理任务已启动：每30秒检查 PostgreSQL。")
+
     if not os.getenv("DATABASE_URL", "").strip():
         logger.info("未配置 DATABASE_URL，跳过广告自动下架任务。")
         return
@@ -3939,13 +3948,6 @@ async def post_init(application: Application) -> None:
     )
     logger.info("广告自动下架任务已启动：每5分钟检查一次到期广告。")
     logger.info("商家24小时到期提醒任务已启动：每5分钟检查一次。")
-    application.job_queue.run_repeating(
-        gv.expire_pending_verifications,
-        interval=30,
-        first=30,
-        name="expire_pending_group_verifications",
-    )
-    logger.info("新人验证超时清理任务已启动：每30秒检查 PostgreSQL。")
 
 
 def main() -> None:
