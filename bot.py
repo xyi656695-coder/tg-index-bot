@@ -3919,6 +3919,12 @@ def main() -> None:
         filters.ChatType.GROUPS & filters.CAPTION,
         gam.moderate_group_message,
     ), group=1)
+    # Apply the same conservative anti-spam checks to ordinary group text.
+    # Keep this in group=1 so existing commerce/search handlers in group=0 still run.
+    application.add_handler(MessageHandler(
+        filters.ChatType.GROUPS & filters.TEXT & ~filters.COMMAND,
+        gam.moderate_group_message,
+    ), group=1)
     application.add_handler(CommandHandler("index", index_command))
     application.add_handler(CommandHandler("help", help_command))
     application.add_handler(CommandHandler("myid", myid_command))
