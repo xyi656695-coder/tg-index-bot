@@ -26,6 +26,37 @@ def _target_group(chat_id: int) -> bool:
     return chat_id == OFFICIAL_GROUP_ID
 
 
+def _normal_permissions() -> ChatPermissions:
+    return ChatPermissions(
+        can_send_messages=True, can_send_audios=True,
+        can_send_documents=True, can_send_photos=True,
+        can_send_videos=True, can_send_video_notes=True,
+        can_send_voice_notes=True, can_send_polls=True,
+        can_send_other_messages=True, can_add_web_page_previews=True,
+    )
+
+
+async def _restore_member_permissions(bot: Any, chat_id: int, user_id: int) -> bool:
+    try:
+        await bot.restrict_chat_member(
+            chat_id=chat_id, user_id=user_id,
+            permissions=_normal_permissions(),
+        )
+        return True
+    except Exception:
+        logger.exception("恢复成员正常发言权限失败：chat_id=%s user_id=%s", chat_id, user_id)
+        return False
+
+
+def _member_is_already_gone(error: Exception) -> bool:
+    """Recognize Telegram responses meaning the user is no longer in the group."""
+    message = str(error).lower()
+    return any(phrase in message for phrase in (
+        "user not found", "participant_id_invalid", "user_id_invalid",
+        "not a participant", "user is not a member", "participant not found",
+    ))
+
+
 async def verify_new_member(message: Any, chat: Any, member: Any, bot: Any) -> bool:
     """Restrict a newcomer, persist pending state, and post a one-user challenge."""
     if not _target_group(chat.id):
@@ -66,19 +97,7 @@ async def verify_new_member(message: Any, chat: Any, member: Any, bot: Any) -> b
         logger.exception("新人验证启动失败：chat_id=%s user_id=%s", chat.id, member.id)
         # Never leave a newcomer restricted if the challenge could not be
         # delivered; restore ordinary permissions before cancelling the row.
-        try:
-            await bot.restrict_chat_member(
-                chat_id=chat.id, user_id=member.id,
-                permissions=ChatPermissions(
-                    can_send_messages=True, can_send_audios=True,
-                    can_send_documents=True, can_send_photos=True,
-                    can_send_videos=True, can_send_video_notes=True,
-                    can_send_voice_notes=True, can_send_polls=True,
-                    can_send_other_messages=True, can_add_web_page_previews=True,
-                ),
-            )
-        except Exception:
-            logger.exception("验证消息发送失败后恢复新人权限失败：chat_id=%s user_id=%s", chat.id, member.id)
+        await _restore_member_permissions(bot, chat.id, member.id)
         try:
             db.cancel_group_member_verification(chat.id, member.id)
         except Exception:
@@ -112,13 +131,7 @@ async def verification_callback(update: Any, context: Any) -> None:
             return
         await context.bot.restrict_chat_member(
             chat_id=chat_id, user_id=user_id,
-            permissions=ChatPermissions(
-                can_send_messages=True, can_send_audios=True,
-                can_send_documents=True, can_send_photos=True,
-                can_send_videos=True, can_send_video_notes=True,
-                can_send_voice_notes=True, can_send_polls=True,
-                can_send_other_messages=True, can_add_web_page_previews=True,
-            ),
+            permissions=_normal_permissions(),
         )
         db.complete_group_member_verification(chat_id, user_id)
         await query.answer("验证成功，欢迎加入！")
@@ -132,23 +145,53 @@ async def verification_callback(update: Any, context: Any) -> None:
 
 
 async def expire_pending_verifications(context: Any) -> None:
-    """Remove only expired, still-pending newcomers; state survives process restarts."""
+    """Remove expired newcomers, and recover safely when Telegram rejects removal."""
     try:
         expired = db.list_expired_group_member_verifications()
     except Exception:
         logger.exception("读取超时新人验证记录失败")
         return
+
     for item in expired:
         chat_id, user_id = int(item["chat_id"]), int(item["member_user_id"])
         try:
             # Ban then immediately unban to remove the unverified member without
             # permanently blocking a later rejoin.
             await context.bot.ban_chat_member(chat_id=chat_id, user_id=user_id)
-            await context.bot.unban_chat_member(chat_id=chat_id, user_id=user_id, only_if_banned=True)
+            await context.bot.unban_chat_member(
+                chat_id=chat_id, user_id=user_id, only_if_banned=True
+            )
             db.expire_group_member_verification(chat_id, user_id)
             await context.bot.send_message(
                 chat_id=chat_id,
                 text=f"⏳ 用户 {user_id} 未在 {VERIFY_MINUTES} 分钟内完成入群验证，已移出群组。可重新加入并完成验证。",
             )
-        except Exception:
+        except Exception as exc:
+            if _member_is_already_gone(exc):
+                # A member who left voluntarily needs no further action. Marking
+                # the row terminal prevents the 30-second job retrying forever.
+                try:
+                    db.expire_group_member_verification(chat_id, user_id)
+                except Exception:
+                    logger.exception("清理已离群成员的验证记录失败：chat_id=%s user_id=%s", chat_id, user_id)
+                continue
+
             logger.exception("移出未完成验证成员失败：chat_id=%s user_id=%s", chat_id, user_id)
+            # Common cause: the bot can restrict users but lacks the separate
+            # ban-users permission. Fail open rather than leave a member muted
+            # indefinitely, and make the permission problem visible to admins.
+            if await _restore_member_permissions(context.bot, chat_id, user_id):
+                try:
+                    db.cancel_group_member_verification(chat_id, user_id)
+                except Exception:
+                    logger.exception("取消无法移出成员的验证记录失败：chat_id=%s user_id=%s", chat_id, user_id)
+                try:
+                    await context.bot.send_message(
+                        chat_id=chat_id,
+                        text=(
+                            f"⚠️ 用户 {user_id} 的入群验证超时，但机器人未能将其移出。"
+                            "已恢复该成员的发言权限并停止重复处理，请管理员检查机器人是否拥有“封禁用户”权限。"
+                        ),
+                    )
+                except Exception:
+                    logger.exception("发送新人验证权限告警失败：chat_id=%s", chat_id)
