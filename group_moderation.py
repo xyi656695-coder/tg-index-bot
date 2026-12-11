@@ -389,13 +389,13 @@ def build_welcome_message(settings: dict, display_name: str) -> str:
     return (
         f"🐺 欢迎 {name} 加入「搜搜｜TG索引交流群」！\n\n"
         "很高兴认识你，欢迎来到搜搜资源导航交流社区。这里可以查找实用频道、交流群和各类资源，也欢迎大家友好交流、分享经验。\n\n"
-        "🔎 **快速开始**\n"
+        "🔎 🧭 快速开始\n"
         "• 发送 /start：打开搜搜导航菜单\n"
         "• 使用搜索功能：输入关键词查找相关资源\n"
         "• 遇到问题：说明你要找的内容和遇到的情况，方便大家帮你\n"
         "• 商家合作：通过机器人「商家入驻 / 广告推广」入口提交申请\n\n"
         + rules_line
-        + "🛡️ **安全提醒**\n"
+        + "🛡️ 🛡️ 安全提醒\n"
         "请勿轻信陌生私聊、私下转账或所谓内部渠道；不要向任何人提供验证码、密码、钱包助记词。"
         "遇到可疑账号或信息，请先核实并联系管理员。\n\n"
         "祝你在搜搜交流愉快，轻松找到需要的资源！"
@@ -518,7 +518,7 @@ async def group_notice(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         await message.reply_text(
             "用法：/groupnotice 公告内容\n"
             "支持多行排版，例如：\n"
-            "/groupnotice 📢 本周通知\\n\\n维护时间：周六 22:00\\n请提前保存进度"
+            "正文支持多行排版，发送时直接换行即可。"
         )
         return
     if len(text) > 3500:
@@ -527,7 +527,7 @@ async def group_notice(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     try:
         posted = await context.bot.send_message(
             chat_id=update.effective_chat.id,
-            text="📢 搜搜｜TG索引交流群公告\\n\\n" + text + "\\n\\n— 搜搜管理团队",
+            text="📢 搜搜｜TG索引交流群公告\n\n" + text + "\n\n— 搜搜管理团队",
             disable_web_page_preview=True,
         )
     except Exception:
