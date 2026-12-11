@@ -190,9 +190,9 @@ async def moderate_group_message(update: Any, context: Any) -> bool:
             warning_settings = db.get_group_warning_settings(chat.id)
             threshold = int(warning_settings.get("warning_threshold", 3))
             await message.reply_text(
-                f"⚠️ {user.mention_html()}，检测到重复刷屏或短时大量发送消息，"
+                f"⚠️ {user.full_name}，检测到重复刷屏或短时大量发送消息，"
                 f"已删除该消息并记录第 {warning_count} 次警告。"
-            , parse_mode="HTML")
+            )
             if (
                 warning_count == threshold
                 and warning_settings.get("auto_mute", False)
