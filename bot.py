@@ -748,6 +748,7 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             "• /search 关键词：搜索群组\n"
             "• 直接发送关键词：快速搜索\n"
             "• 点击分类按钮：查看分类内的群组\n"
+            "• /faq：查看常见问题\n"
         "• 管理员可使用 /channel 检查频道连接"
         )
 
