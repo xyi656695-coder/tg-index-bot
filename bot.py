@@ -1412,7 +1412,7 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         public_catalog = get_public_resource_catalog(context)
         public_items = [item for item in public_catalog if public_resource_home_category(item) == category]
         total = len(groups) + len(public_items)
-        body = f"📁 {category}\\n\\n共找到 {total} 个有效资源。\\n点击下方按钮查看资源详情或直接打开："
+        body = f"📁 {category}\n\n共找到 {total} 个有效资源。\n点击下方按钮查看资源详情或直接打开："
         await query.edit_message_text(body, reply_markup=category_keyboard(category, public_catalog))
     elif payload.startswith("info|"):
         group_id = payload.split("|", 1)[1]
