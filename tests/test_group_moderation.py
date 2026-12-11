@@ -557,3 +557,55 @@ class GroupActivityCommandTests(unittest.IsolatedAsyncioTestCase):
     async def test_activity_period_is_limited_to_thirty_days(self):
         context = SimpleNamespace(args=["31"])
         self.assertIsNone(gm._activity_period(context))
+
+
+class GroupMessageReportTests(unittest.IsolatedAsyncioTestCase):
+    def make_update(self, with_reply=True):
+        original = SimpleNamespace(
+            from_user=SimpleNamespace(id=888, is_bot=False, full_name="Reported member"),
+            message_id=456,
+            text="Suspicious link https://example.invalid",
+            caption=None,
+        ) if with_reply else None
+        message = SimpleNamespace(
+            reply_to_message=original,
+            reply_text=AsyncMock(),
+        )
+        update = SimpleNamespace(
+            effective_message=message,
+            effective_chat=SimpleNamespace(
+                id=-1005635040488, type="supergroup", title="Official group"
+            ),
+            effective_user=SimpleNamespace(id=777, full_name="Reporter"),
+        )
+        bot = SimpleNamespace(
+            send_message=AsyncMock(),
+            forward_message=AsyncMock(),
+        )
+        context = SimpleNamespace(
+            args=["疑似诈骗"],
+            chat_data={},
+            bot=bot,
+        )
+        return update, context, message
+
+    async def test_report_forwards_original_message_to_admin(self):
+        update, context, message = self.make_update()
+        with patch.dict("os.environ", {
+            "ADMIN_USER_ID": "12345", "INDEX_GROUP_ID": "-1005635040488"
+        }):
+            await gm.report_group_message(update, context)
+        context.bot.send_message.assert_awaited_once()
+        context.bot.forward_message.assert_awaited_once_with(
+            chat_id=12345, from_chat_id=-1005635040488, message_id=456
+        )
+        self.assertIn("已转交管理员", message.reply_text.await_args.args[0])
+
+    async def test_report_requires_reply_to_a_message(self):
+        update, context, message = self.make_update(with_reply=False)
+        with patch.dict("os.environ", {
+            "ADMIN_USER_ID": "12345", "INDEX_GROUP_ID": "-1005635040488"
+        }):
+            await gm.report_group_message(update, context)
+        context.bot.send_message.assert_not_awaited()
+        self.assertIn("回复疑似", message.reply_text.await_args.args[0])
