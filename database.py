@@ -190,7 +190,7 @@ CREATE INDEX IF NOT EXISTS idx_group_member_warnings_member_created
 CREATE TABLE IF NOT EXISTS group_warning_settings (
     chat_id BIGINT PRIMARY KEY,
     warning_threshold INTEGER NOT NULL DEFAULT 3 CHECK (warning_threshold BETWEEN 2 AND 10),
-    auto_mute BOOLEAN NOT NULL DEFAULT FALSE,
+    auto_mute BOOLEAN NOT NULL DEFAULT TRUE,
     mute_minutes INTEGER NOT NULL DEFAULT 10 CHECK (mute_minutes BETWEEN 1 AND 1440),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
