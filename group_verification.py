@@ -196,14 +196,21 @@ async def expire_pending_verifications(context: Any) -> None:
             # ban-users permission. Fail open rather than leave a member muted
             # indefinitely, and make the permission problem visible to admins.
             if await _restore_member_permissions(context.bot, chat_id, user_id):
-                # The row is already terminal (expired); do not retry removal forever.
+                # The row is terminal (expired); the member has been released.
                 try:
                     await context.bot.send_message(
                         chat_id=chat_id,
                         text=(
                             f"⚠️ 用户 {user_id} 的入群验证超时，但机器人未能将其移出。"
-                            "已恢复该成员的发言权限并停止重复处理，请管理员检查机器人是否拥有“封禁用户”权限。"
+                            "已恢复该成员的群组默认权限并停止重复处理，请管理员检查机器人是否拥有“封禁用户”权限。"
                         ),
                     )
                 except Exception:
                     logger.exception("发送新人验证权限告警失败：chat_id=%s", chat_id)
+            else:
+                # If we could neither remove nor release the member, reopen the
+                # expired record so the 30-second worker can retry safely.
+                try:
+                    db.reopen_group_member_verification(chat_id, user_id)
+                except Exception:
+                    logger.exception("重新排队超时验证记录失败：chat_id=%s user_id=%s", chat_id, user_id)
