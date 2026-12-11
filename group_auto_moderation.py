@@ -141,6 +141,18 @@ async def moderate_group_message(update: Any, context: Any) -> bool:
         return False
     if user.is_bot:
         return False
+    # Activity collection is independent from the anti-spam toggle.
+    try:
+        db.record_group_message_activity(
+            chat_id=chat.id,
+            member_user_id=user.id,
+            username=getattr(user, "username", None),
+            first_name=getattr(user, "first_name", None),
+        )
+    except Exception:
+        logger.exception(
+            "记录群活跃数据失败：chat_id=%s user_id=%s", chat.id, user.id
+        )
     settings = _settings(context, chat.id)
     if settings is None or not settings.get("enabled", False):
         return False
