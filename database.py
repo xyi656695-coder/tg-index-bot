@@ -2198,7 +2198,7 @@ def reopen_group_member_verification(chat_id: int, member_user_id: int) -> None:
     with connect() as conn:
         conn.execute(
             """UPDATE group_member_verifications SET status='pending',verified_at=NULL
-               WHERE chat_id=%s AND member_user_id=%s AND status='verified'""",
+               WHERE chat_id=%s AND member_user_id=%s AND status IN ('verified','expired')""",
             (int(chat_id), int(member_user_id)),
         )
 
