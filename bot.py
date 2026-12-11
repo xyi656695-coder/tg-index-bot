@@ -322,30 +322,51 @@ async def reply_long_text(update: Update, message: str) -> None:
             await update.effective_message.reply_text(part)
 
 
-def home_keyboard(admin: bool = False) -> InlineKeyboardMarkup:
-    # Keep the preferred public-facing directory order while preserving every
-    # category stored in data.json. Callback indices always point to DATA.
+PUBLIC_RESOURCE_CATEGORY_MAP = {
+    "官方频道": "官方频道",
+    "新闻资讯": "新闻资讯",
+    "学习教育": "学习教育",
+    "游戏娱乐": "游戏娱乐",
+    "购物优惠": "购物优惠",
+    "优惠福利": "购物优惠",
+    "实用工具": "实用工具",
+    "海外生活": "海外生活",
+    "活动专区": "活动专区",
+}
+
+
+def public_resource_home_category(item: dict[str, Any]) -> str | None:
+    return PUBLIC_RESOURCE_CATEGORY_MAP.get(str(item.get("category") or "").strip())
+
+
+def home_keyboard(
+    admin: bool = False,
+    public_catalog: list[dict[str, Any]] | None = None,
+) -> InlineKeyboardMarkup:
+    # Show exactly the 14 requested shortcuts; keep category indices tied to DATA.
     preferred_order = [
         "官方频道", "交流群", "新闻资讯", "学习教育", "商务合作",
         "游戏娱乐", "影视音乐", "购物优惠", "实用工具", "海外生活",
-        "交友社区", "活动专区", "资源专区", "客服专区", "备用入口",
+        "交友社区", "活动专区", "资源专区", "客服专区",
     ]
     category_icons = {
         "官方频道": "📢", "交流群": "👥", "新闻资讯": "📰",
         "学习教育": "📚", "商务合作": "🤝", "游戏娱乐": "🎮",
         "影视音乐": "🎬", "购物优惠": "🛍", "实用工具": "🛠",
         "海外生活": "🌏", "交友社区": "💬", "活动专区": "🎁",
-        "资源专区": "📂", "客服专区": "🎧", "备用入口": "🔗",
+        "资源专区": "📂", "客服专区": "🎧",
     }
     categories = DATA["categories"]
     ordered = [name for name in preferred_order if name in categories]
-    ordered.extend(name for name in categories if name not in ordered)
+    catalog = public_catalog or []
     rows = []
     for start in range(0, len(ordered), 2):
         row = []
         for name in ordered[start:start + 2]:
             index = categories.index(name)
-            count = sum(1 for g in DATA["groups"] if g.get("category") == name)
+            legacy_count = sum(1 for g in DATA["groups"] if g.get("category") == name)
+            public_count = sum(1 for item in catalog if public_resource_home_category(item) == name)
+            count = legacy_count + public_count
             icon = category_icons.get(name, "📁")
             row.append(InlineKeyboardButton(
                 f"{icon} {name}（{count}）",
@@ -393,7 +414,7 @@ def home_keyboard(admin: bool = False) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(rows)
 
 
-def category_keyboard(category: str) -> InlineKeyboardMarkup:
+def category_keyboard(category: str, public_catalog: list[dict[str, Any]] | None = None) -> InlineKeyboardMarkup:
     # Only valid, currently published directory entries are shown.
     groups = [
         g for g in DATA["groups"]
@@ -407,16 +428,22 @@ def category_keyboard(category: str) -> InlineKeyboardMarkup:
     except Exception:
         logger.exception("读取分类每日热度失败；按原目录顺序显示。")
     rows = []
-    for start in range(0, min(len(groups), GROUPS_PER_PAGE), 2):
-        row = []
-        for group in groups[start:start + 2]:
-            name = record_name(group, 0)
-            row.append(InlineKeyboardButton(
-                f"🔥 {name[:45]}",
-                callback_data=f"open|{group.get('id', '')}",
+    buttons = []
+    for group in groups[:GROUPS_PER_PAGE]:
+        name = record_name(group, 0)
+        buttons.append(InlineKeyboardButton(
+            f"🔥 {name[:45]}",
+            callback_data=f"open|{group.get('id', '')}",
+        ))
+    for item in (public_catalog or []):
+        if public_resource_home_category(item) == category:
+            name = str(item.get("name") or "未命名资源")[:45]
+            buttons.append(InlineKeyboardButton(
+                f"📌 {name}",
+                callback_data=resource_callback_data(item["candidate_id"]),
             ))
-        if row:
-            rows.append(row)
+    for start in range(0, len(buttons), 2):
+        rows.append(buttons[start:start + 2])
     rows.append([InlineKeyboardButton("⬅️ 返回目录首页", callback_data="home")])
     return InlineKeyboardMarkup(rows)
 
@@ -429,7 +456,7 @@ def is_valid_link(link: str) -> bool:
         return False
 
 
-async def show_home(update: Update, edit: bool = False) -> None:
+async def show_home(update: Update, context: ContextTypes.DEFAULT_TYPE, edit: bool = False) -> None:
     text = (
         "🐺 搜搜｜综合导航中心\n\n"
         "欢迎来到搜搜综合导航平台！\n"
@@ -439,9 +466,9 @@ async def show_home(update: Update, edit: bool = False) -> None:
         "🏪 商家可通过「商家入驻 / 广告推广」提交推广申请。"
     )
     if edit and update.callback_query:
-        await update.callback_query.edit_message_text(text, reply_markup=home_keyboard(admin=is_admin(update)))
+        await update.callback_query.edit_message_text(text, reply_markup=home_keyboard(admin=is_admin(update), public_catalog=get_public_resource_catalog(context)))
     elif update.effective_message:
-        await update.effective_message.reply_text(text, reply_markup=home_keyboard(admin=is_admin(update)))
+        await update.effective_message.reply_text(text, reply_markup=home_keyboard(admin=is_admin(update), public_catalog=get_public_resource_catalog(context)))
 
 
 GROUP_RULES_TEXT = (
@@ -670,13 +697,11 @@ async def welcome_new_members(update: Update, context: ContextTypes.DEFAULT_TYPE
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    del context
-    await show_home(update)
+    await show_home(update, context)
 
 
 async def index_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    del context
-    await show_home(update)
+    await show_home(update, context)
 
 
 async def chatid_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1266,7 +1291,7 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         context.user_data.pop("resource_report_details", None)
         await query.answer("已取消本次操作。")
     elif payload == "home":
-        await show_home(update, edit=True)
+        await show_home(update, context, edit=True)
     elif payload == "help":
         await query.edit_message_text(
             "📖 使用方法\n\n点击分类查看群组；点击群组按钮即可跳转。\n"
@@ -1382,10 +1407,11 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             g for g in DATA["groups"]
             if g.get("category") == category and is_valid_link(str(g.get("link") or "").strip())
         ]
-        body = f"📁 {category}\n\n共找到 {len(groups)} 个有效资源。\n按今日点击热度排序，点击下方按钮即可进入："
-        if len(groups) > GROUPS_PER_PAGE:
-            body += f"\n（当前显示前 {GROUPS_PER_PAGE} 个，请联系管理员调整目录数量。）"
-        await query.edit_message_text(body, reply_markup=category_keyboard(category))
+        public_catalog = get_public_resource_catalog(context)
+        public_items = [item for item in public_catalog if public_resource_home_category(item) == category]
+        total = len(groups) + len(public_items)
+        body = f"📁 {category}\n\n共找到 {total} 个有效资源。\n点击下方按钮查看资源详情或直接打开："
+        await query.edit_message_text(body, reply_markup=category_keyboard(category, public_catalog))
     elif payload.startswith("info|"):
         group_id = payload.split("|", 1)[1]
         group = next((g for g in DATA["groups"] if str(g.get("id")) == group_id), None)
