@@ -381,7 +381,14 @@ def build_welcome_message(settings: dict, display_name: str) -> str:
     name = (display_name or "新朋友").strip() or "新朋友"
     custom_text = str(settings.get("welcome_text") or "").strip()
     if custom_text:
-        return custom_text.replace("{name}", name)
+        # Keep the administrator's saved welcome copy, while appending the
+        # current navigation shortcuts and anti-scam reminder consistently.
+        return (
+            custom_text.replace("{name}", name)
+            + "\\n\\n🔎 快速入口：发送 /start 打开导航菜单，发送 /rules 查看群规。"
+            + "\\n🛡️ 安全提醒：谨防陌生私聊、转账要求和虚假客服；不要泄露验证码、密码或钱包助记词。"
+            + "\\n📌 重要通知请留意群内置顶消息。"
+        )
     rules_line = (
         "📜 群规与交流须知：发送 /rules 查看，重要内容请看群内置顶消息。\n\n"
         if settings.get("rules_enabled", True) else ""
