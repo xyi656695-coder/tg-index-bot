@@ -89,7 +89,7 @@ class GroupModerationAuthorizationTests(unittest.IsolatedAsyncioTestCase):
 class GroupNoticeOutcomeTests(unittest.IsolatedAsyncioTestCase):
     async def test_pin_failure_reports_that_notice_was_already_sent(self):
         update = SimpleNamespace(
-            effective_message=SimpleNamespace(reply_text=AsyncMock()),
+            effective_message=SimpleNamespace(reply_text=AsyncMock(), text="/groupnotice 维护通知"),
             effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
         )
         posted = SimpleNamespace(message_id=987)
@@ -113,7 +113,7 @@ class GroupNoticeOutcomeTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_send_failure_does_not_attempt_to_pin(self):
         update = SimpleNamespace(
-            effective_message=SimpleNamespace(reply_text=AsyncMock()),
+            effective_message=SimpleNamespace(reply_text=AsyncMock(), text="/groupnotice 维护通知"),
             effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
         )
         bot = SimpleNamespace(
@@ -227,7 +227,9 @@ class WelcomeMessageRenderingTests(unittest.TestCase):
             {"welcome_text": "你好，{name}！", "rules_enabled": True},
             "小明",
         )
-        self.assertEqual(text, "你好，小明！")
+        self.assertTrue(text.startswith("你好，小明！"))
+        self.assertIn("发送 /start", text)
+        self.assertIn("安全提醒", text)
 
     def test_default_welcome_can_hide_rules_entry(self):
         from group_moderation import build_welcome_message
@@ -237,7 +239,8 @@ class WelcomeMessageRenderingTests(unittest.TestCase):
         )
         self.assertIn("欢迎 新成员", text)
         self.assertNotIn("完整群规：发送 /rules", text)
-        self.assertIn("不要向陌生人转账", text)
+        self.assertIn("私下转账", text)
+        self.assertIn("不要向任何人提供验证码", text)
 
     def test_empty_name_uses_safe_fallback(self):
         from group_moderation import build_welcome_message
@@ -245,7 +248,8 @@ class WelcomeMessageRenderingTests(unittest.TestCase):
             {"welcome_text": "欢迎 {name}", "rules_enabled": True},
             "",
         )
-        self.assertEqual(text, "欢迎 新朋友")
+        self.assertTrue(text.startswith("欢迎 新朋友"))
+        self.assertIn("安全提醒", text)
 
 
 class WelcomeConfigurationTests(unittest.IsolatedAsyncioTestCase):

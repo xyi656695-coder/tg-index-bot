@@ -105,6 +105,747 @@
           "rationale": "用户于2026-12-11在对话中明确批准首批5条资源统一纳入正式批准清单；依据研究评分、公开身份交叉证据及首轮复核记录批准。此批准记录不等同于已部署或已公开上架；发布前仍须复查Telegram链接及内容时效。"
         }
       ]
+    },
+    "R004": {
+      "candidate_id": "R004",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R012": {
+      "candidate_id": "R012",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R013": {
+      "candidate_id": "R013",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R014": {
+      "candidate_id": "R014",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R015": {
+      "candidate_id": "R015",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R016": {
+      "candidate_id": "R016",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R017": {
+      "candidate_id": "R017",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R021": {
+      "candidate_id": "R021",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R022": {
+      "candidate_id": "R022",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R023": {
+      "candidate_id": "R023",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R024": {
+      "candidate_id": "R024",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R025": {
+      "candidate_id": "R025",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "卫生部账号用户名曾变更；仅认准经官方年报与当前认证频道交叉核对的 @MOHMalaysia。健康信息不替代个体诊断或治疗建议。",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R026": {
+      "candidate_id": "R026",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R028": {
+      "candidate_id": "R028",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R029": {
+      "candidate_id": "R029",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R030": {
+      "candidate_id": "R030",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R031": {
+      "candidate_id": "R031",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R032": {
+      "candidate_id": "R032",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R033": {
+      "candidate_id": "R033",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R034": {
+      "candidate_id": "R034",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R035": {
+      "candidate_id": "R035",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R037": {
+      "candidate_id": "R037",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R038": {
+      "candidate_id": "R038",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R039": {
+      "candidate_id": "R039",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R041": {
+      "candidate_id": "R041",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R042": {
+      "candidate_id": "R042",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R044": {
+      "candidate_id": "R044",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R045": {
+      "candidate_id": "R045",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R046": {
+      "candidate_id": "R046",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "第三方科技与游戏资讯；折扣、商家和软件下载须核验官方来源，避免未知 APK 或仿冒下载链接。",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R047": {
+      "candidate_id": "R047",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R048": {
+      "candidate_id": "R048",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R049": {
+      "candidate_id": "R049",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R050": {
+      "candidate_id": "R050",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "仅认准单下划线账号 @InaTEWS_BMKG；勿将双下划线近似账号视为官方。灾害预警以 BMKG 官网及当地主管部门最新公告为准。",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R051": {
+      "candidate_id": "R051",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R052": {
+      "candidate_id": "R052",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R053": {
+      "candidate_id": "R053",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "首相个人官方频道，不等同政府公文或独立新闻；政策、法律和公共服务事项应以相关政府部门及首相署官网为准。",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R054": {
+      "candidate_id": "R054",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R055": {
+      "candidate_id": "R055",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
+    },
+    "R056": {
+      "candidate_id": "R056",
+      "publication_status": "approved",
+      "approved_by": "user-explicit-approval-in-chat",
+      "approved_at": "2026-12-11T16:26:01.865Z",
+      "public_caveat": "",
+      "last_reviewed_by": "user-explicit-approval-in-chat",
+      "last_reviewed_at": "2026-12-11T16:26:01.865Z",
+      "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。",
+      "history": [
+        {
+          "from_status": "pending",
+          "to_status": "approved",
+          "actor": "user-explicit-approval-in-chat",
+          "timestamp": "2026-12-11T16:26:01.865Z",
+          "rationale": "根据用户于2026-12-12在对话中的明确授权（R040、R043排除；其余可纳入上架范围），结合候选研究记录、公开Telegram预览及可用的官方来源交叉证据，批准进入独立公开目录构建与审查流程。此审批不代表已部署或已写入生产目录；发布前仍须检查最终公开字段及链接。"
+        }
+      ]
     }
   }
 }
