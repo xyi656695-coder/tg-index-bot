@@ -1,0 +1,809 @@
+{
+  "schema_version": 1,
+  "generated_from": "resource_candidates/CONSOLIDATED_REVIEW.json",
+  "generated_at": "2026-12-11T16:26:12.677Z",
+  "publication_status": "approved",
+  "resources": [
+    {
+      "candidate_id": "R034",
+      "name": "Bahagian Pengambilan Pelajar UiTM",
+      "link": "https://t.me/bppuitm",
+      "category": "学习教育",
+      "description": "UiTM官方招生通知、UPUOnline录取结果、课程申请、面试、注册及入学流程。",
+      "region_code": "malaysia",
+      "region_label": "马来西亚",
+      "scenario_tags": [
+        "work_education"
+      ],
+      "source_type": "马来西亚玛拉工艺大学招生部门官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R002",
+      "name": "BotNews",
+      "link": "https://t.me/BotNews",
+      "category": "实用工具",
+      "description": "Telegram Bot API官方新闻、开发者功能和接口更新。",
+      "region_code": "global",
+      "region_label": "全球/平台",
+      "scenario_tags": [
+        "developer_tools"
+      ],
+      "source_type": "官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "仅用于Telegram Bot API及开发者产品公告；技术变更以官方文档为准。",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R017",
+      "name": "CPF Board",
+      "link": "https://t.me/CPFBoard",
+      "category": "实用工具",
+      "description": "新加坡公积金局官方频道，发布CPF储蓄、退休规划、住房、医疗保障及防诈骗提示。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "public_services"
+      ],
+      "source_type": "新加坡政府官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R024",
+      "name": "CPRC Kementerian Kesihatan Malaysia",
+      "link": "https://t.me/cprckkm",
+      "category": "实用工具",
+      "description": "马来西亚卫生部危机准备与响应中心发布传染病、烟霾、洪灾及公共卫生风险提醒。",
+      "region_code": "malaysia",
+      "region_label": "马来西亚",
+      "scenario_tags": [
+        "health_safety",
+        "public_services"
+      ],
+      "source_type": "马来西亚卫生部危机准备与响应中心官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R003",
+      "name": "gov.sg",
+      "link": "https://t.me/govsg",
+      "category": "海外生活",
+      "description": "新加坡政府公告、公共服务、政策及防诈骗提醒。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "official_alerts",
+        "public_services"
+      ],
+      "source_type": "官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "新加坡政府官方信息渠道；政策、申请及公共服务事项须回到主管部门官网核对。",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R029",
+      "name": "Jabatan Imigresen Malaysia (JIM)",
+      "link": "https://t.me/imigresen",
+      "category": "海外生活",
+      "description": "马来西亚移民局护照、签证、入境政策、移民服务和执法公告。",
+      "region_code": "malaysia",
+      "region_label": "马来西亚",
+      "scenario_tags": [
+        "public_services"
+      ],
+      "source_type": "马来西亚移民局官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R032",
+      "name": "Jabatan Penerangan Malaysia (JAPEN)",
+      "link": "https://t.me/jabatanpeneranganmalaysia",
+      "category": "新闻资讯",
+      "description": "马来西亚政府政策、公共服务、经济民生、国家安全及公共信息的官方传播渠道。",
+      "region_code": "malaysia",
+      "region_label": "马来西亚",
+      "scenario_tags": [
+        "official_alerts"
+      ],
+      "source_type": "马来西亚通讯部新闻与公共信息局官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R013",
+      "name": "LTASingapore",
+      "link": "https://t.me/LTASingapore",
+      "category": "海外生活",
+      "description": "新加坡陆路交通管理局发布公共交通、道路、车辆管理、交通安全及交通政策资讯。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "official_alerts"
+      ],
+      "source_type": "官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R021",
+      "name": "Majlis Keselamatan Negara (MKN Rasmi)",
+      "link": "https://t.me/MKNRasmi",
+      "category": "新闻资讯",
+      "description": "马来西亚国家安全、公共秩序、应急通报及政府安全政策信息。",
+      "region_code": "malaysia",
+      "region_label": "马来西亚",
+      "scenario_tags": [
+        "health_safety",
+        "official_alerts"
+      ],
+      "source_type": "马来西亚国家安全理事会官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R033",
+      "name": "MET Malaysia",
+      "link": "https://t.me/metmalaysia",
+      "category": "实用工具",
+      "description": "马来西亚气象局官方天气预警，包括雷暴、强降雨、强风及各州具体受影响地区。",
+      "region_code": "malaysia",
+      "region_label": "马来西亚",
+      "scenario_tags": [
+        "health_safety",
+        "official_alerts"
+      ],
+      "source_type": "马来西亚气象局官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R037",
+      "name": "Mothership",
+      "link": "https://t.me/mothershipsg",
+      "category": "新闻资讯",
+      "description": "新加坡本地新闻、时事、社会、生活、娱乐及国际热点的数字媒体频道。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "news"
+      ],
+      "source_type": "第三方新加坡数字媒体官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R038",
+      "name": "MS News",
+      "link": "https://t.me/mustsharenews",
+      "category": "新闻资讯",
+      "description": "新加坡本地新闻、社会民生、交通、消费、娱乐及青年文化内容。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "news"
+      ],
+      "source_type": "第三方新加坡数字媒体官方",
+      "operator_group": "TSL Media Group / TheSmartLocal网络",
+      "recommendation_tier": "A",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R012",
+      "name": "NUS News",
+      "link": "https://t.me/nusnews",
+      "category": "学习教育",
+      "description": "新加坡国立大学新闻、研究成果、校园活动及教育资讯。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "work_education"
+      ],
+      "source_type": "官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R018",
+      "name": "PUB Flood Alerts",
+      "link": "https://t.me/PUBFloodAlerts",
+      "category": "海外生活",
+      "description": "新加坡国家水务局PUB官方闪洪风险预警频道，发布受影响道路/地点、风险持续时间及洪水消退通知。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "health_safety",
+        "official_alerts"
+      ],
+      "source_type": "新加坡政府官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "新加坡本地洪水预警信息；不得替代现场指示及主管机关实时警报。",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R020",
+      "name": "Royal Malaysia Police (PDRM) Official",
+      "link": "https://t.me/PDRMsia_Official",
+      "category": "新闻资讯",
+      "description": "马来西亚皇家警察官方新闻、治安提醒、反诈骗及公共安全信息。",
+      "region_code": "malaysia",
+      "region_label": "马来西亚",
+      "scenario_tags": [
+        "health_safety",
+        "official_alerts"
+      ],
+      "source_type": "马来西亚皇家警察官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "马来西亚警方官方资讯；紧急事件应使用当地正式紧急求助渠道，不通过频道私信处理。",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R016",
+      "name": "SG Ministry of Manpower",
+      "link": "https://t.me/sgministryofmanpower",
+      "category": "海外生活",
+      "description": "新加坡人力部就业、工作准证、劳工权益、职业发展与政策资讯。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "public_services"
+      ],
+      "source_type": "新加坡政府官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R039",
+      "name": "ShopBack Moolah Savers",
+      "link": "https://t.me/SBMoolahSavers",
+      "category": "优惠福利",
+      "description": "ShopBack Singapore官方优惠频道，发布返现加码、商户折扣、限时优惠和ShopBack Pay活动。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "deals_shopping"
+      ],
+      "source_type": "ShopBack官方商业频道",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R026",
+      "name": "Sihat Milikku - Kementerian Kesihatan Malaysia",
+      "link": "https://t.me/sihatmilikbersama",
+      "category": "实用工具",
+      "description": "马来西亚卫生部健康教育司发布疾病预防、健康生活、家庭健康和公共卫生教育内容。",
+      "region_code": "malaysia",
+      "region_label": "马来西亚",
+      "scenario_tags": [
+        "health_safety",
+        "public_services"
+      ],
+      "source_type": "马来西亚卫生部健康教育司官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R001",
+      "name": "Telegram News",
+      "link": "https://t.me/telegram",
+      "category": "新闻资讯",
+      "description": "Telegram官方产品公告、功能更新和平台资讯。",
+      "region_code": "global",
+      "region_label": "全球/平台",
+      "scenario_tags": [
+        "news"
+      ],
+      "source_type": "官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "近期发帖活跃度较低；本频道仅作为Telegram官方产品公告入口，重要信息以Telegram官方最新公告为准。",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R035",
+      "name": "The Straits Times",
+      "link": "https://t.me/TheStraitsTimes",
+      "category": "新闻资讯",
+      "description": "新加坡主流英文新闻媒体的官方Telegram频道，发布本地、国际、商业、社会和生活新闻。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "news"
+      ],
+      "source_type": "新加坡主流媒体官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R052",
+      "name": "公視新聞網 PTS News",
+      "link": "https://t.me/PTS_TW_NEWS",
+      "category": "新闻资讯",
+      "description": "臺灣公共電視新聞部官方新聞推播，提供每日即時新聞、深度報導、原生影音和新聞議題分析。",
+      "region_code": "taiwan",
+      "region_label": "台湾",
+      "scenario_tags": [
+        "news"
+      ],
+      "source_type": "臺灣公共電視新聞部官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R051",
+      "name": "新北學Bar資訊站",
+      "link": "https://t.me/ntpcedu",
+      "category": "学习教育",
+      "description": "新北市教育局官方教育政策、学校活动、家庭教育、校园资源、教育新闻及学生/家长服务信息。",
+      "region_code": "taiwan",
+      "region_label": "台湾",
+      "scenario_tags": [
+        "work_education"
+      ],
+      "source_type": "新北市政府教育局官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R004",
+      "name": "澳門特區政府新聞局－政府新聞頻道",
+      "link": "https://t.me/macaogcs",
+      "category": "新闻资讯",
+      "description": "澳门特区政府新闻、公共卫生、交通、文体及公共服务公告。",
+      "region_code": "macau",
+      "region_label": "澳门",
+      "scenario_tags": [
+        "news"
+      ],
+      "source_type": "官方",
+      "operator_group": "",
+      "recommendation_tier": "A",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R014",
+      "name": "AGOS - Pasig City Scholarship",
+      "link": "https://t.me/pasigscholarship",
+      "category": "学习教育",
+      "description": "Pasig City Scholarships and Awards Section官方奖学金资讯频道，发布奖学金申请、续期、材料提交、名单及说明会通知。适用于Pasig City相关学生和奖学金申请者，并非全国通用奖学金频道。",
+      "region_code": "philippines",
+      "region_label": "菲律宾",
+      "scenario_tags": [
+        "work_education"
+      ],
+      "source_type": "菲律宾地方政府官方",
+      "operator_group": "",
+      "recommendation_tier": "B",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R030",
+      "name": "CIDB Malaysia",
+      "link": "https://t.me/cidbmy",
+      "category": "学习教育",
+      "description": "马来西亚建筑行业标准、承包商资讯、行业培训、招标公告、TVET及建筑业活动。",
+      "region_code": "malaysia",
+      "region_label": "马来西亚",
+      "scenario_tags": [
+        "work_education"
+      ],
+      "source_type": "马来西亚建筑工业发展局官方",
+      "operator_group": "",
+      "recommendation_tier": "B",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R042",
+      "name": "Eatbook",
+      "link": "https://t.me/eatbooksg",
+      "category": "新闻资讯",
+      "description": "新加坡餐厅开业、美食评测、餐饮优惠、咖啡馆和本地饮食指南。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "events_lifestyle"
+      ],
+      "source_type": "第三方新加坡美食媒体（TSL Media）",
+      "operator_group": "TSL Media Group / TheSmartLocal网络",
+      "recommendation_tier": "B",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R028",
+      "name": "HDB Singapore",
+      "link": "https://t.me/SingaporeHDB",
+      "category": "海外生活",
+      "description": "新加坡公共住房、BTO、转售房屋、翻新、住房政策及住户服务资讯。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "public_services"
+      ],
+      "source_type": "新加坡建屋发展局官方",
+      "operator_group": "",
+      "recommendation_tier": "B",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R031",
+      "name": "Kelantan Career Centre",
+      "link": "https://t.me/KelantanCareerCentre",
+      "category": "海外生活",
+      "description": "吉兰丹州官方就业服务与MYFutureJobs招聘资讯、现场面试安排、职业博览会和求职者服务。",
+      "region_code": "malaysia",
+      "region_label": "马来西亚",
+      "scenario_tags": [
+        "work_education"
+      ],
+      "source_type": "马来西亚PERKESO吉兰丹州职业服务官方",
+      "operator_group": "",
+      "recommendation_tier": "B",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R048",
+      "name": "MileLion Roars",
+      "link": "https://t.me/milelionroars",
+      "category": "新闻资讯",
+      "description": "The MileLion官方广播频道，推送航空里程、信用卡积分、酒店忠诚计划、旅行促销和网站新文章。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "travel_miles"
+      ],
+      "source_type": "第三方旅行积分媒体官方频道（The MileLion）",
+      "operator_group": "The MileLion媒体与社区",
+      "recommendation_tier": "B",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R022",
+      "name": "NTU Alumni Official Channel",
+      "link": "https://t.me/ntualumniofficialchannel",
+      "category": "学习教育",
+      "description": "南洋理工大学校友活动、职业发展、终身学习、校友福利及校园资讯。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "work_education"
+      ],
+      "source_type": "南洋理工大学校友事务官方",
+      "operator_group": "",
+      "recommendation_tier": "B",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R055",
+      "name": "NTU Students’ Union (NTUSU)",
+      "link": "https://t.me/ntusu",
+      "category": "学习教育",
+      "description": "NTU学生会公告、校园活动、学生服务、权益反馈和学生生活信息。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "work_education"
+      ],
+      "source_type": "南洋理工大学学生会官方（学生自治组织）",
+      "operator_group": "",
+      "recommendation_tier": "B",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R056",
+      "name": "NUS Pharmaceutical Society",
+      "link": "https://t.me/nusps",
+      "category": "学习教育",
+      "description": "药学与药物科学学生社团公告、专业活动、学术竞赛、志愿服务及学生生活。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "work_education"
+      ],
+      "source_type": "NUS Pharmaceutical Society（注册学生社团，独立自治，非NUS法人）",
+      "operator_group": "",
+      "recommendation_tier": "B",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R054",
+      "name": "NUS’ Official Telegram Channel (NUS Buzz)",
+      "link": "https://t.me/nusbuzz",
+      "category": "学习教育",
+      "description": "NUS官方校园新闻、活动、学生生活、招生与全球交流信息。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "work_education"
+      ],
+      "source_type": "新加坡国立大学官方",
+      "operator_group": "",
+      "recommendation_tier": "B",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R023",
+      "name": "PMO Info Channel Malaysia",
+      "link": "https://t.me/PejabatPerdanaMenteri",
+      "category": "新闻资讯",
+      "description": "马来西亚首相署官方政策公告、首相活动及政府公共资讯。",
+      "region_code": "malaysia",
+      "region_label": "马来西亚",
+      "scenario_tags": [
+        "official_alerts"
+      ],
+      "source_type": "马来西亚首相署官方",
+      "operator_group": "",
+      "recommendation_tier": "B",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R045",
+      "name": "SG Food Deals",
+      "link": "https://t.me/sgfooddeals",
+      "category": "购物优惠",
+      "description": "新加坡餐饮优惠、限量兑换、餐饮活动、外卖折扣和餐厅促销。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "deals_shopping"
+      ],
+      "source_type": "第三方优惠资讯平台（Telegram Collective）",
+      "operator_group": "Telegram Collective商业网络",
+      "recommendation_tier": "B",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R049",
+      "name": "SG Student Promos",
+      "link": "https://t.me/sgstudentpromos",
+      "category": "购物优惠",
+      "description": "新加坡学生专属餐饮折扣、学习用品、活动门票、校园生活和学生福利资讯。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "deals_shopping"
+      ],
+      "source_type": "第三方学生优惠平台（Telegram Collective）",
+      "operator_group": "Telegram Collective商业网络",
+      "recommendation_tier": "B",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R047",
+      "name": "SG Travel Promos",
+      "link": "https://t.me/sgtravelpromos",
+      "category": "海外生活",
+      "description": "新加坡出发机票、酒店、邮轮、旅游活动、海外住宿及跨境旅行促销。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "travel_miles"
+      ],
+      "source_type": "第三方旅游优惠平台（Telegram Collective）",
+      "operator_group": "Telegram Collective商业网络",
+      "recommendation_tier": "B",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R044",
+      "name": "SG Weekend Plans",
+      "link": "https://t.me/sgweekend",
+      "category": "活动专区",
+      "description": "新加坡周末活动、展览、节庆、景点优惠、亲子活动和本地体验。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "events_lifestyle"
+      ],
+      "source_type": "第三方活动资讯平台（Telegram Collective）",
+      "operator_group": "Telegram Collective商业网络",
+      "recommendation_tier": "B",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R041",
+      "name": "TheSmartLocal",
+      "link": "https://t.me/TSLMedia",
+      "category": "活动专区",
+      "description": "新加坡本地生活、周末活动、景点、美食、购物优惠和旅游攻略。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "events_lifestyle"
+      ],
+      "source_type": "第三方新加坡生活媒体官方",
+      "operator_group": "TSL Media Group / TheSmartLocal网络",
+      "recommendation_tier": "B",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R015",
+      "name": "Wisma Putra / MFA Malaysia",
+      "link": "https://t.me/MOFAMalaysia",
+      "category": "海外生活",
+      "description": "马来西亚外交部官方频道，发布外交政策、领事与马来西亚海外事务信息。",
+      "region_code": "malaysia",
+      "region_label": "马来西亚",
+      "scenario_tags": [
+        "public_services"
+      ],
+      "source_type": "马来西亚政府官方",
+      "operator_group": "",
+      "recommendation_tier": "B",
+      "public_caveat": "",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R053",
+      "name": "Anwar Ibrahim (official)",
+      "link": "https://t.me/anwaribrahim_official",
+      "category": "新闻资讯",
+      "description": "马来西亚首相安华个人官方动态、外交访问、政府政策说明及公开活动信息。",
+      "region_code": "malaysia",
+      "region_label": "马来西亚",
+      "scenario_tags": [
+        "news"
+      ],
+      "source_type": "马来西亚首相个人认证官方频道",
+      "operator_group": "",
+      "recommendation_tier": "C",
+      "public_caveat": "首相个人官方频道，不等同政府公文或独立新闻；政策、法律和公共服务事项应以相关政府部门及首相署官网为准。",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R050",
+      "name": "InaTEWS BMKG",
+      "link": "https://t.me/InaTEWS_BMKG",
+      "category": "官方频道",
+      "description": "印度尼西亚官方地震与海啸预警频道，发布震中、震级、震感范围、海啸风险及后续监测信息。",
+      "region_code": "indonesia",
+      "region_label": "印度尼西亚",
+      "scenario_tags": [
+        "health_safety",
+        "official_alerts"
+      ],
+      "source_type": "印度尼西亚气象、气候与地球物理局（BMKG）官方",
+      "operator_group": "",
+      "recommendation_tier": "C",
+      "public_caveat": "仅认准单下划线账号 @InaTEWS_BMKG；勿将双下划线近似账号视为官方。灾害预警以 BMKG 官网及当地主管部门最新公告为准。",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R025",
+      "name": "Official Kementerian Kesihatan Malaysia",
+      "link": "https://t.me/MOHMalaysia",
+      "category": "实用工具",
+      "description": "马来西亚卫生部官方健康资讯、疾病预防、医疗政策和公共卫生公告。",
+      "region_code": "malaysia",
+      "region_label": "马来西亚",
+      "scenario_tags": [
+        "health_safety",
+        "public_services"
+      ],
+      "source_type": "马来西亚卫生部官方",
+      "operator_group": "",
+      "recommendation_tier": "C",
+      "public_caveat": "卫生部账号用户名曾变更；仅认准经官方年报与当前认证频道交叉核对的 @MOHMalaysia。健康信息不替代个体诊断或治疗建议。",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    },
+    {
+      "candidate_id": "R046",
+      "name": "SG Tech & Games",
+      "link": "https://t.me/techngames",
+      "category": "游戏娱乐",
+      "description": "新加坡科技数码、游戏促销、电子产品展会、应用工具及游戏资讯。",
+      "region_code": "singapore",
+      "region_label": "新加坡",
+      "scenario_tags": [
+        "deals_shopping"
+      ],
+      "source_type": "第三方科技数码资讯平台（Telegram Collective）",
+      "operator_group": "Telegram Collective商业网络",
+      "recommendation_tier": "C",
+      "public_caveat": "第三方科技与游戏资讯；折扣、商家和软件下载须核验官方来源，避免未知 APK 或仿冒下载链接。",
+      "last_reviewed_at": "2026-12-11",
+      "publication_status": "approved"
+    }
+  ]
+}
