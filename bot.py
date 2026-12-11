@@ -1733,6 +1733,7 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/groupnotice 公告内容 - 发布并置顶群公告\n"
         "/groupaudit - 查看最近20条群管理操作记录\n"
         "/groupreports [pending|confirm|false|all] - 查看群消息举报\n"
+        "/groupreportdetail 编号 - 查看群消息举报详情\\n"
         "/groupreportreview 编号 confirm|false 备注 - 审核群消息举报\n"
         "/welcomesettings - 查看欢迎语设置\n"
         "/welcometoggle on|off - 开关新成员欢迎\n"
@@ -3828,6 +3829,7 @@ async def post_init(application: Application) -> None:
             BotCommand("groupnotice", "发布群公告"),
             BotCommand("groupaudit", "查看群管理操作记录"),
             BotCommand("groupreports", "查看待审核群消息举报"),
+            BotCommand("groupreportdetail", "查看群消息举报详情"),
             BotCommand("groupreportreview", "审核群消息举报"),
             BotCommand("welcomesettings", "查看新人欢迎设置"),
             BotCommand("welcometoggle", "开关新人欢迎"),
@@ -3865,6 +3867,7 @@ async def post_init(application: Application) -> None:
                 BotCommand("groupnotice", "发布并置顶群公告"),
                 BotCommand("groupaudit", "查看群管理操作记录"),
                 BotCommand("groupreports", "查看待审核群消息举报"),
+                BotCommand("groupreportdetail", "查看群消息举报详情"),
                 BotCommand("groupreportreview", "审核群消息举报"),
                 BotCommand("welcomesettings", "查看欢迎语设置"),
                 BotCommand("welcometoggle", "开关新成员欢迎"),
@@ -4011,6 +4014,7 @@ def main() -> None:
     application.add_handler(CommandHandler("groupnotice", gm.group_notice))
     application.add_handler(CommandHandler("groupaudit", gm.group_audit))
     application.add_handler(CommandHandler("groupreports", gm.group_message_reports))
+    application.add_handler(CommandHandler("groupreportdetail", gm.group_message_report_detail))
     application.add_handler(CommandHandler("groupreportreview", gm.review_group_message_report))
     application.add_handler(CommandHandler("welcomesettings", gm.welcome_settings))
     application.add_handler(CommandHandler("welcometoggle", gm.welcome_toggle))
