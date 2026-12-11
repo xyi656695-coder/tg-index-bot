@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from dotenv import load_dotenv
-from telegram import (BotCommand, BotCommandScopeAllChatAdministrators, BotCommandScopeChat, BotCommandScopeChatMember, BotCommandScopeDefault, InlineKeyboardButton, InlineKeyboardMarkup, Update)
+from telegram import (BotCommand, BotCommandScopeChatAdministrators, BotCommandScopeChat, BotCommandScopeChatMember, BotCommandScopeDefault, InlineKeyboardButton, InlineKeyboardMarkup, Update)
 from telegram.error import BadRequest
 import database as db
 from link_checker import check_telegram_link
@@ -3780,7 +3780,7 @@ async def post_init(application: Application) -> None:
             )
         await application.bot.set_my_commands(
             group_admin_commands,
-            scope=BotCommandScopeAllChatAdministrators(chat_id=official_group_id),
+            scope=BotCommandScopeChatAdministrators(chat_id=official_group_id),
         )
         if ADMIN_USER_ID is not None:
             admin_commands = public_commands + [
