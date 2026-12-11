@@ -113,7 +113,7 @@ class GroupNoticeOutcomeTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_send_failure_does_not_attempt_to_pin(self):
         update = SimpleNamespace(
-            effective_message=SimpleNamespace(reply_text=AsyncMock()),
+            effective_message=SimpleNamespace(reply_text=AsyncMock(), text="/groupnotice 维护通知"),
             effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
         )
         bot = SimpleNamespace(
