@@ -2193,6 +2193,16 @@ def complete_group_member_verification(chat_id: int, member_user_id: int) -> boo
     return bool(row)
 
 
+def reopen_group_member_verification(chat_id: int, member_user_id: int) -> None:
+    """Return a claimed verification to pending if Telegram permission restore failed."""
+    with connect() as conn:
+        conn.execute(
+            """UPDATE group_member_verifications SET status='pending',verified_at=NULL
+               WHERE chat_id=%s AND member_user_id=%s AND status='verified'""",
+            (int(chat_id), int(member_user_id)),
+        )
+
+
 def cancel_group_member_verification(chat_id: int, member_user_id: int) -> None:
     with connect() as conn:
         conn.execute(
