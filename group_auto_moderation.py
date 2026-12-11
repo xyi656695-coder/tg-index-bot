@@ -206,7 +206,7 @@ async def moderate_group_message(update: Any, context: Any) -> bool:
                 f"已删除该消息并记录第 {warning_count} 次警告。"
             )
             if (
-                warning_count == threshold
+                warning_count >= threshold
                 and warning_settings.get("auto_mute", False)
             ):
                 minutes = int(warning_settings.get("mute_minutes", 10))
