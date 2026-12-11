@@ -40,7 +40,7 @@ class NewMemberVerificationTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(bot.restrict_chat_member.await_args.kwargs["permissions"].can_send_messages)
         message.reply_text.assert_awaited_once()
         markup = message.reply_text.await_args.kwargs["reply_markup"]
-        self.assertEqual(markup.inline_keyboard[0][0].kwargs["callback_data"], "member_verify:-1005635040488:123")
+        self.assertEqual(markup.inline_keyboard[0][0].callback_data, "member_verify:-1005635040488:123")
 
     async def test_failed_challenge_delivery_restores_permissions_and_cancels(self):
         message = SimpleNamespace(reply_text=AsyncMock(side_effect=RuntimeError("send failed")))
