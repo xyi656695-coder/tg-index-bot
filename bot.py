@@ -1732,6 +1732,8 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/unban 用户ID - 解除封禁\n"
         "/groupnotice 公告内容 - 发布并置顶群公告\n"
         "/groupaudit - 查看最近20条群管理操作记录\n"
+        "/groupreports [pending|confirm|false|all] - 查看群消息举报\\n"
+        "/groupreportreview 编号 confirm|false 备注 - 审核群消息举报\\n"
         "/welcomesettings - 查看欢迎语设置\n"
         "/welcometoggle on|off - 开关新成员欢迎\n"
         "/welcomerulestoggle on|off - 开关欢迎语中的群规入口\n"
@@ -3825,6 +3827,8 @@ async def post_init(application: Application) -> None:
             BotCommand("antispam", "查看或设置群反垃圾"),
             BotCommand("groupnotice", "发布群公告"),
             BotCommand("groupaudit", "查看群管理操作记录"),
+            BotCommand("groupreports", "查看待审核群消息举报"),
+            BotCommand("groupreportreview", "审核群消息举报"),
             BotCommand("welcomesettings", "查看新人欢迎设置"),
             BotCommand("welcometoggle", "开关新人欢迎"),
             BotCommand("welcomerulestoggle", "开关欢迎语群规入口"),
@@ -3860,6 +3864,8 @@ async def post_init(application: Application) -> None:
                 BotCommand("unban", "解除成员封禁"),
                 BotCommand("groupnotice", "发布并置顶群公告"),
                 BotCommand("groupaudit", "查看群管理操作记录"),
+                BotCommand("groupreports", "查看待审核群消息举报"),
+                BotCommand("groupreportreview", "审核群消息举报"),
                 BotCommand("welcomesettings", "查看欢迎语设置"),
                 BotCommand("welcometoggle", "开关新成员欢迎"),
                 BotCommand("welcomerulestoggle", "开关欢迎语群规入口"),
@@ -4004,6 +4010,8 @@ def main() -> None:
     application.add_handler(CommandHandler("unban", gm.unban_member))
     application.add_handler(CommandHandler("groupnotice", gm.group_notice))
     application.add_handler(CommandHandler("groupaudit", gm.group_audit))
+    application.add_handler(CommandHandler("groupreports", gm.group_message_reports))
+    application.add_handler(CommandHandler("groupreportreview", gm.review_group_message_report))
     application.add_handler(CommandHandler("welcomesettings", gm.welcome_settings))
     application.add_handler(CommandHandler("welcometoggle", gm.welcome_toggle))
     application.add_handler(CommandHandler("welcomerulestoggle", gm.welcome_rules_toggle))
