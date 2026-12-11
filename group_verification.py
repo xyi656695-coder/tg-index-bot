@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from typing import Any
 
 from telegram import ChatPermissions, InlineKeyboardButton, InlineKeyboardMarkup
@@ -64,6 +64,21 @@ async def verify_new_member(message: Any, chat: Any, member: Any, bot: Any) -> b
         return True
     except Exception:
         logger.exception("新人验证启动失败：chat_id=%s user_id=%s", chat.id, member.id)
+        # Never leave a newcomer restricted if the challenge could not be
+        # delivered; restore ordinary permissions before cancelling the row.
+        try:
+            await bot.restrict_chat_member(
+                chat_id=chat.id, user_id=member.id,
+                permissions=ChatPermissions(
+                    can_send_messages=True, can_send_audios=True,
+                    can_send_documents=True, can_send_photos=True,
+                    can_send_videos=True, can_send_video_notes=True,
+                    can_send_voice_notes=True, can_send_polls=True,
+                    can_send_other_messages=True, can_add_web_page_previews=True,
+                ),
+            )
+        except Exception:
+            logger.exception("验证消息发送失败后恢复新人权限失败：chat_id=%s user_id=%s", chat.id, member.id)
         try:
             db.cancel_group_member_verification(chat.id, member.id)
         except Exception:
