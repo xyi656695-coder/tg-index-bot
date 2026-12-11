@@ -674,3 +674,24 @@ class GroupMessageReportTests(unittest.IsolatedAsyncioTestCase):
             await gm.group_message_reports(update, context)
         fetch.assert_called_once_with(chat_id=-1005635040488, status="pending", limit=10)
         self.assertIn("#42", update.effective_message.reply_text.await_args.args[0])
+
+
+    async def test_group_report_detail_shows_original_text_and_review_metadata(self):
+        update, context, _ = self.make_update()
+        context.args = ["42"]
+        row = {
+            "id": 42, "reporter_user_id": 777, "reported_user_id": 888,
+            "message_id": 456, "reason": "疑似诈骗",
+            "message_text": "Suspicious link https://example.invalid",
+            "status": "false_positive", "reviewed_by": 12345,
+            "review_note": "正常资源", "created_at": None, "reviewed_at": None,
+        }
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), patch.object(
+            gm.db, "get_group_message_report", return_value=row
+        ) as fetch:
+            await gm.group_message_report_detail(update, context)
+        fetch.assert_called_once_with(-1005635040488, 42)
+        reply = update.effective_message.reply_text.await_args.args[0]
+        self.assertIn("Suspicious link", reply)
+        self.assertIn("正常资源", reply)
+        self.assertIn("误报", reply)
