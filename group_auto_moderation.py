@@ -1,7 +1,7 @@
 """Opt-in, conservative anti-spam moderation for Telegram groups.
 
-Anti-spam enablement and thresholds are persisted in the existing audit_logs table.
-Per-user rate-limit history remains in PTB chat_data and resets on process restart.
+Normal resource links are preserved. Only repeated-message and short-window
+message-burst patterns are classified; history resets when the process restarts.
 """
 from __future__ import annotations
 
@@ -107,7 +107,7 @@ async def antispam_command(update: Any, context: Any) -> None:
             return
         context.application.bot_data.setdefault("antispam_settings", {})[chat.id] = settings
         await message.reply_text(
-            "✅ 防刷屏已开启，设置已保存。系统只会处理重复消息、短时刷屏和单条含多个链接的消息。"
+            "✅ 防刷屏已开启，设置已保存。系统只会处理重复消息和短时间内大量刷屏；正常频道、群组及资源链接不会仅因数量较多而被删除。"
             if settings["enabled"] else "已关闭自动防刷屏，设置已保存，不影响现有群组管理功能。"
         )
         return
