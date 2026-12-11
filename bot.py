@@ -18,6 +18,8 @@ import database as db
 from link_checker import check_telegram_link
 import group_moderation as gm
 import group_auto_moderation as gam
+import group_faq as gf
+import group_verification as gv
 from directory_navigation import (
     CATEGORY_FILTERS, CATEGORY_KEY_TO_LABEL, REGION_FILTERS, SCENARIO_FILTERS,
     build_filter_menu, callback_data as directory_callback_data,
@@ -671,23 +673,42 @@ async def delete_group_announcement(update: Update, context: ContextTypes.DEFAUL
 
 
 async def welcome_new_members(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Welcome new human members using persisted per-group settings."""
+    """Record new human members and welcome them using persisted group settings."""
     message = update.effective_message
     chat = update.effective_chat
     if not message or not chat or chat.type not in ("group", "supergroup"):
         return
+    new_members = message.new_chat_members or []
+    human_members = [member for member in new_members if not member.is_bot]
+    for member in human_members:
+        try:
+            db.record_group_member_join(
+                chat_id=chat.id,
+                member_user_id=member.id,
+                username=getattr(member, "username", None),
+                first_name=getattr(member, "first_name", None),
+            )
+        except Exception:
+            logger.exception(
+                "记录新成员加入失败：chat_id=%s user_id=%s", chat.id, member.id
+            )
+    if not human_members:
+        return
+
+    # Newcomer verification is a security control, not a welcome-message
+    # preference. Run it regardless of the welcome toggle or welcome-settings
+    # database availability, so disabling greetings cannot bypass verification.
+    for member in human_members:
+        await gv.verify_new_member(message, chat, member, context.bot)
+
     try:
         settings = db.get_group_welcome_settings(chat.id)
     except Exception:
-        # Fail closed: a database outage must not bypass a saved welcome opt-out.
-        logger.exception("读取群欢迎设置失败，跳过欢迎消息：chat_id=%s", chat.id)
+        logger.exception("读取群欢迎设置失败，已完成新人验证流程；跳过欢迎消息：chat_id=%s", chat.id)
         return
     if not settings.get("enabled", True):
         return
-    new_members = message.new_chat_members or []
-    for member in new_members:
-        if member.is_bot:
-            continue
+    for member in human_members:
         display_name = (member.full_name or "新朋友").strip()
         welcome_text = gm.build_welcome_message(settings, display_name)
         try:
@@ -735,6 +756,7 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             "• /search 关键词：搜索群组\n"
             "• 直接发送关键词：快速搜索\n"
             "• 点击分类按钮：查看分类内的群组\n"
+            "• /faq：查看常见问题\n"
         "• 管理员可使用 /channel 检查频道连接"
         )
 
@@ -1704,6 +1726,8 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/announce_delete 消息ID - 删除公告\n"
         "/chatid - 查看当前群组 ID\n"
         "/groupstats - 查看交流群人数和管理员状态\n"
+        "/groupactivity 天数 - 查看近期活跃成员、消息数和新成员\n"
+        "/grouptop 天数 - 查看近期群活跃排行榜\n"
         "/warn（回复成员）原因 - 永久记录警告（PostgreSQL）\n"
         "/warnings（回复成员） - 查看最近10条警告记录\n"
         "/warnsettings - 查看群警告规则\n"
@@ -1714,6 +1738,9 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/unban 用户ID - 解除封禁\n"
         "/groupnotice 公告内容 - 发布并置顶群公告\n"
         "/groupaudit - 查看最近20条群管理操作记录\n"
+        "/groupreports [pending|confirm|false|all] - 查看群消息举报\n"
+        "/groupreportdetail 编号 - 查看群消息举报详情\n"
+        "/groupreportreview 编号 confirm|false 备注 - 审核群消息举报\n"
         "/welcomesettings - 查看欢迎语设置\n"
         "/welcometoggle on|off - 开关新成员欢迎\n"
         "/welcomerulestoggle on|off - 开关欢迎语中的群规入口\n"
@@ -2418,6 +2445,9 @@ async def commerce_text_handler(update: Update, context: ContextTypes.DEFAULT_TY
         return
     form = context.user_data.get("commerce_form")
     if not form:
+        # Handle concise group FAQs before falling back to resource search.
+        if await gf.handle_group_faq_text(update, context):
+            return
         # Ordinary text messages must reach search here: python-telegram-bot
         # only runs the first matching handler in a handler group.
         if update.effective_message and update.effective_message.text:
@@ -3772,6 +3802,8 @@ async def post_init(application: Application) -> None:
         BotCommand("list", "查看全部索引"),
         BotCommand("search", "搜索关键词"),
         BotCommand("help", "使用帮助"),
+        BotCommand("faq", "查看常见问题"),
+        BotCommand("report", "举报可疑群消息"),
         BotCommand("rules", "查看官方群规"),
         BotCommand("advertise", "商家推广申请"),
         BotCommand("myorders", "查看我的订单"),
@@ -3789,6 +3821,8 @@ async def post_init(application: Application) -> None:
         group_admin_commands = public_commands + [
             BotCommand("adminhelp", "管理员命令说明"),
             BotCommand("groupstats", "查看交流群状态"),
+            BotCommand("groupactivity", "查看群活跃统计"),
+            BotCommand("grouptop", "查看群活跃排行榜"),
             BotCommand("warn", "警告成员（先回复其消息）"),
             BotCommand("warnings", "查看成员警告记录（回复其消息）"),
             BotCommand("warnsettings", "查看警告与自动禁言规则"),
@@ -3800,6 +3834,9 @@ async def post_init(application: Application) -> None:
             BotCommand("antispam", "查看或设置群反垃圾"),
             BotCommand("groupnotice", "发布群公告"),
             BotCommand("groupaudit", "查看群管理操作记录"),
+            BotCommand("groupreports", "查看待审核群消息举报"),
+            BotCommand("groupreportdetail", "查看群消息举报详情"),
+            BotCommand("groupreportreview", "审核群消息举报"),
             BotCommand("welcomesettings", "查看新人欢迎设置"),
             BotCommand("welcometoggle", "开关新人欢迎"),
             BotCommand("welcomerulestoggle", "开关欢迎语群规入口"),
@@ -3824,6 +3861,8 @@ async def post_init(application: Application) -> None:
             admin_commands = public_commands + [
                 BotCommand("adminhelp", "管理员命令说明"),
                 BotCommand("groupstats", "查看交流群状态"),
+                BotCommand("groupactivity", "查看群活跃统计"),
+                BotCommand("grouptop", "查看群活跃排行榜"),
                 BotCommand("warn", "警告群成员（回复消息）"),
                 BotCommand("warnsettings", "查看群警告规则"),
                 BotCommand("setwarnrule", "设置警告阈值和自动禁言"),
@@ -3833,6 +3872,9 @@ async def post_init(application: Application) -> None:
                 BotCommand("unban", "解除成员封禁"),
                 BotCommand("groupnotice", "发布并置顶群公告"),
                 BotCommand("groupaudit", "查看群管理操作记录"),
+                BotCommand("groupreports", "查看待审核群消息举报"),
+                BotCommand("groupreportdetail", "查看群消息举报详情"),
+                BotCommand("groupreportreview", "审核群消息举报"),
                 BotCommand("welcomesettings", "查看欢迎语设置"),
                 BotCommand("welcometoggle", "开关新成员欢迎"),
                 BotCommand("welcomerulestoggle", "开关欢迎语群规入口"),
@@ -3882,6 +3924,15 @@ async def post_init(application: Application) -> None:
         logger.info("Telegram 快捷命令菜单已配置。")
     except Exception:
         logger.exception("设置 Telegram 快捷命令菜单失败。")
+
+    if application.job_queue is not None and os.getenv("DATABASE_URL", "").strip():
+        application.job_queue.run_repeating(
+            gv.expire_pending_verifications,
+            interval=30,
+            first=30,
+            name="expire_pending_group_verifications",
+        )
+        logger.info("新人验证超时清理任务已启动：每30秒检查 PostgreSQL。")
 
     if not os.getenv("DATABASE_URL", "").strip():
         logger.info("未配置 DATABASE_URL，跳过广告自动下架任务。")
@@ -3946,17 +3997,17 @@ def main() -> None:
         filters.ChatType.GROUPS & filters.CAPTION,
         gam.moderate_group_message,
     ), group=1)
-    # Apply the same conservative anti-spam checks to ordinary group text.
-    # Keep this in group=1 so existing commerce/search handlers in group=0 still run.
-    application.add_handler(MessageHandler(
-        filters.ChatType.GROUPS & filters.TEXT & ~filters.COMMAND,
-        gam.moderate_group_message,
-    ), group=1)
+    # Ordinary group text is moderated once inside commerce_text_handler.
+    # Keep only the caption handler here, since captions use other message routes.
     application.add_handler(CommandHandler("index", index_command))
     application.add_handler(CommandHandler("help", help_command))
+    application.add_handler(CommandHandler("faq", gf.faq_command))
     application.add_handler(CommandHandler("myid", myid_command))
     application.add_handler(CommandHandler("chatid", chatid_command))
     application.add_handler(CommandHandler("groupstats", gm.group_stats))
+    application.add_handler(CommandHandler("report", gm.report_group_message))
+    application.add_handler(CommandHandler("groupactivity", gm.group_activity))
+    application.add_handler(CommandHandler("grouptop", gm.group_activity_top))
     application.add_handler(CommandHandler("antispam", gam.antispam_command))
     application.add_handler(CommandHandler("warn", gm.warn_member))
     application.add_handler(CommandHandler("warnings", gm.warnings_member))
@@ -3968,6 +4019,9 @@ def main() -> None:
     application.add_handler(CommandHandler("unban", gm.unban_member))
     application.add_handler(CommandHandler("groupnotice", gm.group_notice))
     application.add_handler(CommandHandler("groupaudit", gm.group_audit))
+    application.add_handler(CommandHandler("groupreports", gm.group_message_reports))
+    application.add_handler(CommandHandler("groupreportdetail", gm.group_message_report_detail))
+    application.add_handler(CommandHandler("groupreportreview", gm.review_group_message_report))
     application.add_handler(CommandHandler("welcomesettings", gm.welcome_settings))
     application.add_handler(CommandHandler("welcometoggle", gm.welcome_toggle))
     application.add_handler(CommandHandler("welcomerulestoggle", gm.welcome_rules_toggle))
@@ -4035,6 +4089,7 @@ def main() -> None:
     application.add_handler(CommandHandler("test_renew", test_renew_command))
     application.add_handler(CommandHandler("test_renew_status", test_renew_status_command))
     application.add_handler(CommandHandler("commerce_status", commerce_status_command))
+    application.add_handler(CallbackQueryHandler(gv.verification_callback, pattern=r"^member_verify:"))
     application.add_handler(CallbackQueryHandler(commerce_callback, pattern=r"^(advertise_start|my_orders|renew_expired\||plan\||approve\||reject\|)"))
     application.add_handler(MessageHandler(filters.PHOTO, payment_proof_handler))
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, commerce_text_handler))

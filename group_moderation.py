@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 from datetime import datetime, timedelta, timezone
 
 from telegram import ChatPermissions, Update
@@ -36,6 +37,233 @@ def _record_action_safely(update: Update, action: str, target_user_id: int,
         )
     except Exception:
         logger.exception("群管理操作已执行，但审计日志写入失败：action=%s chat_id=%s", action, chat.id)
+
+
+async def report_group_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Persist a replied-to suspicious message and notify the configured superadmin."""
+    message = update.effective_message
+    chat = update.effective_chat
+    reporter = update.effective_user
+    if not message or not chat or chat.type not in ("group", "supergroup") or not reporter:
+        if message:
+            await message.reply_text("请在官方群内回复可疑消息后使用 /report。")
+        return
+    configured_group_id = os.getenv("INDEX_GROUP_ID", "").strip()
+    if configured_group_id:
+        try:
+            if chat.id != int(configured_group_id):
+                await message.reply_text("⛔ 举报入口仅开放在指定的官方交流群。")
+                return
+        except ValueError:
+            await message.reply_text("❌ INDEX_GROUP_ID 配置无效，请联系管理员。")
+            return
+    target_message = message.reply_to_message
+    if not target_message or not target_message.from_user:
+        await message.reply_text("用法：回复疑似诈骗或垃圾广告消息后发送 /report [原因]")
+        return
+    if target_message.from_user.is_bot:
+        await message.reply_text("机器人消息无需举报。")
+        return
+    admin_id = _admin_id()
+    if admin_id is None:
+        await message.reply_text("❌ 举报通知暂不可用，请联系群管理员。")
+        return
+
+    now = time.monotonic()
+    rate = context.chat_data.setdefault("group_report_rate", {})
+    last = rate.get(reporter.id)
+    if last is not None and now - float(last) < 30:
+        await message.reply_text("⏳ 举报提交过于频繁，请稍后再试。")
+        return
+
+    target = target_message.from_user
+    reason = " ".join(getattr(context, "args", []) or []).strip()[:200] or "未填写"
+    message_text = (target_message.text or target_message.caption or "[非文字消息]")[:500]
+    try:
+        report_id = db.create_group_message_report(
+            chat_id=chat.id,
+            reporter_user_id=reporter.id,
+            reported_user_id=target.id,
+            message_id=target_message.message_id,
+            reason=reason,
+            message_text=message_text,
+        )
+    except Exception:
+        logger.exception("保存群消息举报失败：chat_id=%s reporter_id=%s", chat.id, reporter.id)
+        await message.reply_text("❌ 举报记录保存失败，请稍后重试或联系管理员。")
+        return
+
+    detail = (
+        f"🚨 群消息举报 #{report_id}（待审核）\n"
+        f"群组：{chat.title or chat.id}（{chat.id}）\n"
+        f"举报人：{reporter.full_name}（{reporter.id}）\n"
+        f"被举报成员：{target.full_name}（{target.id}）\n"
+        f"举报原因：{reason}\n"
+        f"原消息 ID：{target_message.message_id}\n"
+        f"消息内容：{message_text}\n\n"
+        f"审核命令：/groupreportreview {report_id} confirm|false [备注]"
+    )
+    notification_sent = False
+    try:
+        await context.bot.send_message(chat_id=admin_id, text=detail)
+        notification_sent = True
+        try:
+            await context.bot.forward_message(
+                chat_id=admin_id,
+                from_chat_id=chat.id,
+                message_id=target_message.message_id,
+            )
+        except Exception:
+            logger.info("群消息举报摘要已发送，但原消息转发失败。")
+    except Exception:
+        logger.exception("发送群消息举报通知失败：chat_id=%s report_id=%s", chat.id, report_id)
+
+    rate[reporter.id] = now
+    if notification_sent:
+        await message.reply_text(f"✅ 举报已登记，编号 #{report_id}，已转交管理员审核。")
+    else:
+        await message.reply_text(
+            f"✅ 举报已保存，编号 #{report_id}；但管理员通知暂时发送失败，记录仍可通过 /groupreports 查看。"
+        )
+
+
+async def group_message_reports(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """List recent group reports for the authorized superadmin."""
+    if not await _require_group_admin(update):
+        return
+    args = list(getattr(context, "args", []) or [])
+    status = args[0].lower() if args else "pending"
+    aliases = {"pending": "pending", "confirm": "confirmed_violation",
+               "false": "false_positive", "all": "all"}
+    if status not in aliases:
+        await update.effective_message.reply_text(
+            "用法：/groupreports [pending|confirm|false|all]，默认显示待审核举报。"
+        )
+        return
+    try:
+        rows = db.list_group_message_reports(
+            chat_id=update.effective_chat.id, status=aliases[status], limit=10
+        )
+    except Exception:
+        logger.exception("读取群消息举报失败：chat_id=%s", update.effective_chat.id)
+        await update.effective_message.reply_text("❌ 读取举报记录失败，请检查 PostgreSQL。")
+        return
+    if not rows:
+        await update.effective_message.reply_text("📭 当前没有符合条件的群消息举报记录。")
+        return
+    status_labels = {
+        "pending": "待审核", "confirmed_violation": "确认违规",
+        "false_positive": "误报",
+    }
+    lines = [f"📋 群消息举报记录（{status_labels.get(aliases[status], '全部')}，最多10条）", ""]
+    for row in rows:
+        created = row.get("created_at")
+        time_text = created.strftime("%m-%d %H:%M UTC") if created else "时间未知"
+        lines.append(
+            f"#{row['id']}｜{status_labels.get(row['status'], row['status'])}\n"
+            f"被举报用户：{row['reported_user_id']}｜举报人：{row['reporter_user_id']}\n"
+            f"原因：{row.get('reason') or '未填写'}｜时间：{time_text}\n"
+            f"审核：/groupreportreview {row['id']} confirm|false [备注]"
+        )
+    await update.effective_message.reply_text("\n\n".join(lines))
+
+
+async def group_message_report_detail(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show the stored text and review metadata for one report in this group."""
+    if not await _require_group_admin(update):
+        return
+    args = list(getattr(context, "args", []) or [])
+    if len(args) != 1:
+        await update.effective_message.reply_text("用法：/groupreportdetail 举报编号")
+        return
+    try:
+        report_id = int(args[0])
+        if report_id <= 0:
+            raise ValueError
+    except ValueError:
+        await update.effective_message.reply_text("❌ 举报编号必须是正整数。")
+        return
+    try:
+        row = db.get_group_message_report(update.effective_chat.id, report_id)
+    except Exception:
+        logger.exception("读取群消息举报详情失败：chat_id=%s report_id=%s",
+                         update.effective_chat.id, report_id)
+        await update.effective_message.reply_text("❌ 读取举报详情失败，请检查 PostgreSQL。")
+        return
+    if not row:
+        await update.effective_message.reply_text("📭 当前群组没有找到这条举报记录。")
+        return
+    labels = {
+        "pending": "待审核", "confirmed_violation": "确认违规",
+        "false_positive": "误报",
+    }
+    created = row.get("created_at")
+    reviewed = row.get("reviewed_at")
+    created_text = created.strftime("%Y-%m-%d %H:%M UTC") if created else "时间未知"
+    reviewed_text = reviewed.strftime("%Y-%m-%d %H:%M UTC") if reviewed else "尚未审核"
+    await update.effective_message.reply_text(
+        f"🔎 群消息举报 #{row['id']}\n"
+        f"状态：{labels.get(row['status'], row['status'])}\n"
+        f"举报人：{row['reporter_user_id']}\n"
+        f"被举报用户：{row['reported_user_id']}\n"
+        f"原消息 ID：{row['message_id']}\n"
+        f"举报原因：{row.get('reason') or '未填写'}\n"
+        f"原消息内容：{row.get('message_text') or '[无文字内容]'}\n"
+        f"提交时间：{created_text}\n"
+        f"审核人：{row.get('reviewed_by') or '暂无'}\n"
+        f"审核时间：{reviewed_text}\n"
+        f"审核备注：{row.get('review_note') or '无'}"
+    )
+
+
+async def review_group_message_report(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Mark a report as confirmed or false-positive; never auto-ban the reported user."""
+    if not await _require_group_admin(update):
+        return
+    args = list(getattr(context, "args", []) or [])
+    if len(args) < 2:
+        await update.effective_message.reply_text(
+            "用法：/groupreportreview 举报编号 confirm|false [审核备注]\n"
+            "confirm=确认违规；false=误报。此操作只记录审核结果，不会自动封禁成员。"
+        )
+        return
+    try:
+        report_id = int(args[0])
+        if report_id <= 0:
+            raise ValueError
+    except ValueError:
+        await update.effective_message.reply_text("❌ 举报编号必须是正整数。")
+        return
+    decision = args[1].lower()
+    status_map = {"confirm": "confirmed_violation", "false": "false_positive"}
+    if decision not in status_map:
+        await update.effective_message.reply_text("❌ 审核结果只能填写 confirm 或 false。")
+        return
+    note = " ".join(args[2:]).strip()[:300]
+    try:
+        changed = db.resolve_group_message_report(
+            chat_id=update.effective_chat.id,
+            report_id=report_id,
+            status=status_map[decision],
+            reviewed_by=update.effective_user.id,
+            review_note=note,
+        )
+    except Exception:
+        logger.exception("处理群消息举报失败：chat_id=%s report_id=%s",
+                         update.effective_chat.id, report_id)
+        await update.effective_message.reply_text("❌ 保存审核结果失败，请检查 PostgreSQL。")
+        return
+    if not changed:
+        await update.effective_message.reply_text(
+            "⚠️ 未找到该群的待审核举报，或这条举报已经处理过。"
+        )
+        return
+    label = "已确认违规" if decision == "confirm" else "已标记为误报"
+    await update.effective_message.reply_text(
+        f"✅ 举报 #{report_id}{label}。审核人：{update.effective_user.id}。"
+        + (f"\n备注：{note}" if note else "")
+        + "\n本次只记录审核结果，没有自动封禁成员。"
+    )
 
 
 def _admin_id() -> int | None:
@@ -86,6 +314,66 @@ def _replied_member(update: Update):
     if not member or member.is_bot:
         return None
     return member
+
+
+def _activity_period(context: ContextTypes.DEFAULT_TYPE) -> int | None:
+    args = list(getattr(context, "args", []) or [])
+    if not args:
+        return 7
+    try:
+        days = int(args[0])
+    except (TypeError, ValueError):
+        return None
+    return days if 1 <= days <= 30 else None
+
+
+async def group_activity(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show group message activity and new-member counts for 1–30 days."""
+    if not await _require_group_admin(update):
+        return
+    days = _activity_period(context)
+    if days is None:
+        await update.effective_message.reply_text("用法：/groupactivity [天数]（1至30天，默认7天）")
+        return
+    try:
+        stats = db.get_group_activity_summary(update.effective_chat.id, days)
+    except Exception:
+        logger.exception("读取群活跃统计失败：chat_id=%s", update.effective_chat.id)
+        await update.effective_message.reply_text("❌ 读取群活跃统计失败，请检查 PostgreSQL 和 Render Logs。")
+        return
+    await update.effective_message.reply_text(
+        f"📊 群活跃统计（最近 {days} 天）\n\n"
+        f"活跃成员：{int(stats.get('active_members', 0))} 人\n"
+        f"消息总数：{int(stats.get('total_messages', 0))} 条\n"
+        f"新加入成员：{int(stats.get('new_members', 0))} 人\n\n"
+        "统计按菲律宾时间（Asia/Manila）计算。"
+    )
+
+
+async def group_activity_top(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show the top ten group members by message activity."""
+    if not await _require_group_admin(update):
+        return
+    days = _activity_period(context)
+    if days is None:
+        await update.effective_message.reply_text("用法：/grouptop [天数]（1至30天，默认7天）")
+        return
+    try:
+        rows = db.list_group_activity_top(update.effective_chat.id, days, 10)
+    except Exception:
+        logger.exception("读取群活跃排行失败：chat_id=%s", update.effective_chat.id)
+        await update.effective_message.reply_text("❌ 读取活跃排行失败，请检查 PostgreSQL 和 Render Logs。")
+        return
+    if not rows:
+        await update.effective_message.reply_text(f"📭 最近 {days} 天还没有群消息活跃记录。")
+        return
+    lines = [f"🏆 群活跃排行榜（最近 {days} 天）", ""]
+    for index, item in enumerate(rows, start=1):
+        username = item.get("username")
+        first_name = item.get("first_name")
+        label = f"@{username}" if username else (first_name or f"用户 {item['member_user_id']}")
+        lines.append(f"{index}. {label}｜{int(item.get('message_count', 0))} 条消息")
+    await update.effective_message.reply_text("\n".join(lines))
 
 
 async def group_stats(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
