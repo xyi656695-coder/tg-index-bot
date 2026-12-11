@@ -539,6 +539,21 @@ def list_group_message_reports(chat_id: int, status: str = "pending",
     return [dict(row) for row in rows]
 
 
+def get_group_message_report(chat_id: int, report_id: int) -> dict[str, Any] | None:
+    """Fetch one report only within the specified group."""
+    with connect() as conn:
+        row = conn.execute(
+            """SELECT id, chat_id, reporter_user_id, reported_user_id, message_id,
+                      reason, message_text, status, reviewed_by, review_note,
+                      created_at, reviewed_at
+               FROM group_message_reports
+               WHERE chat_id=%s AND id=%s
+               LIMIT 1""",
+            (int(chat_id), int(report_id)),
+        ).fetchone()
+    return dict(row) if row else None
+
+
 def resolve_group_message_report(*, chat_id: int, report_id: int,
                                  status: str, reviewed_by: int,
                                  review_note: str = "") -> bool:
