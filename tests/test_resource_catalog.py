@@ -64,16 +64,22 @@ class PublicCatalogGateTests(unittest.TestCase):
         self.assertEqual(set(ids), {item["candidate_id"] for item in RESEARCH["candidates"]})
 
 
-    def test_checked_in_approval_manifest_exposes_only_the_five_explicitly_approved_resources(self):
+    def test_checked_in_approval_manifest_exposes_only_the_44_owner_approved_candidates(self):
         manifest = json.loads((ROOT / "resource_approvals.json").read_text(encoding="utf-8"))
         catalog = build_public_catalog(RESEARCH, manifest.get("approvals", {}))
-        self.assertEqual(
-            {item["candidate_id"] for item in catalog},
-            {"R001", "R002", "R003", "R018", "R020"},
-        )
+        expected = {
+            item["candidate_id"] for item in RESEARCH["candidates"]
+            if item["candidate_id"] not in {"R008", "R036", "R040", "R043"}
+        }
+        actual = {item["candidate_id"] for item in catalog}
+        self.assertEqual(actual, expected)
+        self.assertEqual(len(catalog), 44)
         self.assertEqual(validate_public_catalog(catalog), [])
-        self.assertNotIn("R008", {item["candidate_id"] for item in catalog})
-        self.assertNotIn("R036", {item["candidate_id"] for item in catalog})
+        for candidate_id in ("R008", "R036", "R040", "R043"):
+            self.assertNotIn(candidate_id, actual)
+        for item in catalog:
+            if item["recommendation_tier"] == "C":
+                self.assertTrue(item["public_caveat"])
 
 
 if __name__ == "__main__":
