@@ -13,6 +13,7 @@ from collections import deque
 from typing import Any
 
 import database as db
+from telegram import ChatPermissions
 
 URL_RE = re.compile(r"https?://\S+|t\.me/\S+", re.IGNORECASE)
 SPACE_RE = re.compile(r"\s+")
@@ -33,8 +34,6 @@ def classify_spam(text: str, recent: list[tuple[float, str]], now: float,
         (stamp, body) for stamp, body in recent
         if 0 <= now - stamp <= window_seconds
     ]
-    if len(URL_RE.findall(normalized)) >= 3:
-        return "multiple_links"
     identical = sum(1 for _, body in recent_window if body == normalized)
     if identical >= max(2, threshold - 1):
         return "repeated_message"
@@ -177,6 +176,56 @@ async def moderate_group_message(update: Any, context: Any) -> bool:
             "群组自动防护已删除消息：chat_id=%s user_id=%s reason=%s",
             chat.id, user.id, reason,
         )
+        # Persist a warning so repeated violations can follow the group's
+        # existing warning policy. Ordinary resource links are never a reason.
+        try:
+            bot_id = int(context.bot.id)
+            warning = db.record_group_warning(
+                chat_id=chat.id,
+                member_user_id=user.id,
+                actor_user_id=bot_id,
+                reason=f"自动防护：{reason}",
+            )
+            warning_count = int(warning.get("warning_count", 0))
+            warning_settings = db.get_group_warning_settings(chat.id)
+            threshold = int(warning_settings.get("warning_threshold", 3))
+            await message.reply_text(
+                f"⚠️ {user.mention_html()}，检测到重复刷屏或短时大量发送消息，"
+                f"已删除该消息并记录第 {warning_count} 次警告。"
+            , parse_mode="HTML")
+            if (
+                warning_count == threshold
+                and warning_settings.get("auto_mute", False)
+            ):
+                minutes = int(warning_settings.get("mute_minutes", 10))
+                await context.bot.restrict_chat_member(
+                    chat_id=chat.id,
+                    user_id=user.id,
+                    permissions=ChatPermissions(can_send_messages=False),
+                    until_date=int(time.time()) + minutes * 60,
+                )
+                db.record_group_moderation_action(
+                    chat_id=chat.id,
+                    actor_user_id=bot_id,
+                    action="mute",
+                    target_user_id=user.id,
+                    details={
+                        "minutes": minutes,
+                        "reason": "达到自动防刷屏警告阈值",
+                        "automatic": True,
+                        "warning_count": warning_count,
+                    },
+                )
+                await context.bot.send_message(
+                    chat_id=chat.id,
+                    text=f"🔇 {user.full_name} 已累计 {warning_count} 次警告，"
+                         f"自动禁言 {minutes} 分钟。",
+                )
+        except Exception:
+            logger.exception(
+                "自动防护已删除消息，但警告记录或自动禁言未能完成：chat_id=%s user_id=%s",
+                chat.id, user.id,
+            )
         return True
     except Exception:
         logger.exception(
