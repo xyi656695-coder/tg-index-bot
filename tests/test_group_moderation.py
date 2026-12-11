@@ -457,9 +457,11 @@ class AutoModerationCommandTests(unittest.IsolatedAsyncioTestCase):
 class AutoModerationWarningActionTests(unittest.IsolatedAsyncioTestCase):
     def make_spam_update(self):
         from collections import deque
+        from time import monotonic
         from group_auto_moderation import normalize_message
         user = SimpleNamespace(id=777, is_bot=False, full_name="Test member")
         body = normalize_message("join now")
+        now = monotonic()
         message = SimpleNamespace(
             text="join now",
             caption=None,
@@ -481,7 +483,7 @@ class AutoModerationWarningActionTests(unittest.IsolatedAsyncioTestCase):
                 "antispam_settings": {-100123: {"enabled": True, "threshold": 4}}
             }),
             chat_data={"antispam_history": {
-                777: deque([(1.0, body), (2.0, body), (3.0, body)], maxlen=20)
+                777: deque([(now - 3.0, body), (now - 2.0, body), (now - 1.0, body)], maxlen=20)
             }},
             bot=SimpleNamespace(
                 id=999,
