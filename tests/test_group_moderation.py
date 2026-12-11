@@ -452,3 +452,68 @@ class AutoModerationCommandTests(unittest.IsolatedAsyncioTestCase):
             await am.antispam_command(update, context)
         self.assertIn("超级管理员", reply.await_args.args[0])
         self.assertNotIn(-100123, context.application.bot_data.get("antispam_settings", {}))
+
+
+class AutoModerationWarningActionTests(unittest.IsolatedAsyncioTestCase):
+    def make_spam_update(self):
+        from collections import deque
+        from group_auto_moderation import normalize_message
+        user = SimpleNamespace(id=777, is_bot=False, full_name="Test member")
+        body = normalize_message("join now")
+        message = SimpleNamespace(
+            text="join now",
+            caption=None,
+            delete=AsyncMock(),
+            reply_text=AsyncMock(),
+        )
+        chat = SimpleNamespace(
+            id=-100123,
+            type="supergroup",
+            get_member=AsyncMock(return_value=SimpleNamespace(status="member")),
+        )
+        update = SimpleNamespace(
+            effective_message=message,
+            effective_chat=chat,
+            effective_user=user,
+        )
+        context = SimpleNamespace(
+            application=SimpleNamespace(bot_data={
+                "antispam_settings": {-100123: {"enabled": True, "threshold": 4}}
+            }),
+            chat_data={"antispam_history": {
+                777: deque([(1.0, body), (2.0, body), (3.0, body)], maxlen=20)
+            }},
+            bot=SimpleNamespace(
+                id=999,
+                restrict_chat_member=AsyncMock(),
+                send_message=AsyncMock(),
+            ),
+        )
+        return update, context, message
+
+    async def test_repeated_spam_is_deleted_and_persistently_warned(self):
+        import group_auto_moderation as am
+        update, context, message = self.make_spam_update()
+        with patch.object(am.db, "record_group_warning", return_value={"warning_count": 1}), \\
+             patch.object(am.db, "get_group_warning_settings", return_value={
+                 "warning_threshold": 3, "auto_mute": True, "mute_minutes": 10
+             }):
+            handled = await am.moderate_group_message(update, context)
+        self.assertTrue(handled)
+        message.delete.assert_awaited_once()
+        message.reply_text.assert_awaited_once()
+        context.bot.restrict_chat_member.assert_not_awaited()
+
+    async def test_warning_threshold_triggers_automatic_mute(self):
+        import group_auto_moderation as am
+        update, context, message = self.make_spam_update()
+        with patch.object(am.db, "record_group_warning", return_value={"warning_count": 3}), \\
+             patch.object(am.db, "get_group_warning_settings", return_value={
+                 "warning_threshold": 3, "auto_mute": True, "mute_minutes": 10
+             }), \\
+             patch.object(am.db, "record_group_moderation_action") as audit:
+            await am.moderate_group_message(update, context)
+        context.bot.restrict_chat_member.assert_awaited_once()
+        context.bot.send_message.assert_awaited_once()
+        audit.assert_called_once()
+        self.assertTrue(audit.call_args.kwargs["details"]["automatic"])
