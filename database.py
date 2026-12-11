@@ -486,8 +486,10 @@ def get_group_warning_settings(chat_id: int) -> dict[str, Any]:
                FROM group_warning_settings WHERE chat_id=%s""",
             (chat_id,),
         ).fetchone()
+    # New groups default to a cautious three-warning / ten-minute mute policy.
+    # An explicitly saved group policy (including auto_mute=False) always wins.
     return dict(row) if row else {
-        "warning_threshold": 3, "auto_mute": False, "mute_minutes": 10
+        "warning_threshold": 3, "auto_mute": True, "mute_minutes": 10
     }
 
 
