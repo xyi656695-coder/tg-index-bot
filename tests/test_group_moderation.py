@@ -494,7 +494,7 @@ class AutoModerationWarningActionTests(unittest.IsolatedAsyncioTestCase):
     async def test_repeated_spam_is_deleted_and_persistently_warned(self):
         import group_auto_moderation as am
         update, context, message = self.make_spam_update()
-        with patch.object(am.db, "record_group_warning", return_value={"warning_count": 1}), \\
+        with patch.object(am.db, "record_group_warning", return_value={"warning_count": 1}), \
              patch.object(am.db, "get_group_warning_settings", return_value={
                  "warning_threshold": 3, "auto_mute": True, "mute_minutes": 10
              }):
@@ -507,10 +507,10 @@ class AutoModerationWarningActionTests(unittest.IsolatedAsyncioTestCase):
     async def test_warning_threshold_triggers_automatic_mute(self):
         import group_auto_moderation as am
         update, context, message = self.make_spam_update()
-        with patch.object(am.db, "record_group_warning", return_value={"warning_count": 3}), \\
+        with patch.object(am.db, "record_group_warning", return_value={"warning_count": 3}), \
              patch.object(am.db, "get_group_warning_settings", return_value={
                  "warning_threshold": 3, "auto_mute": True, "mute_minutes": 10
-             }), \\
+             }), \
              patch.object(am.db, "record_group_moderation_action") as audit:
             await am.moderate_group_message(update, context)
         context.bot.restrict_chat_member.assert_awaited_once()
