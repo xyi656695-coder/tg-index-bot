@@ -51,7 +51,12 @@ class NewMemberVerificationTests(unittest.IsolatedAsyncioTestCase):
         message = SimpleNamespace(reply_text=AsyncMock(side_effect=RuntimeError("send failed")))
         chat = SimpleNamespace(id=-1005635040488)
         member = SimpleNamespace(id=123, username=None, first_name="New", full_name="Newbie")
-        bot = SimpleNamespace(restrict_chat_member=AsyncMock())
+        bot = SimpleNamespace(
+            restrict_chat_member=AsyncMock(),
+            get_chat=AsyncMock(return_value=SimpleNamespace(
+                permissions=SimpleNamespace(can_send_messages=True)
+            )),
+        )
         with patch.dict("os.environ", {}, clear=True), patch.object(
             gv.db, "create_group_member_verification", return_value={}
         ), patch.object(gv.db, "cancel_group_member_verification") as cancel:
