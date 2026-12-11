@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 from datetime import datetime, timedelta, timezone
 
 from telegram import ChatPermissions, Update
@@ -36,6 +37,74 @@ def _record_action_safely(update: Update, action: str, target_user_id: int,
         )
     except Exception:
         logger.exception("群管理操作已执行，但审计日志写入失败：action=%s chat_id=%s", action, chat.id)
+
+
+async def report_group_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Forward a replied-to suspicious group message to the configured superadmin."""
+    message = update.effective_message
+    chat = update.effective_chat
+    reporter = update.effective_user
+    if not message or not chat or chat.type not in ("group", "supergroup") or not reporter:
+        if message:
+            await message.reply_text("请在官方群内回复可疑消息后使用 /report。")
+        return
+    configured_group_id = os.getenv("INDEX_GROUP_ID", "").strip()
+    if configured_group_id:
+        try:
+            if chat.id != int(configured_group_id):
+                await message.reply_text("⛔ 举报入口仅开放在指定的官方交流群。")
+                return
+        except ValueError:
+            await message.reply_text("❌ INDEX_GROUP_ID 配置无效，请联系管理员。")
+            return
+    target_message = message.reply_to_message
+    if not target_message or not target_message.from_user:
+        await message.reply_text("用法：回复疑似诈骗或垃圾广告消息后发送 /report [原因]")
+        return
+    if target_message.from_user.is_bot:
+        await message.reply_text("机器人消息无需举报。")
+        return
+    try:
+        admin_id = int(os.getenv("ADMIN_USER_ID", "").strip())
+    except ValueError:
+        admin_id = None
+    if admin_id is None:
+        await message.reply_text("❌ 举报通知暂不可用，请联系群管理员。")
+        return
+
+    now = time.monotonic()
+    rate = context.chat_data.setdefault("group_report_rate", {})
+    last = float(rate.get(reporter.id, 0.0))
+    if now - last < 30:
+        await message.reply_text("⏳ 举报提交过于频繁，请稍后再试。")
+        return
+
+    target = target_message.from_user
+    reason = " ".join(getattr(context, "args", []) or []).strip()[:200] or "未填写"
+    detail = (
+        "🚨 群消息举报\n"
+        f"群组：{chat.title or chat.id}（{chat.id}）\n"
+        f"举报人：{reporter.full_name}（{reporter.id}）\n"
+        f"被举报成员：{target.full_name}（{target.id}）\n"
+        f"举报原因：{reason}\n"
+        f"原消息 ID：{target_message.message_id}\n"
+        f"消息内容：{(target_message.text or target_message.caption or '[非文字消息]')[:500]}"
+    )
+    try:
+        await context.bot.send_message(chat_id=admin_id, text=detail)
+        try:
+            await context.bot.forward_message(
+                chat_id=admin_id,
+                from_chat_id=chat.id,
+                message_id=target_message.message_id,
+            )
+        except Exception:
+            logger.info("群消息举报已发送文字摘要，但原消息转发失败。")
+        rate[reporter.id] = now
+        await message.reply_text("✅ 举报已转交管理员核查。请勿重复发送，管理员会根据情况处理。")
+    except Exception:
+        logger.exception("发送群消息举报通知失败：chat_id=%s reporter_id=%s", chat.id, reporter.id)
+        await message.reply_text("❌ 举报通知发送失败，请直接联系群管理员。")
 
 
 def _admin_id() -> int | None:
