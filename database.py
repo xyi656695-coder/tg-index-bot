@@ -195,6 +195,29 @@ CREATE TABLE IF NOT EXISTS group_warning_settings (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS group_member_activity_daily (
+    chat_id BIGINT NOT NULL,
+    member_user_id BIGINT NOT NULL,
+    activity_date DATE NOT NULL,
+    message_count BIGINT NOT NULL DEFAULT 0 CHECK (message_count >= 0),
+    username TEXT,
+    first_name TEXT,
+    last_message_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (chat_id, member_user_id, activity_date)
+);
+CREATE INDEX IF NOT EXISTS idx_group_member_activity_date
+    ON group_member_activity_daily (chat_id, activity_date DESC, message_count DESC);
+CREATE TABLE IF NOT EXISTS group_member_join_events (
+    id BIGSERIAL PRIMARY KEY,
+    chat_id BIGINT NOT NULL,
+    member_user_id BIGINT NOT NULL,
+    username TEXT,
+    first_name TEXT,
+    joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_group_member_join_events_chat_joined
+    ON group_member_join_events (chat_id, joined_at DESC);
+
 CREATE TABLE IF NOT EXISTS resource_feedback (
     id BIGSERIAL PRIMARY KEY,
     directory_id TEXT NOT NULL,
@@ -514,6 +537,80 @@ def set_group_warning_settings(chat_id: int, warning_threshold: int,
             (chat_id, int(warning_threshold), bool(auto_mute), int(mute_minutes)),
         ).fetchone()
     return dict(row)
+
+
+def record_group_message_activity(chat_id: int, member_user_id: int,
+                                  username: str | None = None,
+                                  first_name: str | None = None) -> None:
+    """Increment one member's daily group activity counter (Manila calendar day)."""
+    with connect() as conn:
+        conn.execute(
+            """INSERT INTO group_member_activity_daily
+               (chat_id,member_user_id,activity_date,message_count,username,first_name,last_message_at)
+               VALUES (%s,%s,(NOW() AT TIME ZONE 'Asia/Manila')::date,1,%s,%s,NOW())
+               ON CONFLICT (chat_id,member_user_id,activity_date) DO UPDATE SET
+                 message_count=group_member_activity_daily.message_count+1,
+                 username=COALESCE(EXCLUDED.username,group_member_activity_daily.username),
+                 first_name=COALESCE(EXCLUDED.first_name,group_member_activity_daily.first_name),
+                 last_message_at=NOW()""",
+            (int(chat_id), int(member_user_id), username, first_name),
+        )
+
+
+def record_group_member_join(chat_id: int, member_user_id: int,
+                             username: str | None = None,
+                             first_name: str | None = None) -> None:
+    """Record a human member joining the community."""
+    with connect() as conn:
+        conn.execute(
+            """INSERT INTO group_member_join_events
+               (chat_id,member_user_id,username,first_name)
+               VALUES (%s,%s,%s,%s)""",
+            (int(chat_id), int(member_user_id), username, first_name),
+        )
+
+
+def get_group_activity_summary(chat_id: int, days: int = 7) -> dict[str, int]:
+    """Return active members, messages, and new joins for a bounded period."""
+    safe_days = max(1, min(int(days), 30))
+    with connect() as conn:
+        activity = conn.execute(
+            """SELECT COUNT(DISTINCT member_user_id)::BIGINT AS active_members,
+                      COALESCE(SUM(message_count),0)::BIGINT AS total_messages
+               FROM group_member_activity_daily
+               WHERE chat_id=%s
+                 AND activity_date >= (NOW() AT TIME ZONE 'Asia/Manila')::date - (%s - 1)""",
+            (int(chat_id), safe_days),
+        ).fetchone()
+        joins = conn.execute(
+            """SELECT COUNT(*)::BIGINT AS new_members
+               FROM group_member_join_events
+               WHERE chat_id=%s
+                 AND joined_at >= NOW() - (%s * INTERVAL '1 day')""",
+            (int(chat_id), safe_days),
+        ).fetchone()
+    return {**dict(activity), **dict(joins)}
+
+
+def list_group_activity_top(chat_id: int, days: int = 7,
+                            limit: int = 10) -> list[dict[str, Any]]:
+    """Return most active members by message count for the selected period."""
+    safe_days = max(1, min(int(days), 30))
+    safe_limit = max(1, min(int(limit), 20))
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT member_user_id,MAX(username) AS username,
+                      MAX(first_name) AS first_name,
+                      SUM(message_count)::BIGINT AS message_count
+               FROM group_member_activity_daily
+               WHERE chat_id=%s
+                 AND activity_date >= (NOW() AT TIME ZONE 'Asia/Manila')::date - (%s - 1)
+               GROUP BY member_user_id
+               ORDER BY SUM(message_count) DESC,member_user_id
+               LIMIT %s""",
+            (int(chat_id), safe_days, safe_limit),
+        ).fetchall()
+    return [dict(row) for row in rows]
 
 
 def upsert_user(user_id: int, username: str | None, first_name: str | None) -> None:
