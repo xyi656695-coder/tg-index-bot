@@ -19,6 +19,7 @@ from link_checker import check_telegram_link
 import group_moderation as gm
 import group_auto_moderation as gam
 import group_faq as gf
+import group_verification as gv
 from directory_navigation import (
     CATEGORY_FILTERS, CATEGORY_KEY_TO_LABEL, REGION_FILTERS, SCENARIO_FILTERS,
     build_filter_menu, callback_data as directory_callback_data,
@@ -701,6 +702,8 @@ async def welcome_new_members(update: Update, context: ContextTypes.DEFAULT_TYPE
     if not settings.get("enabled", True):
         return
     for member in human_members:
+        # Require a button challenge only in the designated official group.
+        await gv.verify_new_member(message, chat, member, context.bot)
         display_name = (member.full_name or "新朋友").strip()
         welcome_text = gm.build_welcome_message(settings, display_name)
         try:
@@ -3936,6 +3939,13 @@ async def post_init(application: Application) -> None:
     )
     logger.info("广告自动下架任务已启动：每5分钟检查一次到期广告。")
     logger.info("商家24小时到期提醒任务已启动：每5分钟检查一次。")
+    application.job_queue.run_repeating(
+        gv.expire_pending_verifications,
+        interval=30,
+        first=30,
+        name="expire_pending_group_verifications",
+    )
+    logger.info("新人验证超时清理任务已启动：每30秒检查 PostgreSQL。")
 
 
 def main() -> None:
@@ -4059,6 +4069,7 @@ def main() -> None:
     application.add_handler(CommandHandler("test_renew", test_renew_command))
     application.add_handler(CommandHandler("test_renew_status", test_renew_status_command))
     application.add_handler(CommandHandler("commerce_status", commerce_status_command))
+    application.add_handler(CallbackQueryHandler(gv.verification_callback, pattern=r"^member_verify:"))
     application.add_handler(CallbackQueryHandler(commerce_callback, pattern=r"^(advertise_start|my_orders|renew_expired\||plan\||approve\||reject\|)"))
     application.add_handler(MessageHandler(filters.PHOTO, payment_proof_handler))
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, commerce_text_handler))
