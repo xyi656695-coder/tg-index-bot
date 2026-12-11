@@ -114,10 +114,10 @@ async def group_activity(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         await update.effective_message.reply_text("❌ 读取群活跃统计失败，请检查 PostgreSQL 和 Render Logs。")
         return
     await update.effective_message.reply_text(
-        f"📊 群活跃统计（最近 {days} 天）\\n\\n"
-        f"活跃成员：{int(stats.get('active_members', 0))} 人\\n"
-        f"消息总数：{int(stats.get('total_messages', 0))} 条\\n"
-        f"新加入成员：{int(stats.get('new_members', 0))} 人\\n\\n"
+        f"📊 群活跃统计（最近 {days} 天）\n\n"
+        f"活跃成员：{int(stats.get('active_members', 0))} 人\n"
+        f"消息总数：{int(stats.get('total_messages', 0))} 条\n"
+        f"新加入成员：{int(stats.get('new_members', 0))} 人\n\n"
         "统计按菲律宾时间（Asia/Manila）计算。"
     )
 
@@ -145,7 +145,7 @@ async def group_activity_top(update: Update, context: ContextTypes.DEFAULT_TYPE)
         first_name = item.get("first_name")
         label = f"@{username}" if username else (first_name or f"用户 {item['member_user_id']}")
         lines.append(f"{index}. {label}｜{int(item.get('message_count', 0))} 条消息")
-    await update.effective_message.reply_text("\\n".join(lines))
+    await update.effective_message.reply_text("\n".join(lines))
 
 
 async def group_stats(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
