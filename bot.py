@@ -672,23 +672,35 @@ async def delete_group_announcement(update: Update, context: ContextTypes.DEFAUL
 
 
 async def welcome_new_members(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Welcome new human members using persisted per-group settings."""
+    """Record new human members and welcome them using persisted group settings."""
     message = update.effective_message
     chat = update.effective_chat
     if not message or not chat or chat.type not in ("group", "supergroup"):
         return
+    new_members = message.new_chat_members or []
+    human_members = [member for member in new_members if not member.is_bot]
+    for member in human_members:
+        try:
+            db.record_group_member_join(
+                chat_id=chat.id,
+                member_user_id=member.id,
+                username=getattr(member, "username", None),
+                first_name=getattr(member, "first_name", None),
+            )
+        except Exception:
+            logger.exception(
+                "记录新成员加入失败：chat_id=%s user_id=%s", chat.id, member.id
+            )
+    if not human_members:
+        return
     try:
         settings = db.get_group_welcome_settings(chat.id)
     except Exception:
-        # Fail closed: a database outage must not bypass a saved welcome opt-out.
         logger.exception("读取群欢迎设置失败，跳过欢迎消息：chat_id=%s", chat.id)
         return
     if not settings.get("enabled", True):
         return
-    new_members = message.new_chat_members or []
-    for member in new_members:
-        if member.is_bot:
-            continue
+    for member in human_members:
         display_name = (member.full_name or "新朋友").strip()
         welcome_text = gm.build_welcome_message(settings, display_name)
         try:
@@ -3957,6 +3969,8 @@ def main() -> None:
     application.add_handler(CommandHandler("myid", myid_command))
     application.add_handler(CommandHandler("chatid", chatid_command))
     application.add_handler(CommandHandler("groupstats", gm.group_stats))
+    application.add_handler(CommandHandler("groupactivity", gm.group_activity))
+    application.add_handler(CommandHandler("grouptop", gm.group_activity_top))
     application.add_handler(CommandHandler("antispam", gam.antispam_command))
     application.add_handler(CommandHandler("warn", gm.warn_member))
     application.add_handler(CommandHandler("warnings", gm.warnings_member))
