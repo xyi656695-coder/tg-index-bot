@@ -694,16 +694,21 @@ async def welcome_new_members(update: Update, context: ContextTypes.DEFAULT_TYPE
             )
     if not human_members:
         return
+
+    # Newcomer verification is a security control, not a welcome-message
+    # preference. Run it regardless of the welcome toggle or welcome-settings
+    # database availability, so disabling greetings cannot bypass verification.
+    for member in human_members:
+        await gv.verify_new_member(message, chat, member, context.bot)
+
     try:
         settings = db.get_group_welcome_settings(chat.id)
     except Exception:
-        logger.exception("读取群欢迎设置失败，跳过欢迎消息：chat_id=%s", chat.id)
+        logger.exception("读取群欢迎设置失败，已完成新人验证流程；跳过欢迎消息：chat_id=%s", chat.id)
         return
     if not settings.get("enabled", True):
         return
     for member in human_members:
-        # Require a button challenge only in the designated official group.
-        await gv.verify_new_member(message, chat, member, context.bot)
         display_name = (member.full_name or "新朋友").strip()
         welcome_text = gm.build_welcome_message(settings, display_name)
         try:
