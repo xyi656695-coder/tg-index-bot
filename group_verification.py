@@ -38,13 +38,17 @@ def _normal_permissions() -> ChatPermissions:
 
 async def _restore_member_permissions(bot: Any, chat_id: int, user_id: int) -> bool:
     try:
+        # Restore the group's configured default permissions instead of
+        # granting every possible permission to this individual member.
+        group = await bot.get_chat(chat_id)
+        permissions = getattr(group, "permissions", None) or _normal_permissions()
         await bot.restrict_chat_member(
             chat_id=chat_id, user_id=user_id,
-            permissions=_normal_permissions(),
+            permissions=permissions,
         )
         return True
     except Exception:
-        logger.exception("恢复成员正常发言权限失败：chat_id=%s user_id=%s", chat_id, user_id)
+        logger.exception("恢复成员群组默认权限失败：chat_id=%s user_id=%s", chat_id, user_id)
         return False
 
 
@@ -129,11 +133,18 @@ async def verification_callback(update: Any, context: Any) -> None:
         if expires_at and expires_at <= datetime.now(timezone.utc):
             await query.answer("验证已超时，请重新加入群组后再验证。", show_alert=True)
             return
-        await context.bot.restrict_chat_member(
-            chat_id=chat_id, user_id=user_id,
-            permissions=_normal_permissions(),
-        )
-        db.complete_group_member_verification(chat_id, user_id)
+        # Claim the pending record before changing Telegram permissions.
+        # The timeout worker only selects pending rows, so it cannot remove a
+        # member after this atomic transition succeeds.
+        if not db.complete_group_member_verification(chat_id, user_id):
+            await query.answer("验证已过期或已处理，请重新加入后再试。", show_alert=True)
+            return
+        if not await _restore_member_permissions(context.bot, chat_id, user_id):
+            # Keep the challenge retryable; if its deadline has passed, the
+            # timeout worker will safely remove it on its next pass.
+            db.reopen_group_member_verification(chat_id, user_id)
+            await query.answer("恢复群组权限失败，请稍后重试或联系管理员。", show_alert=True)
+            return
         await query.answer("验证成功，欢迎加入！")
         try:
             await query.edit_message_text("✅ 验证成功，已恢复正常发言权限。欢迎加入搜搜交流群！")
