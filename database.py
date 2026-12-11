@@ -218,6 +218,22 @@ CREATE TABLE IF NOT EXISTS group_member_join_events (
 CREATE INDEX IF NOT EXISTS idx_group_member_join_events_chat_joined
     ON group_member_join_events (chat_id, joined_at DESC);
 
+CREATE TABLE IF NOT EXISTS group_member_verifications (
+    chat_id BIGINT NOT NULL,
+    member_user_id BIGINT NOT NULL,
+    username TEXT,
+    first_name TEXT,
+    status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'verified', 'expired', 'cancelled')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ NOT NULL,
+    verified_at TIMESTAMPTZ,
+    PRIMARY KEY (chat_id, member_user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_group_member_verifications_pending
+    ON group_member_verifications (expires_at)
+    WHERE status = 'pending';
+
 CREATE TABLE IF NOT EXISTS resource_feedback (
     id BIGSERIAL PRIMARY KEY,
     directory_id TEXT NOT NULL,
@@ -2043,3 +2059,77 @@ def update_pending_resource(resource_id: int, owner_user_id: int, *, category: s
         )
     return True
 
+
+
+
+def create_group_member_verification(*, chat_id: int, member_user_id: int,
+                                     username: str | None = None,
+                                     first_name: str | None = None,
+                                     expires_minutes: int = 10) -> dict[str, Any]:
+    """Create or refresh a durable pending verification for a new member."""
+    minutes = max(1, min(int(expires_minutes), 60))
+    with connect() as conn:
+        row = conn.execute(
+            """INSERT INTO group_member_verifications
+               (chat_id,member_user_id,username,first_name,status,created_at,expires_at,verified_at)
+               VALUES (%s,%s,%s,%s,'pending',NOW(),NOW()+(%s * INTERVAL '1 minute'),NULL)
+               ON CONFLICT (chat_id,member_user_id) DO UPDATE SET
+                 username=EXCLUDED.username, first_name=EXCLUDED.first_name,
+                 status='pending', created_at=NOW(),
+                 expires_at=EXCLUDED.expires_at, verified_at=NULL
+               RETURNING chat_id,member_user_id,status,expires_at""",
+            (int(chat_id), int(member_user_id), username, first_name, minutes),
+        ).fetchone()
+    return dict(row)
+
+
+def get_group_member_verification(chat_id: int, member_user_id: int) -> dict[str, Any] | None:
+    with connect() as conn:
+        row = conn.execute(
+            """SELECT chat_id,member_user_id,status,expires_at
+               FROM group_member_verifications
+               WHERE chat_id=%s AND member_user_id=%s""",
+            (int(chat_id), int(member_user_id)),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def complete_group_member_verification(chat_id: int, member_user_id: int) -> bool:
+    with connect() as conn:
+        row = conn.execute(
+            """UPDATE group_member_verifications SET status='verified',verified_at=NOW()
+               WHERE chat_id=%s AND member_user_id=%s AND status='pending'
+                 AND expires_at > NOW()
+               RETURNING member_user_id""",
+            (int(chat_id), int(member_user_id)),
+        ).fetchone()
+    return bool(row)
+
+
+def cancel_group_member_verification(chat_id: int, member_user_id: int) -> None:
+    with connect() as conn:
+        conn.execute(
+            """UPDATE group_member_verifications SET status='cancelled'
+               WHERE chat_id=%s AND member_user_id=%s AND status='pending'""",
+            (int(chat_id), int(member_user_id)),
+        )
+
+
+def list_expired_group_member_verifications() -> list[dict[str, Any]]:
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT chat_id,member_user_id FROM group_member_verifications
+               WHERE status='pending' AND expires_at <= NOW()
+               ORDER BY expires_at ASC LIMIT 100"""
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def expire_group_member_verification(chat_id: int, member_user_id: int) -> None:
+    with connect() as conn:
+        conn.execute(
+            """UPDATE group_member_verifications SET status='expired'
+               WHERE chat_id=%s AND member_user_id=%s AND status='pending'
+                 AND expires_at <= NOW()""",
+            (int(chat_id), int(member_user_id)),
+        )
