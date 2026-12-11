@@ -18,6 +18,7 @@ import database as db
 from link_checker import check_telegram_link
 import group_moderation as gm
 import group_auto_moderation as gam
+import group_faq as gf
 from directory_navigation import (
     CATEGORY_FILTERS, CATEGORY_KEY_TO_LABEL, REGION_FILTERS, SCENARIO_FILTERS,
     build_filter_menu, callback_data as directory_callback_data,
@@ -2417,6 +2418,9 @@ async def commerce_text_handler(update: Update, context: ContextTypes.DEFAULT_TY
         return
     form = context.user_data.get("commerce_form")
     if not form:
+        # Handle concise group FAQs before falling back to resource search.
+        if await gf.handle_group_faq_text(update, context):
+            return
         # Ordinary text messages must reach search here: python-telegram-bot
         # only runs the first matching handler in a handler group.
         if update.effective_message and update.effective_message.text:
@@ -3953,6 +3957,7 @@ def main() -> None:
     ), group=1)
     application.add_handler(CommandHandler("index", index_command))
     application.add_handler(CommandHandler("help", help_command))
+    application.add_handler(CommandHandler("faq", gf.faq_command))
     application.add_handler(CommandHandler("myid", myid_command))
     application.add_handler(CommandHandler("chatid", chatid_command))
     application.add_handler(CommandHandler("groupstats", gm.group_stats))
