@@ -1733,7 +1733,7 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/groupnotice 公告内容 - 发布并置顶群公告\n"
         "/groupaudit - 查看最近20条群管理操作记录\n"
         "/groupreports [pending|confirm|false|all] - 查看群消息举报\n"
-        "/groupreportdetail 编号 - 查看群消息举报详情\\n"
+        "/groupreportdetail 编号 - 查看群消息举报详情\n"
         "/groupreportreview 编号 confirm|false 备注 - 审核群消息举报\n"
         "/welcomesettings - 查看欢迎语设置\n"
         "/welcometoggle on|off - 开关新成员欢迎\n"
