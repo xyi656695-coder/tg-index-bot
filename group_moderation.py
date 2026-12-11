@@ -377,26 +377,28 @@ async def unban_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 
 
 def build_welcome_message(settings: dict, display_name: str) -> str:
-    """Render a welcome message from validated group settings."""
+    """Render a warm, practical welcome message from validated group settings."""
     name = (display_name or "新朋友").strip() or "新朋友"
     custom_text = str(settings.get("welcome_text") or "").strip()
     if custom_text:
         return custom_text.replace("{name}", name)
     rules_line = (
-        "📜 完整群规：发送 /rules 查看，群内置顶消息也可查看\n\n"
+        "📜 群规与交流须知：发送 /rules 查看，重要内容请看群内置顶消息。\n\n"
         if settings.get("rules_enabled", True) else ""
     )
     return (
-        f"🐺 欢迎 {name} 加入「搜搜｜官方交流群」！\n\n"
-        "🎉 很高兴认识你！这里是搜搜综合导航交流社区。\n\n"
-        "🔎 资源导航：使用 @bqyc_bot 打开导航目录、搜索资源\n"
-        "💬 友好交流：欢迎分享经验、提出建议\n"
-        "🎧 问题反馈：遇到使用问题请联系平台客服\n"
-        "🏪 商家合作：请通过机器人内的「商家入驻 / 广告推广」入口申请\n"
+        f"🐺 欢迎 {name} 加入「搜搜｜TG索引交流群」！\n\n"
+        "很高兴认识你，欢迎来到搜搜资源导航交流社区。这里可以查找实用频道、交流群和各类资源，也欢迎大家友好交流、分享经验。\n\n"
+        "🔎 **快速开始**\n"
+        "• 发送 /start：打开搜搜导航菜单\n"
+        "• 使用搜索功能：输入关键词查找相关资源\n"
+        "• 遇到问题：说明你要找的内容和遇到的情况，方便大家帮你\n"
+        "• 商家合作：通过机器人「商家入驻 / 广告推广」入口提交申请\n\n"
         + rules_line
-        + "📌 温馨提醒：请遵守群规，不刷屏、不发布未经允许的广告；"
-        "不要向陌生人转账或泄露验证码、密码等敏感信息。\n\n"
-        "祝你在搜搜玩得愉快！"
+        + "🛡️ **安全提醒**\n"
+        "请勿轻信陌生私聊、私下转账或所谓内部渠道；不要向任何人提供验证码、密码、钱包助记词。"
+        "遇到可疑账号或信息，请先核实并联系管理员。\n\n"
+        "祝你在搜搜交流愉快，轻松找到需要的资源！"
     )
 
 
@@ -509,9 +511,15 @@ async def group_notice(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     if not await _require_group_admin(update):
         return
     message = update.effective_message
-    text = " ".join(context.args).strip()
+    # Preserve line breaks in multi-line announcements instead of flattening context.args.
+    raw_text = (message.text or "").split(maxsplit=1)
+    text = raw_text[1].strip() if len(raw_text) > 1 else ""
     if not text:
-        await message.reply_text("用法：/groupnotice 公告内容")
+        await message.reply_text(
+            "用法：/groupnotice 公告内容\n"
+            "支持多行排版，例如：\n"
+            "/groupnotice 📢 本周通知\\n\\n维护时间：周六 22:00\\n请提前保存进度"
+        )
         return
     if len(text) > 3500:
         await message.reply_text("公告过长，请控制在 3500 字以内。")
@@ -519,7 +527,7 @@ async def group_notice(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     try:
         posted = await context.bot.send_message(
             chat_id=update.effective_chat.id,
-            text="📢 索引交流群公告\n\n" + text,
+            text="📢 搜搜｜TG索引交流群公告\\n\\n" + text + "\\n\\n— 搜搜管理团队",
             disable_web_page_preview=True,
         )
     except Exception:
