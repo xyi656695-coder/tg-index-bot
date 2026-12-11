@@ -321,6 +321,64 @@ class GroupAuditViewerTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("禁言", update.effective_message.reply_text.await_args.args[0])
 
 
+    async def test_report_persists_even_if_admin_notification_fails(self):
+        update, context, message = self.make_update()
+        context.bot.send_message.side_effect = RuntimeError("admin unavailable")
+        with patch.dict("os.environ", {
+            "ADMIN_USER_ID": "12345", "INDEX_GROUP_ID": "-1005635040488"
+        }), patch.object(gm.db, "create_group_message_report", return_value=43):
+            await gm.report_group_message(update, context)
+        self.assertIn("已保存", message.reply_text.await_args.args[0])
+        self.assertIn("#43", message.reply_text.await_args.args[0])
+
+    async def test_group_report_review_records_confirmed_violation(self):
+        update, context, _ = self.make_update()
+        context.args = ["42", "confirm", "诈骗链接"]
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), patch.object(
+            gm.db, "resolve_group_message_report", return_value=True
+        ) as resolve:
+            await gm.review_group_message_report(update, context)
+        resolve.assert_called_once_with(
+            chat_id=-1005635040488, report_id=42,
+            status="confirmed_violation", reviewed_by=777, review_note="诈骗链接",
+        )
+        self.assertIn("没有自动封禁", update.effective_message.reply_text.await_args.args[0])
+
+    async def test_group_report_review_records_false_positive(self):
+        update, context, _ = self.make_update()
+        context.args = ["42", "false", "正常资源链接"]
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), patch.object(
+            gm.db, "resolve_group_message_report", return_value=True
+        ) as resolve:
+            await gm.review_group_message_report(update, context)
+        self.assertEqual(resolve.call_args.kwargs["status"], "false_positive")
+        self.assertIn("误报", update.effective_message.reply_text.await_args.args[0])
+
+    async def test_group_report_review_rejects_invalid_decision(self):
+        update, context, _ = self.make_update()
+        context.args = ["42", "ban"]
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), patch.object(
+            gm.db, "resolve_group_message_report"
+        ) as resolve:
+            await gm.review_group_message_report(update, context)
+        resolve.assert_not_called()
+        self.assertIn("confirm 或 false", update.effective_message.reply_text.await_args.args[0])
+
+    async def test_group_reports_lists_pending_rows(self):
+        update, context, _ = self.make_update()
+        context.args = []
+        rows = [{
+            "id": 42, "reporter_user_id": 777, "reported_user_id": 888,
+            "reason": "疑似诈骗", "status": "pending", "created_at": None,
+        }]
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), patch.object(
+            gm.db, "list_group_message_reports", return_value=rows
+        ) as fetch:
+            await gm.group_message_reports(update, context)
+        fetch.assert_called_once_with(chat_id=-1005635040488, status="pending", limit=10)
+        self.assertIn("#42", update.effective_message.reply_text.await_args.args[0])
+
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -593,8 +651,13 @@ class GroupMessageReportTests(unittest.IsolatedAsyncioTestCase):
         update, context, message = self.make_update()
         with patch.dict("os.environ", {
             "ADMIN_USER_ID": "12345", "INDEX_GROUP_ID": "-1005635040488"
-        }):
+        }), patch.object(gm.db, "create_group_message_report", return_value=42) as save:
             await gm.report_group_message(update, context)
+        save.assert_called_once_with(
+            chat_id=-1005635040488, reporter_user_id=777, reported_user_id=888,
+            message_id=456, reason="疑似诈骗",
+            message_text="Suspicious link https://example.invalid",
+        )
         context.bot.send_message.assert_awaited_once()
         context.bot.forward_message.assert_awaited_once_with(
             chat_id=12345, from_chat_id=-1005635040488, message_id=456
@@ -605,7 +668,8 @@ class GroupMessageReportTests(unittest.IsolatedAsyncioTestCase):
         update, context, message = self.make_update(with_reply=False)
         with patch.dict("os.environ", {
             "ADMIN_USER_ID": "12345", "INDEX_GROUP_ID": "-1005635040488"
-        }):
+        }), patch.object(gm.db, "create_group_message_report") as save:
             await gm.report_group_message(update, context)
+        save.assert_not_called()
         context.bot.send_message.assert_not_awaited()
         self.assertIn("回复疑似", message.reply_text.await_args.args[0])
