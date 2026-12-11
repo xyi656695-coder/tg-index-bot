@@ -168,6 +168,54 @@ async def group_message_reports(update: Update, context: ContextTypes.DEFAULT_TY
     await update.effective_message.reply_text("\n\n".join(lines))
 
 
+async def group_message_report_detail(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show the stored text and review metadata for one report in this group."""
+    if not await _require_group_admin(update):
+        return
+    args = list(getattr(context, "args", []) or [])
+    if len(args) != 1:
+        await update.effective_message.reply_text("用法：/groupreportdetail 举报编号")
+        return
+    try:
+        report_id = int(args[0])
+        if report_id <= 0:
+            raise ValueError
+    except ValueError:
+        await update.effective_message.reply_text("❌ 举报编号必须是正整数。")
+        return
+    try:
+        row = db.get_group_message_report(update.effective_chat.id, report_id)
+    except Exception:
+        logger.exception("读取群消息举报详情失败：chat_id=%s report_id=%s",
+                         update.effective_chat.id, report_id)
+        await update.effective_message.reply_text("❌ 读取举报详情失败，请检查 PostgreSQL。")
+        return
+    if not row:
+        await update.effective_message.reply_text("📭 当前群组没有找到这条举报记录。")
+        return
+    labels = {
+        "pending": "待审核", "confirmed_violation": "确认违规",
+        "false_positive": "误报",
+    }
+    created = row.get("created_at")
+    reviewed = row.get("reviewed_at")
+    created_text = created.strftime("%Y-%m-%d %H:%M UTC") if created else "时间未知"
+    reviewed_text = reviewed.strftime("%Y-%m-%d %H:%M UTC") if reviewed else "尚未审核"
+    await update.effective_message.reply_text(
+        f"🔎 群消息举报 #{row['id']}\n"
+        f"状态：{labels.get(row['status'], row['status'])}\n"
+        f"举报人：{row['reporter_user_id']}\n"
+        f"被举报用户：{row['reported_user_id']}\n"
+        f"原消息 ID：{row['message_id']}\n"
+        f"举报原因：{row.get('reason') or '未填写'}\n"
+        f"原消息内容：{row.get('message_text') or '[无文字内容]'}\n"
+        f"提交时间：{created_text}\n"
+        f"审核人：{row.get('reviewed_by') or '暂无'}\n"
+        f"审核时间：{reviewed_text}\n"
+        f"审核备注：{row.get('review_note') or '无'}"
+    )
+
+
 async def review_group_message_report(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Mark a report as confirmed or false-positive; never auto-ban the reported user."""
     if not await _require_group_admin(update):
