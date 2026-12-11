@@ -2222,11 +2222,14 @@ def list_expired_group_member_verifications() -> list[dict[str, Any]]:
     return [dict(row) for row in rows]
 
 
-def expire_group_member_verification(chat_id: int, member_user_id: int) -> None:
+def expire_group_member_verification(chat_id: int, member_user_id: int) -> bool:
+    """Atomically claim an expired pending row so verification and timeout cannot race."""
     with connect() as conn:
-        conn.execute(
+        row = conn.execute(
             """UPDATE group_member_verifications SET status='expired'
                WHERE chat_id=%s AND member_user_id=%s AND status='pending'
-                 AND expires_at <= NOW()""",
+                 AND expires_at <= NOW()
+               RETURNING member_user_id""",
             (int(chat_id), int(member_user_id)),
-        )
+        ).fetchone()
+    return bool(row)
