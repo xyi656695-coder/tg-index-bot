@@ -1,55 +1,43 @@
 # Resource pre-publication audit — 2026-12-12
 
-## Scope
+## Owner scope
 
-This audit follows the owner instruction in chat: exclude R040 and R043; keep the hard-blocked R008 and R036 on hold; prepare the remaining 44 research candidates for publication review.
+Per the owner's explicit instruction in chat: R040 and R043 are excluded; R008 and R036 remain hard-blocked; the other 44 candidates are approved for the curated public-catalog review path.
 
-This is a review artifact only. It does not approve candidates, modify the live public catalog, change data.json, touch PostgreSQL, change Render configuration, or deploy the bot.
+## Changes staged on this review branch
 
-## Current approval ledger
+- 44/44 candidate approval records now exist in `resource_approvals.json`.
+- 39 new approval records were added; the 5 pre-existing approvals were preserved.
+- All approval entries include actor, timezone-aware timestamp, rationale and history.
+- C-tier caveats were added for R025, R046, R050 and R053.
+- A curated public-only export was generated at `public_catalog/resource_catalog.json`.
+- Export contains 44 records: 23 A-tier, 17 B-tier and 4 C-tier.
+- Export contains only the public field allowlist; research evidence URLs and internal review notes are not included.
+- R008, R036, R040 and R043 are absent from the export.
 
-- Candidate scope after exclusions: 44.
-- Existing explicit approval records: R001, R002, R003, R018, R020 (5).
-- Still awaiting an individual approval record: 39.
-- Hard-blocked and excluded from this scope: R008, R036.
-- Owner-excluded from this scope: R040, R043.
+## Link and identity checks
 
-A research decision or tier is not an owner approval. The 39 pending records must pass the approval transition rules and receive an auditable rationale before the public catalog builder can include them.
+On 2026-12-12, Telegram public preview pages were accessible for 37 of the 39 newly approved candidates. Two preview pages could not be fetched directly by the checker, but alternate evidence was found:
 
-## Telegram preview spot-check
+- R032 — a Malaysian government publication lists `t.me/jabatanpeneranganmalaysia`; Telegram search preview also identifies the verified official JAPEN channel.
+- R039 — ShopBack's official support/help-center social-platform list names `t.me/SBMoolahSavers`; the channel is a commercial promotions channel and should be presented as such.
 
-On 2026-12-12, public Telegram preview pages were opened for the 39 pending candidates. 37 pages were accessible to the checker and 2 could not be fetched by the checker:
+Preview accessibility alone does not establish operator identity. Existing official-source evidence in the research file was retained for the remaining candidates. Commercial/third-party status remains visible through the public `source_type` field.
 
-- R032 — Jabatan Penerangan Malaysia (JAPEN), https://t.me/jabatanpeneranganmalaysia
-- R039 — ShopBack Moolah Savers, https://t.me/SBMoolahSavers
+## Validation performed
 
-A fetch failure is not proof that a channel is invalid; these two entries need a manual Telegram/app or alternate official-source check before approval. Preview accessibility alone does not independently prove the operator's identity or content quality. Existing official-source cross-checks in the research file must still be reviewed, and third-party/commercial status must be represented accurately.
+- Exactly 44 records in export.
+- All 14 required public fields present; no research-only fields.
+- Every record has `publication_status=approved`.
+- No duplicate candidate IDs or normalized Telegram links.
+- No excluded or hard-blocked candidate is present.
+- Every C-tier record has a public caveat.
+- Region assignments and scenario/operator metadata were carried into the export.
 
-## Additional mandatory blockers
+## Production status
 
-The public catalog builder requires an explicit approved record, valid region mapping, valid HTTPS Telegram link, a non-blocked research decision, and required public fields.
+This remains a review-branch artifact and draft PR only. No live `data.json`, PostgreSQL, Render configuration or deployment has been changed. The bot's runtime directory remains unchanged until a separate integration/release change is reviewed and explicitly released.
 
-The following four C-tier candidates currently have no public caveat in the approval ledger and cannot be published until an accurate caveat is supplied:
+## Next release gate
 
-- R025 — Official Kementerian Kesihatan Malaysia
-- R046 — SG Tech & Games
-- R050 — InaTEWS BMKG
-- R053 — Anwar Ibrahim (official)
-
-R025 and R050 have identity/link caveats in the research notes that must be preserved. R046 and R053 need caveats grounded in their evidence and actual operator status; do not invent assurances.
-
-## Safe next actions
-
-1. Finish manual checks for R032 and R039.
-2. Review the source evidence and public-facing descriptions for all 39 pending candidates, with extra care for third-party, commercial, government, health, immigration, finance and emergency channels.
-3. Record each explicit owner approval using the project's transition rules, with a real authorized actor identity, timestamp, rationale and C-tier public caveat.
-4. Run the public catalog builder and validator; inspect the exact public-only export.
-5. Only after review, create a separate implementation/release change for runtime integration. No production import or Render deployment is included here.
-
-## Guardrails
-
-- R008 and R036 remain hard-blocked.
-- R040 and R043 remain excluded by owner instruction.
-- Do not import CONSOLIDATED_REVIEW.json directly into DATA[groups].
-- Do not configure the GitHub Contents token or enable research approval commands on the Render Free service.
-- Do not merge or deploy this audit-only change as a production resource release.
+Review the exact 44 public-facing names, descriptions, categories, region labels, source types and caveats in the JSON export. Then implement the runtime adapter/navigation changes as a separate PR; do not import research metadata directly into `DATA["groups"]`.
