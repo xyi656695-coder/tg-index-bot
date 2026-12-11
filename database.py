@@ -234,6 +234,24 @@ CREATE INDEX IF NOT EXISTS idx_group_member_verifications_pending
     ON group_member_verifications (expires_at)
     WHERE status = 'pending';
 
+CREATE TABLE IF NOT EXISTS group_message_reports (
+    id BIGSERIAL PRIMARY KEY,
+    chat_id BIGINT NOT NULL,
+    reporter_user_id BIGINT NOT NULL,
+    reported_user_id BIGINT NOT NULL,
+    message_id BIGINT NOT NULL,
+    reason TEXT NOT NULL DEFAULT '',
+    message_text TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'confirmed_violation', 'false_positive')),
+    reviewed_by BIGINT,
+    review_note TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    reviewed_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_group_message_reports_chat_status_created
+    ON group_message_reports (chat_id, status, created_at DESC);
+
 CREATE TABLE IF NOT EXISTS resource_feedback (
     id BIGSERIAL PRIMARY KEY,
     directory_id TEXT NOT NULL,
@@ -483,6 +501,60 @@ def record_group_moderation_action(*, chat_id: int, actor_user_id: int,
                VALUES (%s, %s, 'group_member', %s, %s)""",
             (int(actor_user_id), "group_" + action, target_id, Jsonb(payload)),
         )
+
+
+def create_group_message_report(*, chat_id: int, reporter_user_id: int,
+                               reported_user_id: int, message_id: int,
+                               reason: str, message_text: str) -> int:
+    """Persist a user report for review by the platform superadmin."""
+    with connect() as conn:
+        row = conn.execute(
+            """INSERT INTO group_message_reports
+               (chat_id, reporter_user_id, reported_user_id, message_id, reason, message_text)
+               VALUES (%s, %s, %s, %s, %s, %s)
+               RETURNING id""",
+            (int(chat_id), int(reporter_user_id), int(reported_user_id),
+             int(message_id), str(reason)[:200], str(message_text)[:500]),
+        ).fetchone()
+    return int(row["id"])
+
+
+def list_group_message_reports(chat_id: int, status: str = "pending",
+                               limit: int = 10) -> list[dict[str, Any]]:
+    """List group reports, defaulting to pending items only."""
+    if status not in {"pending", "confirmed_violation", "false_positive", "all"}:
+        raise ValueError("Unsupported group report status.")
+    safe_limit = max(1, min(int(limit), 20))
+    where_status = "" if status == "all" else " AND status=%s"
+    params: tuple[Any, ...] = (int(chat_id),) if status == "all" else (int(chat_id), status)
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT id, reporter_user_id, reported_user_id, message_id, reason,
+                      status, created_at, reviewed_by, review_note
+               FROM group_message_reports
+               WHERE chat_id=%s""" + where_status +
+            " ORDER BY created_at DESC, id DESC LIMIT %s",
+            params + (safe_limit,),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def resolve_group_message_report(*, chat_id: int, report_id: int,
+                                 status: str, reviewed_by: int,
+                                 review_note: str = "") -> bool:
+    """Resolve a pending report without taking automatic action against the member."""
+    if status not in {"confirmed_violation", "false_positive"}:
+        raise ValueError("Status must be confirmed_violation or false_positive.")
+    with connect() as conn:
+        row = conn.execute(
+            """UPDATE group_message_reports
+               SET status=%s, reviewed_by=%s, review_note=%s, reviewed_at=NOW()
+               WHERE chat_id=%s AND id=%s AND status='pending'
+               RETURNING id""",
+            (status, int(reviewed_by), str(review_note)[:300],
+             int(chat_id), int(report_id)),
+        ).fetchone()
+    return row is not None
 
 
 def list_recent_group_moderation_actions(chat_id: int, limit: int = 20) -> list[dict[str, Any]]:
