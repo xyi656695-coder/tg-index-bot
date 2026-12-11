@@ -1754,6 +1754,61 @@ async def delete_category(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     await update.effective_message.reply_text(f"✅ 已删除空分类：{name}")
 
 
+async def add_groups_bulk(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Validate a whole batch before writing any resources to the public directory."""
+    if not await require_admin(update):
+        return
+    message = update.effective_message
+    if not message or not message.text:
+        return
+    lines = message.text.splitlines()[1:]
+    try:
+        from bulk_resource_import import parse_bulk_resource_rows, BulkResourceImportError
+        rows = parse_bulk_resource_rows(
+            lines,
+            existing_links=[str(group.get("link") or "") for group in DATA["groups"]],
+            limit=20,
+        )
+    except BulkResourceImportError as exc:
+        await message.reply_text(f"❌ 批量导入已取消，未添加任何资源。\n{exc}")
+        return
+    except Exception:
+        logger.exception("批量资源导入预检查失败")
+        await message.reply_text("❌ 批量导入预检查失败，未添加任何资源。")
+        return
+
+    next_id = max(
+        [int(group.get("id", 0)) for group in DATA["groups"] if str(group.get("id", "")).isdigit()] or [0]
+    ) + 1
+    added = []
+    for offset, row in enumerate(rows):
+        resource_id = next_id + offset
+        if row["category"] not in DATA["categories"]:
+            DATA["categories"].append(row["category"])
+        DATA["groups"].append({
+            "id": str(resource_id),
+            "category": row["category"],
+            "name": row["name"],
+            "link": row["link"],
+            "description": row["description"],
+        })
+        added.append(f"{resource_id}. {row['name']}（{row['category']}）")
+    try:
+        save_data()
+    except Exception:
+        logger.exception("批量资源写入失败")
+        added_ids = {str(next_id + offset) for offset in range(len(rows))}
+        DATA["groups"] = [group for group in DATA["groups"] if str(group.get("id")) not in added_ids]
+        await message.reply_text("❌ 保存失败，批量导入未完成。请检查日志后重试。")
+        return
+
+    await reply_long_text(
+        update,
+        f"✅ 批量导入成功：{len(rows)} 条资源\n" + "\n".join(added)
+        + "\n\n已一次性保存到公开导航目录。"
+    )
+
+
 async def add_group(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not await require_admin(update):
         return
@@ -3843,6 +3898,7 @@ async def post_init(application: Application) -> None:
                 BotCommand("announce_delete", "删除群公告"),
                 BotCommand("groups", "查看全部索引"),
                 BotCommand("addgroup", "添加导航资源"),
+                BotCommand("addgroups", "批量添加导航资源（最多20条）"),
                 BotCommand("editgroup", "编辑导航资源"),
                 BotCommand("delgroup", "删除导航资源"),
                 BotCommand("setfeatured", "设置首页热门推荐"),
@@ -3992,6 +4048,7 @@ def main() -> None:
     application.add_handler(CommandHandler("addcategory", add_category))
     application.add_handler(CommandHandler("delcategory", delete_category))
     application.add_handler(CommandHandler("addgroup", add_group))
+    application.add_handler(CommandHandler("addgroups", add_groups_bulk))
     application.add_handler(CommandHandler("delgroup", delete_group))
     application.add_handler(CommandHandler("editgroup", edit_group))
     application.add_handler(CommandHandler("editresource", edit_resource_command))
