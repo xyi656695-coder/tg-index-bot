@@ -64,6 +64,42 @@ class NewMemberVerificationTests(unittest.IsolatedAsyncioTestCase):
         query.answer.assert_awaited_once()
         self.assertTrue(query.answer.await_args.kwargs["show_alert"])
 
+    async def test_timeout_marks_member_who_already_left_as_expired(self):
+        bot = SimpleNamespace(
+            ban_chat_member=AsyncMock(side_effect=RuntimeError("User not found")),
+            unban_chat_member=AsyncMock(),
+            send_message=AsyncMock(),
+            restrict_chat_member=AsyncMock(),
+        )
+        context = SimpleNamespace(bot=bot)
+        item = {"chat_id": -1005635040488, "member_user_id": 123}
+        with patch.object(gv.db, "list_expired_group_member_verifications", return_value=[item]), patch.object(
+            gv.db, "expire_group_member_verification"
+        ) as expire:
+            await gv.expire_pending_verifications(context)
+        expire.assert_called_once_with(-1005635040488, 123)
+        bot.unban_chat_member.assert_not_awaited()
+        bot.send_message.assert_not_awaited()
+
+    async def test_timeout_without_ban_permission_restores_member_and_alerts_admins(self):
+        bot = SimpleNamespace(
+            ban_chat_member=AsyncMock(side_effect=RuntimeError("not enough rights to ban users")),
+            unban_chat_member=AsyncMock(),
+            send_message=AsyncMock(),
+            restrict_chat_member=AsyncMock(),
+        )
+        context = SimpleNamespace(bot=bot)
+        item = {"chat_id": -1005635040488, "member_user_id": 123}
+        with patch.object(gv.db, "list_expired_group_member_verifications", return_value=[item]), patch.object(
+            gv.db, "cancel_group_member_verification"
+        ) as cancel:
+            await gv.expire_pending_verifications(context)
+        bot.restrict_chat_member.assert_awaited_once()
+        self.assertTrue(bot.restrict_chat_member.await_args.kwargs["permissions"].can_send_messages)
+        cancel.assert_called_once_with(-1005635040488, 123)
+        bot.send_message.assert_awaited_once()
+        self.assertIn("封禁用户", bot.send_message.await_args.kwargs["text"])
+
 
 if __name__ == "__main__":
     unittest.main()
