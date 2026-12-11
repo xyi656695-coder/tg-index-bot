@@ -1716,6 +1716,8 @@ async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         "/announce_delete 消息ID - 删除公告\n"
         "/chatid - 查看当前群组 ID\n"
         "/groupstats - 查看交流群人数和管理员状态\n"
+        "/groupactivity 天数 - 查看近期活跃成员、消息数和新成员\n"
+        "/grouptop 天数 - 查看近期群活跃排行榜\n"
         "/warn（回复成员）原因 - 永久记录警告（PostgreSQL）\n"
         "/warnings（回复成员） - 查看最近10条警告记录\n"
         "/warnsettings - 查看群警告规则\n"
@@ -3787,6 +3789,7 @@ async def post_init(application: Application) -> None:
         BotCommand("list", "查看全部索引"),
         BotCommand("search", "搜索关键词"),
         BotCommand("help", "使用帮助"),
+        BotCommand("faq", "查看常见问题"),
         BotCommand("rules", "查看官方群规"),
         BotCommand("advertise", "商家推广申请"),
         BotCommand("myorders", "查看我的订单"),
@@ -3804,6 +3807,8 @@ async def post_init(application: Application) -> None:
         group_admin_commands = public_commands + [
             BotCommand("adminhelp", "管理员命令说明"),
             BotCommand("groupstats", "查看交流群状态"),
+            BotCommand("groupactivity", "查看群活跃统计"),
+            BotCommand("grouptop", "查看群活跃排行榜"),
             BotCommand("warn", "警告成员（先回复其消息）"),
             BotCommand("warnings", "查看成员警告记录（回复其消息）"),
             BotCommand("warnsettings", "查看警告与自动禁言规则"),
@@ -3839,6 +3844,8 @@ async def post_init(application: Application) -> None:
             admin_commands = public_commands + [
                 BotCommand("adminhelp", "管理员命令说明"),
                 BotCommand("groupstats", "查看交流群状态"),
+                BotCommand("groupactivity", "查看群活跃统计"),
+                BotCommand("grouptop", "查看群活跃排行榜"),
                 BotCommand("warn", "警告群成员（回复消息）"),
                 BotCommand("warnsettings", "查看群警告规则"),
                 BotCommand("setwarnrule", "设置警告阈值和自动禁言"),
