@@ -1,0 +1,29 @@
+{
+  "project": "搜搜综合导航平台资源扩充",
+  "purpose": "仅供 TEST_DATABASE_URL 隔离测试库 Dry Run 使用；不得导入生产库。",
+  "source": "data.json + resource_candidates/CONSOLIDATED_REVIEW.json",
+  "counts": {
+    "categories": 15,
+    "existingProductionRecordsPreserved": 2,
+    "qualifiedCandidates": 48,
+    "totalTestRecords": 50,
+    "pendingReviewExcluded": 39,
+    "excludedOrFrozen": 13
+  },
+  "category_mapping": [
+    {
+      "from": "优惠福利",
+      "to": "购物优惠",
+      "reason": "生产系统仅保留原有15个分类；此为语义归并，不新增分类。"
+    }
+  ],
+  "checks": {
+    "duplicateCandidateLinks": [],
+    "duplicatesAgainstExisting": [],
+    "duplicateLinksInTestPayload": [],
+    "invalidRecords": [],
+    "allCategoriesWithinOriginal15": true
+  },
+  "pending_review_policy": "39条待审核候选不纳入本次导入；13条已排除/冻结资源不纳入本次导入。",
+  "production_safety": "不修改 data.json；不修改 DATABASE_URL；导入脚本只读取 TEST_DATABASE_URL，并限制 Neon neondb 测试库。"
+}
