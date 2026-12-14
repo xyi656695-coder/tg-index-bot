@@ -1,0 +1,323 @@
+{
+  "categories": [
+    "官方频道",
+    "交流群",
+    "新闻资讯",
+    "学习教育",
+    "商务合作",
+    "游戏娱乐",
+    "影视音乐",
+    "购物优惠",
+    "实用工具",
+    "海外生活",
+    "交友社区",
+    "活动专区",
+    "资源专区",
+    "客服专区",
+    "备用入口"
+  ],
+  "groups": [
+    {
+      "id": "1",
+      "category": "官方频道",
+      "name": "搜搜官方频道",
+      "link": "https://t.me/sou261315",
+      "description": "搜搜官方公告、平台动态及最新通知"
+    },
+    {
+      "id": "2",
+      "category": "交流群",
+      "name": "搜搜交流群",
+      "link": "https://t.me/sou26131",
+      "description": "搜搜用户交流与互动社群"
+    },
+    {
+      "category": "新闻资讯",
+      "name": "Telegram News",
+      "link": "https://t.me/telegram",
+      "description": "Telegram官方产品公告、功能更新和平台资讯。 核验状态：公开预览已核查；官方身份有Telegram认证标记 安全提示：本条仅指Telegram官方公告频道，不代表其他相似名称频道均为官方。"
+    },
+    {
+      "category": "实用工具",
+      "name": "BotNews",
+      "link": "https://t.me/BotNews",
+      "description": "Telegram Bot API官方新闻、开发者功能和接口更新。 核验状态：公开预览已核查；官方身份有Telegram认证标记 安全提示：适合机器人开发者；不属于普通生活服务频道。"
+    },
+    {
+      "category": "海外生活",
+      "name": "gov.sg",
+      "link": "https://t.me/govsg",
+      "description": "新加坡政府公告、公共服务、政策及防诈骗提醒。 核验状态：公开预览已核查；频道显示认证标记及政府公告说明 安全提示：新加坡政府信息源；非菲律宾政府服务入口。"
+    },
+    {
+      "category": "新闻资讯",
+      "name": "澳門特區政府新聞局－政府新聞頻道",
+      "link": "https://t.me/macaogcs",
+      "description": "澳门特区政府新闻、公共卫生、交通、文体及公共服务公告。 核验状态：公开预览及政府网站关联已核查 安全提示：澳门特区政府官方新闻渠道。"
+    },
+    {
+      "category": "新闻资讯",
+      "name": "Philippine News",
+      "link": "https://t.me/PHLNews",
+      "description": "菲律宾新闻聚合，公开帖文可见引用GMA News、Philstar等媒体报道。 核验状态：公开预览及样本内容已核查；运营主体未独立确认 安全提示：第三方新闻聚合；不得将频道自身的“trusted and official sources”描述等同于政府背书。"
+    },
+    {
+      "category": "学习教育",
+      "name": "NUS News",
+      "link": "https://t.me/nusnews",
+      "description": "新加坡国立大学新闻、研究成果、校园活动及教育资讯。 核验状态：NUS官方渠道交叉确认；Telegram公开预览及近期内容已抽查 安全提示：大学官方新闻频道；内容以英文为主，面向东南亚教育资讯用户。"
+    },
+    {
+      "category": "海外生活",
+      "name": "LTASingapore",
+      "link": "https://t.me/LTASingapore",
+      "description": "新加坡陆路交通管理局发布公共交通、道路、车辆管理、交通安全及交通政策资讯。 核验状态：官方材料交叉确认；认证频道及2026年近期内容已抽查 安全提示：新加坡政府交通信息源；适合海外生活/交通资讯分类，不是实时交通导航或紧急救援替代品。"
+    },
+    {
+      "category": "学习教育",
+      "name": "AGOS - Pasig City Scholarship",
+      "link": "https://t.me/pasigscholarship",
+      "description": "Pasig City Scholarships and Awards Section官方奖学金资讯频道，发布奖学金申请、续期、材料提交、名单及说明会通知。适用于Pasig City相关学生和奖学金申请者，并非全国通用奖学金频道。 核验状态：Pasig City政府官网直接列出Telegram链接；公开预览可读并显示2026-11-27近期内容；候选资料所称2026-12-09至10说明会仍未独立确认 安全提示：频道内容涉及奖学金申请与个人材料；用户应通过pasigcity.gov.ph及官方办公室再次确认申请要求。；不得向未经核实的个人账号转账或提供OTP、银行密码。；资源描述需明确其服务范围为Pasig City。"
+    },
+    {
+      "category": "海外生活",
+      "name": "Wisma Putra / MFA Malaysia",
+      "link": "https://t.me/MOFAMalaysia",
+      "description": "马来西亚外交部官方频道，发布外交政策、领事与马来西亚海外事务信息。 核验状态：马来西亚外交部驻巴林使馆官网直接链接该Telegram频道；频道近期内容可见，2026-12-02发布官方外交活动信息。 安全提示：政府官方信息渠道；签证、领事及转账事项仍须通过外交部或使馆官网公布的正规流程核实。"
+    },
+    {
+      "category": "海外生活",
+      "name": "SG Ministry of Manpower",
+      "link": "https://t.me/sgministryofmanpower",
+      "description": "新加坡人力部就业、工作准证、劳工权益、职业发展与政策资讯。 核验状态：MOM官方文件列出Telegram频道；Telegram公开预览显示认证标记及2026-12近期内容。 安全提示：政府就业与劳工信息渠道；求职者仍须通过MOM官网核验雇主、工作准证及招聘费用，不向陌生账号提供OTP或银行资料。"
+    },
+    {
+      "category": "实用工具",
+      "name": "CPF Board",
+      "link": "https://t.me/CPFBoard",
+      "description": "新加坡公积金局官方频道，发布CPF储蓄、退休规划、住房、医疗保障及防诈骗提示。 核验状态：CPF Board官方Telegram入口及官方社交账号已交叉确认；认证频道近期内容可见。 安全提示：仅作CPF制度与金融教育信息源；个人账户、Singpass及付款事项须直接使用cpf.gov.sg，不通过陌生私聊办理。"
+    },
+    {
+      "category": "海外生活",
+      "name": "PUB Flood Alerts",
+      "link": "https://t.me/PUBFloodAlerts",
+      "description": "新加坡国家水务局PUB官方闪洪风险预警频道，发布受影响道路/地点、风险持续时间及洪水消退通知。 核验状态：新加坡SCDF 2026年紧急手册直接列出该Telegram频道；认证频道公开预览可见实时洪涝风险及消退提醒。 安全提示：仅覆盖新加坡；警报内容可能快速变化，行车和人身安全应以现场指示及政府最新公告为准，紧急情况拨打当地紧急热线。"
+    },
+    {
+      "category": "新闻资讯",
+      "name": "Royal Malaysia Police (PDRM) Official",
+      "link": "https://t.me/PDRMsia_Official",
+      "description": "马来西亚皇家警察官方新闻、治安提醒、反诈骗及公共安全信息。 核验状态：PDRM官网直接链接该频道，官网页面于2026-11-13更新；Telegram公开预览可见2026-12-09近期警务资讯。 安全提示：官方警务信息渠道；报案、投诉和紧急求助应使用PDRM官网公布的正式渠道，切勿向频道私聊提供验证码或付款。"
+    },
+    {
+      "category": "新闻资讯",
+      "name": "Majlis Keselamatan Negara (MKN Rasmi)",
+      "link": "https://t.me/MKNRasmi",
+      "description": "马来西亚国家安全、公共秩序、应急通报及政府安全政策信息。 核验状态：马来西亚国家安全理事会官方政府文件列出该Telegram链接；认证频道近期公开内容可见。 安全提示：官方公共安全信息源；遇到要求转账、索取个人资料或验证码的私聊，应独立通过mkn.gov.my核验。"
+    },
+    {
+      "category": "学习教育",
+      "name": "NTU Alumni Official Channel",
+      "link": "https://t.me/ntualumniofficialchannel",
+      "description": "南洋理工大学校友活动、职业发展、终身学习、校友福利及校园资讯。 核验状态：NTU官网直接链接Telegram频道；公开预览可见2026-12-08中文校友活动及近期校友、就业和学习活动。 安全提示：校友活动和学习资讯；报名时优先使用ntu.edu.sg或event.ntu.edu.sg官方域名，外部短链接须逐项核验。"
+    },
+    {
+      "category": "新闻资讯",
+      "name": "PMO Info Channel Malaysia",
+      "link": "https://t.me/PejabatPerdanaMenteri",
+      "description": "马来西亚首相署官方政策公告、首相活动及政府公共资讯。 核验状态：马来西亚首相署官方刊物列出Telegram账号；频道显示认证标记，公开内容涵盖2026年政府资讯。 安全提示：官方政策信息源；对福利、补助和申请事项应回到pmo.gov.my或相关政府机构官网核验。"
+    },
+    {
+      "category": "实用工具",
+      "name": "CPRC Kementerian Kesihatan Malaysia",
+      "link": "https://t.me/cprckkm",
+      "description": "马来西亚卫生部危机准备与响应中心发布传染病、烟霾、洪灾及公共卫生风险提醒。 核验状态：马来西亚卫生部官方新闻稿直接链接该频道；认证频道公开预览显示近期健康风险及季风防灾内容。 安全提示：仅作公共卫生风险提示；不能替代医生诊断或政府现场警报，急症请直接联系当地医疗急救服务。"
+    },
+    {
+      "category": "实用工具",
+      "name": "Official Kementerian Kesihatan Malaysia",
+      "link": "https://t.me/MOHMalaysia",
+      "description": "马来西亚卫生部官方健康资讯、疾病预防、医疗政策和公共卫生公告。 核验状态：马来西亚卫生部2024年年报列出官方Telegram社交账号；当前同名认证频道近期持续发布健康政策及公共卫生信息。 安全提示：健康教育和官方公告渠道；个体诊断、用药及治疗须咨询注册医疗专业人员。"
+    },
+    {
+      "category": "实用工具",
+      "name": "Sihat Milikku - Kementerian Kesihatan Malaysia",
+      "link": "https://t.me/sihatmilikbersama",
+      "description": "马来西亚卫生部健康教育司发布疾病预防、健康生活、家庭健康和公共卫生教育内容。 核验状态：马来西亚卫生部官方健康杂志直接列出该Telegram频道；频道公开预览持续发布健康教育内容。 安全提示：官方健康教育信息源，不替代个人诊疗；所有健康建议应结合医生意见。"
+    },
+    {
+      "category": "海外生活",
+      "name": "HDB Singapore",
+      "link": "https://t.me/SingaporeHDB",
+      "description": "新加坡公共住房、BTO、转售房屋、翻新、住房政策及住户服务资讯。 核验状态：HDB官方文件列出Telegram账号SingaporeHDB；认证频道公开预览显示2026-12住房政策更新。 安全提示：住房政策及资讯渠道；购房、贷款、付款和Singpass操作只使用hdb.gov.sg官方入口，警惕冒充HDB的私聊。"
+    },
+    {
+      "category": "海外生活",
+      "name": "Jabatan Imigresen Malaysia (JIM)",
+      "link": "https://t.me/imigresen",
+      "description": "马来西亚移民局护照、签证、入境政策、移民服务和执法公告。 核验状态：马来西亚移民局官方社交媒体手册列出该Telegram账号；公开预览显示2026-10至2026-11签证、护照及移民服务更新。 安全提示：移民信息和办理流程必须回到imi.gov.my及malaysiavisa.imi.gov.my核实；不要向Telegram私聊账号付款或提交护照资料。"
+    },
+    {
+      "category": "学习教育",
+      "name": "CIDB Malaysia",
+      "link": "https://t.me/cidbmy",
+      "description": "马来西亚建筑行业标准、承包商资讯、行业培训、招标公告、TVET及建筑业活动。 核验状态：CIDB官网直接列出Telegram频道；公开预览显示2026-11至2026-12行业公告、培训和活动更新。 安全提示：行业和培训资讯；招标、收费、承包商资格及培训报名应通过cidb.gov.my或官方CIDB系统核实。"
+    },
+    {
+      "category": "海外生活",
+      "name": "Kelantan Career Centre",
+      "link": "https://t.me/KelantanCareerCentre",
+      "description": "吉兰丹州官方就业服务与MYFutureJobs招聘资讯、现场面试安排、职业博览会和求职者服务。 核验状态：吉兰丹州政府网站直接链接该Telegram频道；频道简介说明由PERKESO州办事处官员监管，公开预览显示2026-12近期招聘和面试公告。 安全提示：官方就业服务信息；求职者只通过myfuturejobs.gov.my或官方PERKESO中心报名，绝不向招聘联系人支付押金、培训费或提供银行OTP。"
+    },
+    {
+      "category": "新闻资讯",
+      "name": "Jabatan Penerangan Malaysia (JAPEN)",
+      "link": "https://t.me/jabatanpeneranganmalaysia",
+      "description": "马来西亚政府政策、公共服务、经济民生、国家安全及公共信息的官方传播渠道。 核验状态：马来西亚政府出版物直接列出该Telegram账号；认证频道公开预览显示2026年12月近期政府公共资讯。 安全提示：政府公共信息渠道；福利、补贴和申请事项应回到相关政府部门官网核实，不通过私聊提交个人资料。"
+    },
+    {
+      "category": "实用工具",
+      "name": "MET Malaysia",
+      "link": "https://t.me/metmalaysia",
+      "description": "马来西亚气象局官方天气预警，包括雷暴、强降雨、强风及各州具体受影响地区。 核验状态：RTM官方新闻报道直接引用METMalaysia的Telegram入口；认证频道公开预览显示2026-12-08至12-10多轮雷暴及强降雨预警。 安全提示：天气预警可能快速变化；出行和防灾应同时参考met.gov.my及当地主管部门的最新公告。"
+    },
+    {
+      "category": "学习教育",
+      "name": "Bahagian Pengambilan Pelajar UiTM",
+      "link": "https://t.me/bppuitm",
+      "description": "UiTM官方招生通知、UPUOnline录取结果、课程申请、面试、注册及入学流程。 核验状态：UiTM招生部门官网直接列出该Telegram频道；公开预览显示2026-12-04最新招生与面试信息。 安全提示：招生和录取信息只通过pengambilan.uitm.edu.my、upu.mohe.gov.my和mpm.edu.my核实；帖子中的短链接先在官方门户确认，不向个人账号付款。"
+    },
+    {
+      "category": "新闻资讯",
+      "name": "The Straits Times",
+      "link": "https://t.me/TheStraitsTimes",
+      "description": "新加坡主流英文新闻媒体的官方Telegram频道，发布本地、国际、商业、社会和生活新闻。 核验状态：The Straits Times官网直接提供Telegram频道链接；认证频道公开预览显示2026-12-10持续更新新加坡及国际新闻。 安全提示：媒体新闻来源，不等同政府公告；重大政策、法律和紧急事项应回到政府原始来源核实。"
+    },
+    {
+      "category": "交流群",
+      "name": "The MileLion Telegram Group",
+      "link": "https://t.me/milelion",
+      "description": "新加坡航空里程、信用卡积分、酒店会员、机票优惠、旅行促销和常旅客策略讨论社区。 核验状态：The MileLion官网直接链接Telegram群组；群组公开信息显示约35,720名成员及约1,837人在线，官方文章在2026-10仍引用该群。 安全提示：第三方旅行积分讨论群，群内用户经验不保证准确；信用卡、里程兑换及促销条款以银行、航空公司和酒店官方规则为准，谨慎对待私聊推销。"
+    },
+    {
+      "category": "新闻资讯",
+      "name": "Mothership",
+      "link": "https://t.me/mothershipsg",
+      "description": "新加坡本地新闻、时事、社会、生活、娱乐及国际热点的数字媒体频道。 核验状态：Mothership官网文章直接链接Telegram频道；认证频道公开预览显示2026-12-10当天持续更新。 安全提示：第三方媒体内容，含广告及短链接；重要事实、政策和法律信息应回到原始机构或政府来源核验。"
+    },
+    {
+      "category": "新闻资讯",
+      "name": "MS News",
+      "link": "https://t.me/mustsharenews",
+      "description": "新加坡本地新闻、社会民生、交通、消费、娱乐及青年文化内容。 核验状态：MS News官网直接链接Telegram频道；认证频道公开预览显示2026-12-09近期新加坡新闻。 安全提示：第三方媒体内容，频道使用tsl.to短链接；阅读新闻可通过mustsharenews.com官方站点，涉及申请、付款或报名时须核对原始机构官网。"
+    },
+    {
+      "category": "购物优惠",
+      "name": "ShopBack Moolah Savers",
+      "link": "https://t.me/SBMoolahSavers",
+      "description": "ShopBack Singapore官方优惠频道，发布返现加码、商户折扣、限时优惠和ShopBack Pay活动。 核验状态：ShopBack官方安全帮助中心将该Telegram频道列入其官方社交平台清单；公开预览显示2026-12持续更新ShopBack优惠。 安全提示：官方商业促销频道；优惠受条款、名额和时限限制，付款及账号操作只通过ShopBack官方App或shopback.sg，谨防冒充客服私聊。"
+    },
+    {
+      "category": "海外生活",
+      "name": "Klook SG Deals & Travel Tips",
+      "link": "https://t.me/klooktravelsg",
+      "description": "Klook新加坡官方旅游优惠、景点门票、旅行产品、机票酒店促销及Telegram独家优惠。 核验状态：Klook Singapore官方博客直接链接Telegram频道；认证频道约31.5K订阅者，公开预览显示2026-12-10旅行促销和活动更新。 安全提示：官方商业促销频道；折扣受地区、日期、名额和条款限制，预订与付款只通过Klook官方App或klook.com。"
+    },
+    {
+      "category": "活动专区",
+      "name": "TheSmartLocal",
+      "link": "https://t.me/TSLMedia",
+      "description": "新加坡本地生活、周末活动、景点、美食、购物优惠和旅游攻略。 核验状态：认证Telegram频道链接TheSmartLocal官网；公开预览显示2026-12-10持续发布新加坡活动、美食、周末计划及本地生活内容。 安全提示：第三方媒体及商业推广内容；活动时间、价格和门票以主办方官网为准，频道短链接仅作线索。"
+    },
+    {
+      "category": "新闻资讯",
+      "name": "Eatbook",
+      "link": "https://t.me/eatbooksg",
+      "description": "新加坡餐厅开业、美食评测、餐饮优惠、咖啡馆和本地饮食指南。 核验状态：认证Telegram频道链接Eatbook品牌内容并关联TSL Media；公开预览显示2026-12近期新餐厅、餐饮优惠和美食资讯。 安全提示：第三方美食媒体；商户开业、营业时间和促销须向餐厅核实，推广内容不代表独立评测。"
+    },
+    {
+      "category": "活动专区",
+      "name": "ConfirmGood Singapore",
+      "link": "https://t.me/confirmgood",
+      "description": "新加坡本地活动、餐饮、美容、购物、生活方式和消费优惠资讯。 核验状态：第三方新加坡生活媒体候选；Telegram简介列出品牌邮箱和网站，但当前账号归属及历史连续性仍待确认 安全提示：第三方商业生活媒体，含推广和短链接；涉及购买、预订和优惠时应回到商家或官方票务网站核对条款。"
+    },
+    {
+      "category": "活动专区",
+      "name": "SG Weekend Plans",
+      "link": "https://t.me/sgweekend",
+      "description": "新加坡周末活动、展览、节庆、景点优惠、亲子活动和本地体验。 核验状态：频道简介链接TCO官方报名表和网络主页；约86K订阅者，公开预览显示2026-12新加坡活动、景点和周末计划。 安全提示：第三方活动聚合平台；活动时间、门票、名额和主办方信息应在主办单位官网复核。"
+    },
+    {
+      "category": "购物优惠",
+      "name": "SG Food Deals",
+      "link": "https://t.me/sgfooddeals",
+      "description": "新加坡餐饮优惠、限量兑换、餐饮活动、外卖折扣和餐厅促销。 核验状态：频道简介链接TCO官方表单及网络主页；约134K订阅者，公开预览显示2026-12餐饮折扣、免费兑换和美食活动。 安全提示：第三方优惠聚合，优惠名额、时间和最低消费可能变化；兑换只使用商家官方App/网站，不向陌生账号付款。"
+    },
+    {
+      "category": "游戏娱乐",
+      "name": "SG Tech & Games",
+      "link": "https://t.me/techngames",
+      "description": "新加坡科技数码、游戏促销、电子产品展会、应用工具及游戏资讯。 核验状态：频道简介链接TCO官方表单及网络主页；约18K订阅者，公开预览显示2026-11至12科技、游戏、电子产品和活动更新。 安全提示：第三方科技与游戏资讯，商品折扣和软件下载须核验商家及官方开发者来源，避免未知APK和仿冒下载链接。"
+    },
+    {
+      "category": "海外生活",
+      "name": "SG Travel Promos",
+      "link": "https://t.me/sgtravelpromos",
+      "description": "新加坡出发机票、酒店、邮轮、旅游活动、海外住宿及跨境旅行促销。 核验状态：频道简介链接TCO官方表单及网络主页；约66.5K订阅者，公开预览显示2026-12及2027年机票、住宿、邮轮和跨境旅行优惠。 安全提示：第三方旅游优惠聚合；票价、行李、退改、旅行保险和付款条款必须在航空公司/酒店/邮轮官方页面确认。"
+    },
+    {
+      "category": "新闻资讯",
+      "name": "MileLion Roars",
+      "link": "https://t.me/milelionroars",
+      "description": "The MileLion官方广播频道，推送航空里程、信用卡积分、酒店忠诚计划、旅行促销和网站新文章。 核验状态：The MileLion官网文章明确介绍并链接该广播频道；公开预览显示约36.6K订阅者及2026-12-09持续更新。 安全提示：第三方旅行积分媒体，文章含联盟推广链接；信用卡申请、积分购买和旅行预订须核对银行及航空公司官方条款，不把群友建议当作财务建议。"
+    },
+    {
+      "category": "购物优惠",
+      "name": "SG Student Promos",
+      "link": "https://t.me/sgstudentpromos",
+      "description": "新加坡学生专属餐饮折扣、学习用品、活动门票、校园生活和学生福利资讯。 核验状态：频道简介链接TCO官方报名表和网络主页；约51.9K订阅者，公开预览显示2026-12学生优惠、校园活动和节庆促销。 安全提示：第三方优惠聚合；使用优惠前核对学生证要求、适用门店和期限，购买或报名只通过商家官方渠道。"
+    },
+    {
+      "category": "官方频道",
+      "name": "InaTEWS BMKG",
+      "link": "https://t.me/InaTEWS_BMKG",
+      "description": "印度尼西亚官方地震与海啸预警频道，发布震中、震级、震感范围、海啸风险及后续监测信息。 核验状态：BMKG官方文件及2026-12官方地震通报均直接列出单下划线账号@InaTEWS_BMKG；公开频道显示23.2K订阅者并持续发布2026-12-09至12-10地震/海啸信息。 安全提示：仅将单下划线账号@InaTEWS_BMKG视为官方入口；频道帖子中出现的双下划线近似账号@InaTEWS__BMKG未获BMKG官方文件确认，不要点击或推荐该近似账号。灾害预警以BMKG官网和当地主管部门最新公告为准。"
+    },
+    {
+      "category": "学习教育",
+      "name": "新北學Bar資訊站",
+      "link": "https://t.me/ntpcedu",
+      "description": "新北市教育局官方教育政策、学校活动、家庭教育、校园资源、教育新闻及学生/家长服务信息。 核验状态：新北市政府教育局官方新媒体家族网站及学校官网直接列出该Telegram频道；公开预览显示2.25K订阅者和近期教育政策、活动与校园资讯。 安全提示：新北市教育局官方资讯；招生、报名、缴费和学生资料操作应通过ntpc.edu.tw及教育局官方平台，避免在私聊提供学生个人资料。"
+    },
+    {
+      "category": "新闻资讯",
+      "name": "公視新聞網 PTS News",
+      "link": "https://t.me/PTS_TW_NEWS",
+      "description": "臺灣公共電視新聞部官方新聞推播，提供每日即時新聞、深度報導、原生影音和新聞議題分析。 核验状态：公視新聞網官方節目頁及最新影音頁直接列出Telegram入口；公開頻道約2.67K訂閱者，持續發布2026-12-04新聞精選。 安全提示：公共媒體新聞來源；重大政策、法律與突發事件仍應交叉核對政府公告及其他可信媒體。"
+    },
+    {
+      "category": "新闻资讯",
+      "name": "Anwar Ibrahim (official)",
+      "link": "https://t.me/anwaribrahim_official",
+      "description": "马来西亚首相安华个人官方动态、外交访问、政府政策说明及公开活动信息。 核验状态：Telegram频道显示官方认证标记；账号简介明确为马来西亚首相个人官方频道，并链接其官方Facebook、Instagram及X账号；公开预览显示2026-12-10当天外交活动和政策内容。 安全提示：政治人物个人官方信息源，不代表独立新闻或政府法律公告；政策细节应回到相关部会和PMO官网核实。"
+    },
+    {
+      "category": "学习教育",
+      "name": "NUS’ Official Telegram Channel (NUS Buzz)",
+      "link": "https://t.me/nusbuzz",
+      "description": "NUS官方校园新闻、活动、学生生活、招生与全球交流信息。 核验状态：NUS官方社交媒体指南直接列出Telegram入口；公开频道预览显示约5.8K订阅及2026年近期校园资讯。 安全提示：大学官方校园资讯；活动报名、招生和学籍事项仍以NUS官网及官方门户为准。"
+    },
+    {
+      "category": "学习教育",
+      "name": "NTU Students’ Union (NTUSU)",
+      "link": "https://t.me/ntusu",
+      "description": "NTU学生会公告、校园活动、学生服务、权益反馈和学生生活信息。 核验状态：NTUSU官网及新生手册可确认学生会身份与Telegram入口；公开频道显示2026年近期校园活动与学生服务。 安全提示：学生会发布的校园资讯，不等同NTU行政部门正式通知；政策、学籍和行政事项以学校官网为准。"
+    },
+    {
+      "category": "学习教育",
+      "name": "NUS Pharmaceutical Society",
+      "link": "https://t.me/nusps",
+      "description": "药学与药物科学学生社团公告、专业活动、学术竞赛、志愿服务及学生生活。 核验状态：NUS关联自治学生社团；NUS Pharmacy官方页面提供Telegram入口；本轮公开预览可见2026-12-05活动内容 安全提示：独立自治学生社团，不得标注为NUS行政部门或学校本体官方频道；活动资格和报名细节以社团正式公告为准。"
+    }
+  ]
+}
