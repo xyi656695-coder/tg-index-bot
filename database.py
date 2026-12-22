@@ -190,10 +190,67 @@ CREATE INDEX IF NOT EXISTS idx_group_member_warnings_member_created
 CREATE TABLE IF NOT EXISTS group_warning_settings (
     chat_id BIGINT PRIMARY KEY,
     warning_threshold INTEGER NOT NULL DEFAULT 3 CHECK (warning_threshold BETWEEN 2 AND 10),
-    auto_mute BOOLEAN NOT NULL DEFAULT FALSE,
+    auto_mute BOOLEAN NOT NULL DEFAULT TRUE,
     mute_minutes INTEGER NOT NULL DEFAULT 10 CHECK (mute_minutes BETWEEN 1 AND 1440),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS group_member_activity_daily (
+    chat_id BIGINT NOT NULL,
+    member_user_id BIGINT NOT NULL,
+    activity_date DATE NOT NULL,
+    message_count BIGINT NOT NULL DEFAULT 0 CHECK (message_count >= 0),
+    username TEXT,
+    first_name TEXT,
+    last_message_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (chat_id, member_user_id, activity_date)
+);
+CREATE INDEX IF NOT EXISTS idx_group_member_activity_date
+    ON group_member_activity_daily (chat_id, activity_date DESC, message_count DESC);
+CREATE TABLE IF NOT EXISTS group_member_join_events (
+    id BIGSERIAL PRIMARY KEY,
+    chat_id BIGINT NOT NULL,
+    member_user_id BIGINT NOT NULL,
+    username TEXT,
+    first_name TEXT,
+    joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_group_member_join_events_chat_joined
+    ON group_member_join_events (chat_id, joined_at DESC);
+
+CREATE TABLE IF NOT EXISTS group_member_verifications (
+    chat_id BIGINT NOT NULL,
+    member_user_id BIGINT NOT NULL,
+    username TEXT,
+    first_name TEXT,
+    status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'verified', 'expired', 'cancelled')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ NOT NULL,
+    verified_at TIMESTAMPTZ,
+    PRIMARY KEY (chat_id, member_user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_group_member_verifications_pending
+    ON group_member_verifications (expires_at)
+    WHERE status = 'pending';
+
+CREATE TABLE IF NOT EXISTS group_message_reports (
+    id BIGSERIAL PRIMARY KEY,
+    chat_id BIGINT NOT NULL,
+    reporter_user_id BIGINT NOT NULL,
+    reported_user_id BIGINT NOT NULL,
+    message_id BIGINT NOT NULL,
+    reason TEXT NOT NULL DEFAULT '',
+    message_text TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'confirmed_violation', 'false_positive')),
+    reviewed_by BIGINT,
+    review_note TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    reviewed_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_group_message_reports_chat_status_created
+    ON group_message_reports (chat_id, status, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS resource_feedback (
     id BIGSERIAL PRIMARY KEY,
@@ -446,6 +503,75 @@ def record_group_moderation_action(*, chat_id: int, actor_user_id: int,
         )
 
 
+def create_group_message_report(*, chat_id: int, reporter_user_id: int,
+                               reported_user_id: int, message_id: int,
+                               reason: str, message_text: str) -> int:
+    """Persist a user report for review by the platform superadmin."""
+    with connect() as conn:
+        row = conn.execute(
+            """INSERT INTO group_message_reports
+               (chat_id, reporter_user_id, reported_user_id, message_id, reason, message_text)
+               VALUES (%s, %s, %s, %s, %s, %s)
+               RETURNING id""",
+            (int(chat_id), int(reporter_user_id), int(reported_user_id),
+             int(message_id), str(reason)[:200], str(message_text)[:500]),
+        ).fetchone()
+    return int(row["id"])
+
+
+def list_group_message_reports(chat_id: int, status: str = "pending",
+                               limit: int = 10) -> list[dict[str, Any]]:
+    """List group reports, defaulting to pending items only."""
+    if status not in {"pending", "confirmed_violation", "false_positive", "all"}:
+        raise ValueError("Unsupported group report status.")
+    safe_limit = max(1, min(int(limit), 20))
+    where_status = "" if status == "all" else " AND status=%s"
+    params: tuple[Any, ...] = (int(chat_id),) if status == "all" else (int(chat_id), status)
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT id, reporter_user_id, reported_user_id, message_id, reason,
+                      status, created_at, reviewed_by, review_note
+               FROM group_message_reports
+               WHERE chat_id=%s""" + where_status +
+            " ORDER BY created_at DESC, id DESC LIMIT %s",
+            params + (safe_limit,),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def get_group_message_report(chat_id: int, report_id: int) -> dict[str, Any] | None:
+    """Fetch one report only within the specified group."""
+    with connect() as conn:
+        row = conn.execute(
+            """SELECT id, chat_id, reporter_user_id, reported_user_id, message_id,
+                      reason, message_text, status, reviewed_by, review_note,
+                      created_at, reviewed_at
+               FROM group_message_reports
+               WHERE chat_id=%s AND id=%s
+               LIMIT 1""",
+            (int(chat_id), int(report_id)),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def resolve_group_message_report(*, chat_id: int, report_id: int,
+                                 status: str, reviewed_by: int,
+                                 review_note: str = "") -> bool:
+    """Resolve a pending report without taking automatic action against the member."""
+    if status not in {"confirmed_violation", "false_positive"}:
+        raise ValueError("Status must be confirmed_violation or false_positive.")
+    with connect() as conn:
+        row = conn.execute(
+            """UPDATE group_message_reports
+               SET status=%s, reviewed_by=%s, review_note=%s, reviewed_at=NOW()
+               WHERE chat_id=%s AND id=%s AND status='pending'
+               RETURNING id""",
+            (status, int(reviewed_by), str(review_note)[:300],
+             int(chat_id), int(report_id)),
+        ).fetchone()
+    return row is not None
+
+
 def list_recent_group_moderation_actions(chat_id: int, limit: int = 20) -> list[dict[str, Any]]:
     """Return recent group moderation audit entries without exposing unrelated audits."""
     safe_limit = max(1, min(int(limit), 50))
@@ -486,8 +612,10 @@ def get_group_warning_settings(chat_id: int) -> dict[str, Any]:
                FROM group_warning_settings WHERE chat_id=%s""",
             (chat_id,),
         ).fetchone()
+    # New groups default to a cautious three-warning / ten-minute mute policy.
+    # An explicitly saved group policy (including auto_mute=False) always wins.
     return dict(row) if row else {
-        "warning_threshold": 3, "auto_mute": False, "mute_minutes": 10
+        "warning_threshold": 3, "auto_mute": True, "mute_minutes": 10
     }
 
 
@@ -512,6 +640,80 @@ def set_group_warning_settings(chat_id: int, warning_threshold: int,
             (chat_id, int(warning_threshold), bool(auto_mute), int(mute_minutes)),
         ).fetchone()
     return dict(row)
+
+
+def record_group_message_activity(chat_id: int, member_user_id: int,
+                                  username: str | None = None,
+                                  first_name: str | None = None) -> None:
+    """Increment one member's daily group activity counter (Manila calendar day)."""
+    with connect() as conn:
+        conn.execute(
+            """INSERT INTO group_member_activity_daily
+               (chat_id,member_user_id,activity_date,message_count,username,first_name,last_message_at)
+               VALUES (%s,%s,(NOW() AT TIME ZONE 'Asia/Manila')::date,1,%s,%s,NOW())
+               ON CONFLICT (chat_id,member_user_id,activity_date) DO UPDATE SET
+                 message_count=group_member_activity_daily.message_count+1,
+                 username=COALESCE(EXCLUDED.username,group_member_activity_daily.username),
+                 first_name=COALESCE(EXCLUDED.first_name,group_member_activity_daily.first_name),
+                 last_message_at=NOW()""",
+            (int(chat_id), int(member_user_id), username, first_name),
+        )
+
+
+def record_group_member_join(chat_id: int, member_user_id: int,
+                             username: str | None = None,
+                             first_name: str | None = None) -> None:
+    """Record a human member joining the community."""
+    with connect() as conn:
+        conn.execute(
+            """INSERT INTO group_member_join_events
+               (chat_id,member_user_id,username,first_name)
+               VALUES (%s,%s,%s,%s)""",
+            (int(chat_id), int(member_user_id), username, first_name),
+        )
+
+
+def get_group_activity_summary(chat_id: int, days: int = 7) -> dict[str, int]:
+    """Return active members, messages, and new joins for a bounded period."""
+    safe_days = max(1, min(int(days), 30))
+    with connect() as conn:
+        activity = conn.execute(
+            """SELECT COUNT(DISTINCT member_user_id)::BIGINT AS active_members,
+                      COALESCE(SUM(message_count),0)::BIGINT AS total_messages
+               FROM group_member_activity_daily
+               WHERE chat_id=%s
+                 AND activity_date >= (NOW() AT TIME ZONE 'Asia/Manila')::date - (%s - 1)""",
+            (int(chat_id), safe_days),
+        ).fetchone()
+        joins = conn.execute(
+            """SELECT COUNT(*)::BIGINT AS new_members
+               FROM group_member_join_events
+               WHERE chat_id=%s
+                 AND joined_at >= NOW() - (%s * INTERVAL '1 day')""",
+            (int(chat_id), safe_days),
+        ).fetchone()
+    return {**dict(activity), **dict(joins)}
+
+
+def list_group_activity_top(chat_id: int, days: int = 7,
+                            limit: int = 10) -> list[dict[str, Any]]:
+    """Return most active members by message count for the selected period."""
+    safe_days = max(1, min(int(days), 30))
+    safe_limit = max(1, min(int(limit), 20))
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT member_user_id,MAX(username) AS username,
+                      MAX(first_name) AS first_name,
+                      SUM(message_count)::BIGINT AS message_count
+               FROM group_member_activity_daily
+               WHERE chat_id=%s
+                 AND activity_date >= (NOW() AT TIME ZONE 'Asia/Manila')::date - (%s - 1)
+               GROUP BY member_user_id
+               ORDER BY SUM(message_count) DESC,member_user_id
+               LIMIT %s""",
+            (int(chat_id), safe_days, safe_limit),
+        ).fetchall()
+    return [dict(row) for row in rows]
 
 
 def upsert_user(user_id: int, username: str | None, first_name: str | None) -> None:
@@ -1944,3 +2146,90 @@ def update_pending_resource(resource_id: int, owner_user_id: int, *, category: s
         )
     return True
 
+
+
+
+def create_group_member_verification(*, chat_id: int, member_user_id: int,
+                                     username: str | None = None,
+                                     first_name: str | None = None,
+                                     expires_minutes: int = 10) -> dict[str, Any]:
+    """Create or refresh a durable pending verification for a new member."""
+    minutes = max(1, min(int(expires_minutes), 60))
+    with connect() as conn:
+        row = conn.execute(
+            """INSERT INTO group_member_verifications
+               (chat_id,member_user_id,username,first_name,status,created_at,expires_at,verified_at)
+               VALUES (%s,%s,%s,%s,'pending',NOW(),NOW()+(%s * INTERVAL '1 minute'),NULL)
+               ON CONFLICT (chat_id,member_user_id) DO UPDATE SET
+                 username=EXCLUDED.username, first_name=EXCLUDED.first_name,
+                 status='pending', created_at=NOW(),
+                 expires_at=EXCLUDED.expires_at, verified_at=NULL
+               RETURNING chat_id,member_user_id,status,expires_at""",
+            (int(chat_id), int(member_user_id), username, first_name, minutes),
+        ).fetchone()
+    return dict(row)
+
+
+def get_group_member_verification(chat_id: int, member_user_id: int) -> dict[str, Any] | None:
+    with connect() as conn:
+        row = conn.execute(
+            """SELECT chat_id,member_user_id,status,expires_at
+               FROM group_member_verifications
+               WHERE chat_id=%s AND member_user_id=%s""",
+            (int(chat_id), int(member_user_id)),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def complete_group_member_verification(chat_id: int, member_user_id: int) -> bool:
+    with connect() as conn:
+        row = conn.execute(
+            """UPDATE group_member_verifications SET status='verified',verified_at=NOW()
+               WHERE chat_id=%s AND member_user_id=%s AND status='pending'
+                 AND expires_at > NOW()
+               RETURNING member_user_id""",
+            (int(chat_id), int(member_user_id)),
+        ).fetchone()
+    return bool(row)
+
+
+def reopen_group_member_verification(chat_id: int, member_user_id: int) -> None:
+    """Return a claimed verification to pending if Telegram permission restore failed."""
+    with connect() as conn:
+        conn.execute(
+            """UPDATE group_member_verifications SET status='pending',verified_at=NULL
+               WHERE chat_id=%s AND member_user_id=%s AND status IN ('verified','expired')""",
+            (int(chat_id), int(member_user_id)),
+        )
+
+
+def cancel_group_member_verification(chat_id: int, member_user_id: int) -> None:
+    with connect() as conn:
+        conn.execute(
+            """UPDATE group_member_verifications SET status='cancelled'
+               WHERE chat_id=%s AND member_user_id=%s AND status='pending'""",
+            (int(chat_id), int(member_user_id)),
+        )
+
+
+def list_expired_group_member_verifications() -> list[dict[str, Any]]:
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT chat_id,member_user_id FROM group_member_verifications
+               WHERE status='pending' AND expires_at <= NOW()
+               ORDER BY expires_at ASC LIMIT 100"""
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def expire_group_member_verification(chat_id: int, member_user_id: int) -> bool:
+    """Atomically claim an expired pending row so verification and timeout cannot race."""
+    with connect() as conn:
+        row = conn.execute(
+            """UPDATE group_member_verifications SET status='expired'
+               WHERE chat_id=%s AND member_user_id=%s AND status='pending'
+                 AND expires_at <= NOW()
+               RETURNING member_user_id""",
+            (int(chat_id), int(member_user_id)),
+        ).fetchone()
+    return bool(row)

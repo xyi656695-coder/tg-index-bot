@@ -10,7 +10,10 @@ try:
     import telegram  # noqa: F401
 except ModuleNotFoundError:
     telegram_stub = types.ModuleType("telegram")
-    telegram_stub.ChatPermissions = type("ChatPermissions", (), {})
+    class ChatPermissions:
+        def __init__(self, **kwargs):
+            self.values = kwargs
+    telegram_stub.ChatPermissions = ChatPermissions
     telegram_stub.Update = type("Update", (), {})
     telegram_ext_stub = types.ModuleType("telegram.ext")
     telegram_ext_stub.ContextTypes = SimpleNamespace(DEFAULT_TYPE=object)
@@ -207,10 +210,10 @@ class AutoModerationClassifierTests(unittest.TestCase):
         from group_auto_moderation import classify_spam
         self.assertIsNone(classify_spam("大家好，欢迎交流", [], 10.0))
 
-    def test_three_links_are_flagged(self):
+    def test_multiple_resource_links_are_not_flagged(self):
         from group_auto_moderation import classify_spam
-        text = "https://a.example https://b.example https://c.example"
-        self.assertEqual(classify_spam(text, [], 10.0), "multiple_links")
+        text = "频道 https://t.me/channel 群组 https://t.me/group 资源 https://example.org"
+        self.assertIsNone(classify_spam(text, [], 10.0))
 
     def test_old_messages_do_not_count(self):
         from group_auto_moderation import classify_spam
@@ -318,6 +321,8 @@ class GroupAuditViewerTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("禁言", update.effective_message.reply_text.await_args.args[0])
 
 
+
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -362,11 +367,11 @@ class AutoModerationSafetyTests(unittest.IsolatedAsyncioTestCase):
         await am.moderate_group_message(update, context)
         message.delete.assert_not_awaited()
 
-    async def test_high_confidence_multiple_links_deleted_when_enabled(self):
+    async def test_multiple_resource_links_are_preserved_when_enabled(self):
         import group_auto_moderation as am
         update, context, message, _ = self.make_context(enabled=True)
         await am.moderate_group_message(update, context)
-        message.delete.assert_awaited_once()
+        message.delete.assert_not_awaited()
 
     async def test_admin_member_is_never_deleted(self):
         import group_auto_moderation as am
@@ -449,3 +454,244 @@ class AutoModerationCommandTests(unittest.IsolatedAsyncioTestCase):
             await am.antispam_command(update, context)
         self.assertIn("超级管理员", reply.await_args.args[0])
         self.assertNotIn(-100123, context.application.bot_data.get("antispam_settings", {}))
+
+
+class AutoModerationWarningActionTests(unittest.IsolatedAsyncioTestCase):
+    def make_spam_update(self):
+        from collections import deque
+        from time import monotonic
+        from group_auto_moderation import normalize_message
+        user = SimpleNamespace(id=777, is_bot=False, full_name="Test member")
+        body = normalize_message("join now")
+        now = monotonic()
+        message = SimpleNamespace(
+            text="join now",
+            caption=None,
+            delete=AsyncMock(),
+            reply_text=AsyncMock(),
+        )
+        chat = SimpleNamespace(
+            id=-100123,
+            type="supergroup",
+            get_member=AsyncMock(return_value=SimpleNamespace(status="member")),
+        )
+        update = SimpleNamespace(
+            effective_message=message,
+            effective_chat=chat,
+            effective_user=user,
+        )
+        context = SimpleNamespace(
+            application=SimpleNamespace(bot_data={
+                "antispam_settings": {-100123: {"enabled": True, "threshold": 4}}
+            }),
+            chat_data={"antispam_history": {
+                777: deque([(now - 3.0, body), (now - 2.0, body), (now - 1.0, body)], maxlen=20)
+            }},
+            bot=SimpleNamespace(
+                id=999,
+                restrict_chat_member=AsyncMock(),
+                send_message=AsyncMock(),
+            ),
+        )
+        return update, context, message
+
+    async def test_repeated_spam_is_deleted_and_persistently_warned(self):
+        import group_auto_moderation as am
+        update, context, message = self.make_spam_update()
+        with patch.object(am.db, "record_group_warning", return_value={"warning_count": 1}), \
+             patch.object(am.db, "get_group_warning_settings", return_value={
+                 "warning_threshold": 3, "auto_mute": True, "mute_minutes": 10
+             }):
+            handled = await am.moderate_group_message(update, context)
+        self.assertTrue(handled)
+        message.delete.assert_awaited_once()
+        message.reply_text.assert_awaited_once()
+        context.bot.restrict_chat_member.assert_not_awaited()
+
+    async def test_warning_threshold_triggers_automatic_mute(self):
+        import group_auto_moderation as am
+        update, context, message = self.make_spam_update()
+        with patch.object(am.db, "record_group_warning", return_value={"warning_count": 3}), \
+             patch.object(am.db, "get_group_warning_settings", return_value={
+                 "warning_threshold": 3, "auto_mute": True, "mute_minutes": 10
+             }), \
+             patch.object(am.db, "record_group_moderation_action") as audit:
+            await am.moderate_group_message(update, context)
+        context.bot.restrict_chat_member.assert_awaited_once()
+        context.bot.send_message.assert_awaited_once()
+        audit.assert_called_once()
+        self.assertTrue(audit.call_args.kwargs["details"]["automatic"])
+
+
+class GroupActivityCommandTests(unittest.IsolatedAsyncioTestCase):
+    def make_update(self):
+        message = SimpleNamespace(reply_text=AsyncMock())
+        return SimpleNamespace(
+            effective_message=message,
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup"),
+        )
+
+    async def test_activity_summary_uses_requested_period(self):
+        update = self.make_update()
+        context = SimpleNamespace(args=["14"])
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), \
+             patch.object(gm.db, "get_group_activity_summary", return_value={
+                 "active_members": 4, "total_messages": 80, "new_members": 2
+             }) as fetch:
+            await gm.group_activity(update, context)
+        fetch.assert_called_once_with(-100123, 14)
+        reply = update.effective_message.reply_text.await_args.args[0]
+        self.assertIn("活跃成员：4 人", reply)
+        self.assertIn("新加入成员：2 人", reply)
+
+    async def test_activity_top_shows_member_names(self):
+        update = self.make_update()
+        context = SimpleNamespace(args=[])
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), \
+             patch.object(gm.db, "list_group_activity_top", return_value=[{
+                 "member_user_id": 777, "username": "member", "first_name": "Member",
+                 "message_count": 21
+             }]) as fetch:
+            await gm.group_activity_top(update, context)
+        fetch.assert_called_once_with(-100123, 7, 10)
+        self.assertIn("@member", update.effective_message.reply_text.await_args.args[0])
+
+    async def test_activity_period_is_limited_to_thirty_days(self):
+        context = SimpleNamespace(args=["31"])
+        self.assertIsNone(gm._activity_period(context))
+
+
+class GroupMessageReportTests(unittest.IsolatedAsyncioTestCase):
+    def make_update(self, with_reply=True):
+        original = SimpleNamespace(
+            from_user=SimpleNamespace(id=888, is_bot=False, full_name="Reported member"),
+            message_id=456,
+            text="Suspicious link https://example.invalid",
+            caption=None,
+        ) if with_reply else None
+        message = SimpleNamespace(
+            reply_to_message=original,
+            reply_text=AsyncMock(),
+        )
+        update = SimpleNamespace(
+            effective_message=message,
+            effective_chat=SimpleNamespace(
+                id=-1005635040488, type="supergroup", title="Official group"
+            ),
+            effective_user=SimpleNamespace(id=777, full_name="Reporter"),
+        )
+        bot = SimpleNamespace(
+            send_message=AsyncMock(),
+            forward_message=AsyncMock(),
+        )
+        context = SimpleNamespace(
+            args=["疑似诈骗"],
+            chat_data={},
+            bot=bot,
+        )
+        return update, context, message
+
+    async def test_report_forwards_original_message_to_admin(self):
+        update, context, message = self.make_update()
+        with patch.dict("os.environ", {
+            "ADMIN_USER_ID": "12345", "INDEX_GROUP_ID": "-1005635040488"
+        }), patch.object(gm.db, "create_group_message_report", return_value=42) as save:
+            await gm.report_group_message(update, context)
+        save.assert_called_once_with(
+            chat_id=-1005635040488, reporter_user_id=777, reported_user_id=888,
+            message_id=456, reason="疑似诈骗",
+            message_text="Suspicious link https://example.invalid",
+        )
+        context.bot.send_message.assert_awaited_once()
+        context.bot.forward_message.assert_awaited_once_with(
+            chat_id=12345, from_chat_id=-1005635040488, message_id=456
+        )
+        self.assertIn("已转交管理员", message.reply_text.await_args.args[0])
+
+    async def test_report_requires_reply_to_a_message(self):
+        update, context, message = self.make_update(with_reply=False)
+        with patch.dict("os.environ", {
+            "ADMIN_USER_ID": "12345", "INDEX_GROUP_ID": "-1005635040488"
+        }), patch.object(gm.db, "create_group_message_report") as save:
+            await gm.report_group_message(update, context)
+        save.assert_not_called()
+        context.bot.send_message.assert_not_awaited()
+        self.assertIn("回复疑似", message.reply_text.await_args.args[0])
+
+    async def test_report_persists_even_if_admin_notification_fails(self):
+        update, context, message = self.make_update()
+        context.bot.send_message.side_effect = RuntimeError("admin unavailable")
+        with patch.dict("os.environ", {
+            "ADMIN_USER_ID": "12345", "INDEX_GROUP_ID": "-1005635040488"
+        }), patch.object(gm.db, "create_group_message_report", return_value=43):
+            await gm.report_group_message(update, context)
+        self.assertIn("已保存", message.reply_text.await_args.args[0])
+        self.assertIn("#43", message.reply_text.await_args.args[0])
+
+    async def test_group_report_review_records_confirmed_violation(self):
+        update, context, _ = self.make_update()
+        context.args = ["42", "confirm", "诈骗链接"]
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), patch.object(
+            gm.db, "resolve_group_message_report", return_value=True
+        ) as resolve:
+            await gm.review_group_message_report(update, context)
+        resolve.assert_called_once_with(
+            chat_id=-1005635040488, report_id=42,
+            status="confirmed_violation", reviewed_by=777, review_note="诈骗链接",
+        )
+        self.assertIn("没有自动封禁", update.effective_message.reply_text.await_args.args[0])
+
+    async def test_group_report_review_records_false_positive(self):
+        update, context, _ = self.make_update()
+        context.args = ["42", "false", "正常资源链接"]
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), patch.object(
+            gm.db, "resolve_group_message_report", return_value=True
+        ) as resolve:
+            await gm.review_group_message_report(update, context)
+        self.assertEqual(resolve.call_args.kwargs["status"], "false_positive")
+        self.assertIn("误报", update.effective_message.reply_text.await_args.args[0])
+
+    async def test_group_report_review_rejects_invalid_decision(self):
+        update, context, _ = self.make_update()
+        context.args = ["42", "ban"]
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), patch.object(
+            gm.db, "resolve_group_message_report"
+        ) as resolve:
+            await gm.review_group_message_report(update, context)
+        resolve.assert_not_called()
+        self.assertIn("confirm 或 false", update.effective_message.reply_text.await_args.args[0])
+
+    async def test_group_reports_lists_pending_rows(self):
+        update, context, _ = self.make_update()
+        context.args = []
+        rows = [{
+            "id": 42, "reporter_user_id": 777, "reported_user_id": 888,
+            "reason": "疑似诈骗", "status": "pending", "created_at": None,
+        }]
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), patch.object(
+            gm.db, "list_group_message_reports", return_value=rows
+        ) as fetch:
+            await gm.group_message_reports(update, context)
+        fetch.assert_called_once_with(chat_id=-1005635040488, status="pending", limit=10)
+        self.assertIn("#42", update.effective_message.reply_text.await_args.args[0])
+
+
+    async def test_group_report_detail_shows_original_text_and_review_metadata(self):
+        update, context, _ = self.make_update()
+        context.args = ["42"]
+        row = {
+            "id": 42, "reporter_user_id": 777, "reported_user_id": 888,
+            "message_id": 456, "reason": "疑似诈骗",
+            "message_text": "Suspicious link https://example.invalid",
+            "status": "false_positive", "reviewed_by": 12345,
+            "review_note": "正常资源", "created_at": None, "reviewed_at": None,
+        }
+        with patch.object(gm, "_require_group_admin", new=AsyncMock(return_value=True)), patch.object(
+            gm.db, "get_group_message_report", return_value=row
+        ) as fetch:
+            await gm.group_message_report_detail(update, context)
+        fetch.assert_called_once_with(-1005635040488, 42)
+        reply = update.effective_message.reply_text.await_args.args[0]
+        self.assertIn("Suspicious link", reply)
+        self.assertIn("正常资源", reply)
+        self.assertIn("误报", reply)
