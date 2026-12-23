@@ -38,7 +38,7 @@ RESERVED = {"joinchat", "share", "addstickers", "addemoji", "setlanguage", "prox
             "giftcode", "contact", "addlist", "m", "nft"}
 PAGE_SIZE = 10
 AUTH_MAX_AGE = 3600
-VERSION = "2.0"
+VERSION = "2.2"
 MAX_BETA_USERS = 20
 MAX_CONNECTIONS = 32
 HOT_TERMS = ("Python", "AI", "编程", "新闻", "游戏", "学习", "工具", "科技",
@@ -286,6 +286,56 @@ def search_catalog(items: list[dict], query: str, category: str = "") -> list[di
     return [item for _, item in sorted(matches, key=lambda entry: (-entry[0], entry[1]["name"].casefold(), entry[1]["id"]))]
 
 
+def one_edit_apart(a: str, b: str) -> bool:
+    """One ASCII typo (insertion, deletion, substitution or adjacent swap)."""
+    if abs(len(a)-len(b)) > 1 or a == b:
+        return False
+    if len(a) == len(b):
+        differences = [i for i,(x,y) in enumerate(zip(a,b)) if x != y]
+        return len(differences)==1 or (len(differences)==2 and differences[1]==differences[0]+1
+            and a[differences[0]]==b[differences[1]] and a[differences[1]]==b[differences[0]])
+    if len(a)>len(b):
+        a,b=b,a
+    i=0
+    while i<len(a) and a[i]==b[i]:
+        i+=1
+    return a[i:]==b[i+1:]
+
+
+def catalog_suggestions(items: list[dict], blocked: set[str], query: str) -> list[dict]:
+    """Only live approved catalog candidates. Typo hints are never auto-searched."""
+    value=normalize_search(query)
+    if not 2<=len(value)<=80 or looks_like_link(value) or not valid_external_keyword(value):
+        return []
+    if "@" in value or "://" in value or re.search(r"(?:t\.me|telegram\.me)/",value):
+        return []
+    needle=compact_search(value)
+    typo=re.fullmatch(r"[a-z]{4,24}",value)
+    found={}
+    for item in items:
+        if item.get("source")!="catalog" or item["link"] in blocked or telegram_link(item["link"])!=item["link"]:
+            continue
+        title=normalize_search(item["name"])
+        username=normalize_search(item["id"])
+        score=search_score(item,value)
+        kind="related"
+        if title.startswith(value) or username.startswith(value):
+            rank=300+(30 if username==value else 0)
+            kind="prefix"
+        elif score is not None:
+            rank=100+min(score,150)
+        elif typo and any(one_edit_apart(value,word) for word in re.findall(r"[a-z]{4,24}",title+" "+username)):
+            rank=40
+            kind="spelling"
+        elif needle and len(needle)>=3 and (needle in compact_search(title) or needle in compact_search(username)):
+            rank=70
+            kind="prefix"
+        else:
+            continue
+        found[item["link"]]=(rank,{"id":item["id"],"name":item["name"],"category":item["category"],"match":kind})
+    return [item for _,item in sorted(found.values(),key=lambda entry:(-entry[0],entry[1]["name"].casefold(),entry[1]["id"]))[:6]]
+
+
 def clean_external_title(name: str, username: str) -> str:
     name = " ".join(name.split())
     if re.fullmatch(r"Telegram:\s*View\s+@[A-Za-z0-9_]+", name, flags=re.I):
@@ -388,13 +438,15 @@ def render_external(raw: list, blocked: set[str], query: str,
 
 
 def search_scope(catalog, items: list[dict], blocked: set[str], query: str, category: str,
-                 scope: str, user_id: int) -> tuple[list[dict], str, str, int]:
+                 scope: str, user_id: int, *, language: str = "all") -> tuple[list[dict], str, str, int]:
     """Catalog-first default; explicit combined search adds external candidates."""
     if scope not in {"auto", "catalog", "external", "combined"}:
         raise ValueError("invalid source scope")
     # Defensive even if a caller supplies an unfiltered catalog.
     items=[item for item in items if item["link"] not in blocked]
     local = search_catalog(items, query, category)
+    if language=="han" and not requested_username(query):
+        local=[item for item in local if has_han_text(item)]
     if looks_like_link(query) and not requested_username(query):
         return [], "请输入关键词、公开 Telegram 用户名或公开 Telegram 链接。", "catalog", 0
     handle = requested_username(query)
@@ -1097,6 +1149,7 @@ class AppServer(ThreadingHTTPServer):
         self.beta_user_ids = beta_user_ids
         self.review_admin_id = admin_only_id if admin_only_id is not None else configured_review_admin()
         self.rate = RateLimit(45, 60)
+        self.suggestion_rate = RateLimit(15, 60)
         self.api_global = RateLimit(600, 60)
         self.mutation_rate = RateLimit(6, 60)
         self.mutation_global = RateLimit(60, 60)
@@ -1266,7 +1319,7 @@ class Handler(BaseHTTPRequestHandler):
                     "resource_write":self.server.catalog.resource_writes,"direct_approval":self.server.catalog.direct_approval,
                     "ops_stats":self.server.catalog.ops.enabled})
                 return
-            if path not in {"/api/catalog", "/api/search", "/api/saved", "/api/trends", "/api/commerce", "/api/orders", "/api/order", "/api/admin/orders", "/api/admin/overview", "/api/admin/readiness", "/api/admin/review", "/api/resources/options", "/api/resources/mine", "/api/admin/reports", "/api/admin/audit"}:
+            if path not in {"/api/catalog", "/api/search", "/api/suggestions", "/api/saved", "/api/trends", "/api/commerce", "/api/orders", "/api/order", "/api/admin/orders", "/api/admin/overview", "/api/admin/readiness", "/api/admin/inventory", "/api/admin/beta", "/api/admin/review", "/api/resources/options", "/api/resources/mine", "/api/admin/reports", "/api/admin/audit"}:
                 self.send_json(404, {"error": "页面不存在"})
                 return
             catalog = self.server.catalog
@@ -1275,14 +1328,41 @@ class Handler(BaseHTTPRequestHandler):
             if not self.server.allows_user(user["id"]):
                 self.send_json(403, {"error": "小程序目前仅向管理员开放测试" if self.server.access_mode=="admin" else "小程序仅向已授权内测账号开放"})
                 return
-            if not self.server.rate.allow(user["id"]) or not self.server.api_global.allow("all"):
+            rate=self.server.suggestion_rate if path=="/api/suggestions" else self.server.rate
+            if not rate.allow(user["id"]) or not self.server.api_global.allow("all"):
                 self.send_json(429, {"error": "操作过于频繁，请稍后重试"})
                 return
             can_review = not catalog.demo and self.server.review_admin_id is not None and user["id"] == self.server.review_admin_id
-            if path in {"/api/admin/review","/api/admin/reports","/api/admin/audit","/api/admin/orders","/api/admin/overview","/api/admin/readiness"} and not can_review:
+            if path in {"/api/admin/review","/api/admin/reports","/api/admin/audit","/api/admin/orders","/api/admin/overview","/api/admin/readiness","/api/admin/inventory","/api/admin/beta"} and not can_review:
                 self.send_json(403, {"error":"仅超级管理员可访问管理数据"})
                 return
             with self.server.slots:
+                if path=="/api/admin/inventory":
+                    pairs=parse_qsl(urlsplit(self.path).query,max_num_fields=3,keep_blank_values=True)
+                    params=dict(pairs)
+                    if len(pairs)!=len(params) or set(params)-{"page","status","q"}:
+                        raise ValueError("unexpected inventory parameters")
+                    page=int(params.get("page","1"))
+                    status=params.get("status","all")
+                    query=params.get("q","").strip()
+                    self.send_json(200,workflow.inventory_view(page,status,query,telegram_link))
+                    return
+                if path=="/api/admin/beta":
+                    if urlsplit(self.path).query:
+                        raise ValueError("unexpected beta parameters")
+                    ids=self.server.beta_user_ids or frozenset()
+                    summary=catalog.ops.beta_activity(ids,self.server.token)
+                    self.send_json(200,{"access_mode":self.server.access_mode,"allowed_testers":len(ids),"max_testers":MAX_BETA_USERS,"activity":summary})
+                    return
+                if path=="/api/suggestions":
+                    pairs=parse_qsl(urlsplit(self.path).query,max_num_fields=1,keep_blank_values=True)
+                    if len(pairs)!=1 or pairs[0][0]!="q" or len(pairs[0][1])>80:
+                        raise ValueError("invalid suggestion")
+                    query=pairs[0][1]
+                    items,blocked=catalog.read()
+                    items,_=catalog.types.classify(items,"all",blocked,user["id"],probe=False)
+                    self.send_json(200,{"items":catalog_suggestions(items,blocked,query)})
+                    return
                 if path=="/api/admin/readiness":
                     if urlsplit(self.path).query:
                         raise ValueError("unexpected parameters")
@@ -1396,7 +1476,7 @@ class Handler(BaseHTTPRequestHandler):
                 if query and page == 1 and not catalog.demo:
                     catalog.hot.record(query, items, user["id"])
                 results, notice, resolved, catalog_total = search_scope(
-                    catalog, items, blocked, query, category, scope, user["id"])
+                    catalog, items, blocked, query, category, scope, user["id"],language=language)
                 if language=="han":
                     results=[item for item in results if has_han_text(item)]
                 results, unknown = catalog.types.classify(results,kind,blocked,user["id"],{item["link"] for item in items},probe=page==1)
@@ -1412,7 +1492,8 @@ class Handler(BaseHTTPRequestHandler):
                     "total": len(results), "has_more": start + PAGE_SIZE < len(results), "notice": notice,
                     "scope": scope, "resolved_source": resolved, "catalog_total": catalog_total,
                     "kind":kind,"language":language,"visible_catalog":visible_catalog,"visible_external":visible_external,
-                    "page_count":(len(results)+PAGE_SIZE-1)//PAGE_SIZE,"unknown_total":unknown,"type_notice":type_note})
+                    "page_count":(len(results)+PAGE_SIZE-1)//PAGE_SIZE,"unknown_total":unknown,"type_notice":type_note,
+                    "suggestions":catalog_suggestions(items,blocked,query) if page==1 and not results and kind=="all" and language=="all" and not category else []})
         except Unauthorized as exc:
             self.send_json(401, {"error": str(exc)})
         except (ValueError, TypeError):
