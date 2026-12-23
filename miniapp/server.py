@@ -21,10 +21,10 @@ from urllib.request import Request, urlopen
 from http.client import HTTPSConnection
 
 if __package__:
-    from .commerce import configured_bot_link, database_view
+    from .commerce import configured_bot_link, database_view, database_order_detail, database_admin_orders, ORDER_STATUSES
     from . import resources_workflow as workflow
 else:
-    from commerce import configured_bot_link, database_view
+    from commerce import configured_bot_link, database_view, database_order_detail, database_admin_orders, ORDER_STATUSES
     import resources_workflow as workflow
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -963,10 +963,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_bytes(200, (STATIC / filename).read_bytes(), mime + "; charset=utf-8")
                 return
             if path == "/health":
-                self.send_json(200, {"status": "ok", "demo": self.server.catalog.demo, "admin_only": self.server.admin_only_id is not None, "version": "1.6",
+                self.send_json(200, {"status": "ok", "demo": self.server.catalog.demo, "admin_only": self.server.admin_only_id is not None, "version": "1.7",
                     "resource_write":self.server.catalog.resource_writes,"direct_approval":self.server.catalog.direct_approval})
                 return
-            if path not in {"/api/catalog", "/api/search", "/api/saved", "/api/trends", "/api/commerce", "/api/orders", "/api/admin/review", "/api/resources/options", "/api/resources/mine", "/api/admin/reports", "/api/admin/audit"}:
+            if path not in {"/api/catalog", "/api/search", "/api/saved", "/api/trends", "/api/commerce", "/api/orders", "/api/order", "/api/admin/orders", "/api/admin/review", "/api/resources/options", "/api/resources/mine", "/api/admin/reports", "/api/admin/audit"}:
                 self.send_json(404, {"error": "页面不存在"})
                 return
             catalog = self.server.catalog
@@ -979,8 +979,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(429, {"error": "操作过于频繁，请稍后重试"})
                 return
             can_review = not catalog.demo and self.server.review_admin_id is not None and user["id"] == self.server.review_admin_id
-            if path in {"/api/admin/review","/api/admin/reports","/api/admin/audit"} and not can_review:
-                self.send_json(403, {"error":"仅超级管理员可查看待审核资源"})
+            if path in {"/api/admin/review","/api/admin/reports","/api/admin/audit","/api/admin/orders"} and not can_review:
+                self.send_json(403, {"error":"仅超级管理员可访问管理数据"})
                 return
             with self.server.slots:
                 if path=="/api/resources/options":
@@ -1008,17 +1008,36 @@ class Handler(BaseHTTPRequestHandler):
                         result=workflow.owner_view(user["id"],page)
                     self.send_json(200,result)
                     return
-                if path in {"/api/commerce", "/api/orders"}:
-                    params = dict(parse_qsl(urlsplit(self.path).query, max_num_fields=3))
-                    allowed = {"page"} if path == "/api/orders" else set()
-                    if set(params) - allowed:
+                if path in {"/api/commerce", "/api/orders", "/api/order", "/api/admin/orders"}:
+                    pairs = parse_qsl(urlsplit(self.path).query, max_num_fields=3, keep_blank_values=True)
+                    params = dict(pairs)
+                    allowed = {"page", "status"} if path in {"/api/orders", "/api/admin/orders"} else {"order_id"} if path == "/api/order" else set()
+                    if len(pairs) != len(params) or set(params) - allowed:
                         raise ValueError("unexpected commerce parameter")
-                    page = int(params.get("page", "1")) if path == "/api/orders" else None
-                    if page is not None and not 1 <= page <= 1000:
-                        raise ValueError("invalid order page")
+                    if path == "/api/order":
+                        raw_id = params.get("order_id", "")
+                        if not re.fullmatch(r"[0-9]{1,19}", raw_id):
+                            raise ValueError("invalid order id")
+                        order_id = int(raw_id)
+                        if not 1 <= order_id <= 9223372036854775807:
+                            raise ValueError("invalid order id")
+                        item = None if catalog.demo else database_order_detail(user["id"], order_id)
+                        if item is None:
+                            self.send_json(404, {"error":"没有找到属于你的这笔真实订单。"})
+                        else:
+                            self.send_json(200, {"item":item, "demo":False})
+                        return
+                    page = int(params.get("page", "1")) if path != "/api/commerce" else None
+                    status = params.get("status", "all")
+                    if status not in ("all", *ORDER_STATUSES) or (page is not None and not 1 <= page <= 1000):
+                        raise ValueError("invalid order filter")
                     if catalog.demo:
                         result = {"plans": [], "merchant": None, "bot_link": "", "demo": True} if page is None else {
-                            "items": [], "page": page, "has_more": False, "demo": True}
+                            "items": [], "page": page, "status":status, "has_more": False, "demo": True}
+                    elif path == "/api/admin/orders":
+                        result = database_admin_orders(page, status)
+                    elif status != "all":
+                        result = database_view(user["id"], page, status)
                     else:
                         result = database_view(user["id"], page)
                     self.send_json(200, result)
