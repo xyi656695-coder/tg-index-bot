@@ -1,5 +1,7 @@
 """Run: python -m unittest discover -s miniapp -p 'test_*.py' -v"""
 import hashlib
+from contextlib import nullcontext
+import resources_workflow as workflow
 import hmac
 import json
 import threading
@@ -16,7 +18,7 @@ from urllib.request import Request, urlopen
 
 from commerce import (MERCHANT_SQL, ORDERS_SQL, PLANS_SQL, amount_text, configured_bot_link, read_commerce, read_orders, order_view)
 from server import (AppServer, Catalog, HotSearch, MiniClicks, RateLimit, TypeIndex, Unauthorized, configured_admin_only, configured_review_admin, external_items,
-                    hot_term, merge_catalog, rank_resources, recommendations, review_projection, search_catalog, search_scope, telegram_link, telegram_public_chat, verify_init_data)
+                    hot_term, merge_catalog, rank_resources, recommendations, review_projection, search_catalog, search_scope, telegram_link, telegram_public_chat, send_workflow_notification, verify_init_data)
 
 TOKEN = "12345:test-only-secret"
 NOW = 1800000000
@@ -478,6 +480,129 @@ class StubConn:
         return StubResult(self.rows.get(sql,[]))
 
 
+class WorkflowTests(unittest.TestCase):
+    def setUp(self):
+        self.payload={"category":"工具","name":"公开工具频道","link":"https://t.me/s/Tools_Name/12","description":"介绍"}
+        self.now=datetime(2026,12,24,tzinfo=timezone.utc)
+
+    def test_notification_fixed_api_host_and_server_recipient(self):
+        conn=Mock();response=Mock(status=200);response.read.return_value=b'{"ok":true}'
+        conn.getresponse.return_value=response
+        with patch.dict("os.environ",{"BOT_TOKEN":TOKEN}),patch("server.HTTPSConnection",return_value=conn) as transport:
+            self.assertTrue(send_workflow_notification(42,"审核结果"))
+            transport.assert_called_once_with("api.telegram.org",timeout=5)
+            args,kwargs=conn.request.call_args
+            self.assertEqual(args,("POST","/bot"+TOKEN+"/sendMessage"))
+            self.assertEqual(json.loads(kwargs["body"])["chat_id"],42)
+            self.assertEqual(json.loads(kwargs["body"])["link_preview_options"],{"is_disabled":True})
+            conn.close.assert_called_once()
+        with patch("server.HTTPSConnection") as transport:
+            self.assertFalse(send_workflow_notification(-1,"审核结果"))
+            transport.assert_not_called()
+
+    def test_validate_only_public_telegram_and_exact_fields(self):
+        self.assertEqual(workflow.submission_payload(self.payload,telegram_link)[2],"https://t.me/tools_name")
+        for data in ({**self.payload,"link":"https://example.org"},{**self.payload,"link":"https://t.me/+private"},{**self.payload,"user_id":42},{**self.payload,"name":"x"},{**self.payload,"category":""}):
+            with self.subTest(data=data),self.assertRaises(workflow.WorkflowError):
+                workflow.submission_payload(data,telegram_link)
+
+    def fake(self, rules):
+        conn=Mock()
+        conn.calls=[]
+        def execute(sql,params=()):
+            conn.calls.append((sql,params))
+            for part,rows in rules:
+                if part in sql:
+                    return StubResult(rows)
+            return StubResult([])
+        conn.execute.side_effect=execute
+        return conn
+
+    def test_submit_pending_audit_and_event(self):
+        conn=self.fake([("SELECT id FROM categories",[{"id":3}]),("SELECT id,link FROM resources",[]),
+                         ("RETURNING id,status,created_at",[{"id":71,"status":"pending","created_at":self.now}])])
+        with patch("resources_workflow.connection",return_value=nullcontext(conn)):
+            result=workflow.submit(self.payload,42,telegram_link,set())
+        self.assertEqual((result["id"],result["status"]),("71","pending"))
+        self.assertTrue(any("LOCK TABLE resources" in sql for sql,_ in conn.calls))
+        insert=next(params for sql,params in conn.calls if "INSERT INTO resources" in sql)
+        self.assertEqual(insert,(3,"公开工具频道","https://t.me/tools_name","介绍",42))
+        self.assertTrue(any("INSERT INTO audit_logs" in sql for sql,_ in conn.calls))
+        self.assertTrue(any("INSERT INTO resource_review_events" in sql for sql,_ in conn.calls))
+
+    def test_submit_blocked_duplicate_and_inactive_category(self):
+        for rules in ([("SELECT id FROM categories",[])],[("SELECT id FROM categories",[{"id":3}]),("SELECT id,link FROM resources",[{"id":9,"link":"https://t.me/tools_name/7"}])]):
+            conn=self.fake(rules)
+            with patch("resources_workflow.connection",return_value=nullcontext(conn)),self.assertRaises(workflow.WorkflowError):
+                workflow.submit(self.payload,42,telegram_link,set())
+            self.assertFalse(any("INSERT INTO" in sql for sql,_ in conn.calls))
+        with patch("resources_workflow.connection") as connect,self.assertRaises(workflow.WorkflowError):
+            workflow.submit(self.payload,42,telegram_link,{"https://t.me/tools_name"})
+        connect.assert_not_called()
+
+    def test_owner_projection_scoped(self):
+        conn=self.fake([("WHERE r.created_by=%s",[{"id":71,"name":"名称","link":"https://t.me/tools_name","category":"工具","description":"简介","status":"pending","created_at":self.now,"reviewed_by":999,"review_note":"private","created_by":42}])])
+        with patch("resources_workflow.connection",return_value=nullcontext(conn)) as connect:
+            data=workflow.owner_view(42,2)
+        connect.assert_called_once_with(True)
+        self.assertEqual(conn.calls[0][1],(42,11,10))
+        self.assertNotIn("review_note",data["items"][0]);self.assertNotIn("created_by",data["items"][0])
+
+    def test_approval_disabled_before_db(self):
+        with patch("resources_workflow.connection") as connect, self.assertRaises(workflow.WorkflowError) as exc:
+            workflow.review({"id":"71","decision":"approved","note":""},42,telegram_link,set(),False,Mock())
+        self.assertEqual(exc.exception.status,403);connect.assert_not_called()
+
+    def test_reject_pending_and_audits(self):
+        row={"id":71,"created_by":99,"directory_id":None}
+        conn=self.fake([("FOR UPDATE",[row]),("RETURNING id",[{"id":71}])])
+        with patch("resources_workflow.connection",return_value=nullcontext(conn)):
+            result=workflow.review({"id":"71","decision":"rejected","note":"链接不符"},42,telegram_link,set(),False,Mock())
+        self.assertEqual((result["status"],result["_notify_user"]),("rejected",99))
+        update=next(sql for sql,_ in conn.calls if "UPDATE resources" in sql)
+        self.assertIn("status='pending'",update)
+        self.assertTrue(any("INSERT INTO resource_review_events" in sql for sql,_ in conn.calls))
+        self.assertTrue(any("INSERT INTO audit_logs" in sql for sql,_ in conn.calls))
+
+    def test_approval_verification_and_conditional_update(self):
+        row={"id":71,"link":"https://t.me/tools_name","category_id":3,"created_by":99,"directory_id":None}
+        conn=self.fake([("SELECT link FROM resources",[row]),("FOR UPDATE",[row]),("SELECT id FROM categories",[{"id":3}]),
+                       ("SELECT id,link FROM resources",[row]),("RETURNING id",[{"id":71}])])
+        verify=Mock(return_value=([{"url":"https://t.me/tools_name"}],"channel",{"https://t.me/tools_name"}))
+        with patch("resources_workflow.connection",return_value=nullcontext(conn)):
+            result=workflow.review({"id":"71","decision":"approved","note":""},42,telegram_link,set(),True,verify)
+        self.assertEqual(result["status"],"approved");verify.assert_called_once_with("tools_name")
+        self.assertTrue(any("UPDATE resources" in sql for sql,_ in conn.calls))
+        verify.return_value=([],"",set());conn.calls.clear()
+        with patch("resources_workflow.connection",return_value=nullcontext(conn)),self.assertRaises(workflow.WorkflowError):
+            workflow.review({"id":"71","decision":"approved","note":""},42,telegram_link,set(),True,verify)
+        self.assertFalse(any("UPDATE resources" in sql for sql,_ in conn.calls))
+
+    def test_report_maps_published_directory_id_and_dedupes(self):
+        data={"id":"tools_name","reason":"broken_link","details":"链接打不开"}
+        resource={"id":71,"link":"https://t.me/tools_name","status":"approved","directory_id":17,"active":True}
+        for existing in ([],[{"id":9,"status":"pending"}]):
+            conn=self.fake([("FOR SHARE OF r",[resource]),("SELECT id,status FROM resource_reports",existing),
+                            ("RETURNING id,status",[{"id":18,"status":"pending"}])])
+            with patch("resources_workflow.connection",return_value=nullcontext(conn)):
+                result=workflow.create_report(data,42,telegram_link)
+            self.assertEqual(result["duplicate"],bool(existing))
+            self.assertTrue(any(params==("17",42) for _,params in conn.calls))
+            self.assertEqual(any("INSERT INTO resource_reports" in sql for sql,_ in conn.calls),not bool(existing))
+        conn=self.fake([("FOR SHARE OF r",[{**resource,"directory_id":None}])])
+        with patch("resources_workflow.connection",return_value=nullcontext(conn)),self.assertRaises(workflow.WorkflowError):
+            workflow.create_report(data,42,telegram_link)
+        self.assertFalse(any("INSERT INTO" in sql for sql,_ in conn.calls))
+
+    def test_resolve_report_only_active_and_audit(self):
+        conn=self.fake([("RETURNING id,reporter_user_id",[{"id":9,"reporter_user_id":99}])])
+        with patch("resources_workflow.connection",return_value=nullcontext(conn)):
+            result=workflow.resolve_report({"id":"9","decision":"resolved","note":"已核查"},42)
+        self.assertEqual(result["status"],"resolved")
+        self.assertIn("status IN ('pending','in_review')",conn.calls[0][0])
+        self.assertTrue(any("INSERT INTO audit_logs" in sql for sql,_ in conn.calls))
+
+
 class CommerceTests(unittest.TestCase):
     @staticmethod
     def order(id_num=7):
@@ -569,7 +694,7 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual((data["scope"],data["resolved_source"],data["catalog_total"]),("catalog","catalog",2))
         data=self.get("/api/search?"+urlencode({"q":"搜搜","scope":"external"}))
         self.assertEqual((data["total"],data["resolved_source"],data["catalog_total"]),(0,"external",2))
-        self.assertEqual(self.get("/health")["version"],"1.5")
+        self.assertEqual(self.get("/health")["version"],"1.6")
         with self.assertRaises(HTTPError) as e:
             self.get("/api/search?scope=invalid")
         self.assertEqual(e.exception.code,400)
@@ -741,6 +866,50 @@ class HTTPTests(unittest.TestCase):
                         self.get(path,auth)
                     self.assertEqual(e.exception.code,400)
                 self.assertEqual(read.call_count,1)
+
+    def workflow_post(self,path,data,header=""):
+        with urlopen(Request(self.base+path,data=json.dumps(data).encode(),headers={"Content-Type":"application/json","X-Telegram-Init-Data":header},method="POST"),timeout=3) as res:
+            return json.loads(res.read())
+
+    def test_workflow_demo_and_disabled_deny_writes(self):
+        paths=("/api/resources/submit","/api/resources/report","/api/admin/review","/api/admin/reports/resolve")
+        with patch("server.workflow.submit") as submit,patch("server.workflow.review") as review:
+            for path in paths:
+                with self.assertRaises(HTTPError) as exc:
+                    self.workflow_post(path,{})
+                self.assertEqual(exc.exception.code,403)
+            self.server.catalog.demo=False;self.server.review_admin_id=42
+            auth=signed(auth_date=str(int(time.time())))
+            for path in paths:
+                with self.assertRaises(HTTPError) as exc:
+                    self.workflow_post(path,{},auth)
+                self.assertEqual(exc.exception.code,403)
+            submit.assert_not_called();review.assert_not_called()
+
+    def test_signed_submit_and_mine_use_identity(self):
+        self.server.catalog.demo=False;self.server.catalog.resource_writes=True
+        auth=signed(auth_date=str(int(time.time())))
+        data={"name":"测试","category":"工具","link":"https://t.me/example","description":"测试描述"}
+        with patch("server.legacy_links_for_write",return_value=set()),patch("server.workflow.submit",return_value={"id":"71","status":"pending"}) as submit,patch("server.workflow.owner_view",return_value={"items":[],"page":2}) as mine:
+            self.assertEqual(self.workflow_post("/api/resources/submit",data,auth)["id"],"71")
+            submit.assert_called_once_with(data,42,telegram_link,set())
+            self.get("/api/resources/mine?page=2",auth);mine.assert_called_once_with(42,2)
+            with self.assertRaises(HTTPError) as exc:
+                self.get("/api/resources/mine?user_id=99",auth)
+            self.assertEqual(exc.exception.code,400)
+
+    def test_admin_workflow_gates_and_no_notification_identity_leak(self):
+        self.server.catalog.demo=False;self.server.catalog.resource_writes=True;self.server.review_admin_id=999
+        auth=signed(auth_date=str(int(time.time())))
+        with patch("server.workflow.review",return_value={"id":"71","status":"rejected","_notify_user":99,"_note":"原因"}) as review,patch("server.workflow.reports_view") as reports,patch("server.workflow.audit_view") as audit,patch("server.send_workflow_notification") as notify:
+            for path in ("/api/admin/reports","/api/admin/audit"):
+                with self.assertRaises(HTTPError) as exc:self.get(path,auth)
+                self.assertEqual(exc.exception.code,403)
+            with self.assertRaises(HTTPError) as exc:self.workflow_post("/api/admin/review",{"id":"71","decision":"rejected","note":"原因"},auth)
+            self.assertEqual(exc.exception.code,403);review.assert_not_called();reports.assert_not_called();audit.assert_not_called()
+            self.server.review_admin_id=42
+            result=self.workflow_post("/api/admin/review",{"id":"71","decision":"rejected","note":"原因"},auth)
+            self.assertEqual(result,{"id":"71","status":"rejected","notification":"disabled"});notify.assert_not_called()
 
     def test_static(self):
         with urlopen(self.base+"/",timeout=3) as response:
