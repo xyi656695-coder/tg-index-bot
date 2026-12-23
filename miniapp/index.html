@@ -29,23 +29,47 @@
 <div class="section-header"><h2>小程序点击榜</h2><span class="hint">近7日</span></div><p class="hint">仅统计已收录资源的打开操作，不代表真实访问或加入人数。</p><div id="mini-rank-list" class="trend-list" aria-live="polite"></div>
 </section>
 <section id="saved-view" class="view" hidden><h1>我的收藏</h1><p class="hint">仅支持收藏已收录的目录资源，收藏保存在当前设备。</p><div id="saved-items" class="items"></div></section>
-<section id="profile-view" class="view" hidden><h1>我的</h1><div class="profile-card"><div class="avatar" id="profile-avatar">搜</div><div><h2 id="profile-name">未登录</h2><p class="hint" id="profile-username">请在 Telegram 中打开</p></div></div><div class="profile-links"><button id="review-entry" data-tab="review" hidden>资源审核 <span>→</span></button><button data-tab="submit">提交资源 <span>→</span></button><button data-tab="mine">我的提交 <span>→</span></button><button data-tab="orders">我的推广订单 <span>→</span></button><button data-tab="promotion">商家入驻与推广 <span>→</span></button><button data-open="https://t.me/sou261315">官方频道 <span>↗</span></button><button data-open="https://t.me/sou26131">交流与反馈 <span>↗</span></button><button data-tab="saved">我的收藏 <span>→</span></button></div></section>
+<section id="profile-view" class="view" hidden><h1>我的</h1><div class="profile-card"><div class="avatar" id="profile-avatar">搜</div><div><h2 id="profile-name">未登录</h2><p class="hint" id="profile-username">请在 Telegram 中打开</p></div></div><div class="profile-links"><button id="review-entry" data-tab="review" hidden>资源审核 <span>→</span></button><button id="commerce-admin-entry" data-tab="commerce-admin" hidden>推广订单管理 <span>→</span></button><button data-tab="submit">提交资源 <span>→</span></button><button data-tab="mine">我的提交 <span>→</span></button><button data-tab="orders">我的推广订单 <span>→</span></button><button data-tab="promotion">商家入驻与推广 <span>→</span></button><button data-open="https://t.me/sou261315">官方频道 <span>↗</span></button><button data-open="https://t.me/sou26131">交流与反馈 <span>↗</span></button><button data-tab="saved">我的收藏 <span>→</span></button></div></section>
 <section id="promotion-view" class="view" hidden>
-<h1>广告推广</h1>
+<h1>商家中心</h1>
 <div class="commerce-profile"><div><p class="overline">商家资料</p><h2 id="merchant-name">正在读取…</h2><p id="merchant-status" class="hint" aria-live="polite"></p></div><button class="secondary" data-tab="orders">我的订单 →</button></div>
 <div class="section-header"><h2>推广套餐</h2><button id="refresh-commerce" class="text-button">刷新</button></div>
-<p id="commerce-info" class="hint">套餐与价格由现有机器人提供，实际下单以机器人确认页面为准。</p>
+<p id="commerce-info" class="hint">当前启用的推广套餐。实际价格、优惠及库存以机器人确认订单为准。</p>
 <div id="plans" class="items"></div>
-<div class="commerce-instructions"><h2>提交推广申请</h2><p>请在搜搜机器人私聊发送 <code>/advertise</code>，填写资料、选择套餐并按原流程等待人工审核。</p>
+<div id="promotion-draft" class="commerce-card workflow-form" hidden>
+<h2>推广申请草稿</h2>
+<div class="draft-plan"><span class="hint">已选套餐</span><strong id="draft-plan-name"></strong><strong id="draft-plan-price" class="plan-price"></strong></div>
+<p class="hint">草稿只保留在当前会话，不会提交或创建订单。请先在机器人发送 /advertise，再按提示逐项复制资料，并重新选择套餐。</p>
+<label>商家或频道名称<input id="draft-name" class="workflow-input" maxlength="100" autocomplete="off" placeholder="填写推广名称"></label><button id="draft-copy-name" class="secondary" type="button">复制名称</button>
+<label>公开 Telegram 链接<input id="draft-link" class="workflow-input" maxlength="150" inputmode="url" autocomplete="off" placeholder="https://t.me/用户名"></label><button id="draft-copy-link" class="secondary" type="button">复制链接</button>
+<label>广告介绍<textarea id="draft-description" class="workflow-input" maxlength="500" rows="3" placeholder="描述推广业务或频道，不要填写付款凭证或私密信息"></textarea></label><button id="draft-copy-description" class="secondary" type="button">复制介绍</button>
+<div class="commerce-actions"><button id="draft-clear" class="secondary" type="button">清空草稿</button><button id="draft-copy-command" class="primary-action" type="button">复制 /advertise</button><button id="draft-open-bot" class="secondary" type="button" hidden>打开机器人 ↗</button></div><p class="hint" id="draft-feedback" role="status"></p>
+</div>
+<div class="commerce-instructions"><h2>正式提交与付款</h2><p>在搜搜机器人内发送 <code>/advertise</code>，按提示填写资料、选择套餐并等待人工审核。请勿将草稿价格视为付款金额。</p>
 <div class="commerce-actions"><button id="copy-advertise" class="secondary">复制 /advertise</button><button id="open-advertise" class="primary-action" hidden>打开机器人 ↗</button></div>
 <p id="commerce-feedback" class="hint" role="status"></p></div>
 </section>
 <section id="orders-view" class="view" hidden>
 <div class="section-header"><h1 class="section-title">我的订单</h1><button data-tab="profile" class="text-button">返回</button></div>
 <p class="hint">仅展示当前 Telegram 账户的真实推广订单；测试订单不显示。状态以现有机器人审核为准。</p>
+<div class="order-tools"><label for="order-filter" class="hint">订单状态</label><select id="order-filter" class="workflow-input"><option value="all">全部订单</option><option value="awaiting_payment">待付款</option><option value="pending_review">待审核</option><option value="approved">已批准</option><option value="expired">已到期</option><option value="cancelled">已取消</option><option value="rejected">已拒绝</option></select><button id="orders-refresh" class="text-button">刷新</button></div>
 <div id="orders" class="items" aria-live="polite"></div>
 <div id="orders-pages" class="pagination" hidden><button id="orders-previous" class="secondary">上一页</button><span id="orders-page"></span><button id="orders-next" class="secondary">下一页</button></div>
-<div class="commerce-instructions"><p>需要补交付款凭证、查询详细信息或申请续费，请在机器人内使用 <code>/myorders</code>。</p><div class="commerce-actions"><button id="copy-orders" class="secondary">复制 /myorders</button><button id="open-orders" class="primary-action" hidden>打开机器人 ↗</button></div><p id="orders-feedback" class="hint" role="status"></p></div>
+<div class="commerce-instructions"><p>需要补交付款凭证或处理订单，请在机器人内使用 <code>/myorders</code>。</p><div class="commerce-actions"><button id="copy-orders" class="secondary">复制 /myorders</button><button id="open-orders" class="primary-action" hidden>打开机器人 ↗</button></div><p id="orders-feedback" class="hint" role="status"></p></div>
+</section>
+<section id="order-detail-view" class="view" hidden>
+<div class="section-header"><h1 class="section-title">订单详情</h1><button id="order-detail-back" class="text-button">返回</button></div>
+<div id="order-detail-content" class="items" aria-live="polite"></div>
+<div id="order-detail-actions" class="commerce-instructions" hidden><h2>在机器人中处理</h2><p>付款凭证、收款信息和审核仍由机器人处理。复制相应命令并在私聊内发送。</p><div class="commerce-actions"><button id="order-detail-command" class="secondary">复制订单命令</button><button id="order-renew-command" class="secondary" hidden>复制续费命令</button><button id="order-detail-open-bot" class="primary-action" hidden>打开机器人 ↗</button></div><p id="order-detail-feedback" class="hint" role="status"></p></div>
+</section>
+<section id="commerce-admin-view" class="view" hidden>
+<div class="section-header"><h1 class="section-title">推广订单管理</h1><button data-tab="profile" class="text-button">返回</button></div>
+<p class="hint">真实订单只读总览，不含测试订单。状态数量不是收入或到账金额。</p>
+<div id="admin-order-counts" class="order-count-grid" aria-live="polite"></div>
+<div class="order-tools"><label for="admin-order-filter" class="hint">订单状态</label><select id="admin-order-filter" class="workflow-input"><option value="all">全部订单</option><option value="awaiting_payment">待付款</option><option value="pending_review">待审核</option><option value="approved">已批准</option><option value="expired">已到期</option><option value="cancelled">已取消</option><option value="rejected">已拒绝</option></select><button id="admin-orders-refresh" class="text-button">刷新</button></div>
+<div id="admin-orders-list" class="items" aria-live="polite"></div>
+<div id="admin-orders-pages" class="pagination" hidden><button id="admin-orders-previous" class="secondary">上一页</button><span id="admin-orders-page"></span><button id="admin-orders-next" class="secondary">下一页</button></div>
+<div class="commerce-instructions"><h2>通过机器人审核</h2><p>收款核实、批准、拒绝、取消与广告发布仍在原机器人内完成。</p><div class="commerce-actions"><button id="admin-copy-orders" class="secondary">复制 /orders</button><button id="admin-copy-allorders" class="secondary">复制 /allorders</button><button id="admin-orders-open-bot" class="primary-action" hidden>打开机器人 ↗</button></div><p id="admin-orders-feedback" class="hint" role="status"></p></div>
 </section>
 <section id="submit-view" class="view" hidden>
 <div class="section-header"><h1 class="section-title">提交资源</h1><button class="text-button" data-tab="profile">返回</button></div>
