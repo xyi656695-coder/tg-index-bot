@@ -24,9 +24,11 @@ from http.client import HTTPSConnection
 if __package__:
     from .commerce import configured_bot_link, database_view, database_order_detail, database_admin_orders, ORDER_STATUSES
     from . import resources_workflow as workflow
+    from . import operations as ops
 else:
     from commerce import configured_bot_link, database_view, database_order_detail, database_admin_orders, ORDER_STATUSES
     import resources_workflow as workflow
+    import operations as ops
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = Path(__file__).resolve().parent
@@ -774,6 +776,7 @@ class Catalog:
                           str(Path.home() / ".sousou-miniapp" / "trends.sqlite3"))
         self.hot = HotSearch(stats_path, not demo and os.getenv("MINIAPP_HOT_SEARCH", "0") == "1")
         self.clicks = MiniClicks(stats_path, not demo and os.getenv("MINIAPP_CLICK_STATS", "0") == "1")
+        self.ops = ops.OperationsMetrics(stats_path, not demo and os.getenv("MINIAPP_OPS_STATS", "0") == "1")
 
     def read(self) -> tuple[list[dict], set[str]]:
         if self.demo:
@@ -855,6 +858,30 @@ class Catalog:
                 "hot_notice": hot_notice, "ranking_notice": ranking_notice,
                 "mini_ranking": mini_ranking, "mini_notice": mini_notice}
 
+    def overview(self, days: int, admin_id: int, admin_only: bool) -> dict:
+        ops.validate_days(days)
+        database=None
+        visible=None
+        try:
+            database=ops.database_overview(days)
+        except Exception as exc:
+            log.warning("Operations database overview unavailable (%s)",type(exc).__name__)
+        try:
+            items,blocked=self.read()
+            items,_=self.types.classify(items,"all",blocked,admin_id)
+            counts=Counter(item["category"] for item in items)
+            visible={"total":len(items),"categories":[{"name":name,"count":count}
+                for name,count in sorted(counts.items(),key=lambda pair:(-pair[1],pair[0]))]}
+        except Exception as exc:
+            log.warning("Operations catalog overview unavailable (%s)",type(exc).__name__)
+        return {"days":days,"database":database,"visible":visible,
+                "miniapp":self.ops.snapshot(days),
+                "mini_clicks":ops.mini_click_snapshot(self.clicks.path,self.clicks.enabled,days),
+                "settings":{"admin_only":admin_only,"external_search":self.external_enabled,
+                    "hot_search":self.hot.enabled,"click_stats":self.clicks.enabled,
+                    "ops_stats":self.ops.enabled,"resource_write":self.resource_writes,
+                    "direct_approval":self.direct_approval,"workflow_notify":self.workflow_notify}}
+
     def external(self, query: str, user_id: int, blocked: set[str]) -> tuple[list[dict], str]:
         if not self.external_enabled:
             return [], "外部搜索未启用。"
@@ -869,26 +896,33 @@ class Catalog:
             key = "@" + target
         now = time.monotonic()
         with self.lock:
-            cached = self.external_cache.get(key)
-            if cached and cached[0] > now:
-                return render_external(cached[1], blocked, query, cached[2], cached[3])
-            if self.external_failures.get(key,0)>now:
-                return [], "外部搜索暂时不可用，请稍后重试。"
-            if not target and self.provider_cooldown_until>now:
-                return [], "外部搜索服务暂时限流，请稍后重试。"
-            pending = self.external_inflight.get(key)
-            leader = pending is None
-            if leader:
-                pending = threading.Event()
-                self.external_inflight[key] = pending
+            cached_record = self.external_cache.get(key)
+            cached = cached_record if cached_record and cached_record[0]>now else None
+            if cached is None:
+                if self.external_failures.get(key,0)>now:
+                    return [], "外部搜索暂时不可用，请稍后重试。"
+                if not target and self.provider_cooldown_until>now:
+                    return [], "外部搜索服务暂时限流，请稍后重试。"
+                pending = self.external_inflight.get(key)
+                leader = pending is None
+                if leader:
+                    pending = threading.Event()
+                    self.external_inflight[key] = pending
+        if cached is not None:
+            self.ops.record(cache_hits=1)
+            return render_external(cached[1],blocked,query,cached[2],cached[3])
         if not leader:
-            # A simultaneous request reuses the result instead of spending another credit.
             if pending.wait(21):
                 with self.lock:
-                    cached = self.external_cache.get(key)
-                    if cached and cached[0] > time.monotonic():
-                        return render_external(cached[1], blocked, query, cached[2], cached[3])
+                    cached=self.external_cache.get(key)
+                    if cached and cached[0]<=time.monotonic():
+                        cached=None
+                if cached:
+                    self.ops.record(cache_hits=1)
+                    return render_external(cached[1],blocked,query,cached[2],cached[3])
             return [], "相同关键词正在处理或暂时不可用，请稍后重试。"
+        provider_attempted=False
+        provider_failed=False
         try:
             if not self.search_limit.allow(user_id) or not self.global_limit.allow("all"):
                 return [], "外部搜索达到频率限制，请稍后重试。"
@@ -911,6 +945,7 @@ class Catalog:
                                   data=json.dumps({"query": provider_query, "include_domains": ["t.me", "telegram.me"],
                                                    "search_depth": "basic", "max_results": 20,
                                                    "include_answer": False}).encode())
+                provider_attempted=True
                 with urlopen(request, timeout=12 if target else 15) as response:
                     data = json.loads(response.read(2_000_001))
                 raw = data.get("results")
@@ -930,6 +965,7 @@ class Catalog:
                 self.external_failures.pop(key,None)
             return render_external(raw, blocked, query, verified_type, aliases)
         except Exception as exc:
+            provider_failed=provider_attempted
             log.warning("External search failed (%s)", type(exc).__name__)
             with self.lock:
                 at=time.monotonic()
@@ -944,6 +980,8 @@ class Catalog:
             with self.lock:
                 self.external_inflight.pop(key, None)
                 pending.set()
+            if provider_attempted:
+                self.ops.record(provider_requests=1,provider_errors=int(provider_failed))
 
 
 def configured_admin_only(demo: bool = False) -> int | None:
@@ -1093,10 +1131,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_bytes(200, (STATIC / filename).read_bytes(), mime + "; charset=utf-8")
                 return
             if path == "/health":
-                self.send_json(200, {"status": "ok", "demo": self.server.catalog.demo, "admin_only": self.server.admin_only_id is not None, "version": "1.8",
-                    "resource_write":self.server.catalog.resource_writes,"direct_approval":self.server.catalog.direct_approval})
+                self.send_json(200, {"status": "ok", "demo": self.server.catalog.demo, "admin_only": self.server.admin_only_id is not None, "version": "1.9",
+                    "resource_write":self.server.catalog.resource_writes,"direct_approval":self.server.catalog.direct_approval,
+                    "ops_stats":self.server.catalog.ops.enabled})
                 return
-            if path not in {"/api/catalog", "/api/search", "/api/saved", "/api/trends", "/api/commerce", "/api/orders", "/api/order", "/api/admin/orders", "/api/admin/review", "/api/resources/options", "/api/resources/mine", "/api/admin/reports", "/api/admin/audit"}:
+            if path not in {"/api/catalog", "/api/search", "/api/saved", "/api/trends", "/api/commerce", "/api/orders", "/api/order", "/api/admin/orders", "/api/admin/overview", "/api/admin/review", "/api/resources/options", "/api/resources/mine", "/api/admin/reports", "/api/admin/audit"}:
                 self.send_json(404, {"error": "页面不存在"})
                 return
             catalog = self.server.catalog
@@ -1109,10 +1148,17 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(429, {"error": "操作过于频繁，请稍后重试"})
                 return
             can_review = not catalog.demo and self.server.review_admin_id is not None and user["id"] == self.server.review_admin_id
-            if path in {"/api/admin/review","/api/admin/reports","/api/admin/audit","/api/admin/orders"} and not can_review:
+            if path in {"/api/admin/review","/api/admin/reports","/api/admin/audit","/api/admin/orders","/api/admin/overview"} and not can_review:
                 self.send_json(403, {"error":"仅超级管理员可访问管理数据"})
                 return
             with self.server.slots:
+                if path=="/api/admin/overview":
+                    pairs=parse_qsl(urlsplit(self.path).query,max_num_fields=1,keep_blank_values=True)
+                    if pairs and (pairs[0][0]!="days" or pairs[0][1] not in {"7","30"}):
+                        raise ValueError("invalid overview window")
+                    days=int(pairs[0][1]) if pairs else 7
+                    self.send_json(200,catalog.overview(days,user["id"],self.server.admin_only_id is not None))
+                    return
                 if path=="/api/resources/options":
                     if urlsplit(self.path).query:
                         raise ValueError("unexpected parameters")
@@ -1175,6 +1221,7 @@ class Handler(BaseHTTPRequestHandler):
                 items, blocked = catalog.read()
                 items, _ = catalog.types.classify(items,"all",blocked,user["id"])
                 if path == "/api/catalog":
+                    catalog.ops.record_open(user["id"],self.server.token)
                     visible = items
                     counts = Counter(item["category"] for item in visible)
                     self.send_json(200, {"demo": catalog.demo, "user": user, "total": len(visible),
@@ -1220,6 +1267,8 @@ class Handler(BaseHTTPRequestHandler):
                 if kind in {"channel","supergroup"} and unknown:
                     type_note = f"另有 {unknown} 条类型待确认；未确认的资源不会归入群组或频道。"
                 start = (page - 1) * PAGE_SIZE
+                if query and page==1 and not catalog.demo:
+                    catalog.ops.record(search_requests=1,zero_results=int(not results))
                 self.send_json(200, {"items": results[start:start + PAGE_SIZE], "page": page,
                     "total": len(results), "has_more": start + PAGE_SIZE < len(results), "notice": notice,
                     "scope": scope, "resolved_source": resolved, "catalog_total": catalog_total,
