@@ -55,10 +55,38 @@ function categoryCards(container, categories){
     detail.append(title,count);btn.append(icon,detail);btn.addEventListener("click",()=>{showTab("search");$("query").value="";runSearch("",c.name,1);});container.append(btn);
   }
 }
+let trendSeq=0;
+async function renderTrends(){
+  if(!state.user){empty($("hot-list"),"请先从 Telegram 打开小程序。");empty($("rank-list"),"请先从 Telegram 打开小程序。");return;}
+  const seq=++trendSeq;
+  empty($("hot-list"),"正在加载热搜…");empty($("rank-list"),"正在加载榜单…");
+  try{
+    const data=await api("/api/trends");
+    if(seq!==trendSeq)return;
+    const hot=$("hot-list"), rank=$("rank-list");
+    hot.replaceChildren();rank.replaceChildren();
+    if(!data.hot.length)empty(hot,data.hot_notice||"暂无达到展示门槛的热搜，请稍后查看。");
+    for(const item of data.hot){
+      const row=document.createElement("button"), text=document.createElement("span"), count=document.createElement("span");
+      row.className="trend-row";text.textContent=item.term;count.className="trend-count";count.textContent=item.count+" 次搜索";
+      row.append(text,count);row.addEventListener("click",()=>{showTab("search");$("query").value=item.term;runSearch(item.term);});hot.append(row);
+    }
+    if(!data.ranking.length)empty(rank,data.ranking_notice||"暂无符合条件的近7日点击记录。");
+    for(const [index,item] of data.ranking.entries()){
+      if(!canonical(item.link))continue;
+      const row=document.createElement("button"), position=document.createElement("span"), detail=document.createElement("span"), title=document.createElement("strong"), category=document.createElement("small"), count=document.createElement("span");
+      row.className="trend-row ranked";position.className="rank-position";position.textContent=String(index+1);
+      detail.className="rank-detail";title.textContent=item.name;category.textContent=item.category;detail.append(title,category);
+      count.className="trend-count";count.textContent=item.clicks+" 次点击 ↗";
+      row.append(position,detail,count);row.addEventListener("click",()=>openLink(item.link));rank.append(row);
+    }
+  }catch(e){if(seq!==trendSeq)return;empty($("hot-list"),e.message);empty($("rank-list"),e.message);}
+}
+$("refresh-trends").addEventListener("click",renderTrends);
 function showTab(tab){
   for(const t of ["search","discover","saved","profile"]){$(t+"-view").hidden=t!==tab;}
   document.querySelectorAll(".tab").forEach(btn=>{const on=btn.dataset.tab===tab;btn.classList.toggle("active",on);if(on)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");});
-  if(tab==="saved")renderSaved();window.scrollTo({top:0,behavior:"auto"});
+  if(tab==="saved")renderSaved();if(tab==="discover")renderTrends();window.scrollTo({top:0,behavior:"auto"});
 }
 async function runSearch(query,category="",page=1){
   if(!state.user){notice("请先从 Telegram 机器人打开小程序。");return;}
