@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b23">
+<title>搜搜 SOUSOU</title>
+<link rel="stylesheet" href="/style.css">
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main class="shell">
+<header class="masthead"><div class="brand"><span class="brand-mark" aria-hidden="true">搜</span><div><strong>搜搜</strong><small>SOUSOU</small></div></div><span id="auth-label" class="auth-label" role="status">连接中</span></header>
+<section id="alert" class="alert" hidden role="alert"></section>
+<section id="search-view" class="view">
+<div class="hero"><p class="overline">Telegram 中文资源导航</p><h1>想找什么？<br><span>来搜搜。</span></h1>
+<form id="search-form" class="searchbar" role="search"><label class="visually-hidden" for="query">搜索关键词</label><input id="query" type="search" maxlength="200" placeholder="搜索群组、频道、资源…" autocomplete="off"><button type="submit" aria-label="搜索">搜索</button></form>
+<div id="quick-search" class="quick-search"></div></div>
+<div id="search-output" hidden><div class="section-header"><h2 id="result-title">搜索结果</h2><button id="clear-search" class="text-button">清除</button></div><p id="result-info" class="hint" aria-live="polite"></p><div id="results" class="items"></div><div id="pagination" class="pagination" hidden><button id="previous" class="secondary">上一页</button><span id="page-number"></span><button id="next" class="secondary">下一页</button></div></div>
+<div id="home-content"><div class="section-header"><h2>发现分类</h2><button data-tab="discover" class="text-button">全部 →</button></div><div id="category-preview" class="categories"></div>
+<div class="section-header"><h2>资源目录</h2><span id="catalog-count" class="hint"></span></div><div id="featured" class="items"></div></div>
+</section>
+<section id="discover-view" class="view" hidden><h1>发现</h1><p class="hint">按照目录分类寻找 Telegram 资源</p><div id="categories" class="categories"></div></section>
+<section id="saved-view" class="view" hidden><h1>我的收藏</h1><p class="hint">仅支持收藏已收录的目录资源，收藏保存在当前设备。</p><div id="saved-items" class="items"></div></section>
+<section id="profile-view" class="view" hidden><h1>我的</h1><div class="profile-card"><div class="avatar" id="profile-avatar">搜</div><div><h2 id="profile-name">未登录</h2><p class="hint" id="profile-username">请在 Telegram 中打开</p></div></div><div class="profile-links"><button data-open="https://t.me/sou261315">官方频道 <span>↗</span></button><button data-open="https://t.me/sou26131">交流与反馈 <span>↗</span></button><button data-tab="saved">我的收藏 <span>→</span></button></div></section>
+</main>
+<nav class="tabbar" aria-label="主导航">
+<button class="tab active" data-tab="search" aria-current="page"><span class="nav-icon">⌕</span><span>搜索</span></button>
+<button class="tab" data-tab="discover"><span class="nav-icon">▦</span><span>发现</span></button>
+<button class="tab" data-tab="saved"><span class="nav-icon">♡</span><span>收藏</span></button>
+<button class="tab" data-tab="profile"><span class="nav-icon">◉</span><span>我的</span></button>
+</nav>
+<template id="item-template"><article class="resource"><div class="resource-icon" aria-hidden="true"></div><div class="resource-body"><div class="resource-meta"></div><h3></h3><p></p><button class="open-link">打开 Telegram ↗</button></div><button class="favorite" aria-label="收藏" aria-pressed="false">♡</button></article></template>
+</body>
+</html>
