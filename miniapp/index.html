@@ -17,7 +17,7 @@
 <div class="hero home-hero"><p class="overline">Telegram 中文资源导航</p><h1>搜群组，<span>找频道。</span></h1>
 <form id="search-form" class="searchbar" role="search"><label class="visually-hidden" for="query">搜索关键词</label><input id="query" type="search" maxlength="200" placeholder="关键词、@用户名、Telegram 链接" autocomplete="off"><button type="submit" aria-label="搜索">搜索</button></form>
 <div id="suggestions" class="suggestions" hidden aria-label="搜索建议"></div><div id="quick-search" class="quick-search"></div></div>
-<div id="search-output" hidden><div class="section-header"><h2 id="result-title">搜索结果</h2><button id="clear-search" class="text-button">清除</button></div><div id="search-scopes" class="scope-row" role="group" aria-label="搜索来源"><button class="scope-button" data-scope="auto" aria-pressed="true">智能搜索</button><button class="scope-button" data-scope="combined" aria-pressed="false">综合搜索</button><button class="scope-button" data-scope="catalog" aria-pressed="false">已收录</button><button class="scope-button" data-scope="external" aria-pressed="false">外部搜索</button></div><div id="type-scopes" class="type-row" role="group" aria-label="资源类型"><button data-kind="all" aria-pressed="true">全部类型</button><button data-kind="supergroup" aria-pressed="false">群组</button><button data-kind="channel" aria-pressed="false">频道</button><button data-kind="unknown" aria-pressed="false">待确认</button></div><div id="language-scopes" class="type-row text-filter" role="group" aria-label="文本筛选"><button data-language="all" aria-pressed="true">全部文本</button><button data-language="han" aria-pressed="false">含汉字</button></div><p id="result-info" class="hint" aria-live="polite"></p><button id="search-more" class="secondary retry-button" hidden>补充外部资源 →</button><button id="search-retry" class="secondary retry-button" hidden>重新搜索</button><div id="results" class="items"></div><div id="pagination" class="pagination" hidden><button id="previous" class="secondary">上一页</button><span id="page-number"></span><button id="next" class="secondary">下一页</button></div></div>
+<div id="search-output" hidden><div class="section-header"><h2 id="result-title">搜索结果</h2><button id="clear-search" class="text-button">清除</button></div><div id="search-scopes" class="scope-row" role="group" aria-label="搜索来源"><button class="scope-button" data-scope="auto" aria-pressed="true">智能搜索</button><button class="scope-button" data-scope="combined" aria-pressed="false">综合搜索</button><button class="scope-button" data-scope="catalog" aria-pressed="false">已收录</button><button class="scope-button" data-scope="external" aria-pressed="false">外部搜索</button></div><div id="type-scopes" class="type-row" role="group" aria-label="资源类型"><button data-kind="all" aria-pressed="true">全部类型</button><button data-kind="supergroup" aria-pressed="false">群组</button><button data-kind="channel" aria-pressed="false">频道</button><button data-kind="unknown" aria-pressed="false">待确认</button></div><div id="language-scopes" class="type-row text-filter" role="group" aria-label="文本筛选"><button data-language="all" aria-pressed="true">全部文本</button><button data-language="han" aria-pressed="false">含汉字</button></div><p id="result-info" class="hint" aria-live="polite"></p><button id="search-more" class="secondary retry-button" hidden>补充外部资源 →</button><button id="search-retry" class="secondary retry-button" hidden>重新搜索</button><div id="results" class="items"></div><div id="result-suggestions" class="suggestions" hidden aria-label="可能匹配的已收录资源"></div><div id="pagination" class="pagination" hidden><button id="previous" class="secondary">上一页</button><span id="page-number"></span><button id="next" class="secondary">下一页</button></div></div>
 <div id="home-content"><div class="browse-grid" aria-label="浏览已收录资源"><button data-browse="supergroup"><strong>群组</strong><small>已确认群组</small></button><button data-browse="channel"><strong>频道</strong><small>已确认频道</small></button><button data-browse="all"><strong>全部资源</strong><small id="catalog-count">目录</small></button></div><section id="recent-searches" hidden><div class="section-header"><h2>最近搜索</h2><button id="clear-history" class="text-button">清空</button></div><div id="history-list" class="history-list"></div><p class="hint">仅保存在当前设备，不保存链接或 @用户名。</p></section><div class="section-header"><h2>发现分类</h2><button data-tab="discover" class="text-button">全部 →</button></div><div id="category-preview" class="categories"></div>
 <div class="section-header"><h2>分类推荐</h2><button data-browse="all" class="text-button">全部 →</button></div><p class="hint">从已收录目录按分类推荐。</p><div id="featured" class="items"></div></div>
 </section>
@@ -65,7 +65,7 @@
 <section id="ops-view" class="view" hidden>
 <div class="section-header"><h1 class="section-title">运营管理</h1><button data-tab="profile" class="text-button">返回</button></div>
 <div class="ops-heading"><p id="ops-access" class="hint" aria-live="polite"></p><button id="ops-refresh" class="text-button">刷新</button></div>
-<div class="ops-shortcuts" aria-label="后台功能"><button data-tab="review">资源审核 <span>→</span></button><button data-tab="reports">举报管理 <span>→</span></button><button data-tab="commerce-admin">推广订单 <span>→</span></button><button data-tab="audit">操作记录 <span>→</span></button><button data-tab="readiness">上线检查 <span>→</span></button></div>
+<div class="ops-shortcuts" aria-label="后台功能"><button data-tab="review">资源审核 <span>→</span></button><button data-tab="reports">举报管理 <span>→</span></button><button data-tab="commerce-admin">推广订单 <span>→</span></button><button data-tab="audit">操作记录 <span>→</span></button><button data-tab="readiness">上线检查 <span>→</span></button><button data-tab="inventory">资源库 <span>→</span></button><button data-tab="beta">白名单内测 <span>→</span></button></div>
 <div id="ops-summary" class="ops-section" aria-live="polite"></div>
 <div class="section-header"><h2>访问与搜索</h2><div class="ops-period" role="group" aria-label="统计周期"><button data-ops-days="7" aria-pressed="true">近7日</button><button data-ops-days="30" aria-pressed="false">近30日</button></div></div>
 <div id="ops-traffic" class="ops-section" aria-live="polite"></div>
@@ -77,6 +77,24 @@
 <div class="ops-heading"><p id="readiness-access" class="hint" aria-live="polite"></p><button id="readiness-refresh" class="text-button">重新检查</button></div>
 <div id="readiness-checks" class="ops-section" aria-live="polite"></div>
 <p class="hint">本页只读，不会变更权限、设置 Telegram 菜单或开放公开访问。</p>
+</section>
+<section id="inventory-view" class="view" hidden>
+<div class="section-header"><h1 class="section-title">资源库</h1><button data-tab="ops" class="text-button">返回</button></div>
+<p class="hint">查看数据库全部资源记录。已批准不一定等于当前可见目录；分类停用、非公开链接或冲突记录可能不会展示。审核和下架仍走原流程。</p>
+<form id="inventory-form" class="commerce-card workflow-form">
+<label>资源状态<select id="inventory-status" class="workflow-input"><option value="all">全部记录</option><option value="approved">已批准</option><option value="pending">待审核</option><option value="disabled">已下架</option><option value="rejected">已拒绝</option></select></label>
+<label>搜索资源<input id="inventory-query" class="workflow-input" type="search" maxlength="80" placeholder="名称、@用户名或分类"></label>
+<button id="inventory-search" class="primary-action" type="submit">查询资源</button>
+</form>
+<div class="section-header"><h2>资源记录</h2><button id="inventory-refresh" class="text-button">刷新</button></div>
+<div id="inventory-items" class="items" aria-live="polite"></div>
+<div id="inventory-pages" class="pagination" hidden><button id="inventory-previous" class="secondary">上一页</button><span id="inventory-page"></span><button id="inventory-next" class="secondary">下一页</button></div>
+</section>
+<section id="beta-view" class="view" hidden>
+<div class="section-header"><h1 class="section-title">白名单内测</h1><button data-tab="ops" class="text-button">返回</button></div>
+<div class="ops-heading"><p id="beta-access" class="hint" aria-live="polite"></p><button id="beta-refresh" class="text-button">刷新</button></div>
+<div id="beta-metrics" class="ops-section" aria-live="polite"></div>
+<div class="commerce-instructions"><h2>内测验收</h2><p>请真实内测账号从机器人个人菜单打开，测试搜索、收藏、分类、资源提交与本人订单；再确认未获授权账号不能访问数据，测试账号看不到管理员页面。</p><p>名单仅在服务器配置，不在本页显示或修改。启动公开模式之前应核验稳定 HTTPS、备份和回滚。</p><button data-open="https://t.me/sou26131" class="secondary">打开反馈群 ↗</button></div>
 </section>
 <section id="commerce-admin-view" class="view" hidden>
 <div class="section-header"><h1 class="section-title">推广订单管理</h1><button data-tab="profile" class="text-button">返回</button></div>
@@ -90,7 +108,7 @@
 <section id="submit-view" class="view" hidden>
 <div class="section-header"><h1 class="section-title">提交资源</h1><button class="text-button" data-tab="profile">返回</button></div>
 <div class="section-header"><h2>推荐公开资源</h2><button class="text-button" data-tab="mine">我的提交 →</button></div>
-<p id="submission-status" class="hint" role="status"></p>
+<p id="submission-status" class="hint" role="status"></p><p id="submission-prefill" class="hint" hidden>已填入外部候选资源的公开资料，请核对链接、名称、介绍并选择分类后再提交。</p>
 <form id="submission-form" class="commerce-card workflow-form" hidden>
 <label>资源分类<select id="submission-category" class="workflow-input" required></select></label>
 <label>资源名称<input id="submission-name" class="workflow-input" required minlength="2" maxlength="80" placeholder="2～80 字"></label>
@@ -102,7 +120,7 @@
 </section>
 <section id="detail-view" class="view" hidden>
 <div class="section-header"><h1 class="section-title">资源详情</h1><button id="detail-back" class="text-button">返回</button></div>
-<article class="commerce-card detail-card"><p id="detail-meta" class="hint"></p><h2 id="detail-name"></h2><p id="detail-description"></p><p id="detail-link" class="hint"></p><p id="detail-warning" class="hint">外部资源未经搜搜审核，请自行判断内容与安全性。</p><div class="commerce-actions"><button id="detail-open" class="primary-action">打开 Telegram ↗</button><button id="detail-copy" class="secondary">复制链接</button></div></article>
+<article class="commerce-card detail-card"><p id="detail-meta" class="hint"></p><h2 id="detail-name"></h2><p id="detail-description"></p><p id="detail-link" class="hint"></p><p id="detail-warning" class="hint">外部资源未经搜搜审核，请自行判断内容与安全性。</p><div class="commerce-actions"><button id="detail-open" class="primary-action">打开 Telegram ↗</button><button id="detail-copy" class="secondary">复制链接</button><button id="detail-submit" class="primary-action" hidden>推荐收录</button></div></article>
 <form id="report-form" class="commerce-instructions workflow-form" hidden><h2>举报已收录资源</h2>
 <label>举报原因<select id="report-reason" class="workflow-input" required><option value="broken_link">链接失效</option><option value="scam">诈骗或诱导转账</option><option value="fake">虚假信息或冒充</option><option value="spam">垃圾广告</option><option value="illegal">违规内容</option><option value="other">其他</option></select></label>
 <label>问题说明<textarea id="report-details" class="workflow-input" required maxlength="1000" rows="3" placeholder="请说明具体问题，不要提交隐私信息"></textarea></label><button id="report-send" class="primary-action" type="submit">提交举报</button><p id="report-result" class="hint" role="status"></p></form>
