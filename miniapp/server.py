@@ -12,15 +12,16 @@ import re
 import sqlite3
 import threading
 import time
+import unicodedata
 from collections import Counter, defaultdict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, urlsplit
 from urllib.request import Request, urlopen
 
 if __package__:
-    from .commerce import database_view
+    from .commerce import configured_bot_link, database_view
 else:
-    from commerce import database_view
+    from commerce import configured_bot_link, database_view
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = Path(__file__).resolve().parent
@@ -119,30 +120,136 @@ def merge_catalog(rows: list[dict], legacy: list[dict]) -> tuple[list[dict], set
     return sorted(items.values(), key=lambda item: (item["category"], item["name"].casefold())), blocked
 
 
+def normalize_search(value: object) -> str:
+    return " ".join(unicodedata.normalize("NFKC", str(value or "")).casefold().split())
+
+
+def compact_search(value: str) -> str:
+    return re.sub(r"[\W_]+", "", value)
+
+
+def requested_username(query: str) -> str:
+    """A pasted public Telegram URL/@handle is an exact identity query."""
+    value = normalize_search(query)
+    if value.startswith("@"):
+        handle = value[1:]
+        return handle if USER_RE.fullmatch(handle) and handle not in RESERVED else ""
+    if value.startswith(("t.me/", "telegram.me/")):
+        value = "https://" + value
+    link = telegram_link(value)
+    return link.rsplit("/", 1)[1] if link else ""
+
+
+def looks_like_link(query: str) -> bool:
+    return normalize_search(query).startswith(("@", "http://", "https://", "t.me/", "telegram.me/"))
+
+
+def search_score(item: dict, query: str, *, external: bool = False) -> int | None:
+    value = normalize_search(query)
+    if not value:
+        return 0
+    target = requested_username(value)
+    username = normalize_search(item.get("id", ""))
+    if target:
+        return 1000 if username == target else None
+    if looks_like_link(value):
+        return None
+    title = normalize_search(item.get("name"))
+    category = "" if external else normalize_search(item.get("category"))
+    desc = normalize_search(item.get("description"))
+    fields = [(username, 65), (title, 45), (category, 18), (desc, 7)]
+    compact_fields = [(compact_search(field), weight) for field, weight in fields]
+    tokens = list(dict.fromkeys(re.findall(r"\w+", value))) or [value]
+    token_scores = []
+    for token in tokens:
+        token_compact = compact_search(token)
+        weights = [weight for field, weight in fields if token in field]
+        if token_compact:
+            weights.extend(weight for field, weight in compact_fields if token_compact in field)
+        if weights:
+            token_scores.append(max(weights))
+    # A compact multi-language phrase can span spaces in an individual field.
+    # Catalog requires every term. External results need >= half the terms;
+    # don't surface unrelated pages solely because the provider returned them.
+    if not token_scores or (not external and len(token_scores) != len(tokens)) or (
+            external and 2 * len(token_scores) < len(tokens)):
+        return None
+    phrase = compact_search(value)
+    score = sum(token_scores) + 12 * len(token_scores)
+    if value == username or (phrase and phrase == compact_search(username)):
+        score += 320
+    if value == title or (phrase and phrase == compact_search(title)):
+        score += 220
+    if title.startswith(value):
+        score += 40
+    if value in title or (phrase and phrase in compact_search(title)):
+        score += 30
+    if value == category:
+        score += 20
+    if external and re.search(r"[\u3400-\u9fff]", title + desc):
+        score += 3  # slight Chinese-language preference, not a fabricated type
+    return score
+
+
 def search_catalog(items: list[dict], query: str, category: str = "") -> list[dict]:
-    query = query.strip().casefold()
-    tokens = query.split()
     matches = []
     for item in items:
         if category and item["category"] != category:
             continue
-        title, desc, cat, link = (item[key].casefold() for key in ("name", "description", "category", "link"))
-        if tokens and not all(token in f"{title} {desc} {cat} {link}" for token in tokens):
-            continue
-        score = 0 if not query else 100 * (query == title) + 30 * title.startswith(query) + 15 * (query in title) + 5 * (query in link) + 3 * (query in cat)
-        matches.append((score, item))
-    return [item for _, item in sorted(matches, key=lambda entry: (-entry[0], entry[1]["name"].casefold()))]
+        score = search_score(item, query)
+        if score is not None:
+            matches.append((score, item))
+    return [item for _, item in sorted(matches, key=lambda entry: (-entry[0], entry[1]["name"].casefold(), entry[1]["id"]))]
 
 
-def external_items(raw: list, blocked: set[str]) -> list[dict]:
+def clean_external_title(name: str, username: str) -> str:
+    name = " ".join(name.split())
+    if re.fullmatch(r"Telegram:\s*View\s+@[A-Za-z0-9_]+", name, flags=re.I):
+        return "@" + username
+    name = re.sub(r"\s+[-–—|]\s*Telegram\s*$", "", name, flags=re.I).strip()
+    return name or "@" + username
+
+
+def external_items(raw: list, blocked: set[str], query: str = "") -> list[dict]:
     results = {}
     for row in raw:
         if not isinstance(row, dict):
             continue
         item = as_item({**row, "category": "外部搜索"}, "external")
-        if item and item["link"] not in blocked:
-            results.setdefault(item["link"], item)
-    return list(results.values())
+        if not item or item["link"] in blocked:
+            continue
+        item["name"] = clean_external_title(item["name"], item["id"])
+        item["description"] = " ".join(item["description"].split())
+        score = search_score(item, query, external=True)
+        if score is None:
+            continue
+        current = results.get(item["link"])
+        # Prefer the most informative/relevant preview of a deduplicated channel.
+        if current is None or score > current[0]:
+            results[item["link"]] = (score, item)
+    # Stable sort keeps the provider's order for ties.
+    return [entry[1] for entry in sorted(results.values(), key=lambda entry: -entry[0])]
+
+
+def search_scope(catalog, items: list[dict], blocked: set[str], query: str, category: str,
+                 scope: str, user_id: int) -> tuple[list[dict], str, str, int]:
+    """Default catalog-first, explicit source filters, cross-source dedupe."""
+    if scope not in {"auto", "catalog", "external"}:
+        raise ValueError("invalid source scope")
+    local = search_catalog(items, query, category)
+    if looks_like_link(query) and not requested_username(query):
+        return [], "请输入关键词、公开 Telegram 用户名或公开 Telegram 链接。", "catalog", 0
+    handle = requested_username(query)
+    if handle and "https://t.me/" + handle in blocked:
+        return [], "该资源暂无可展示结果。", "catalog", 0
+    if scope == "catalog" or category or not query or (scope == "auto" and local):
+        if scope == "external" and (category or not query):
+            return [], "请输入关键词后再搜索外部资源。", "external", len(local)
+        return local, "", "catalog", len(local)
+    excluded = blocked | {item["link"] for item in items}
+    results, notice = catalog.external(query, user_id, excluded)
+    results = [item for item in results if item["link"] not in excluded and item["source"] == "external"]
+    return results, notice, "external", len(local)
 
 
 class RateLimit:
@@ -256,6 +363,7 @@ class Catalog:
         self.lock = threading.Lock()
         self.cache = None
         self.external_cache = {}
+        self.external_inflight = {}
         self.search_limit = RateLimit(4, 60)
         self.global_limit = RateLimit(40, 3600)
         self.external_enabled = not demo and os.getenv("MINIAPP_EXTERNAL_SEARCH", "0") == "1"
@@ -337,24 +445,45 @@ class Catalog:
 
     def external(self, query: str, user_id: int, blocked: set[str]) -> tuple[list[dict], str]:
         if not self.external_enabled:
-            return [], "目录暂无匹配；外部搜索未启用。"
-        key = query.casefold()
+            return [], "外部搜索未启用。"
+        key = normalize_search(query)
+        target = requested_username(query)
+        if target:
+            key = "@" + target
         now = time.monotonic()
         with self.lock:
             cached = self.external_cache.get(key)
             if cached and cached[0] > now:
-                return external_items(cached[1], blocked), ""
-        if not self.search_limit.allow(user_id) or not self.global_limit.allow("all"):
-            return [], "外部搜索达到频率限制，请稍后重试。"
+                results = external_items(cached[1], blocked, query)
+                return results, "" if results else "没有找到符合关键词且未重复的公开 Telegram 资源。"
+            pending = self.external_inflight.get(key)
+            leader = pending is None
+            if leader:
+                pending = threading.Event()
+                self.external_inflight[key] = pending
+        if not leader:
+            # A simultaneous request reuses the result instead of spending another credit.
+            if pending.wait(17):
+                with self.lock:
+                    cached = self.external_cache.get(key)
+                    if cached and cached[0] > time.monotonic():
+                        results = external_items(cached[1], blocked, query)
+                        return results, "" if results else "没有找到符合关键词且未重复的公开 Telegram 资源。"
+            return [], "相同关键词正在处理或暂时不可用，请稍后重试。"
         try:
+            if not self.search_limit.allow(user_id) or not self.global_limit.allow("all"):
+                return [], "外部搜索达到频率限制，请稍后重试。"
             secret = os.getenv("TAVILY_API_KEY", "").strip()
             if not secret:
                 secret = (ROOT / "search_backup_key.txt").read_text(encoding="utf-8").strip()
             if not secret.startswith("tvly-"):
                 raise ValueError("missing Tavily key")
+            # An explicit @handle query asks the provider for that account, but
+            # only matching canonical IDs will be retained, never synthesized.
+            provider_query = "@" + target + " Telegram" if target else query
             request = Request("https://api.tavily.com/search", method="POST",
                               headers={"Authorization": "Bearer " + secret, "Content-Type": "application/json"},
-                              data=json.dumps({"query": query, "include_domains": ["t.me", "telegram.me"],
+                              data=json.dumps({"query": provider_query, "include_domains": ["t.me", "telegram.me"],
                                                "search_depth": "basic", "max_results": 20,
                                                "include_answer": False}).encode())
             with urlopen(request, timeout=15) as response:
@@ -367,11 +496,16 @@ class Catalog:
                     self.external_cache = {k: v for k, v in self.external_cache.items() if v[0] > now}
                     if len(self.external_cache) >= 256:
                         self.external_cache.pop(next(iter(self.external_cache)))
-                self.external_cache[key] = (now + 300, raw)
-            return external_items(raw, blocked), ""
+                self.external_cache[key] = (time.monotonic() + 300, raw)
+            results = external_items(raw, blocked, query)
+            return results, "" if results else "没有找到符合关键词且未重复的公开 Telegram 资源。"
         except Exception as exc:
             log.warning("External search failed (%s)", type(exc).__name__)
             return [], "外部搜索暂时不可用，请稍后重试。"
+        finally:
+            with self.lock:
+                self.external_inflight.pop(key, None)
+                pending.set()
 
 
 def configured_admin_only(demo: bool = False) -> int | None:
@@ -435,7 +569,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_bytes(200, (STATIC / filename).read_bytes(), mime + "; charset=utf-8")
                 return
             if path == "/health":
-                self.send_json(200, {"status": "ok", "demo": self.server.catalog.demo, "admin_only": self.server.admin_only_id is not None})
+                self.send_json(200, {"status": "ok", "demo": self.server.catalog.demo, "admin_only": self.server.admin_only_id is not None, "version": "1.3"})
                 return
             if path not in {"/api/catalog", "/api/search", "/api/saved", "/api/trends", "/api/commerce", "/api/orders"}:
                 self.send_json(404, {"error": "页面不存在"})
@@ -470,7 +604,8 @@ class Handler(BaseHTTPRequestHandler):
                     counts = Counter(item["category"] for item in items)
                     self.send_json(200, {"demo": catalog.demo, "user": user, "total": len(items),
                         "categories": [{"name": name, "count": count} for name, count in sorted(counts.items())],
-                        "items": items[:10]})
+                        "items": items[:10], "external_enabled": catalog.external_enabled,
+                        "bot_link": "" if catalog.demo else configured_bot_link()})
                     return
                 if path == "/api/trends":
                     self.send_json(200, catalog.trends(items))
@@ -486,17 +621,17 @@ class Handler(BaseHTTPRequestHandler):
                 query = params.get("q", "").strip()
                 category = params.get("category", "").strip()
                 page = int(params.get("page", "1"))
-                if len(query) > 200 or len(category) > 60 or not 1 <= page <= 1000:
+                scope = params.get("scope", "auto")
+                if scope not in {"auto", "catalog", "external"} or len(query) > 200 or len(category) > 60 or not 1 <= page <= 1000:
                     raise ValueError("invalid search")
                 if query and page == 1 and not catalog.demo:
                     catalog.hot.record(query, items, user["id"])
-                results = search_catalog(items, query, category)
-                notice = ""
-                if query and not category and not results:
-                    results, notice = catalog.external(query, user["id"], blocked)
+                results, notice, resolved, catalog_total = search_scope(
+                    catalog, items, blocked, query, category, scope, user["id"])
                 start = (page - 1) * PAGE_SIZE
                 self.send_json(200, {"items": results[start:start + PAGE_SIZE], "page": page,
-                    "total": len(results), "has_more": start + PAGE_SIZE < len(results), "notice": notice})
+                    "total": len(results), "has_more": start + PAGE_SIZE < len(results), "notice": notice,
+                    "scope": scope, "resolved_source": resolved, "catalog_total": catalog_total})
         except Unauthorized as exc:
             self.send_json(401, {"error": str(exc)})
         except (ValueError, TypeError):
