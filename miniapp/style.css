@@ -73,3 +73,9 @@ textarea.workflow-input{resize:vertical;min-height:80px}
 .order-detail-card .plan-price{font-size:24px}
 
 #promotion-draft label,.order-detail-card .order-details-line{align-self:stretch}
+
+/* V1.8 search: source and text filters stay compact on small screens. */
+.scope-row{gap:3px;padding:4px}
+.scope-button{font-size:12px;padding:10px 3px}
+.text-filter{margin:0 0 8px}
+#search-more{color:var(--accent);border-color:#496c42;margin-right:6px}
