@@ -5,11 +5,16 @@ import json
 import threading
 import unittest
 import tempfile
+import time
+from datetime import datetime, timezone
+from decimal import Decimal
+from unittest.mock import patch
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+from commerce import (MERCHANT_SQL, ORDERS_SQL, PLANS_SQL, amount_text, configured_bot_link, read_commerce, read_orders, order_view)
 from server import (AppServer, Catalog, HotSearch, RateLimit, Unauthorized, external_items,
                     hot_term, merge_catalog, rank_resources, search_catalog, telegram_link, verify_init_data)
 
@@ -176,6 +181,90 @@ class TrendsTests(unittest.TestCase):
         self.assertEqual([item["id"] for item in ranked],["nav123","sousou"])
 
 
+class StubResult:
+    def __init__(self, rows):
+        self.rows=rows
+
+    def fetchall(self):
+        return self.rows
+
+    def fetchone(self):
+        return self.rows[0] if self.rows else None
+
+
+class StubConn:
+    def __init__(self, rows):
+        self.rows=rows
+        self.calls=[]
+
+    def execute(self, sql, params=()):
+        self.calls.append((sql,params))
+        return StubResult(self.rows.get(sql,[]))
+
+
+class CommerceTests(unittest.TestCase):
+    @staticmethod
+    def order(id_num=7):
+        return {"id":id_num,"merchant_name":"测试商家","plan_name":"套餐",
+                "amount_usdt":Decimal("9.990000"),"status":"pending_review",
+                "ad_status":None,"created_at":datetime(2026,12,23,tzinfo=timezone.utc),
+                "starts_at":None,"expires_at":None,
+                "payment_txid":"private","payment_proof_file_id":"private",
+                "user_id":999,"review_note":"private","username":"private"}
+
+    def test_exact_decimal_amount(self):
+        self.assertEqual(amount_text(Decimal("150.000000")),"150")
+        self.assertEqual(amount_text(Decimal("0.000001")),"0.000001")
+        self.assertEqual(amount_text(Decimal("0.00")),"0")
+        self.assertEqual(amount_text(Decimal("9.990000")),"9.99")
+
+    def test_only_active_plans_and_own_merchant(self):
+        conn=StubConn({
+            PLANS_SQL:[{"code":"test","name":"套餐","amount_usdt":Decimal("3.00"),
+                        "duration_days":7,"description":"测试"}],
+            MERCHANT_SQL:[{"display_name":"商家本人","contact_username":"private","telegram_user_id":42}],
+        })
+        result=read_commerce(conn,42)
+        self.assertIn("is_active IS TRUE",conn.calls[0][0])
+        self.assertIn("telegram_user_id = %s",conn.calls[1][0])
+        self.assertEqual(conn.calls[1][1],(42,))
+        self.assertEqual(result["merchant"],{"display_name":"商家本人"})
+        self.assertEqual(result["plans"][0]["amount_usdt"],"3")
+
+    def test_orders_are_owner_scoped_and_exclude_test(self):
+        conn=StubConn({ORDERS_SQL:[self.order(i) for i in range(11)]})
+        data=read_orders(conn,42,2)
+        self.assertIn("o.user_id = %s",conn.calls[0][0])
+        self.assertIn("o.is_test_order IS FALSE",conn.calls[0][0])
+        self.assertEqual(conn.calls[0][1],(42,11,10))
+        self.assertEqual(len(data["items"]),10)
+        self.assertTrue(data["has_more"])
+        self.assertEqual(data["page"],2)
+
+    def test_order_projection_does_not_include_sensitive_fields(self):
+        view=order_view(self.order())
+        self.assertEqual(view["id"],"7")
+        self.assertEqual(view["amount_usdt"],"9.99")
+        self.assertEqual(view["created_at"],"2026-12-23T00:00:00+00:00")
+        for key in ("user_id","username","payment_txid","payment_proof_file_id","review_note"):
+            self.assertNotIn(key,view)
+
+    def test_no_orders_is_empty_not_an_error(self):
+        result=read_orders(StubConn({}),42,1)
+        self.assertEqual(result["items"],[])
+        self.assertFalse(result["has_more"])
+
+    def test_configured_bot_link_requires_username(self):
+        with patch.dict("os.environ",{"MINIAPP_BOT_USERNAME":"@TestExampleBot"}):
+            self.assertEqual(configured_bot_link(),"https://t.me/testexamplebot")
+        with patch.dict("os.environ",{"MINIAPP_BOT_USERNAME":"https://evil.com/bot"}):
+            self.assertEqual(configured_bot_link(),"")
+
+    def test_invalid_page(self):
+        with self.assertRaises(ValueError):
+            read_orders(StubConn({}),42,0)
+
+
 class HTTPTests(unittest.TestCase):
     def setUp(self):
         self.server = AppServer(("127.0.0.1", 0), TOKEN, Catalog(True))
@@ -226,6 +315,41 @@ class HTTPTests(unittest.TestCase):
         with self.assertRaises(HTTPError) as exc:
             self.get("/api/trends")
         self.assertEqual(exc.exception.code,401)
+
+    def test_preview_commerce_no_fake_data(self):
+        plans=self.get("/api/commerce")
+        self.assertTrue(plans["demo"])
+        self.assertEqual(plans["plans"],[])
+        self.assertIsNone(plans["merchant"])
+        orders=self.get("/api/orders")
+        self.assertTrue(orders["demo"])
+        self.assertEqual(orders["items"],[])
+
+    def test_production_commerce_requires_auth(self):
+        self.server.catalog.demo=False
+        for path in ("/api/commerce","/api/orders"):
+            with self.subTest(path=path), self.assertRaises(HTTPError) as exc:
+                self.get(path)
+            self.assertEqual(exc.exception.code,401)
+
+    def test_orders_use_signed_identity(self):
+        self.server.catalog.demo=False
+        auth=signed(auth_date=str(int(time.time())))
+        with patch("server.database_view",return_value={"items":[],"demo":False}) as db:
+            self.get("/api/orders?page=2",auth)
+            db.assert_called_once_with(42,2)
+            self.get("/api/commerce",auth)
+            self.assertEqual(db.call_args.args,(42,None))
+
+    def test_client_cannot_override_user_id(self):
+        self.server.catalog.demo=False
+        auth=signed(auth_date=str(int(time.time())))
+        with patch("server.database_view") as db:
+            for path in ("/api/commerce?user_id=999","/api/orders?user_id=999"):
+                with self.subTest(path=path), self.assertRaises(HTTPError) as exc:
+                    self.get(path,auth)
+                self.assertEqual(exc.exception.code,400)
+            db.assert_not_called()
 
     def test_static(self):
         with urlopen(self.base+"/",timeout=3) as response:
