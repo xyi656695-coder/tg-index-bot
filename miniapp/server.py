@@ -38,7 +38,7 @@ RESERVED = {"joinchat", "share", "addstickers", "addemoji", "setlanguage", "prox
             "giftcode", "contact", "addlist", "m", "nft"}
 PAGE_SIZE = 10
 AUTH_MAX_AGE = 3600
-VERSION = "2.2"
+VERSION = "2.4"
 MAX_BETA_USERS = 20
 MAX_CONNECTIONS = 32
 HOT_TERMS = ("Python", "AI", "编程", "新闻", "游戏", "学习", "工具", "科技",
@@ -171,6 +171,15 @@ SEARCH_SYNONYMS = (
     ("电影", "電影", "movie", "movies"),
     ("小说", "小說", "novel"),
     ("短剧", "短劇"),
+    ("订阅", "訂閱", "rss"),
+    ("效率", "生产力", "生產力", "productivity"),
+    ("开发", "開發", "development"),
+    ("项目", "項目", "專案", "专案", "project"),
+    ("资源", "資源", "resource", "resources"),
+    ("数码", "數碼", "数字科技", "數字科技"),
+    ("科技", "technology"),
+    ("教育", "education"),
+
     ("群组", "群組"),
     ("频道", "頻道"),
     ("电报", "電報", "telegram"),
@@ -302,6 +311,19 @@ def one_edit_apart(a: str, b: str) -> bool:
     return a[i:]==b[i+1:]
 
 
+def spelling_hint(item: dict, value: str) -> bool:
+    """Allow one typo in a short query, with every other concept still matching."""
+    tokens = query_tokens(value)
+    if not 1 <= len(tokens) <= 4:
+        return False
+    fields = (normalize_search(item["name"]), normalize_search(item["id"]))
+    words = set(re.findall(r"[a-z]{4,24}", " ".join(fields)))
+    unmatched = [token for token in tokens if search_score(item, token) is None]
+    if len(unmatched) != 1 or not re.fullmatch(r"[a-z]{4,24}", unmatched[0]):
+        return False
+    return any(one_edit_apart(unmatched[0], word) for word in words)
+
+
 def catalog_suggestions(items: list[dict], blocked: set[str], query: str) -> list[dict]:
     """Only live approved catalog candidates. Typo hints are never auto-searched."""
     value=normalize_search(query)
@@ -310,7 +332,6 @@ def catalog_suggestions(items: list[dict], blocked: set[str], query: str) -> lis
     if "@" in value or "://" in value or re.search(r"(?:t\.me|telegram\.me)/",value):
         return []
     needle=compact_search(value)
-    typo=re.fullmatch(r"[a-z]{4,24}",value)
     found={}
     for item in items:
         if item.get("source")!="catalog" or item["link"] in blocked or telegram_link(item["link"])!=item["link"]:
@@ -320,11 +341,11 @@ def catalog_suggestions(items: list[dict], blocked: set[str], query: str) -> lis
         score=search_score(item,value)
         kind="related"
         if title.startswith(value) or username.startswith(value):
-            rank=300+(30 if username==value else 0)
+            rank=390 if username==value else 360 if title==value else 300
             kind="prefix"
         elif score is not None:
             rank=100+min(score,150)
-        elif typo and any(one_edit_apart(value,word) for word in re.findall(r"[a-z]{4,24}",title+" "+username)):
+        elif spelling_hint(item,value):
             rank=40
             kind="spelling"
         elif needle and len(needle)>=3 and (needle in compact_search(title) or needle in compact_search(username)):

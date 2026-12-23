@@ -557,6 +557,18 @@ class SearchV22Tests(unittest.TestCase):
             self.assertTrue(one_edit_apart(a,b))
         self.assertFalse(one_edit_apart("abc","xyz"))
 
+    def test_multi_word_spelling_hint_requires_other_concepts(self):
+        rows=[self.item("Python 教程","python_one"),self.item("Python 新闻","python_news")]
+        self.assertEqual(search_catalog(rows,"pyhton 教程"),[])
+        self.assertEqual([i["id"] for i in catalog_suggestions(rows,set(),"pyhton 教程")],["python_one"])
+        self.assertEqual(catalog_suggestions(rows,set(),"pyhton 不存在"),[])
+
+    def test_v24_resource_vocabulary(self):
+        rows=[self.item("RSS Productivity","rss_hub"),self.item("開源專案","project_hub")]
+        self.assertEqual([x["id"] for x in search_catalog(rows,"订阅 效率")],["rss_hub"])
+        self.assertEqual([x["id"] for x in search_catalog(rows,"开源项目")],["project_hub"])
+        self.assertEqual(search_catalog(rows,"@rss_hu"),[])
+
     def test_suggestions_do_not_search_identity_or_raw_web_links(self):
         rows=[self.item("Python 教程","python_one")]
         for query in ("@python","https://t.me/python_one","t.me/python_one","python @someone","python https://example.org","x","!","a"*81):
@@ -1211,7 +1223,7 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual((data["scope"],data["resolved_source"],data["catalog_total"]),("catalog","catalog",2))
         data=self.get("/api/search?"+urlencode({"q":"搜搜","scope":"external"}))
         self.assertEqual((data["total"],data["resolved_source"],data["catalog_total"]),(0,"external",2))
-        self.assertEqual(self.get("/health")["version"],"2.2")
+        self.assertEqual(self.get("/health")["version"],"2.4")
         with self.assertRaises(HTTPError) as e:
             self.get("/api/search?scope=invalid")
         self.assertEqual(e.exception.code,400)

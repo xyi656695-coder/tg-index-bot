@@ -1,9 +1,26 @@
-# 搜搜 SOUSOU Telegram Mini App（V2.2）
+# 搜搜 SOUSOU Telegram Mini App（V2.4）
 
 这是 tg-index-bot 的独立模块。它不启动 Telegram polling，不导入 bot.py，默认只读访问生产数据库；仅在明确启用 V1.6 写入开关并通过预检时允许有限资源工作流写入。不修改现有机器人命令和定时任务。主站为 Telegram 内部小程序，而非另一个网页搜索平台。
 
-## 已实现：V2.2
+## 已实现：V2.4
 
+
+### V2.4（合并 V2.3 运维与 V2.4 搜索体验）
+
+- 搜索：扩充本地可解释简繁/中英文词表（RSS 订阅、效率、项目、资源等）；多词查询只在一个 ASCII 单词有一次编辑错误且其他概念都匹配时建议已收录资源。保持精确身份、屏蔽状态、Telegram-only、来源区隔及外部配额不变；不自动纠错或写入目录。
+- 手机体验：中文输入法组合输入时不触发搜索建议；完成输入后查询。支持键盘缩小可视区域时暂时隐藏底栏、滚动建议列表、表单全宽、明确分类占位及连接失败后重试。需真机核验 WebView 的键盘事件表现。
+- 运维脚本 `maintenance.py` 独立于 Mini App 服务，默认不启动、不注册任务、不发通知。安装脚本仅适用于当前 Windows VPS 路径与 beta 模式：先部署 V2.4，确认本地 /health，再以管理员执行（`-Https` 使用实际仍有效的 Quick Tunnel 域名，非必填）：
+
+  ```powershell
+  Set-Location C:\apps\tg-index-bot
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\miniapp\install_maintenance.ps1 -EnableRecovery -EnableNotify
+  ```
+
+  安装器新建仅 SYSTEM 和 Administrators 可访问的 `C:\ProgramData\SOUSOU\maintenance-v24`；先同步运行无恢复/通知的监控和完整备份，均通过才新建 TG-SOUSOU-V24-Monitor（每 5 分钟，365 天后需续期）及 TG-SOUSOU-V24-Backup（每日 VPS 本地 03:00）。碰到已有任务或目录会停下，不覆盖。旧监控不修改；新任务 SYSTEM 实际运行验收通过后才考虑停用旧监控。
+- 监控：Bot/Mini App 任务状态、Mini App 本地健康/版本/beta 访问模式、cloudflared 进程、可选 HTTPS 健康；不宣称验证 Bot 业务、生产 DB 或外网所有地区可用性。两次连续故障后可选 Telegram 私聊管理员通知，30 分钟告警冷却；成功告警后恢复可通知。通知无送达保证；不能从远程服务探测整个 VPS 断电。可选自动恢复只在连续两次本地健康失败、任务 Ready 且端口可绑定时请求开始 Mini App 任务，15 分钟冷却；不停止或强杀进程、不重启 Bot、不重建临时隧道、不修改菜单。人工维护前停用新监控任务。
+- 备份：用既有 pg_dump/pg_restore (默认 PostgreSQL18 工具路径) 在线备份、完整解码验证但不恢复至生产库；SQLite 在线 backup + quick_check；明确列出的程序文件副本，不复制 .env、API key 文件或运行时日志。SHA256 清单写完后原子发布完成目录，成功后保留最近 14 份本脚本完成的每日备份（份数而非精确天数），不清理之前的手动备份。失败保留之前的已验证备份，不自动恢复。未备份的配置/模块、明文密钥需单独加密备份；尚未做异地副本或灾难恢复演练。运维日志保存在受限目录。通知仅给配置的超级管理员，不含密钥；备份失败可选通知。
+- 暂不增加资源自动采集、自动批准、发布或购买域名。17 条现有资源及后续审核入库仍由 VPS 实际数据决定；继续人工扩充高质量资源，不将未经审核外部结果写入数据库。此次模块升级不修改 PostgreSQL schema、Bot 配置、支付与 Telegram 菜单；保持 beta 模式。
+- 本地 Python 单测和 JS 语法检查不替代 Windows 计划任务、真实 PostgreSQL 备份、实际 Telegram 通知及 iOS/Android 验收。
 
 ### V2.2（合并 V2.1 白名单内测与搜索资源体验）
 
@@ -149,6 +166,6 @@ Set-Location C:\apps\tg-index-bot
 
 ## 当前范围与限制
 
-当前为只读目录、可选外部补充及商业化数据展示，加上可选资源写入工作流。V2.2 尚需在真实 VPS 上预检和验收；暂不宣称已公开上线。不启用自动采集、自动发布或支付。账户服务端收藏同步、直接在 Mini App 下单、付款、商家资料编辑及更完整运营后台待后续与现网接口对接，避免虚构热度和改动生产结构。V1.1 热搜及点击榜均需在 VPS 验收；演示模式不生成模拟排行。V1.2 商业化查询需在 VPS 对真实数据库验证（建议使用仅有 SELECT 权限的数据库角色）。
+当前为只读目录、可选外部补充及商业化数据展示，加上可选资源写入工作流。V2.4 尚需在真实 VPS 上预检和验收；暂不宣称已公开上线。不启用自动采集、自动发布或支付。账户服务端收藏同步、直接在 Mini App 下单、付款、商家资料编辑及更完整运营后台待后续与现网接口对接，避免虚构热度和改动生产结构。V1.1 热搜及点击榜均需在 VPS 验收；演示模式不生成模拟排行。V1.2 商业化查询需在 VPS 对真实数据库验证（建议使用仅有 SELECT 权限的数据库角色）。
 
 Telegram 官方文档：https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app

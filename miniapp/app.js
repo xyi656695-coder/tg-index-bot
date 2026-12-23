@@ -115,7 +115,25 @@ function renderResultSuggestions(items){
   for(const item of items)appendCatalogSuggestion(out,item);
   out.hidden=out.childElementCount<=1;
 }
-$("query").addEventListener("input",renderSuggestions);
+let composingQuery=false;
+$("query").addEventListener("compositionstart",()=>{composingQuery=true;cancelSuggestions();});
+$("query").addEventListener("compositionend",()=>{composingQuery=false;renderSuggestions();});
+$("query").addEventListener("input",()=>{if(!composingQuery)renderSuggestions();});
+$("query").addEventListener("keydown",event=>{
+  if(event.key==="Enter"&&(event.isComposing||composingQuery||event.keyCode===229))event.preventDefault();
+});
+/* Visual viewport shrinks on mobile keyboards; avoid covering suggestions/forms. */
+let fullViewport=window.visualViewport?.height||window.innerHeight;
+function updateKeyboard(){
+  const height=window.visualViewport?.height||window.innerHeight;
+  const editing=document.activeElement?.matches("input,textarea,select");
+  if(!editing)fullViewport=height;
+  document.body.classList.toggle("keyboard-open",!!editing&&fullViewport-height>120);
+}
+document.addEventListener("focusin",updateKeyboard);
+document.addEventListener("focusout",()=>setTimeout(updateKeyboard,100));
+window.visualViewport?.addEventListener("resize",updateKeyboard);
+window.addEventListener("resize",updateKeyboard);
 $("query").addEventListener("focus",renderSuggestions);
 $("clear-history").addEventListener("click",()=>{
   state.history=[];try{localStorage.removeItem(historyKey());}catch{}renderHistory();renderSuggestions();
@@ -592,7 +610,11 @@ async function loadSubmissionOptions(){
     $("submission-category").replaceChildren();
     for(const name of d.categories){const option=document.createElement("option");option.value=name;option.textContent=name;$("submission-category").append(option);}
     if(d.categories.includes(previousCategory))$("submission-category").value=previousCategory;
-    if(submissionNeedsCategory){$("submission-category").selectedIndex=-1;submissionNeedsCategory=false;}
+    if(submissionNeedsCategory){
+      const placeholder=document.createElement("option");
+      placeholder.value="";placeholder.textContent="请选择资源分类";placeholder.disabled=true;
+      $("submission-category").prepend(placeholder);$("submission-category").value="";submissionNeedsCategory=false;
+    }
     $("submission-form").hidden=!(state.resourceWrites&&d.categories.length);
     $("submission-status").textContent=state.resourceWrites?(d.categories.length?"":"暂无可用分类，请联系管理员。"):"在线提交尚未启用，可继续通过机器人提交。";
   }catch(e){if(seq===submissionSeq)$("submission-status").textContent=e.message;}
@@ -816,7 +838,7 @@ async function runSearch(query,category="",page=1,scope=category?"catalog":"auto
     $("pagination").hidden=!(page>1||data.has_more);$("previous").disabled=page<=1;$("next").disabled=!data.has_more;$("page-number").textContent=page<=(data.page_count||1)?"第 "+page+" / "+(data.page_count||1)+" 页":"第 "+page+" 页 · 共 "+data.page_count+" 页";
   }catch(e){if(seq!==state.seq)return;$("result-info").textContent="";empty($("results"),e.message);$("search-retry").hidden=false;}
 }
-$("search-form").addEventListener("submit",event=>{event.preventDefault();const q=$("query").value.trim();$("query").blur();runSearch(q);});
+$("search-form").addEventListener("submit",event=>{event.preventDefault();if(composingQuery)return;const q=$("query").value.trim();$("query").blur();runSearch(q);});
 $("clear-search").addEventListener("click",resetSearch);
 $("search-retry").addEventListener("click",()=>runSearch(state.query,state.category,1,state.scope,state.kind,state.language));
 $("search-more").addEventListener("click",()=>runSearch(state.query,state.category,1,"combined",state.kind,state.language));
@@ -829,16 +851,19 @@ document.querySelectorAll("[data-browse]").forEach(b=>b.addEventListener("click"
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openLink(b.dataset.open)));
 async function init(){
+  $("retry-connect").hidden=true;
   try{
-    const d=await api("/api/catalog");state.user=d.user;state.demo=d.demo;state.items=d.items;state.categories=d.categories;state.externalEnabled=d.external_enabled===true;state.canReview=d.can_review===true;state.resourceWrites=d.resource_writes===true;state.directApproval=d.direct_approval===true;connectBot(d.bot_link);$("review-entry").hidden=!state.canReview;$("commerce-admin-entry").hidden=!state.canReview;$("ops-entry").hidden=!state.canReview;
+    const d=await api("/api/catalog");state.user=d.user;state.demo=d.demo;notice("");$("search-form").querySelector("button").disabled=false;state.items=d.items;state.categories=d.categories;state.externalEnabled=d.external_enabled===true;state.canReview=d.can_review===true;state.resourceWrites=d.resource_writes===true;state.directApproval=d.direct_approval===true;connectBot(d.bot_link);$("review-entry").hidden=!state.canReview;$("commerce-admin-entry").hidden=!state.canReview;$("ops-entry").hidden=!state.canReview;
     $("auth-label").textContent=d.demo?"本地预览":d.access_mode==="beta"?"内测已验证":"已验证";$("profile-name").textContent=d.user.name||"Telegram 用户";
     $("profile-username").textContent=d.user.username?"@"+d.user.username:d.demo?"演示数据，非生产目录":"Telegram 身份已验证";
     $("profile-avatar").textContent=(d.user.name||"搜").slice(0,1);
     readSaved();readHistory();renderHistory();$("catalog-count").textContent=d.total+" 条已收录";
     categoryCards($("categories"),d.categories);categoryCards($("category-preview"),d.categories.slice(0,6));
     renderItems($("featured"),d.recommendations||d.items,"目录暂无已上架资源");
+    $("quick-search").replaceChildren();
     for(const c of d.categories.slice(0,4)){const b=document.createElement("button");b.textContent=c.name;b.addEventListener("click",()=>{$("query").value=c.name;runSearch("",c.name,1);});$("quick-search").append(b);}
     if(d.demo)notice("本地预览模式：仅使用示例目录，不连接生产数据库。");
-  }catch(e){$("auth-label").textContent="未连接";notice(e.message);empty($("featured"),"无法载入目录");empty($("category-preview"),"目录不可用");empty($("categories"),"目录不可用");$("search-form").querySelector("button").disabled=true;}
+  }catch(e){$("auth-label").textContent="未连接";notice(e.message);empty($("featured"),"无法载入目录");empty($("category-preview"),"目录不可用");empty($("categories"),"目录不可用");$("search-form").querySelector("button").disabled=true;$("retry-connect").hidden=false;}
 }
+$("retry-connect").addEventListener("click",init);
 init();
