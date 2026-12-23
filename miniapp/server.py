@@ -22,8 +22,10 @@ from http.client import HTTPSConnection
 
 if __package__:
     from .commerce import configured_bot_link, database_view
+    from . import resources_workflow as workflow
 else:
     from commerce import configured_bot_link, database_view
+    import resources_workflow as workflow
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = Path(__file__).resolve().parent
@@ -98,7 +100,7 @@ def as_item(row: dict, source: str) -> dict | None:
     return {"id": link.rsplit("/", 1)[1], "name": name[:150], "link": link,
             "description": str(row.get("description") or row.get("介绍") or row.get("content") or "")[:500],
             "category": str(row.get("category") or "未分类")[:60],
-            "source": source}
+            "source": source, **({"reportable": bool(re.fullmatch(r"[1-9][0-9]{0,18}",str(row.get("directory_id") or "")))} if source=="catalog" else {})}
 
 
 def merge_catalog(rows: list[dict], legacy: list[dict]) -> tuple[list[dict], set[str]]:
@@ -613,6 +615,36 @@ def pending_review_view(page: int) -> dict:
     return review_projection(rows,page)
 
 
+def legacy_links_for_write() -> set[str]:
+    """Read the Bot's current directory only to avoid duplicating existing links."""
+    try:
+        document=json.loads((ROOT/"data.json").read_text(encoding="utf-8-sig"))
+        entries=document.get("groups",document.get("组",[]))
+        if not isinstance(entries,list):
+            raise ValueError("bad directory")
+        return {telegram_link(row.get("link") or row.get("链接")) for row in entries if isinstance(row,dict)}-{""}
+    except Exception as exc:
+        raise workflow.WorkflowError("原机器人目录暂时无法核查，请稍后重试。",503) from exc
+
+
+def send_workflow_notification(user_id, message: str) -> bool:
+    token=os.getenv("BOT_TOKEN","").strip()
+    if type(user_id) is not int or not 0 < user_id <= 2**63-1 or not re.fullmatch(r"[0-9]+:[A-Za-z0-9_-]+",token):
+        return False
+    conn=HTTPSConnection("api.telegram.org",timeout=5)
+    try:
+        conn.request("POST","/bot"+token+"/sendMessage",
+                     body=json.dumps({"chat_id":user_id,"text":message[:900],"link_preview_options":{"is_disabled":True}},ensure_ascii=False).encode("utf-8"),
+                     headers={"Content-Type":"application/json"})
+        response=conn.getresponse()
+        return response.status==200 and json.loads(response.read(100_001)).get("ok") is True
+    except Exception as exc:
+        log.warning("Workflow notification unavailable (%s)",type(exc).__name__)
+        return False
+    finally:
+        conn.close()
+
+
 def configured_review_admin() -> int | None:
     raw = os.getenv("ADMIN_USER_ID", "").strip()
     if not re.fullmatch(r"[1-9][0-9]{0,18}", raw) or int(raw) > 2**63 - 1:
@@ -631,6 +663,9 @@ class Catalog:
         self.global_limit = RateLimit(40, 3600)
         self.external_enabled = not demo and os.getenv("MINIAPP_EXTERNAL_SEARCH", "0") == "1"
         self.types = TypeIndex(self.external_enabled)
+        self.resource_writes = not demo and os.getenv("MINIAPP_RESOURCE_WRITE","0")=="1"
+        self.direct_approval = self.resource_writes and os.getenv("MINIAPP_DIRECT_APPROVAL","0")=="1"
+        self.workflow_notify = self.resource_writes and os.getenv("MINIAPP_RESOURCE_NOTIFY","0")=="1"
         stats_path = Path(os.getenv("MINIAPP_STATS_PATH") or
                           str(Path.home() / ".sousou-miniapp" / "trends.sqlite3"))
         self.hot = HotSearch(stats_path, not demo and os.getenv("MINIAPP_HOT_SEARCH", "0") == "1")
@@ -805,6 +840,8 @@ class AppServer(ThreadingHTTPServer):
         self.admin_only_id = admin_only_id
         self.review_admin_id = admin_only_id if admin_only_id is not None else configured_review_admin()
         self.rate = RateLimit(45, 60)
+        self.mutation_rate = RateLimit(6, 60)
+        self.mutation_global = RateLimit(60, 60)
         self.slots = threading.BoundedSemaphore(16)
 
 
@@ -840,45 +877,82 @@ class Handler(BaseHTTPRequestHandler):
         self.send_bytes(status, json.dumps(data, ensure_ascii=False).encode(), "application/json; charset=utf-8")
 
     def do_POST(self):
-        # State changes require an authenticated request; only local aggregates
-        # are writable, never the production catalog or orders database.
         try:
-            if self.path != "/api/click":
-                self.send_json(404, {"error":"页面不存在"})
+            path=self.path
+            admin_paths={"/api/admin/review","/api/admin/reports/resolve"}
+            write_paths={"/api/resources/submit","/api/resources/report"}|admin_paths
+            if path not in write_paths|{"/api/click"}:
+                self.send_json(404,{"error":"页面不存在"})
                 return
-            catalog = self.server.catalog
-            user = {"id":0} if catalog.demo else verify_init_data(
-                self.headers.get("X-Telegram-Init-Data", ""), self.server.token)
-            if self.server.admin_only_id is not None and user["id"] != self.server.admin_only_id:
-                self.send_json(403, {"error":"小程序目前仅向管理员开放测试"})
+            catalog=self.server.catalog
+            user={"id":0} if catalog.demo else verify_init_data(
+                self.headers.get("X-Telegram-Init-Data",""),self.server.token)
+            if self.server.admin_only_id is not None and user["id"]!=self.server.admin_only_id:
+                self.send_json(403,{"error":"小程序目前仅向管理员开放测试"})
                 return
-            if not self.server.rate.allow(user["id"]):
-                self.send_json(429, {"error":"操作过于频繁，请稍后重试"})
+            if path in admin_paths and (catalog.demo or self.server.review_admin_id is None or user["id"]!=self.server.review_admin_id):
+                self.send_json(403,{"error":"仅超级管理员可以执行审核操作"})
                 return
-            if self.headers.get_content_type() != "application/json" or self.headers.get("Transfer-Encoding"):
+            if path in write_paths and (catalog.demo or not catalog.resource_writes):
+                self.send_json(403,{"error":"资源写入尚未启用"})
+                return
+            if not self.server.rate.allow(user["id"]) or (path in write_paths and (not self.server.mutation_rate.allow(user["id"]) or not self.server.mutation_global.allow("all"))):
+                self.send_json(429,{"error":"操作过于频繁，请稍后重试"})
+                return
+            if self.headers.get_content_type()!="application/json" or self.headers.get("Transfer-Encoding"):
                 raise ValueError("invalid body")
-            length = int(self.headers.get("Content-Length", "0"))
-            if not 1 <= length <= 150:
+            length=int(self.headers.get("Content-Length","0"))
+            if not 1 <= length <= (150 if path=="/api/click" else 8192):
                 raise ValueError("invalid body length")
-            data = json.loads(self.rfile.read(length))
-            if not isinstance(data, dict) or set(data) != {"id"} or not isinstance(data.get("id"), str) or not USER_RE.fullmatch(data["id"]):
-                raise ValueError("invalid resource")
+            def unique(pairs):
+                value=dict(pairs)
+                if len(value)!=len(pairs):
+                    raise ValueError("duplicate keys")
+                return value
+            data=json.loads(self.rfile.read(length),object_pairs_hook=unique)
             with self.server.slots:
-                if catalog.demo or not catalog.clicks.enabled:
-                    self.send_json(200, {"recorded":False})
+                if path=="/api/click":
+                    if not isinstance(data,dict) or set(data)!={"id"} or not isinstance(data.get("id"),str) or not USER_RE.fullmatch(data["id"]):
+                        raise ValueError("invalid resource")
+                    if catalog.demo or not catalog.clicks.enabled:
+                        self.send_json(200,{"recorded":False})
+                        return
+                    items,blocked=catalog.read()
+                    items,_=catalog.types.classify(items,"all",blocked,user["id"])
+                    self.send_json(200,{"recorded":catalog.clicks.record(data["id"].lower(),items,user["id"])})
                     return
-                items, blocked = catalog.read()
-                items, _ = catalog.types.classify(items,"all",blocked,user["id"])
-                self.send_json(200, {"recorded":catalog.clicks.record(data["id"].lower(),items,user["id"])})
+                if path=="/api/resources/submit":
+                    result=workflow.submit(data,user["id"],telegram_link,legacy_links_for_write())
+                elif path=="/api/resources/report":
+                    result=workflow.create_report(data,user["id"],telegram_link)
+                elif path=="/api/admin/review":
+                    decision=data.get("decision") if isinstance(data,dict) else None
+                    legacy=legacy_links_for_write() if decision=="approved" and catalog.direct_approval else set()
+                    result=workflow.review(data,user["id"],telegram_link,legacy,catalog.direct_approval,telegram_public_chat)
+                    with catalog.lock:
+                        catalog.cache=None
+                else:
+                    result=workflow.resolve_report(data,user["id"])
+                if path in admin_paths:
+                    recipient=result.pop("_notify_user",None)
+                    note=result.pop("_note","")
+                    result["notification"]="disabled"
+                    if catalog.workflow_notify and result["status"]!="in_review":
+                        message=("搜搜资源审核" if path=="/api/admin/review" else "搜搜举报处理")+" #"+result["id"]+"："
+                        label={"approved":"已通过","rejected":"已拒绝","in_review":"处理中","resolved":"已处理","dismissed":"已驳回"}.get(result["status"],"状态已更新")
+                        result["notification"]="sent" if send_workflow_notification(recipient,message+label+"\n说明："+note) else "unavailable"
+                self.send_json(200,result)
         except Unauthorized as exc:
-            self.send_json(401, {"error":str(exc)})
-        except (ValueError, TypeError):
-            self.send_json(400, {"error":"请求参数不正确"})
-        except (BrokenPipeError, ConnectionResetError):
+            self.send_json(401,{"error":str(exc)})
+        except workflow.WorkflowError as exc:
+            self.send_json(exc.status,{"error":str(exc)})
+        except (ValueError,TypeError):
+            self.send_json(400,{"error":"请求参数不正确"})
+        except (BrokenPipeError,ConnectionResetError):
             pass
         except Exception as exc:
-            log.warning("Click request failed (%s)", type(exc).__name__)
-            self.send_json(503, {"error":"服务暂时不可用，请稍后重试"})
+            log.warning("Workflow request failed (%s)",type(exc).__name__)
+            self.send_json(503,{"error":"服务暂时不可用；请刷新记录核实结果后再重试。"})
 
     def do_GET(self):
         try:
@@ -889,9 +963,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_bytes(200, (STATIC / filename).read_bytes(), mime + "; charset=utf-8")
                 return
             if path == "/health":
-                self.send_json(200, {"status": "ok", "demo": self.server.catalog.demo, "admin_only": self.server.admin_only_id is not None, "version": "1.5"})
+                self.send_json(200, {"status": "ok", "demo": self.server.catalog.demo, "admin_only": self.server.admin_only_id is not None, "version": "1.6",
+                    "resource_write":self.server.catalog.resource_writes,"direct_approval":self.server.catalog.direct_approval})
                 return
-            if path not in {"/api/catalog", "/api/search", "/api/saved", "/api/trends", "/api/commerce", "/api/orders", "/api/admin/review"}:
+            if path not in {"/api/catalog", "/api/search", "/api/saved", "/api/trends", "/api/commerce", "/api/orders", "/api/admin/review", "/api/resources/options", "/api/resources/mine", "/api/admin/reports", "/api/admin/audit"}:
                 self.send_json(404, {"error": "页面不存在"})
                 return
             catalog = self.server.catalog
@@ -904,18 +979,34 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(429, {"error": "操作过于频繁，请稍后重试"})
                 return
             can_review = not catalog.demo and self.server.review_admin_id is not None and user["id"] == self.server.review_admin_id
-            if path == "/api/admin/review" and not can_review:
+            if path in {"/api/admin/review","/api/admin/reports","/api/admin/audit"} and not can_review:
                 self.send_json(403, {"error":"仅超级管理员可查看待审核资源"})
                 return
             with self.server.slots:
-                if path == "/api/admin/review":
-                    params = dict(parse_qsl(urlsplit(self.path).query,max_num_fields=2))
+                if path=="/api/resources/options":
+                    if urlsplit(self.path).query:
+                        raise ValueError("unexpected parameters")
+                    self.send_json(200,{"categories":[] if catalog.demo else workflow.resource_options(),
+                        "write_enabled":catalog.resource_writes,"demo":catalog.demo})
+                    return
+                if path in {"/api/admin/review","/api/admin/reports","/api/admin/audit","/api/resources/mine"}:
+                    params=dict(parse_qsl(urlsplit(self.path).query,max_num_fields=2))
                     if set(params)-{"page"}:
                         raise ValueError("unexpected review parameter")
-                    page = int(params.get("page","1"))
-                    if not 1 <= page <= 1000:
-                        raise ValueError("invalid review page")
-                    self.send_json(200,pending_review_view(page))
+                    page=int(params.get("page","1"))
+                    if not 1<=page<=1000:
+                        raise ValueError("invalid page")
+                    if path=="/api/admin/review":
+                        result=pending_review_view(page)
+                    elif path=="/api/admin/reports":
+                        result=workflow.reports_view(page)
+                    elif path=="/api/admin/audit":
+                        result=workflow.audit_view(page)
+                    elif catalog.demo:
+                        result={"items":[],"page":page,"has_more":False}
+                    else:
+                        result=workflow.owner_view(user["id"],page)
+                    self.send_json(200,result)
                     return
                 if path in {"/api/commerce", "/api/orders"}:
                     params = dict(parse_qsl(urlsplit(self.path).query, max_num_fields=3))
@@ -941,6 +1032,7 @@ class Handler(BaseHTTPRequestHandler):
                         "categories": [{"name": name, "count": count} for name, count in sorted(counts.items(),key=lambda pair:(-pair[1],pair[0]))],
                         "items": visible[:10], "recommendations":recommendations(visible),
                         "external_enabled": catalog.external_enabled, "can_review":can_review,
+                        "resource_writes":catalog.resource_writes,"direct_approval":can_review and catalog.direct_approval,"workflow_notify":can_review and catalog.workflow_notify,
                         "bot_link": "" if catalog.demo else configured_bot_link()})
                     return
                 if path == "/api/trends":
@@ -1002,7 +1094,18 @@ def main():
     except ValueError as exc:
         parser.error(str(exc))
     logging.basicConfig(level=logging.INFO)
-    server = AppServer(("127.0.0.1", args.port), token, Catalog(args.demo), admin_only_id)
+    catalog=Catalog(args.demo)
+    if catalog.resource_writes:
+        try:
+            preflight=workflow.schema_preflight()
+            if not preflight["schema_ok"] or not preflight["write_privileges_ok"]:
+                raise ValueError("resource schema or privileges unavailable")
+        except Exception as exc:
+            log.warning("Resource writes disabled by startup preflight (%s)",type(exc).__name__)
+            catalog.resource_writes=False
+            catalog.direct_approval=False
+            catalog.workflow_notify=False
+    server = AppServer(("127.0.0.1", args.port), token, catalog, admin_only_id)
     log.info("Mini App listening at http://127.0.0.1:%d (demo=%s)", args.port, args.demo)
     try:
         server.serve_forever()
