@@ -17,6 +17,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, urlsplit
 from urllib.request import Request, urlopen
 
+if __package__:
+    from .commerce import database_view
+else:
+    from commerce import database_view
+
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = Path(__file__).resolve().parent
 USER_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]{3,31}$")
@@ -416,7 +421,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/health":
                 self.send_json(200, {"status": "ok", "demo": self.server.catalog.demo})
                 return
-            if path not in {"/api/catalog", "/api/search", "/api/saved", "/api/trends"}:
+            if path not in {"/api/catalog", "/api/search", "/api/saved", "/api/trends", "/api/commerce", "/api/orders"}:
                 self.send_json(404, {"error": "页面不存在"})
                 return
             catalog = self.server.catalog
@@ -426,6 +431,21 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(429, {"error": "操作过于频繁，请稍后重试"})
                 return
             with self.server.slots:
+                if path in {"/api/commerce", "/api/orders"}:
+                    params = dict(parse_qsl(urlsplit(self.path).query, max_num_fields=3))
+                    allowed = {"page"} if path == "/api/orders" else set()
+                    if set(params) - allowed:
+                        raise ValueError("unexpected commerce parameter")
+                    page = int(params.get("page", "1")) if path == "/api/orders" else None
+                    if page is not None and not 1 <= page <= 1000:
+                        raise ValueError("invalid order page")
+                    if catalog.demo:
+                        result = {"plans": [], "merchant": None, "bot_link": "", "demo": True} if page is None else {
+                            "items": [], "page": page, "has_more": False, "demo": True}
+                    else:
+                        result = database_view(user["id"], page)
+                    self.send_json(200, result)
+                    return
                 items, blocked = catalog.read()
                 if path == "/api/catalog":
                     counts = Counter(item["category"] for item in items)
