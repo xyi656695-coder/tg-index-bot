@@ -15,8 +15,8 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from commerce import (MERCHANT_SQL, ORDERS_SQL, PLANS_SQL, amount_text, configured_bot_link, read_commerce, read_orders, order_view)
-from server import (AppServer, Catalog, HotSearch, RateLimit, Unauthorized, configured_admin_only, external_items,
-                    hot_term, merge_catalog, rank_resources, search_catalog, search_scope, telegram_link, verify_init_data)
+from server import (AppServer, Catalog, HotSearch, MiniClicks, RateLimit, Unauthorized, configured_admin_only, external_items,
+                    hot_term, merge_catalog, rank_resources, search_catalog, search_scope, telegram_link, telegram_public_chat, verify_init_data)
 
 TOKEN = "12345:test-only-secret"
 NOW = 1800000000
@@ -208,6 +208,109 @@ class SearchV13Tests(unittest.TestCase):
             provider.assert_called_once()
 
 
+class SearchV14Tests(unittest.TestCase):
+    def setUp(self):
+        self.chat = {"id":-100123456,"type":"channel","title":"搜搜官方频道","username":"sou261315",
+                     "description":"公开说明","invite_link":"https://t.me/+private","active_usernames":["sou261315","old_alias"]}
+        self.response = Mock(status=200)
+        self.connection = Mock()
+        self.connection.getresponse.return_value = self.response
+
+    def lookup(self, chat):
+        self.response.read.return_value=json.dumps({"ok":True,"result":chat}).encode()
+        with patch.dict("os.environ",{"BOT_TOKEN":TOKEN}),patch("server.HTTPSConnection",return_value=self.connection) as transport:
+            result=telegram_public_chat("sou261315")
+            transport.assert_called_once_with("api.telegram.org", timeout=6)
+            return result
+
+    def test_getchat_only_public_projection(self):
+        rows, kind, aliases=self.lookup(self.chat)
+        self.assertEqual(kind,"channel")
+        self.assertEqual(rows,[{"url":"https://t.me/sou261315","title":"搜搜官方频道","content":"公开说明"}])
+        self.assertIn("https://t.me/old_alias",aliases)
+        args, kwargs=self.connection.request.call_args
+        self.assertEqual(args,("POST","/bot"+TOKEN+"/getChat"))
+        self.assertEqual(json.loads(kwargs["body"]),{"chat_id":"@sou261315"})
+        self.connection.close.assert_called()
+
+    def test_getchat_rejects_private_mismatched_direct_messages(self):
+        for invalid in ({**self.chat,"type":"private"},{**self.chat,"username":"someone_else"},{**self.chat,"is_direct_messages":True},{**self.chat,"title":""}):
+            with self.subTest(invalid=invalid):
+                self.assertEqual(self.lookup(invalid),([], "", set()))
+
+    def test_getchat_supergroup(self):
+        self.assertEqual(self.lookup({**self.chat,"type":"supergroup"})[1],"supergroup")
+
+    def test_getchat_rejects_bad_handle_before_network(self):
+        with patch("server.HTTPSConnection") as transport:
+            self.assertEqual(telegram_public_chat("https://example.org"),([], "", set()))
+            transport.assert_not_called()
+
+    def test_exact_lookup_precedes_provider_and_cache_checks_blocked_alias(self):
+        rows=[{"url":"https://t.me/sou261315","title":"官方频道"}]
+        with patch.dict("os.environ",{"MINIAPP_EXTERNAL_SEARCH":"1"}),patch("server.telegram_public_chat",return_value=(rows,"channel",{"https://t.me/sou261315","https://t.me/old_alias"})) as lookup,patch("server.urlopen") as provider:
+            c=Catalog(False)
+            result,note=c.external("https://t.me/sou261315",42,set())
+            self.assertEqual((result[0]["lookup"],result[0]["chat_type"],result[0]["source"]),("telegram","channel","external"))
+            self.assertEqual(c.external("@sou261315",42,{"https://t.me/old_alias"})[0],[])
+            self.assertEqual(c.external("@sou261315",43,set())[0],result)
+            lookup.assert_called_once_with("sou261315")
+            provider.assert_not_called()
+
+    def test_failed_lookup_tavily_fallback_has_no_verified_type(self):
+        response=Mock()
+        response.__enter__=Mock(return_value=response);response.__exit__=Mock(return_value=False)
+        response.read.return_value=json.dumps({"results":[{"url":"https://t.me/sou261315","title":"官方频道","lookup":"telegram","chat_type":"channel"},{"url":"https://t.me/different","title":"Other"}]}).encode()
+        with patch.dict("os.environ",{"MINIAPP_EXTERNAL_SEARCH":"1","TAVILY_API_KEY":"tvly-test"}),patch("server.telegram_public_chat",return_value=([],"",set())) as lookup,patch("server.urlopen",return_value=response) as provider:
+            result,_=Catalog(False).external("@sou261315",42,set())
+            self.assertEqual([x["id"] for x in result],["sou261315"])
+            self.assertNotIn("lookup",result[0]);self.assertNotIn("chat_type",result[0])
+            lookup.assert_called_once();provider.assert_called_once()
+
+    def test_catalog_exact_never_spends_external_budget(self):
+        items,_=merge_catalog([{"name":"公开频道","link":"https://t.me/sou261315","status":"approved"}],[])
+        catalog=Mock()
+        self.assertEqual(search_scope(catalog,items,set(),"@sou261315","","auto",42)[0],items)
+        self.assertEqual(search_scope(catalog,items,set(),"@sou261315","","external",42)[0],[])
+        catalog.external.assert_not_called()
+
+    def test_chinese_text_prioritized_among_relevant(self):
+        rows=[{"url":"https://t.me/python_fa","title":"Python Forever","content":"آموزش پایتون"},
+              {"url":"https://t.me/python_zh","title":"Python 中文交流","content":"编程技术交流"},
+              {"url":"https://t.me/python_ru","title":"Python Portal","content":"Уроки"},
+              {"url":"https://t.me/no_match","title":"中文新闻"}]
+        results=external_items(rows,set(),"python")
+        self.assertEqual(results[0]["id"],"python_zh")
+        self.assertNotIn("no_match",[x["id"] for x in results])
+
+
+class MiniClickTests(unittest.TestCase):
+    def setUp(self):
+        self.items,_=merge_catalog([
+            {"name":"已收录","link":"https://t.me/approved","status":"approved"},
+            {"name":"不展示","link":"https://t.me/blocked","status":"disabled"}],[])
+
+    def test_only_current_catalog_and_dedupe(self):
+        with tempfile.TemporaryDirectory() as td:
+            path=Path(td)/"trends.sqlite3"; clicks=MiniClicks(path,True)
+            self.assertFalse(clicks.record("blocked",self.items,42))
+            self.assertFalse(clicks.record("external",self.items,42))
+            self.assertFalse(path.exists())
+            self.assertTrue(clicks.record("approved",self.items,42))
+            self.assertFalse(clicks.record("approved",self.items,42))
+            self.assertTrue(clicks.record("approved",self.items,43))
+            self.assertEqual(clicks.top(self.items)[0]["clicks"],2)
+            self.assertEqual(MiniClicks(path,True).top(self.items)[0]["clicks"],2)
+            self.assertEqual(clicks.top([]),[])
+            self.assertEqual(clicks.top([{**self.items[0],"name":"renamed"}]),[])
+
+    def test_disabled_no_write(self):
+        with tempfile.TemporaryDirectory() as td:
+            path=Path(td)/"trends.sqlite3";clicks=MiniClicks(path,False)
+            self.assertFalse(clicks.record("approved",self.items,42))
+            self.assertFalse(path.exists())
+
+
 class TrendsTests(unittest.TestCase):
     def setUp(self):
         self.items, _ = merge_catalog([
@@ -389,7 +492,7 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual((data["scope"],data["resolved_source"],data["catalog_total"]),("catalog","catalog",2))
         data=self.get("/api/search?"+urlencode({"q":"搜搜","scope":"external"}))
         self.assertEqual((data["total"],data["resolved_source"],data["catalog_total"]),(0,"external",2))
-        self.assertEqual(self.get("/health")["version"],"1.3")
+        self.assertEqual(self.get("/health")["version"],"1.4")
         with self.assertRaises(HTTPError) as e:
             self.get("/api/search?scope=invalid")
         self.assertEqual(e.exception.code,400)
@@ -485,6 +588,37 @@ class HTTPTests(unittest.TestCase):
         with self.assertRaises(HTTPError) as exc:
             self.get("/api/catalog")
         self.assertEqual(exc.exception.code,401)
+
+    def post_click(self, data, header=""):
+        with urlopen(Request(self.base+"/api/click",data=json.dumps(data).encode(),
+                             headers={"Content-Type":"application/json","X-Telegram-Init-Data":header},method="POST"),timeout=3) as response:
+            return json.loads(response.read())
+
+    def test_click_demo_no_write(self):
+        self.assertEqual(self.post_click({"id":"sou261315"}),{"recorded":False})
+        self.assertEqual(self.get("/api/trends")["mini_ranking"],[])
+
+    def test_click_requires_auth_and_admin(self):
+        self.server.catalog.demo=False;self.server.admin_only_id=999
+        auth=signed(auth_date=str(int(time.time())))
+        with patch.object(self.server.catalog,"read") as read:
+            for header,status in (("",401),(auth,403)):
+                with self.assertRaises(HTTPError) as exc:
+                    self.post_click({"id":"sou261315"},header)
+                self.assertEqual(exc.exception.code,status)
+            read.assert_not_called()
+
+    def test_click_signed_identity_no_override(self):
+        items,_=self.server.catalog.read()
+        self.server.catalog.demo=False;self.server.admin_only_id=42
+        auth=signed(auth_date=str(int(time.time())))
+        self.server.catalog.clicks.enabled=True
+        with patch.object(self.server.catalog,"read",return_value=(items,set())),patch.object(self.server.catalog.clicks,"record",return_value=True) as recorded:
+            self.assertEqual(self.post_click({"id":"sou261315"},auth),{"recorded":True})
+            recorded.assert_called_once_with("sou261315",items,42)
+            with self.assertRaises(HTTPError) as exc:
+                self.post_click({"id":"sou261315","user_id":999},auth)
+            self.assertEqual(exc.exception.code,400)
 
     def test_static(self):
         with urlopen(self.base+"/",timeout=3) as response:
