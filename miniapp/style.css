@@ -56,3 +56,20 @@ textarea.workflow-input{resize:vertical;min-height:80px}
 .workflow-form p{margin:0}
 .danger-action{font-size:13px;font-weight:700;background:#422a31;color:#ffd1d0;border:1px solid #71474b;border-radius:10px;padding:8px 12px}
 .admin-navigation{margin:0 0 14px}
+
+/* V1.7 merchant center and order tools */
+.plan-picker{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px}
+.plan-picker .secondary[aria-pressed=true]{color:var(--accent);background:#314932;border-color:#496c42}
+#promotion-draft{margin-top:16px}
+.draft-plan{display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--border);padding-bottom:12px}
+.order-tools{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin:14px 0}
+.order-tools select{padding:8px;font-size:13px}
+.order-count-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.order-count-grid button{display:flex;flex-direction:column;text-align:left;gap:5px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;color:var(--ink);min-width:0}
+.order-count-grid button strong{font-size:24px;color:var(--accent)}
+.order-count-grid button span{font-size:12px;color:var(--muted)}
+.order-count-grid button[aria-pressed=true]{border-color:var(--accent);background:#263d31}
+.order-details-line{display:flex;flex-direction:column;gap:5px;padding:8px 0;border-top:1px solid var(--border);overflow-wrap:anywhere;white-space:pre-wrap}
+.order-detail-card .plan-price{font-size:24px}
+
+#promotion-draft label,.order-detail-card .order-details-line{align-self:stretch}
