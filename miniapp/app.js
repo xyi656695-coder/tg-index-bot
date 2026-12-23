@@ -363,6 +363,98 @@ $("admin-orders-next").addEventListener("click",()=>renderAdminOrders(adminOrder
 $("admin-copy-orders").addEventListener("click",()=>copyCommand("/orders","admin-orders-feedback"));
 $("admin-copy-allorders").addEventListener("click",()=>copyCommand("/allorders","admin-orders-feedback"));
 $("admin-orders-open-bot").addEventListener("click",()=>openLink(botLink));
+let opsDays=7,opsSeq=0;
+function opsNumber(value){return typeof value==="number"&&Number.isFinite(value)?value.toLocaleString("zh-CN"):"—";}
+function opsTile(label,value,sub=""){
+  const tile=document.createElement("div"),title=document.createElement("span"),number=document.createElement("strong");
+  tile.className="ops-tile";title.className="hint";title.textContent=label;number.textContent=opsNumber(value);tile.append(title,number);
+  if(sub){const note=document.createElement("span");note.className="hint";note.textContent=sub;tile.append(note);}
+  return tile;
+}
+function opsGrid(parent,tiles){
+  const grid=document.createElement("div");grid.className="ops-grid";grid.append(...tiles);parent.append(grid);
+}
+function opsNote(parent,message){const el=document.createElement("p");el.className="hint ops-note";el.textContent=message;parent.append(el);}
+function opsHeading(parent,label){const el=document.createElement("h2");el.textContent=label;parent.append(el);}
+function opsStatusRows(parent,title,counts,labels){
+  const section=document.createElement("div");section.className="ops-status-section";opsHeading(section,title);
+  const result=document.createElement("div");result.className="ops-status-list";
+  for(const [key,label] of Object.entries(labels)){
+    const row=document.createElement("div"),name=document.createElement("span"),value=document.createElement("strong");
+    row.className="ops-status-row";name.textContent=label;value.textContent=opsNumber(counts[key]??0);row.append(name,value);result.append(row);
+  }
+  if(counts.other){const row=document.createElement("div");row.className="ops-status-row";row.textContent="其他状态："+opsNumber(counts.other);result.append(row);}
+  section.append(result);parent.append(section);
+}
+function opsTable(parent,headers,rows){
+  const wrap=document.createElement("div");wrap.className="ops-table-wrap";const table=document.createElement("table");table.className="ops-table";
+  const head=document.createElement("thead"),tr=document.createElement("tr");for(const name of headers){const th=document.createElement("th");th.scope="col";th.textContent=name;tr.append(th);}head.append(tr);
+  const body=document.createElement("tbody");for(const row of rows){const line=document.createElement("tr");for(const value of row){const cell=document.createElement("td");cell.textContent=typeof value==="number"?opsNumber(value):value;line.append(cell);}body.append(line);}
+  table.append(head,body);wrap.append(table);parent.append(wrap);
+}
+function opsRenderSummary(data){
+  const out=$("ops-summary");out.replaceChildren();opsHeading(out,"平台总览");
+  const db=data.database,visible=data.visible;
+  opsGrid(out,[opsTile("当前可见资源",visible?.total),opsTile("有资源分类",visible?.categories?.length),
+    opsTile("Bot 已记录账号",db?.bot_accounts?.total),opsTile("Bot 近7日有记录",db?.bot_accounts?.seen_7d),
+    opsTile("待审核资源",db?.resources?.counts.pending),opsTile("待处理举报",db?db.reports.counts.pending+db.reports.counts.in_review:null),
+    opsTile("真实推广订单",db?.orders?.total),opsTile("启用套餐",db?.active_plans)]);
+  if(!visible)opsNote(out,"实时可见目录暂不可用。");
+  if(visible?.categories.length){
+    opsHeading(out,"已收录分类");opsTable(out,["分类","可见资源"],visible.categories.map(x=>[x.name,x.count]));
+  }
+  opsNote(out,"Bot账号为历史已记录账号，近7日为 last_seen_at 有记录的账号，不代表全部用户或实际访问。");
+  if(!db){opsNote(out,"PostgreSQL 汇总暂不可用，缺失数据以 — 显示。");return;}
+  opsStatusRows(out,"数据库资源状态（含旧目录）",db.resources.counts,{approved:"已批准",pending:"待审核",rejected:"已拒绝",disabled:"已下架"});
+  opsStatusRows(out,"举报状态",db.reports.counts,{pending:"待处理",in_review:"处理中",resolved:"已处理",dismissed:"已驳回"});
+  opsStatusRows(out,"真实订单状态",db.orders.counts,orderStatus);
+  opsStatusRows(out,"广告记录状态",db.ads.counts,adStatus);
+  opsNote(out,"订单和广告排除测试订单；状态及数量不等于到账金额、收入或实时广告曝光。");
+}
+const opsStateLabels={disabled:"统计未开启。",not_started:"暂无记录，等待首次有效访问。",unavailable:"统计暂时不可用。"};
+function opsRenderTraffic(data){
+  const out=$("ops-traffic");out.replaceChildren();const m=data.miniapp;
+  if(m.state!=="ok"){empty(out,opsStateLabels[m.state]||"暂无统计数据。");return;}
+  const t=m.totals,today=m.days[m.days.length-1];
+  opsGrid(out,[opsTile("今日打开账号",today?.accounts,"UTC 日内去重"),opsTile("打开请求",t.catalog_loads),
+    opsTile("搜索请求",t.search_requests),opsTile("0条结果请求",t.zero_results),
+    opsTile("Tavily 请求尝试",t.provider_requests),opsTile("Tavily 请求异常",t.provider_errors),
+    opsTile("外部缓存命中",t.cache_hits),opsTile("账号-日次数",t.account_days,"跨日可能重复")]);
+  opsNote(out,"自 "+m.started_on+" 起记录（UTC）。搜索只计有关键词的第一页返回，切换筛选可能产生新请求；0条结果也包括服务异常或筛选后的空结果。缓存命中含并发复用，不等于实际节省的付费额度。");
+  opsHeading(out,"每日记录");opsTable(out,["UTC 日期","打开账号","搜索","0结果"],[...m.days].reverse().map(r=>[r.day.slice(5),r.accounts,r.search_requests,r.zero_results]));
+  opsNote(out,"开启前日期不计入，无记录的日期显示0；0并不证明当日服务一直在线。");
+}
+function opsRenderClicks(data){
+  const out=$("ops-clicks");out.replaceChildren();const bot=data.database?.bot_clicks,mini=data.mini_clicks;
+  opsGrid(out,[opsTile("Bot 目录点击记录",bot?.total,"数据库日期"),opsTile("Mini App 目录点击",mini.total,"UTC 日期")]);
+  if(mini.state!=="ok")opsNote(out,"Mini App："+(opsStateLabels[mini.state]||"暂无数据。"));
+  if(bot){opsHeading(out,"Bot 每日点击");opsTable(out,["日期","记录次数"],[...bot.days].reverse().map(r=>[r.day.slice(5),r.count]));}
+  if(mini.state==="ok"){opsHeading(out,"Mini App 每日点击");opsTable(out,["UTC 日期","记录次数"],[...mini.days].reverse().map(r=>[r.day.slice(5),r.count]));}
+  opsNote(out,"点击为历史记录次数，含已有与旧目录记录，不代表实际加入人数；两个来源可能重复，不相加为访客数。");
+}
+function opsRenderSettings(settings){
+  const out=$("ops-settings");out.replaceChildren();
+  const labels={admin_only:"管理员专用测试",external_search:"外部搜索",hot_search:"热搜",click_stats:"Mini App 点击统计",ops_stats:"运营访问统计",resource_write:"资源写入",direct_approval:"直接批准资源",workflow_notify:"审核通知"};
+  for(const [key,label] of Object.entries(labels)){
+    const row=document.createElement("div"),name=document.createElement("span"),value=document.createElement("strong");
+    row.className="ops-setting";name.textContent=label;value.textContent=settings[key]?"已开启":"已关闭";value.className=settings[key]?"ops-on":"ops-off";row.append(name,value);out.append(row);
+  }
+}
+async function renderOps(){
+  if(!state.canReview)return;
+  const seq=++opsSeq;
+  for(const btn of document.querySelectorAll("[data-ops-days]"))btn.setAttribute("aria-pressed",String(Number(btn.dataset.opsDays)===opsDays));
+  $("ops-access").textContent="正在读取运营数据…";
+  for(const id of ["ops-summary","ops-traffic","ops-clicks"])empty($(id),"加载中…");
+  $("ops-settings").replaceChildren();
+  try{
+    const d=await api("/api/admin/overview",{days:opsDays});if(seq!==opsSeq)return;
+    $("ops-access").textContent=d.settings.admin_only?"仅管理员测试 · 非公开运营数据":"仅超级管理员 · 非公开运营数据";
+    opsRenderSummary(d);opsRenderTraffic(d);opsRenderClicks(d);opsRenderSettings(d.settings);
+  }catch(e){if(seq!==opsSeq)return;$("ops-access").textContent=e.message;for(const id of ["ops-summary","ops-traffic","ops-clicks"])empty($(id),"统计暂时无法读取。");}
+}
+$("ops-refresh").addEventListener("click",renderOps);
+for(const btn of document.querySelectorAll("[data-ops-days]"))btn.addEventListener("click",()=>{const days=Number(btn.dataset.opsDays);if(days!==opsDays){opsDays=days;renderOps();}});
 async function copyCommand(command,feedback){
   try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(command);$(feedback).textContent="命令已复制，请粘贴到机器人私聊。";}
   catch{$(feedback).textContent="请手动复制命令："+command;}
@@ -565,10 +657,10 @@ $("audit-refresh").addEventListener("click",()=>renderAudit(1));
 $("audit-previous").addEventListener("click",()=>renderAudit(Math.max(1,auditPage-1)));
 $("audit-next").addEventListener("click",()=>renderAudit(auditPage+1));
 function showTab(tab){
-  if(["review","reports","audit","commerce-admin"].includes(tab)&&!state.canReview)return;
-  for(const t of ["search","discover","saved","profile","promotion","orders","order-detail","commerce-admin","submit","detail","review","mine","reports","audit"]){$(t+"-view").hidden=t!==tab;}
-  document.querySelectorAll(".tab").forEach(btn=>{const on=btn.dataset.tab===(tab==="detail"?detailBack:["orders","order-detail","commerce-admin","submit","review","mine","reports","audit"].includes(tab)?"profile":tab);btn.classList.toggle("active",on);if(on)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");});
-  if(tab==="saved")renderSaved();if(tab==="discover")renderTrends();if(tab==="promotion")renderCommerce();if(tab==="orders")renderOrders();if(tab==="review")renderReview();if(tab==="submit")loadSubmissionOptions();if(tab==="mine")renderMine();if(tab==="reports")renderReports();if(tab==="audit")renderAudit();if(tab==="commerce-admin")renderAdminOrders();window.scrollTo({top:0,behavior:"auto"});
+  if(["review","reports","audit","commerce-admin","ops"].includes(tab)&&!state.canReview)return;
+  for(const t of ["search","discover","saved","profile","promotion","orders","order-detail","commerce-admin","ops","submit","detail","review","mine","reports","audit"]){$(t+"-view").hidden=t!==tab;}
+  document.querySelectorAll(".tab").forEach(btn=>{const on=btn.dataset.tab===(tab==="detail"?detailBack:["orders","order-detail","commerce-admin","ops","submit","review","mine","reports","audit"].includes(tab)?"profile":tab);btn.classList.toggle("active",on);if(on)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");});
+  if(tab==="saved")renderSaved();if(tab==="discover")renderTrends();if(tab==="promotion")renderCommerce();if(tab==="orders")renderOrders();if(tab==="review")renderReview();if(tab==="submit")loadSubmissionOptions();if(tab==="mine")renderMine();if(tab==="reports")renderReports();if(tab==="audit")renderAudit();if(tab==="commerce-admin")renderAdminOrders();if(tab==="ops")renderOps();window.scrollTo({top:0,behavior:"auto"});
 }
 let searchController;
 function syncScope(){
@@ -623,7 +715,7 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openLink(b.dataset.open)));
 async function init(){
   try{
-    const d=await api("/api/catalog");state.user=d.user;state.demo=d.demo;state.items=d.items;state.categories=d.categories;state.externalEnabled=d.external_enabled===true;state.canReview=d.can_review===true;state.resourceWrites=d.resource_writes===true;state.directApproval=d.direct_approval===true;connectBot(d.bot_link);$("review-entry").hidden=!state.canReview;$("commerce-admin-entry").hidden=!state.canReview;
+    const d=await api("/api/catalog");state.user=d.user;state.demo=d.demo;state.items=d.items;state.categories=d.categories;state.externalEnabled=d.external_enabled===true;state.canReview=d.can_review===true;state.resourceWrites=d.resource_writes===true;state.directApproval=d.direct_approval===true;connectBot(d.bot_link);$("review-entry").hidden=!state.canReview;$("commerce-admin-entry").hidden=!state.canReview;$("ops-entry").hidden=!state.canReview;
     $("auth-label").textContent=d.demo?"本地预览":"已验证";$("profile-name").textContent=d.user.name||"Telegram 用户";
     $("profile-username").textContent=d.user.username?"@"+d.user.username:d.demo?"演示数据，非生产目录":"Telegram 身份已验证";
     $("profile-avatar").textContent=(d.user.name||"搜").slice(0,1);
