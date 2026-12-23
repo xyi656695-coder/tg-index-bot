@@ -16,7 +16,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from commerce import (MERCHANT_SQL, ORDERS_SQL, PLANS_SQL, amount_text, configured_bot_link, read_commerce, read_orders, order_view)
+from commerce import (MERCHANT_SQL, ORDERS_SQL, PLANS_SQL, FILTERED_ORDERS_SQL, ORDER_DETAIL_SQL, ADMIN_COUNTS_SQL, ADMIN_ORDERS_SQL, ADMIN_FILTERED_ORDERS_SQL, amount_text, configured_bot_link, read_commerce, read_orders, read_order_detail, read_admin_orders, order_view)
 from server import (AppServer, Catalog, HotSearch, MiniClicks, RateLimit, TypeIndex, Unauthorized, configured_admin_only, configured_review_admin, external_items,
                     hot_term, merge_catalog, rank_resources, recommendations, review_projection, search_catalog, search_scope, telegram_link, telegram_public_chat, send_workflow_notification, verify_init_data)
 
@@ -665,6 +665,68 @@ class CommerceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             read_orders(StubConn({}),42,0)
 
+    def test_order_filter_is_bound_and_applied_before_pagination(self):
+        conn=StubConn({FILTERED_ORDERS_SQL:[self.order()]})
+        result=read_orders(conn,42,3,"pending_review")
+        self.assertEqual(conn.calls[0],(FILTERED_ORDERS_SQL,(42,"pending_review",11,20)))
+        self.assertIn("o.status = %s",FILTERED_ORDERS_SQL)
+        self.assertIn("o.user_id = %s",FILTERED_ORDERS_SQL)
+        self.assertIn("o.is_test_order IS FALSE",FILTERED_ORDERS_SQL)
+        self.assertEqual(result["status"],"pending_review")
+
+    def test_bad_order_status_does_not_query(self):
+        conn=StubConn({})
+        with self.assertRaises(ValueError):
+            read_orders(conn,42,1,"approved' OR TRUE")
+        self.assertEqual(conn.calls,[])
+
+    def test_order_detail_owner_and_test_scoped(self):
+        row={**self.order(),"resource_link":"https://t.me/example","description":"介绍",
+             "proof_present":True,"reference_present":False}
+        conn=StubConn({ORDER_DETAIL_SQL:[row]})
+        detail=read_order_detail(conn,42,7)
+        self.assertEqual(conn.calls[0],(ORDER_DETAIL_SQL,(42,7)))
+        self.assertIn("o.id = %s",ORDER_DETAIL_SQL)
+        self.assertIn("o.user_id = %s",ORDER_DETAIL_SQL)
+        self.assertIn("o.is_test_order IS FALSE",ORDER_DETAIL_SQL)
+        self.assertTrue(detail["proof_present"])
+        self.assertFalse(detail["reference_present"])
+        self.assertEqual(detail["description"],"介绍")
+        for key in ("payment_txid","payment_proof_file_id","username","user_id","review_note"):
+            self.assertNotIn(key,detail)
+
+    def test_missing_order_detail_is_not_returned(self):
+        self.assertIsNone(read_order_detail(StubConn({}),42,7))
+        conn=StubConn({})
+        for invalid in (0,-1,9223372036854775808):
+            with self.assertRaises(ValueError):
+                read_order_detail(conn,42,invalid)
+        self.assertEqual(conn.calls,[])
+
+    def test_admin_counts_and_filtered_order_list(self):
+        conn=StubConn({ADMIN_COUNTS_SQL:[{"status":"pending_review","count":3},{"status":"expired","count":2}],
+                       ADMIN_FILTERED_ORDERS_SQL:[self.order()]})
+        view=read_admin_orders(conn,2,"pending_review")
+        self.assertEqual(view["total"],5)
+        self.assertEqual(view["counts"]["pending_review"],3)
+        self.assertEqual(view["counts"]["approved"],0)
+        self.assertEqual(conn.calls[1],(ADMIN_FILTERED_ORDERS_SQL,("pending_review",11,10)))
+        self.assertIn("is_test_order IS FALSE",ADMIN_COUNTS_SQL)
+        self.assertIn("o.is_test_order IS FALSE",ADMIN_FILTERED_ORDERS_SQL)
+        for key in ("payment_txid","user_id","username","review_note","resource_link"):
+            self.assertNotIn(key,view["items"][0])
+
+    def test_admin_empty_counts_and_invalid_filter(self):
+        conn=StubConn({})
+        result=read_admin_orders(conn,1)
+        self.assertEqual(result["total"],0)
+        self.assertEqual(result["items"],[])
+        self.assertEqual(conn.calls[1],(ADMIN_ORDERS_SQL,(11,0)))
+        conn=StubConn({})
+        with self.assertRaises(ValueError):
+            read_admin_orders(conn,1,"unknown")
+        self.assertEqual(conn.calls,[])
+
 
 class HTTPTests(unittest.TestCase):
     def setUp(self):
@@ -694,7 +756,7 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual((data["scope"],data["resolved_source"],data["catalog_total"]),("catalog","catalog",2))
         data=self.get("/api/search?"+urlencode({"q":"搜搜","scope":"external"}))
         self.assertEqual((data["total"],data["resolved_source"],data["catalog_total"]),(0,"external",2))
-        self.assertEqual(self.get("/health")["version"],"1.6")
+        self.assertEqual(self.get("/health")["version"],"1.7")
         with self.assertRaises(HTTPError) as e:
             self.get("/api/search?scope=invalid")
         self.assertEqual(e.exception.code,400)
@@ -751,6 +813,69 @@ class HTTPTests(unittest.TestCase):
             db.assert_called_once_with(42,2)
             self.get("/api/commerce",auth)
             self.assertEqual(db.call_args.args,(42,None))
+
+    def test_filtered_order_endpoint_uses_verified_id(self):
+        self.server.catalog.demo=False
+        auth=signed(auth_date=str(int(time.time())))
+        with patch("server.database_view",return_value={"items":[]}) as db:
+            self.get("/api/orders?page=2&status=expired",auth)
+            db.assert_called_once_with(42,2,"expired")
+        with patch("server.database_view") as db:
+            for path in ("/api/orders?status=nope","/api/orders?status=approved&status=expired"):
+                with self.assertRaises(HTTPError) as exc:
+                    self.get(path,auth)
+                self.assertEqual(exc.exception.code,400)
+            db.assert_not_called()
+
+    def test_order_detail_auth_and_owner_scope(self):
+        self.server.catalog.demo=False
+        auth=signed(auth_date=str(int(time.time())))
+        with patch("server.database_order_detail",return_value={"id":"7"}) as db:
+            with self.assertRaises(HTTPError) as exc:
+                self.get("/api/order?order_id=7")
+            self.assertEqual(exc.exception.code,401)
+            db.assert_not_called()
+            self.assertEqual(self.get("/api/order?order_id=7",auth)["item"]["id"],"7")
+            db.assert_called_once_with(42,7)
+
+    def test_order_detail_invalid_and_missing(self):
+        self.server.catalog.demo=False
+        auth=signed(auth_date=str(int(time.time())))
+        with patch("server.database_order_detail",return_value=None) as db:
+            for query in ("order_id=0","order_id=9223372036854775808","order_id=7&user_id=99",
+                          "order_id=7&order_id=8","order_id=-1"):
+                with self.assertRaises(HTTPError) as exc:
+                    self.get("/api/order?"+query,auth)
+                self.assertEqual(exc.exception.code,400)
+            db.assert_not_called()
+            with self.assertRaises(HTTPError) as exc:
+                self.get("/api/order?order_id=7",auth)
+            self.assertEqual(exc.exception.code,404)
+
+    def test_admin_orders_requires_admin_even_when_public_enabled(self):
+        self.server.catalog.demo=False
+        self.server.admin_only_id=None
+        self.server.review_admin_id=999
+        auth=signed(auth_date=str(int(time.time())))
+        with patch("server.database_admin_orders") as db:
+            for header,code in (("",401),(auth,403)):
+                with self.assertRaises(HTTPError) as exc:
+                    self.get("/api/admin/orders",header)
+                self.assertEqual(exc.exception.code,code)
+            db.assert_not_called()
+        self.server.review_admin_id=42
+        with patch("server.database_admin_orders",return_value={"items":[],"total":0,"counts":{}}) as db:
+            self.get("/api/admin/orders?page=2&status=pending_review",auth)
+            db.assert_called_once_with(2,"pending_review")
+
+    def test_demo_order_details_and_admin_never_use_database(self):
+        with patch("server.database_order_detail") as detail,patch("server.database_admin_orders") as admin:
+            for path,code in (("/api/order?order_id=7",404),("/api/admin/orders",403)):
+                with self.assertRaises(HTTPError) as exc:
+                    self.get(path)
+                self.assertEqual(exc.exception.code,code)
+            detail.assert_not_called()
+            admin.assert_not_called()
 
     def test_client_cannot_override_user_id(self):
         self.server.catalog.demo=False
