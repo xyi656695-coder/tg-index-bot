@@ -17,7 +17,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from commerce import (MERCHANT_SQL, ORDERS_SQL, PLANS_SQL, FILTERED_ORDERS_SQL, ORDER_DETAIL_SQL, ADMIN_COUNTS_SQL, ADMIN_ORDERS_SQL, ADMIN_FILTERED_ORDERS_SQL, amount_text, configured_bot_link, read_commerce, read_orders, read_order_detail, read_admin_orders, order_view)
-from server import (AppServer, Catalog, HotSearch, MiniClicks, RateLimit, TypeIndex, Unauthorized, configured_admin_only, configured_review_admin, external_items,
+from server import (has_han_text, query_tokens, project_provider_rows, search_score, AppServer, Catalog, HotSearch, MiniClicks, RateLimit, TypeIndex, Unauthorized, configured_admin_only, configured_review_admin, external_items,
                     hot_term, merge_catalog, rank_resources, recommendations, review_projection, search_catalog, search_scope, telegram_link, telegram_public_chat, send_workflow_notification, verify_init_data)
 
 TOKEN = "12345:test-only-secret"
@@ -341,6 +341,152 @@ class TypeAndRecommendationTests(unittest.TestCase):
         self.assertEqual({x["category"] for x in rows},{"工具","交流"})
         self.assertEqual(len(rows),2)
         self.assertTrue(all(x["source"]=="catalog" for x in rows))
+
+
+class SearchV18Tests(unittest.TestCase):
+    @staticmethod
+    def item(name,username,description="",category="其他",source="catalog"):
+        return {"name":name,"id":username,"description":description,"category":category,
+                "source":source,"link":"https://t.me/"+username}
+
+    @staticmethod
+    def response(rows):
+        reply=Mock()
+        reply.__enter__=Mock(return_value=reply)
+        reply.__exit__=Mock(return_value=False)
+        reply.read.return_value=json.dumps({"results":rows}).encode()
+        return reply
+
+    def test_traditional_simplified_and_mixed_terms(self):
+        items=[self.item("Python 教程","pytutorial","软件开发"),
+               self.item("新闻速递","news_today"),self.item("開源 軟體","opensource_news")]
+        self.assertEqual(query_tokens("Ｐｙｔｈｏｎ教學"),["python","教學"])
+        self.assertEqual([i["id"] for i in search_catalog(items,"Python教學")],["pytutorial"])
+        self.assertEqual([i["id"] for i in search_catalog(items,"开源软件")],["opensource_news"])
+        self.assertEqual([i["id"] for i in search_catalog(items,"新聞")][0],"news_today")
+
+    def test_all_terms_match_across_fields_and_unknown_name_not_split(self):
+        rows=[self.item("Python 交流","python_chat","精选教學资料"),
+              self.item("Python 新闻","python_news"),self.item("学习教程","study_hub")]
+        self.assertEqual([i["id"] for i in search_catalog(rows,"python教程")],["python_chat"])
+        self.assertEqual(query_tokens("某个未知软件名称"),["某个未知软件名称"])
+        self.assertEqual(search_catalog(rows,"python 不存在"),[])
+
+    def test_short_tokens_and_programming_punctuation(self):
+        rows=[self.item("Daily Google JSON","daily_google"),
+              self.item("AI、Go、JS","dev_hub"),self.item("人工智能","artificial_intelligence"),
+              self.item("C++ 教程","cpp_learn"),self.item("C 语言","c_language")]
+        self.assertEqual({i["id"] for i in search_catalog(rows,"AI")},{"dev_hub","artificial_intelligence"})
+        for term in ("Go","JS"):
+            self.assertEqual([i["id"] for i in search_catalog(rows,term)],["dev_hub"])
+        self.assertEqual([i["id"] for i in search_catalog(rows,"C++")],["cpp_learn"])
+        self.assertIsNone(search_score(rows[0],"AI"))
+
+    def test_exact_canonical_and_synonyms_do_not_expand_identity(self):
+        rows=[self.item("人工智能","ai_news"),self.item("AI 频道","ai_channel")]
+        self.assertEqual([i["id"] for i in search_catalog(rows,"@ai_channel")],["ai_channel"])
+        self.assertEqual(search_catalog(rows,"@ai_missing"),[])
+
+    def test_explicit_synonym_phrase_and_han_filter(self):
+        rows=[self.item("開源專案","openproj"),self.item("Open Source","sourcehub",category="中文工具")]
+        self.assertEqual(len(search_catalog(rows,"open source")),2)
+        self.assertTrue(has_han_text(rows[0]))
+        self.assertFalse(has_han_text(rows[1]))
+        self.assertTrue(has_han_text(self.item("Python","pythonnews","中文介绍")))
+
+    def test_external_requires_all_terms_and_chinese_preference(self):
+        rows=[{"url":"https://t.me/python_ru","title":"Python Portal"},
+              {"url":"https://t.me/python_zh","title":"Python 教學"},
+              {"url":"https://t.me/python_en","title":"Python tutorial"},
+              {"url":"https://t.me/cooking","title":"Cooking tutorial"}]
+        results=external_items(rows,set(),"python 教程")
+        self.assertEqual({r["id"] for r in results},{"python_zh","python_en"})
+        self.assertEqual(results[0]["id"],"python_zh")
+
+    def test_combined_preserves_catalog_first_and_deduplicates(self):
+        local=self.item("Python 教程","local_py")
+        external=self.item("Python 中文","external_py",source="external")
+        blocked=self.item("Python 被下架","disabled_py",source="external")
+        provider=Mock()
+        provider.external.return_value=([external,external,dict(local,source="external"),blocked],"")
+        rows,note,source,total=search_scope(provider,[local],{blocked["link"]},"python","","combined",42)
+        self.assertEqual([i["id"] for i in rows],["local_py","external_py"])
+        self.assertEqual((source,total),("combined",1))
+        self.assertEqual(provider.external.call_args.args[2],{local["link"],blocked["link"]})
+
+    def test_combined_exact_catalog_or_blocked_skips_external(self):
+        item=self.item("频道","approved_one")
+        c=Mock()
+        self.assertEqual(search_scope(c,[item],set(),"@approved_one","","combined",42)[0],[item])
+        self.assertEqual(search_scope(c,[item],{item["link"]},"@approved_one","","combined",42)[0],[])
+        c.external.assert_not_called()
+
+    def test_punctuation_and_one_character_do_not_spend_provider(self):
+        provider=Mock()
+        for q in ("!?", "a","工","https://example.com", "https://t.me/+secret"):
+            self.assertEqual(search_scope(provider,[],set(),q,"","combined",42)[0],[])
+        provider.external.assert_not_called()
+
+    def test_provider_projection_drops_private_urls_and_raw_extras(self):
+        rows=project_provider_rows([{"url":"https://example.com","title":"网页"},
+                                    {"url":"https://t.me/+private","title":"私密"},
+                                    {"url":"https://t.me/s/publichub/42","title":"Python","content":"a"*800,
+                                     "raw_content":"private","score":1,"other":"secret"}])
+        self.assertEqual(len(rows),1)
+        self.assertEqual(set(rows[0]),{"url","title","content"})
+        self.assertEqual(rows[0]["url"],"https://t.me/publichub")
+        self.assertEqual(len(rows[0]["content"]),500)
+
+    def test_positive_cache_uses_one_request_and_checks_current_exclusions(self):
+        rows=[{"url":"https://t.me/python_zh","title":"Python 中文教程","raw_content":"not cached"}]
+        with patch.dict("os.environ",{"MINIAPP_EXTERNAL_SEARCH":"1","TAVILY_API_KEY":"tvly-test"}),patch("server.urlopen",return_value=self.response(rows)) as provider:
+            c=Catalog(False)
+            self.assertEqual(len(c.external("Python",42,set())[0]),1)
+            self.assertEqual(c.external("ＰＹＴＨＯＮ",43,{"https://t.me/python_zh"})[0],[])
+            expiry,raw,*_=c.external_cache["python"]
+            self.assertGreater(expiry-time.monotonic(),590)
+            self.assertNotIn("raw_content",raw[0])
+            provider.assert_called_once()
+            c.types.close()
+
+    def test_empty_cache_short_lived(self):
+        with patch.dict("os.environ",{"MINIAPP_EXTERNAL_SEARCH":"1","TAVILY_API_KEY":"tvly-test"}),patch("server.urlopen",return_value=self.response([])) as provider:
+            c=Catalog(False)
+            for _ in range(2):self.assertEqual(c.external("python",42,set())[0],[])
+            expiry=c.external_cache["python"][0]-time.monotonic()
+            self.assertGreater(expiry,80);self.assertLessEqual(expiry,90)
+            provider.assert_called_once()
+            c.types.close()
+
+    def test_failed_query_and_provider_429_backoff(self):
+        failure=HTTPError("https://api.tavily.com/search",429,"limited",None,None)
+        with patch.dict("os.environ",{"MINIAPP_EXTERNAL_SEARCH":"1","TAVILY_API_KEY":"tvly-test"}),patch("server.urlopen",side_effect=failure) as provider:
+            c=Catalog(False)
+            self.assertEqual(c.external("python",42,set())[0],[])
+            self.assertEqual(c.external("python",43,set())[0],[])
+            self.assertEqual(c.external("music",43,set())[0],[])
+            self.assertGreater(c.provider_cooldown_until-time.monotonic(),50)
+            provider.assert_called_once()
+            c.types.close()
+
+    def test_combined_alias_exclusion_does_not_hide_catalog(self):
+        index=TypeIndex(True)
+        try:
+            a=self.item("已收录","canonical_one")
+            alias=self.item("外部别名","canonical_alias",source="external")
+            index.remember(alias["id"],"channel",{alias["link"],a["link"]})
+            filtered,_=index.classify([a,alias],"all",set(),42,{a["link"]})
+            self.assertEqual(filtered,[a])
+        finally:index.close()
+
+    def test_later_page_does_not_probe_new_types(self):
+        index=TypeIndex(True)
+        try:
+            item=self.item("群组","maybe_group")
+            with patch("server.telegram_public_chat") as lookup:
+                self.assertEqual(index.classify([item],"supergroup",set(),42,probe=False),([],1))
+                lookup.assert_not_called()
+        finally:index.close()
 
 
 class ReviewTests(unittest.TestCase):
@@ -756,10 +902,39 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual((data["scope"],data["resolved_source"],data["catalog_total"]),("catalog","catalog",2))
         data=self.get("/api/search?"+urlencode({"q":"搜搜","scope":"external"}))
         self.assertEqual((data["total"],data["resolved_source"],data["catalog_total"]),(0,"external",2))
-        self.assertEqual(self.get("/health")["version"],"1.7")
+        self.assertEqual(self.get("/health")["version"],"1.8")
         with self.assertRaises(HTTPError) as e:
             self.get("/api/search?scope=invalid")
         self.assertEqual(e.exception.code,400)
+
+    def test_combined_demo_and_han_filter(self):
+        data=self.get("/api/search?"+urlencode({"q":"搜搜","scope":"combined","language":"han"}))
+        self.assertEqual(data["resolved_source"],"combined")
+        self.assertEqual(data["visible_catalog"],2)
+        self.assertEqual(data["visible_external"],0)
+        self.assertEqual(data["page_count"],1)
+        self.assertEqual(data["language"],"han")
+
+    def test_mixed_search_pagination_counts_and_text_filter(self):
+        self.server.catalog.demo=False
+        auth=signed(auth_date=str(int(time.time())))
+        local=[SearchV18Tests.item("Python 中文教程","local_one")]
+        external=[SearchV18Tests.item("Python 教程","external_"+str(i),source="external") for i in range(10)]
+        external.append(SearchV18Tests.item("Python tutorial","english_hub",source="external"))
+        with patch.object(self.server.catalog,"read",return_value=(local,set())),patch.object(self.server.catalog,"external",return_value=(external,"")):
+            data=self.get("/api/search?"+urlencode({"q":"python","scope":"combined","language":"han","page":1}),auth)
+            self.assertEqual((data["total"],data["visible_catalog"],data["visible_external"],data["page_count"]),(11,1,10,2))
+            self.assertEqual(len(data["items"]),10)
+            self.assertEqual(data["items"][0]["id"],"local_one")
+            data=self.get("/api/search?"+urlencode({"q":"python","scope":"combined","language":"han","page":2}),auth)
+            self.assertEqual(len(data["items"]),1)
+            self.assertFalse(data["has_more"])
+
+    def test_invalid_language_and_duplicate_search_parameters(self):
+        for path in ("/api/search?language=invalid","/api/search?scope=auto&scope=combined","/api/search?unknown=1"):
+            with self.assertRaises(HTTPError) as exc:
+                self.get(path)
+            self.assertEqual(exc.exception.code,400)
 
     def test_saved_checks_current_catalog(self):
         data = self.get("/api/saved?ids=sou261315,removed")
