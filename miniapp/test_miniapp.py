@@ -15,8 +15,8 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from commerce import (MERCHANT_SQL, ORDERS_SQL, PLANS_SQL, amount_text, configured_bot_link, read_commerce, read_orders, order_view)
-from server import (AppServer, Catalog, HotSearch, MiniClicks, RateLimit, Unauthorized, configured_admin_only, external_items,
-                    hot_term, merge_catalog, rank_resources, search_catalog, search_scope, telegram_link, telegram_public_chat, verify_init_data)
+from server import (AppServer, Catalog, HotSearch, MiniClicks, RateLimit, TypeIndex, Unauthorized, configured_admin_only, configured_review_admin, external_items,
+                    hot_term, merge_catalog, rank_resources, recommendations, review_projection, search_catalog, search_scope, telegram_link, telegram_public_chat, verify_init_data)
 
 TOKEN = "12345:test-only-secret"
 NOW = 1800000000
@@ -284,6 +284,83 @@ class SearchV14Tests(unittest.TestCase):
         self.assertNotIn("no_match",[x["id"] for x in results])
 
 
+class TypeAndRecommendationTests(unittest.TestCase):
+    def setUp(self):
+        self.items,_=merge_catalog([
+            {"name":"工具甲","link":"https://t.me/tool_one","status":"approved","category":"工具"},
+            {"name":"工具乙","link":"https://t.me/tool_two","status":"approved","category":"工具"},
+            {"name":"交流群","link":"https://t.me/discuss","status":"approved","category":"交流"},
+            {"name":"待审核","link":"https://t.me/hidden","status":"pending","category":"交流"},
+        ],[])
+        self.index=TypeIndex(True)
+
+    def tearDown(self):
+        self.index.close()
+
+    def test_all_and_unknown_do_not_probe(self):
+        with patch("server.telegram_public_chat") as lookup:
+            rows,n=self.index.classify(self.items,"all",set(),42)
+            self.assertEqual(n,3);self.assertEqual(rows,self.items)
+            rows,n=self.index.classify(self.items,"unknown",set(),42)
+            self.assertEqual(len(rows),3)
+            lookup.assert_not_called()
+
+    def test_verified_type_selection_cache_and_unknown(self):
+        def fake(username):
+            if username=="discuss":
+                return ([{"url":"https://t.me/discuss"}],"supergroup",{"https://t.me/discuss"})
+            if username=="tool_one":
+                return ([{"url":"https://t.me/tool_one"}],"channel",{"https://t.me/tool_one"})
+            return [],"",set()
+        with patch("server.telegram_public_chat",side_effect=fake) as lookup:
+            groups,n=self.index.classify(self.items,"supergroup",set(),42)
+            channels,_=self.index.classify(self.items,"channel",set(),42)
+            unknown,_=self.index.classify(self.items,"unknown",set(),42)
+            self.assertEqual([x["id"] for x in groups],["discuss"])
+            self.assertEqual([x["id"] for x in channels],["tool_one"])
+            self.assertEqual([x["id"] for x in unknown],["tool_two"])
+            self.assertEqual(n,1)
+            self.assertEqual(lookup.call_count,3)
+
+    def test_alias_blocked_not_returned(self):
+        self.index.remember("tool_one","channel",{"https://t.me/old_alias","https://t.me/tool_one"})
+        items,n=self.index.classify(self.items,"all",{"https://t.me/old_alias"},42)
+        self.assertNotIn("tool_one",[x["id"] for x in items])
+        self.assertEqual(n,2)
+
+    def test_disabled_types_never_probe(self):
+        self.index.enabled=False
+        with patch("server.telegram_public_chat") as lookup:
+            self.assertEqual(self.index.classify(self.items,"channel",set(),42),([],3))
+            lookup.assert_not_called()
+
+    def test_recommendation_diversity_no_external_or_pending(self):
+        rows=recommendations(self.items+[{"name":"外部","category":"其他","source":"external","id":"external"}],2)
+        self.assertEqual({x["category"] for x in rows},{"工具","交流"})
+        self.assertEqual(len(rows),2)
+        self.assertTrue(all(x["source"]=="catalog" for x in rows))
+
+
+class ReviewTests(unittest.TestCase):
+    def test_projection_only_resource_fields(self):
+        row={"id":71,"name":"申请","link":"https://t.me/s/Example/1","description":"内容","category":"交流",
+             "active":True,"created_at":datetime(2026,12,24,tzinfo=timezone.utc),
+             "created_by":987654321,"review_note":"private","reviewed_by":2468}
+        result=review_projection([row]*11,2)
+        self.assertEqual((len(result["items"]),result["page"],result["has_more"]),(10,2,True))
+        item=result["items"][0]
+        self.assertEqual((item["id"],item["public_link"]),("71","https://t.me/example"))
+        self.assertNotIn("created_by",item);self.assertNotIn("review_note",item);self.assertNotIn("reviewed_by",item)
+        self.assertEqual(review_projection([{**row,"link":"https://example.org"}],1)["items"][0]["public_link"],"")
+
+    def test_configured_review_admin_missing_or_invalid(self):
+        for value in ("","abc","0","99999999999999999999"):
+            with patch.dict("os.environ",{"ADMIN_USER_ID":value}):
+                self.assertIsNone(configured_review_admin())
+        with patch.dict("os.environ",{"ADMIN_USER_ID":"42"}):
+            self.assertEqual(configured_review_admin(),42)
+
+
 class MiniClickTests(unittest.TestCase):
     def setUp(self):
         self.items,_=merge_catalog([
@@ -492,7 +569,7 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual((data["scope"],data["resolved_source"],data["catalog_total"]),("catalog","catalog",2))
         data=self.get("/api/search?"+urlencode({"q":"搜搜","scope":"external"}))
         self.assertEqual((data["total"],data["resolved_source"],data["catalog_total"]),(0,"external",2))
-        self.assertEqual(self.get("/health")["version"],"1.4")
+        self.assertEqual(self.get("/health")["version"],"1.5")
         with self.assertRaises(HTTPError) as e:
             self.get("/api/search?scope=invalid")
         self.assertEqual(e.exception.code,400)
@@ -619,6 +696,51 @@ class HTTPTests(unittest.TestCase):
             with self.assertRaises(HTTPError) as exc:
                 self.post_click({"id":"sou261315","user_id":999},auth)
             self.assertEqual(exc.exception.code,400)
+
+    def test_type_filter_demo_unconfirmed(self):
+        data=self.get("/api/search?scope=catalog&kind=unknown")
+        self.assertEqual((data["total"],data["unknown_total"],data["kind"]),(2,2,"unknown"))
+        data=self.get("/api/search?scope=catalog&kind=channel")
+        self.assertEqual((data["total"],data["unknown_total"]),(0,2))
+        with self.assertRaises(HTTPError) as e:
+            self.get("/api/search?kind=bogus")
+        self.assertEqual(e.exception.code,400)
+
+    def test_review_demo_never_exposes_data(self):
+        self.server.review_admin_id=0
+        self.assertFalse(self.get("/api/catalog")["can_review"])
+        with patch("server.pending_review_view") as read:
+            with self.assertRaises(HTTPError) as e:
+                self.get("/api/admin/review")
+            self.assertEqual(e.exception.code,403)
+            read.assert_not_called()
+
+    def test_review_requires_superadmin_even_when_public(self):
+        self.server.catalog.demo=False
+        self.server.admin_only_id=None
+        self.server.review_admin_id=999
+        auth=signed(auth_date=str(int(time.time())))
+        with patch("server.pending_review_view") as read:
+            for header,status in (("",401),(auth,403)):
+                with self.assertRaises(HTTPError) as e:
+                    self.get("/api/admin/review",header)
+                self.assertEqual(e.exception.code,status)
+            read.assert_not_called()
+
+    def test_review_admin_signed_read_only_and_no_override(self):
+        items,blocked=self.server.catalog.read()
+        self.server.catalog.demo=False;self.server.review_admin_id=42
+        auth=signed(auth_date=str(int(time.time())))
+        with patch("server.pending_review_view",return_value={"items":[],"page":2,"has_more":False}) as read:
+            with patch.object(self.server.catalog,"read",return_value=(items,blocked)):
+                self.assertTrue(self.get("/api/catalog",auth)["can_review"])
+                self.assertEqual(self.get("/api/admin/review?page=2",auth)["page"],2)
+                read.assert_called_once_with(2)
+                for path in ("/api/admin/review?page=0","/api/admin/review?user_id=42"):
+                    with self.assertRaises(HTTPError) as e:
+                        self.get(path,auth)
+                    self.assertEqual(e.exception.code,400)
+                self.assertEqual(read.call_count,1)
 
     def test_static(self):
         with urlopen(self.base+"/",timeout=3) as response:
