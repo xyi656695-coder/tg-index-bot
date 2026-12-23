@@ -1,8 +1,8 @@
-# 搜搜 SOUSOU Telegram Mini App（V1.2）
+# 搜搜 SOUSOU Telegram Mini App（V1.2.1）
 
 这是 tg-index-bot 的独立模块。它不启动 Telegram polling，不导入 bot.py，不修改生产数据库，不修改现有机器人命令和定时任务。主站为 Telegram 内部小程序，而非另一个网页搜索平台。
 
-## 已实现：V1.2
+## 已实现：V1.2.1
 
 - 手机优先中文搜索界面、资源分类、分页、设备本地收藏、我的页面。
 - 与现有 PostgreSQL 的 resources / categories 表只读连接；仅显示已批准且分类启用的公开 Telegram 资源。
@@ -55,6 +55,7 @@ Set-Location C:\apps\tg-index-bot
 - MINIAPP_INCLUDE_LEGACY：默认 0，仅已批准数据库资源。若需保留现有 data.json 静态目录（例如未下架的旧资源），确认目录内容后可设为 1。代码在合并时按数据库全部状态、链接/目录 ID 屏蔽下架资源；无法读取数据库时返回错误，不以旧 JSON 冒充实时结果。
 - MINIAPP_EXTERNAL_SEARCH：默认 0。若希望启用外部补充，设为 1；使用 TAVILY_API_KEY 环境变量或现有 search_backup_key.txt。当前每用户每分钟最多 4 个外部调用，全服务每小时最多 40 个；相同关键词缓存 5 分钟，目录缓存 5 秒。
 - MINIAPP_HOT_SEARCH：默认 0，设 1 启用公开主题热搜聚合。热搜统计默认保存到运行账户家目录下 .sousou-miniapp/trends.sqlite3；可用 MINIAPP_STATS_PATH 指定项目外的持久化路径。不可提交运行时统计数据库到 GitHub。统计按单进程去重，服务重启后去重窗口重置；30 日前数据会在写入时清理。只统计 Mini App，不统计 Bot 对话的关键词；榜单仅使用现有 Bot 点击数据。
+- MINIAPP_ADMIN_ONLY：默认 0；临时公网测试应设置 1。启用后服务端仅允许签名身份与 ADMIN_USER_ID 完全一致的用户访问全部数据 API，其他有效签名用户返回 403，无签名返回 401。管理 ID 配置无效时拒绝启动。静态页面与不含用户数据的健康接口仍可访问；/health 的 admin_only 字段用于验证是否启用。这是临时预发布访问策略，不影响原机器人。
 - MINIAPP_BOT_USERNAME：设为当前机器人真实公开用户名（例如以 bot 结尾的用户名，无需 Token）。设置后推广和订单页可以打开机器人聊天；未设置则仅提示复制原命令。不会替用户自动发送命令。
 - MINIAPP_PORT：可覆盖默认 8765；建议避免与机器人健康端口冲突。
 
