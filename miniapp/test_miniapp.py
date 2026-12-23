@@ -1,6 +1,6 @@
 """Run: python -m unittest discover -s miniapp -p 'test_*.py' -v"""
 import hashlib
-from contextlib import nullcontext
+from contextlib import nullcontext, closing
 import resources_workflow as workflow
 import operations as ops
 import sqlite3
@@ -921,7 +921,7 @@ class OperationsTests(unittest.TestCase):
         for delta in (0,1):
             with patch("operations.utc_day",return_value=self.day+timedelta(days=delta)):
                 m.record_open(987654321,TOKEN)
-        with sqlite3.connect(self.path) as conn:
+        with closing(sqlite3.connect(self.path)) as conn, conn:
             records=conn.execute("SELECT day,fingerprint FROM ops_daily_accounts ORDER BY day").fetchall()
         self.assertEqual(len(records),2)
         self.assertNotEqual(records[0][1],records[1][1])
@@ -938,7 +938,7 @@ class OperationsTests(unittest.TestCase):
         with patch("operations.utc_day",return_value=self.day):
             m.record_open(42,TOKEN)
             result=m.snapshot(30)
-        with sqlite3.connect(self.path) as conn:
+        with closing(sqlite3.connect(self.path)) as conn, conn:
             self.assertEqual(conn.execute("SELECT DISTINCT day FROM ops_daily").fetchall(),[(self.day.isoformat(),)])
             self.assertEqual(conn.execute("SELECT DISTINCT day FROM ops_daily_accounts").fetchall(),[(self.day.isoformat(),)])
         self.assertEqual(result["totals"]["search_requests"],0)
@@ -955,17 +955,17 @@ class OperationsTests(unittest.TestCase):
         self.assertFalse(self.path.exists())
 
     def test_snapshot_read_only_on_existing_legacy_stats_file(self):
-        with sqlite3.connect(self.path) as conn:
+        with closing(sqlite3.connect(self.path)) as conn, conn:
             conn.execute("CREATE TABLE hot_daily(day TEXT,term TEXT,count INTEGER)")
         m=ops.OperationsMetrics(self.path,True)
         self.assertEqual(m.snapshot(7)["state"],"not_started")
         self.assertEqual(ops.mini_click_snapshot(self.path,True,7)["state"],"not_started")
-        with sqlite3.connect(self.path) as conn:
+        with closing(sqlite3.connect(self.path)) as conn, conn:
             names=conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
             self.assertEqual(names,[("hot_daily",)])
 
     def test_mini_click_aggregation_is_historical_count_not_users(self):
-        with sqlite3.connect(self.path) as conn:
+        with closing(sqlite3.connect(self.path)) as conn, conn:
             conn.execute("CREATE TABLE mini_click_daily(day TEXT,link TEXT,name TEXT,count INTEGER)")
             conn.executemany("INSERT INTO mini_click_daily VALUES(?,?,?,?)",
                 [(self.day.isoformat(),"https://t.me/exa1","A",4),
