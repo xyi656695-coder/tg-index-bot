@@ -28,12 +28,30 @@
 <p class="hint">来自现有 Bot 的目录点击记录，仅展示仍在上架的资源。</p><div id="rank-list" class="trend-list" aria-live="polite"></div>
 </section>
 <section id="saved-view" class="view" hidden><h1>我的收藏</h1><p class="hint">仅支持收藏已收录的目录资源，收藏保存在当前设备。</p><div id="saved-items" class="items"></div></section>
-<section id="profile-view" class="view" hidden><h1>我的</h1><div class="profile-card"><div class="avatar" id="profile-avatar">搜</div><div><h2 id="profile-name">未登录</h2><p class="hint" id="profile-username">请在 Telegram 中打开</p></div></div><div class="profile-links"><button data-open="https://t.me/sou261315">官方频道 <span>↗</span></button><button data-open="https://t.me/sou26131">交流与反馈 <span>↗</span></button><button data-tab="saved">我的收藏 <span>→</span></button></div></section>
+<section id="profile-view" class="view" hidden><h1>我的</h1><div class="profile-card"><div class="avatar" id="profile-avatar">搜</div><div><h2 id="profile-name">未登录</h2><p class="hint" id="profile-username">请在 Telegram 中打开</p></div></div><div class="profile-links"><button data-tab="orders">我的推广订单 <span>→</span></button><button data-tab="promotion">商家入驻与推广 <span>→</span></button><button data-open="https://t.me/sou261315">官方频道 <span>↗</span></button><button data-open="https://t.me/sou26131">交流与反馈 <span>↗</span></button><button data-tab="saved">我的收藏 <span>→</span></button></div></section>
+<section id="promotion-view" class="view" hidden>
+<h1>广告推广</h1>
+<div class="commerce-profile"><div><p class="overline">商家资料</p><h2 id="merchant-name">正在读取…</h2><p id="merchant-status" class="hint" aria-live="polite"></p></div><button class="secondary" data-tab="orders">我的订单 →</button></div>
+<div class="section-header"><h2>推广套餐</h2><button id="refresh-commerce" class="text-button">刷新</button></div>
+<p id="commerce-info" class="hint">套餐与价格由现有机器人提供，实际下单以机器人确认页面为准。</p>
+<div id="plans" class="items"></div>
+<div class="commerce-instructions"><h2>提交推广申请</h2><p>请在搜搜机器人私聊发送 <code>/advertise</code>，填写资料、选择套餐并按原流程等待人工审核。</p>
+<div class="commerce-actions"><button id="copy-advertise" class="secondary">复制 /advertise</button><button id="open-advertise" class="primary-action" hidden>打开机器人 ↗</button></div>
+<p id="commerce-feedback" class="hint" role="status"></p></div>
+</section>
+<section id="orders-view" class="view" hidden>
+<div class="section-header"><h1 class="section-title">我的订单</h1><button data-tab="profile" class="text-button">返回</button></div>
+<p class="hint">仅展示当前 Telegram 账户的真实推广订单；测试订单不显示。状态以现有机器人审核为准。</p>
+<div id="orders" class="items" aria-live="polite"></div>
+<div id="orders-pages" class="pagination" hidden><button id="orders-previous" class="secondary">上一页</button><span id="orders-page"></span><button id="orders-next" class="secondary">下一页</button></div>
+<div class="commerce-instructions"><p>需要补交付款凭证、查询详细信息或申请续费，请在机器人内使用 <code>/myorders</code>。</p><div class="commerce-actions"><button id="copy-orders" class="secondary">复制 /myorders</button><button id="open-orders" class="primary-action" hidden>打开机器人 ↗</button></div><p id="orders-feedback" class="hint" role="status"></p></div>
+</section>
 </main>
 <nav class="tabbar" aria-label="主导航">
 <button class="tab active" data-tab="search" aria-current="page"><span class="nav-icon">⌕</span><span>搜索</span></button>
 <button class="tab" data-tab="discover"><span class="nav-icon">▦</span><span>发现</span></button>
 <button class="tab" data-tab="saved"><span class="nav-icon">♡</span><span>收藏</span></button>
+<button class="tab" data-tab="promotion"><span class="nav-icon">↗</span><span>推广</span></button>
 <button class="tab" data-tab="profile"><span class="nav-icon">◉</span><span>我的</span></button>
 </nav>
 <template id="item-template"><article class="resource"><div class="resource-icon" aria-hidden="true"></div><div class="resource-body"><div class="resource-meta"></div><h3></h3><p></p><button class="open-link">打开 Telegram ↗</button></div><button class="favorite" aria-label="收藏" aria-pressed="false">♡</button></article></template>
