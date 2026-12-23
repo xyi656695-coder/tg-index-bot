@@ -4,12 +4,14 @@ import hmac
 import json
 import threading
 import unittest
+import tempfile
+from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from server import (AppServer, Catalog, RateLimit, Unauthorized, external_items,
-                    merge_catalog, search_catalog, telegram_link, verify_init_data)
+from server import (AppServer, Catalog, HotSearch, RateLimit, Unauthorized, external_items,
+                    hot_term, merge_catalog, rank_resources, search_catalog, telegram_link, verify_init_data)
 
 TOKEN = "12345:test-only-secret"
 NOW = 1800000000
@@ -105,6 +107,75 @@ class CatalogTests(unittest.TestCase):
         self.assertTrue(limiter.allow(2))
 
 
+class TrendsTests(unittest.TestCase):
+    def setUp(self):
+        self.items, _ = merge_catalog([
+            {"name":"搜搜", "link":"https://t.me/sousou", "status":"approved", "category":"实用工具"},
+            {"name":"中文导航", "link":"https://t.me/nav123", "status":"approved", "category":"学习教育"},
+        ], [])
+
+    def test_allowlisted_only(self):
+        self.assertEqual(hot_term(" PYTHON ", self.items), "Python")
+        self.assertEqual(hot_term("学习教育", self.items), "学习教育")
+        self.assertEqual(hot_term("alice@example.com", self.items), "")
+        self.assertEqual(hot_term("私人聊天内容", self.items), "")
+
+    def test_hot_dedupe_and_threshold(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store=HotSearch(Path(folder) / "stats.sqlite3", True)
+            store.record("Python", self.items, 1)
+            store.record("python", self.items, 1)
+            store.record("Python", self.items, 2)
+            self.assertEqual(store.top(self.items), [])
+            store.record("Python", self.items, 3)
+            store.record("alice@example.com", self.items, 4)
+            self.assertEqual(store.top(self.items), [{"term":"Python","count":3}])
+            with store.connect() as conn:
+                fields=[row[1] for row in conn.execute("PRAGMA table_info(hot_daily)")]
+                self.assertEqual(fields,["day","term","count"])
+                self.assertEqual(conn.execute("SELECT COUNT(*) FROM hot_daily").fetchone()[0],1)
+            conn.close()
+
+    def test_hot_persistence_and_expired_records(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder) / "stats.sqlite3"
+            store=HotSearch(path, True)
+            for uid in (1,2,3): store.record("AI", self.items, uid)
+            conn=store.connect()
+            try:
+                with conn:
+                    conn.execute("INSERT INTO hot_daily VALUES(date('now','-8 days'),'Python',100)")
+                    conn.execute("INSERT INTO hot_daily VALUES(date('now'),'实用工具',5)")
+            finally:
+                conn.close()
+            reopened=HotSearch(path,True)
+            self.assertEqual(reopened.top([]), [{"term":"AI","count":3}])
+            self.assertEqual(reopened.top(self.items)[0], {"term":"实用工具","count":5})
+
+    def test_disabled_does_not_write(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder) / "stats.sqlite3"
+            HotSearch(path,False).record("Python", self.items, 1)
+            self.assertFalse(path.exists())
+
+    def test_ranking_only_current_resources(self):
+        ranked=rank_resources(self.items, [
+            {"name":"搜搜", "link":"https://t.me/SOUSOU", "clicks":5},
+            {"name":"搜搜", "link":"https://t.me/sousou/1", "clicks":7},
+            {"name":"不同旧名称", "link":"https://t.me/sousou", "clicks":99},
+            {"name":"中文导航", "link":"https://t.me/nav123", "clicks":0},
+            {"name":"已下架", "link":"https://t.me/disabled", "clicks":100},
+        ])
+        self.assertEqual([(item["id"],item["clicks"]) for item in ranked],[("sousou",7)])
+
+    def test_ranking_order(self):
+        ranked=rank_resources(self.items, [
+            {"name":"搜搜","link":"https://t.me/sousou","clicks":3},
+            {"name":"中文导航","link":"https://t.me/nav123","clicks":9}
+        ])
+        self.assertEqual([item["id"] for item in ranked],["nav123","sousou"])
+
+
 class HTTPTests(unittest.TestCase):
     def setUp(self):
         self.server = AppServer(("127.0.0.1", 0), TOKEN, Catalog(True))
@@ -142,6 +213,19 @@ class HTTPTests(unittest.TestCase):
         with self.assertRaises(HTTPError) as exc:
             self.get("/api/search?page=0")
         self.assertEqual(exc.exception.code,400)
+
+    def test_demo_trends_are_empty(self):
+        data=self.get("/api/trends")
+        self.assertTrue(data["demo"])
+        self.assertEqual(data["ranking"],[])
+        self.assertEqual(data["hot"],[])
+        self.assertIn("演示",data["hot_notice"])
+
+    def test_production_trends_auth_required(self):
+        self.server.catalog.demo=False
+        with self.assertRaises(HTTPError) as exc:
+            self.get("/api/trends")
+        self.assertEqual(exc.exception.code,401)
 
     def test_static(self):
         with urlopen(self.base+"/",timeout=3) as response:
