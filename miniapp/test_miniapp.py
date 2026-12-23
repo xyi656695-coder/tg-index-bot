@@ -8,7 +8,7 @@ import tempfile
 import time
 from datetime import datetime, timezone
 from decimal import Decimal
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode
@@ -16,7 +16,7 @@ from urllib.request import Request, urlopen
 
 from commerce import (MERCHANT_SQL, ORDERS_SQL, PLANS_SQL, amount_text, configured_bot_link, read_commerce, read_orders, order_view)
 from server import (AppServer, Catalog, HotSearch, RateLimit, Unauthorized, configured_admin_only, external_items,
-                    hot_term, merge_catalog, rank_resources, search_catalog, telegram_link, verify_init_data)
+                    hot_term, merge_catalog, rank_resources, search_catalog, search_scope, telegram_link, verify_init_data)
 
 TOKEN = "12345:test-only-secret"
 NOW = 1800000000
@@ -130,6 +130,82 @@ class CatalogTests(unittest.TestCase):
         self.assertTrue(limiter.allow(1))
         self.assertFalse(limiter.allow(1))
         self.assertTrue(limiter.allow(2))
+
+
+class SearchV13Tests(unittest.TestCase):
+    def setUp(self):
+        self.items, self.blocked = merge_catalog([
+            {"name":"Python 教程","link":"https://t.me/python_course","category":"学习","status":"approved"},
+            {"name":"开发交流","link":"https://t.me/python","category":"工具","status":"approved"},
+            {"name":"通用工具","description":"Python 教程及其他","link":"https://t.me/toolbox","category":"工具","status":"approved"},
+            {"name":"Python 封禁","link":"https://t.me/blocked","status":"disabled"},
+        ], [])
+        self.catalog = Mock()
+        self.catalog.external.return_value = (external_items([
+            {"url":"https://t.me/python","title":"Python"},
+            {"url":"https://t.me/blocked","title":"Python"},
+            {"url":"https://t.me/new_python","title":"Python 中文群"},
+        ],set()),"")
+
+    def test_normalized_exact_username_first(self):
+        self.assertEqual(search_catalog(self.items,"ＰＹＴＨＯＮ")[0]["id"],"python")
+        self.assertEqual(search_catalog(self.items,"Python教程")[0]["id"],"python_course")
+        self.assertEqual(search_catalog(self.items," Python  教程 ")[0]["id"],"python_course")
+        self.assertEqual(search_catalog(self.items,"python 不存在"),[])
+
+    def test_direct_handle_and_url(self):
+        for q in ("@PYTHON","t.me/python","https://telegram.me/s/Python/12"):
+            with self.subTest(q=q):
+                self.assertEqual([x["id"] for x in search_catalog(self.items,q)],["python"])
+
+    def test_auto_local_and_catalog_only(self):
+        results, _, resolved, n = search_scope(self.catalog,self.items,self.blocked,"python","","auto",42)
+        self.assertEqual((resolved,n),("catalog",3))
+        self.assertEqual(len(results),3)
+        self.assertEqual(search_scope(self.catalog,self.items,self.blocked,"rust","","catalog",42)[0],[])
+        self.catalog.external.assert_not_called()
+
+    def test_external_excludes_catalog_and_blocked(self):
+        result, _, resolved, n = search_scope(self.catalog,self.items,self.blocked,"python","","external",42)
+        self.assertEqual([x["id"] for x in result],["new_python"])
+        self.assertEqual((resolved,n),("external",3))
+        self.assertEqual(self.catalog.external.call_args.args[2],self.blocked|{x["link"] for x in self.items})
+
+    def test_auto_fallback(self):
+        self.catalog.external.return_value = ([], "no match")
+        result, note, resolved, n = search_scope(self.catalog,self.items,self.blocked,"rust","","auto",42)
+        self.assertEqual((result,note,resolved,n),([],"no match","external",0))
+        self.catalog.external.assert_called_once()
+
+    def test_no_external_for_bad_links_or_categories(self):
+        for q,category in (("@blocked",""),("https://t.me/+secret",""),("https://example.org/foo",""),("","学习"),("","")):
+            with self.subTest(q=q,category=category):
+                self.assertEqual(search_scope(self.catalog,self.items,self.blocked,q,category,"external",42)[0],[])
+        self.catalog.external.assert_not_called()
+
+    def test_external_rank_and_clean(self):
+        raw=[
+            {"url":"https://t.me/unrelated","title":"Cooking recipes"},
+            {"url":"https://t.me/python_guide/10","title":"教程","content":"Python 介绍"},
+            {"url":"https://t.me/s/python_guide/11","title":"Python 指南 – Telegram"},
+            {"url":"https://t.me/python","title":"Telegram: View @Python"},
+        ]
+        result=external_items(raw,set(),"python")
+        self.assertEqual([i["id"] for i in result],["python","python_guide"])
+        self.assertEqual([i["name"] for i in result],["@python","Python 指南"])
+        self.assertEqual([i["id"] for i in external_items(raw,set(),"@python")],["python"])
+
+    def test_provider_cache_and_current_exclusions(self):
+        response=Mock()
+        response.__enter__=Mock(return_value=response)
+        response.__exit__=Mock(return_value=False)
+        response.read.return_value=json.dumps({"results":[{"url":"https://t.me/python","title":"Python"}]}).encode()
+        with patch.dict("os.environ",{"MINIAPP_EXTERNAL_SEARCH":"1","TAVILY_API_KEY":"tvly-test"}),patch("server.urlopen",return_value=response) as provider:
+            c=Catalog(False)
+            self.assertEqual(len(c.external("ＰＹＴＨＯＮ",42,set())[0]),1)
+            self.assertEqual(c.external(" python ",42,{"https://t.me/python"})[0],[])
+            self.assertEqual(len(c.external("Python",43,set())[0]),1)
+            provider.assert_called_once()
 
 
 class TrendsTests(unittest.TestCase):
@@ -307,6 +383,16 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(data["total"], 2)
         q=urlencode({"q":"搜搜","page":1})
         self.assertEqual(self.get("/api/search?"+q)["total"], 2)
+
+    def test_scoped_search_and_version(self):
+        data=self.get("/api/search?"+urlencode({"q":"搜搜","scope":"catalog"}))
+        self.assertEqual((data["scope"],data["resolved_source"],data["catalog_total"]),("catalog","catalog",2))
+        data=self.get("/api/search?"+urlencode({"q":"搜搜","scope":"external"}))
+        self.assertEqual((data["total"],data["resolved_source"],data["catalog_total"]),(0,"external",2))
+        self.assertEqual(self.get("/health")["version"],"1.3")
+        with self.assertRaises(HTTPError) as e:
+            self.get("/api/search?scope=invalid")
+        self.assertEqual(e.exception.code,400)
 
     def test_saved_checks_current_catalog(self):
         data = self.get("/api/saved?ids=sou261315,removed")
