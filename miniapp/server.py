@@ -9,6 +9,7 @@ import logging
 import os
 from pathlib import Path
 import re
+import sqlite3
 import threading
 import time
 from collections import Counter, defaultdict, deque
@@ -24,6 +25,9 @@ RESERVED = {"joinchat", "share", "addstickers", "addemoji", "setlanguage", "prox
             "giftcode", "contact", "addlist", "m", "nft"}
 PAGE_SIZE = 10
 AUTH_MAX_AGE = 3600
+HOT_TERMS = ("Python", "AI", "编程", "新闻", "游戏", "学习", "工具", "科技",
+             "资讯", "短剧", "小说", "音乐", "影视", "中文", "海外",
+             "菲律宾", "新加坡", "马来西亚", "电报工具")
 log = logging.getLogger("sousou-miniapp")
 
 
@@ -161,6 +165,86 @@ class RateLimit:
             return True
 
 
+def hot_term(query: str, items: list[dict]) -> str:
+    """Only aggregate exact matches to public catalog categories or fixed safe topics."""
+    terms = {term.casefold(): term for term in HOT_TERMS}
+    for item in items:
+        term = str(item["category"]).strip()
+        if 1 <= len(term) <= 60:
+            terms.setdefault(term.casefold(), term)
+    return terms.get(query.strip().casefold(), "")
+
+
+def rank_resources(items: list[dict], rows: list[dict]) -> list[dict]:
+    """Existing click totals; intersect with current approved catalog; no zero padding."""
+    visible = {item["link"]: item for item in items}
+    ranks = {}
+    for row in rows:
+        link = telegram_link(row.get("link"))
+        item = visible.get(link)
+        if not item or str(row.get("name", ""))[:150] != item["name"]:
+            continue
+        try:
+            clicks = int(row.get("clicks", 0))
+        except (TypeError, ValueError):
+            continue
+        if clicks > 0:
+            ranks[link] = {**item, "clicks": max(clicks, ranks.get(link, {}).get("clicks", 0))}
+    return sorted(ranks.values(), key=lambda item: (-item["clicks"], item["name"].casefold()))[:10]
+
+
+class HotSearch:
+    """Separate local aggregate store; never writes PostgreSQL or persists user IDs/raw queries."""
+    def __init__(self, db_path: Path, enabled: bool):
+        self.path = db_path
+        self.enabled = enabled
+        self.dedupe = RateLimit(1, 600)
+
+    def connect(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(self.path, timeout=3)
+        try:
+            conn.execute("""CREATE TABLE IF NOT EXISTS hot_daily (
+                day TEXT NOT NULL, term TEXT NOT NULL, count INTEGER NOT NULL,
+                PRIMARY KEY(day, term))""")
+            conn.commit()
+            return conn
+        except Exception:
+            conn.close()
+            raise
+
+    def record(self, query: str, items: list[dict], user_id: int):
+        term = hot_term(query, items)
+        if not self.enabled or not term or not self.dedupe.allow((user_id, term.casefold())):
+            return
+        try:
+            conn = self.connect()
+            try:
+                with conn:
+                    conn.execute("""INSERT INTO hot_daily VALUES(date('now'), ?, 1)
+                        ON CONFLICT(day, term) DO UPDATE SET count=count+1""", (term,))
+                    conn.execute("DELETE FROM hot_daily WHERE day < date('now', '-30 days')")
+            finally:
+                conn.close()
+        except Exception as exc:
+            log.warning("Hot search count unavailable (%s)", type(exc).__name__)
+
+    def top(self, items: list[dict]) -> list[dict]:
+        if not self.enabled or not self.path.exists():
+            return []
+        conn = self.connect()
+        try:
+            rows = conn.execute("""SELECT term, SUM(count) AS hits FROM hot_daily
+                WHERE day BETWEEN date('now','-6 days') AND date('now')
+                GROUP BY term HAVING SUM(count) >= 3
+                ORDER BY hits DESC, term ASC""").fetchall()
+            # Remove terms that are no longer on the public allowlist.
+            return [{"term": term, "count": int(count)}
+                    for term, count in rows if hot_term(term, items) == term][:10]
+        finally:
+            conn.close()
+
+
 class Catalog:
     def __init__(self, demo: bool = False):
         self.demo = demo
@@ -170,6 +254,9 @@ class Catalog:
         self.search_limit = RateLimit(4, 60)
         self.global_limit = RateLimit(40, 3600)
         self.external_enabled = not demo and os.getenv("MINIAPP_EXTERNAL_SEARCH", "0") == "1"
+        stats_path = Path(os.getenv("MINIAPP_STATS_PATH") or
+                          str(Path.home() / ".sousou-miniapp" / "trends.sqlite3"))
+        self.hot = HotSearch(stats_path, not demo and os.getenv("MINIAPP_HOT_SEARCH", "0") == "1")
 
     def read(self) -> tuple[list[dict], set[str]]:
         if self.demo:
@@ -204,6 +291,44 @@ class Catalog:
             merged = merge_catalog(rows, legacy)
             self.cache = (now + 5, merged)
             return merged
+
+    def trends(self, items: list[dict]) -> dict:
+        if self.demo:
+            return {"hot": [], "ranking": [], "demo": True,
+                    "hot_notice": "演示模式不记录搜索热度。",
+                    "ranking_notice": "连接正式目录后显示真实 Bot 点击榜。"}
+        hot, ranking = [], []
+        hot_notice = "热门词统计尚未启用。" if not self.hot.enabled else ""
+        ranking_notice = ""
+        try:
+            hot = self.hot.top(items)
+        except Exception as exc:
+            log.warning("Hot search read unavailable (%s)", type(exc).__name__)
+            hot_notice = "热搜统计暂时不可用。"
+        try:
+            import psycopg
+            from psycopg.rows import dict_row
+            with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=5,
+                                 sslmode=os.getenv("DB_SSLMODE", "require"), row_factory=dict_row) as conn:
+                conn.execute("SET TRANSACTION READ ONLY")
+                conn.execute("SET LOCAL statement_timeout = '5s'")
+                rows = conn.execute("""
+                    SELECT r.name, r.link, SUM(d.clicks)::bigint AS clicks
+                    FROM resources r
+                    JOIN categories c ON c.id=r.category_id AND c.is_active
+                    JOIN resource_click_daily d ON d.directory_id=r.directory_id::text
+                      AND d.name=r.name AND d.category=c.name
+                    WHERE r.status='approved'
+                      AND d.click_date BETWEEN CURRENT_DATE - 6 AND CURRENT_DATE
+                    GROUP BY r.name, r.link, r.directory_id
+                    HAVING SUM(d.clicks) > 0
+                """).fetchall()
+            ranking = rank_resources(items, rows)
+        except Exception as exc:
+            log.warning("Ranking read unavailable (%s)", type(exc).__name__)
+            ranking_notice = "Bot 点击统计暂时不可用。"
+        return {"hot": hot, "ranking": ranking, "demo": False,
+                "hot_notice": hot_notice, "ranking_notice": ranking_notice}
 
     def external(self, query: str, user_id: int, blocked: set[str]) -> tuple[list[dict], str]:
         if not self.external_enabled:
@@ -291,7 +416,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/health":
                 self.send_json(200, {"status": "ok", "demo": self.server.catalog.demo})
                 return
-            if path not in {"/api/catalog", "/api/search", "/api/saved"}:
+            if path not in {"/api/catalog", "/api/search", "/api/saved", "/api/trends"}:
                 self.send_json(404, {"error": "页面不存在"})
                 return
             catalog = self.server.catalog
@@ -308,6 +433,9 @@ class Handler(BaseHTTPRequestHandler):
                         "categories": [{"name": name, "count": count} for name, count in sorted(counts.items())],
                         "items": items[:10]})
                     return
+                if path == "/api/trends":
+                    self.send_json(200, catalog.trends(items))
+                    return
                 params = dict(parse_qsl(urlsplit(self.path).query, max_num_fields=8))
                 if path == "/api/saved":
                     ids = params.get("ids", "").split(",")
@@ -321,6 +449,8 @@ class Handler(BaseHTTPRequestHandler):
                 page = int(params.get("page", "1"))
                 if len(query) > 200 or len(category) > 60 or not 1 <= page <= 1000:
                     raise ValueError("invalid search")
+                if query and page == 1 and not catalog.demo:
+                    catalog.hot.record(query, items, user["id"])
                 results = search_catalog(items, query, category)
                 notice = ""
                 if query and not category and not results:
