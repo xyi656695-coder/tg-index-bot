@@ -569,6 +569,36 @@ class SearchV22Tests(unittest.TestCase):
         self.assertEqual([x["id"] for x in search_catalog(rows,"开源项目")],["project_hub"])
         self.assertEqual(search_catalog(rows,"@rss_hu"),[])
 
+    def test_v24_search_language_variants(self):
+        rows=[self.item("日语学习小组","learn_ja_group"),
+              self.item("韓語教學","korean_group"),
+              self.item("摄影交流社区","photo_group"),
+              self.item("安卓手机教程","android_group"),
+              self.item("服务器运维","server_group")]
+        for terms,expected in (
+            (("日语","日語","日文","日本語","Japanese","日語學習"),"learn_ja_group"),
+            (("韩语","韓語","韩文","Korean"),"korean_group"),
+            (("摄影","攝影","photography"),"photo_group"),
+            (("手機","安卓","Android","安卓手機教學"),"android_group"),
+            (("服务器","伺服器","server"),"server_group"),
+        ):
+            for term in terms:
+                with self.subTest(term=term):
+                    self.assertEqual([x["id"] for x in search_catalog(rows,term)],[expected])
+
+    def test_v24_search_variant_safety_and_suggestions(self):
+        a=self.item("日语学习小组","learn_ja_group")
+        b=self.item("日本語新聞","japanese_news")
+        rows=[a,b]
+        self.assertEqual([x["id"] for x in search_catalog(rows,"日語學習")],[a["id"]])
+        self.assertEqual(search_catalog(rows,"日語摄影"),[])
+        self.assertEqual(search_catalog(rows,"@japanese"),[])
+        self.assertEqual([x["id"] for x in catalog_suggestions(rows,{b["link"]},"日語")],[a["id"]])
+        catalog=Mock()
+        result=search_scope(catalog,rows,{b["link"]},"日語","","catalog",42)
+        self.assertEqual(result[0],[a])
+        catalog.external.assert_not_called()
+
     def test_suggestions_do_not_search_identity_or_raw_web_links(self):
         rows=[self.item("Python 教程","python_one")]
         for query in ("@python","https://t.me/python_one","t.me/python_one","python @someone","python https://example.org","x","!","a"*81):
