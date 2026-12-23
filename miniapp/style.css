@@ -47,3 +47,12 @@
 .review-reject{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%;padding-top:5px}
 .review-reason{flex:1;min-width:120px;max-width:100%;color:var(--ink);background:#14232b;border:1px solid var(--border);padding:9px 10px;border-radius:9px;font-size:13px}
 .review-bot{margin-top:14px}
+
+.workflow-form{display:flex;flex-direction:column;gap:12px}
+.workflow-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.workflow-input{width:100%;color:var(--ink);background:#14232b;border:1px solid var(--border);border-radius:9px;padding:10px 11px;font:inherit;min-width:0}
+textarea.workflow-input{resize:vertical;min-height:80px}
+.workflow-form .primary-action{min-height:40px;align-self:flex-start}
+.workflow-form p{margin:0}
+.danger-action{font-size:13px;font-weight:700;background:#422a31;color:#ffd1d0;border:1px solid #71474b;border-radius:10px;padding:8px 12px}
+.admin-navigation{margin:0 0 14px}
