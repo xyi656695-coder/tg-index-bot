@@ -3,6 +3,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import Mock, patch
 import maintenance as m
@@ -66,13 +67,17 @@ class MaintenanceTests(unittest.TestCase):
 
     def test_sqlite_online_copy(self):
         source=self.directory/"a.sqlite"
-        with sqlite3.connect(source) as conn:
-            conn.execute("create table a (n integer)")
-            conn.execute("insert into a values (5)")
+        with closing(sqlite3.connect(source)) as conn:
+            with conn:
+                conn.execute("create table a (n integer)")
+                conn.execute("insert into a values (5)")
         dest=self.directory/"b.sqlite"
         m.copy_sqlite(source,dest)
-        with sqlite3.connect(dest) as conn:
+        with closing(sqlite3.connect(dest)) as conn:
             self.assertEqual(conn.execute("select n from a").fetchone(),(5,))
+        # Windows cannot unlink an SQLite file while a connection is open.
+        source.unlink()
+        dest.unlink()
 
     def test_rotation_only_own_completed_folders(self):
         for i in range(16):
