@@ -17,6 +17,7 @@ from collections import Counter, defaultdict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, urlsplit
 from urllib.request import Request, urlopen
+from http.client import HTTPSConnection
 
 if __package__:
     from .commerce import configured_bot_link, database_view
@@ -186,8 +187,13 @@ def search_score(item: dict, query: str, *, external: bool = False) -> int | Non
         score += 30
     if value == category:
         score += 20
-    if external and re.search(r"[\u3400-\u9fff]", title + desc):
-        score += 3  # slight Chinese-language preference, not a fabricated type
+    if external:
+        # Prefer evident Chinese text among relevant results; exact-name and
+        # exact-handle matches still dominate. Do not guess a chat's language.
+        if re.search(r"[\u3400-\u9fff]", title):
+            score += 48
+        if len(re.findall(r"[\u3400-\u9fff]", desc)) >= 3:
+            score += 24
     return score
 
 
@@ -231,6 +237,61 @@ def external_items(raw: list, blocked: set[str], query: str = "") -> list[dict]:
     return [entry[1] for entry in sorted(results.values(), key=lambda entry: -entry[0])]
 
 
+def telegram_public_chat(target: str) -> tuple[list[dict], str, set[str]]:
+    """Read only public channel/supergroup metadata via Bot API getChat.
+
+    The token stays in an HTTPS request to the fixed Telegram API host.
+    Never return chat IDs, invite links, users, addresses or the raw response.
+    A lookup failure is not evidence that the target does not exist.
+    """
+    if not USER_RE.fullmatch(target) or target in RESERVED:
+        return [], "", set()
+    token = os.getenv("BOT_TOKEN", "").strip()
+    if not re.fullmatch(r"[0-9]+:[A-Za-z0-9_-]+", token):
+        return [], "", set()
+    connection = HTTPSConnection("api.telegram.org", timeout=6)
+    try:
+        connection.request("POST", "/bot" + token + "/getChat",
+                           body=json.dumps({"chat_id": "@" + target}).encode("utf-8"),
+                           headers={"Content-Type": "application/json"})
+        response = connection.getresponse()
+        if response.status != 200:
+            return [], "", set()
+        payload = json.loads(response.read(1_000_001))
+        chat = payload.get("result") if payload.get("ok") is True else None
+        if not isinstance(chat, dict) or chat.get("type") not in {"channel", "supergroup"}:
+            return [], "", set()
+        if chat.get("is_direct_messages") or str(chat.get("username", "")).casefold() != target:
+            return [], "", set()
+        title = chat.get("title")
+        if not isinstance(title, str) or not title.strip():
+            return [], "", set()
+        aliases = {"https://t.me/" + target}
+        for alias in chat.get("active_usernames") or []:
+            if isinstance(alias, str) and USER_RE.fullmatch(alias):
+                aliases.add("https://t.me/" + alias.lower())
+        return [{"url": "https://t.me/" + target, "title": title[:150],
+                 "content": str(chat.get("description") or "")[:500]}], chat["type"], aliases
+    except Exception as exc:
+        log.warning("Telegram public lookup unavailable (%s)", type(exc).__name__)
+        return [], "", set()
+    finally:
+        connection.close()
+
+
+def render_external(raw: list, blocked: set[str], query: str,
+                    verified_type: str = "", aliases: set[str] | None = None) -> tuple[list[dict], str]:
+    if aliases and blocked.intersection(aliases):
+        return [], "该资源暂无可展示结果。"
+    results = external_items(raw, blocked, query)
+    if verified_type in {"channel", "supergroup"}:
+        for item in results:
+            item["lookup"] = "telegram"
+            item["chat_type"] = verified_type
+    note = "" if results else "没有找到符合关键词且未重复的公开 Telegram 资源。"
+    return results, note
+
+
 def search_scope(catalog, items: list[dict], blocked: set[str], query: str, category: str,
                  scope: str, user_id: int) -> tuple[list[dict], str, str, int]:
     """Default catalog-first, explicit source filters, cross-source dedupe."""
@@ -247,6 +308,8 @@ def search_scope(catalog, items: list[dict], blocked: set[str], query: str, cate
             return [], "请输入关键词后再搜索外部资源。", "external", len(local)
         return local, "", "catalog", len(local)
     excluded = blocked | {item["link"] for item in items}
+    if handle and "https://t.me/" + handle in excluded:
+        return [], "该资源已收录，请切换已收录搜索。", "external", len(local)
     results, notice = catalog.external(query, user_id, excluded)
     results = [item for item in results if item["link"] not in excluded and item["source"] == "external"]
     return results, notice, "external", len(local)
@@ -357,6 +420,60 @@ class HotSearch:
             conn.close()
 
 
+class MiniClicks:
+    """Only aggregate taps of current catalog resources, without persistent user IDs."""
+    def __init__(self, db_path: Path, enabled: bool):
+        self.path = db_path
+        self.enabled = enabled
+        self.dedupe = RateLimit(1, 600)
+
+    def connect(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(self.path, timeout=3)
+        try:
+            conn.execute("""CREATE TABLE IF NOT EXISTS mini_click_daily (
+                day TEXT NOT NULL, link TEXT NOT NULL, name TEXT NOT NULL,
+                count INTEGER NOT NULL, PRIMARY KEY(day, link, name))""")
+            conn.commit()
+            return conn
+        except Exception:
+            conn.close()
+            raise
+
+    def record(self, username: str, items: list[dict], user_id: int) -> bool:
+        if not self.enabled:
+            return False
+        item = next((x for x in items if x["source"] == "catalog" and x["id"] == username), None)
+        if not item or not self.dedupe.allow((user_id, username)):
+            return False
+        try:
+            conn = self.connect()
+            try:
+                with conn:
+                    conn.execute("""INSERT INTO mini_click_daily VALUES(date('now'), ?, ?, 1)
+                        ON CONFLICT(day, link, name) DO UPDATE SET count=count+1""",
+                        (item["link"], item["name"]))
+                    conn.execute("DELETE FROM mini_click_daily WHERE day < date('now','-30 days')")
+            finally:
+                conn.close()
+            return True
+        except Exception as exc:
+            log.warning("Mini App click count unavailable (%s)", type(exc).__name__)
+            return False
+
+    def top(self, items: list[dict]) -> list[dict]:
+        if not self.enabled or not self.path.exists():
+            return []
+        conn = self.connect()
+        try:
+            rows = conn.execute("""SELECT link, name, SUM(count)
+                FROM mini_click_daily WHERE day BETWEEN date('now','-6 days') AND date('now')
+                GROUP BY link, name""").fetchall()
+            return rank_resources(items, [{"link":link,"name":name,"clicks":count} for link,name,count in rows])
+        finally:
+            conn.close()
+
+
 class Catalog:
     def __init__(self, demo: bool = False):
         self.demo = demo
@@ -370,6 +487,7 @@ class Catalog:
         stats_path = Path(os.getenv("MINIAPP_STATS_PATH") or
                           str(Path.home() / ".sousou-miniapp" / "trends.sqlite3"))
         self.hot = HotSearch(stats_path, not demo and os.getenv("MINIAPP_HOT_SEARCH", "0") == "1")
+        self.clicks = MiniClicks(stats_path, not demo and os.getenv("MINIAPP_CLICK_STATS", "0") == "1")
 
     def read(self) -> tuple[list[dict], set[str]]:
         if self.demo:
@@ -409,7 +527,8 @@ class Catalog:
         if self.demo:
             return {"hot": [], "ranking": [], "demo": True,
                     "hot_notice": "演示模式不记录搜索热度。",
-                    "ranking_notice": "连接正式目录后显示真实 Bot 点击榜。"}
+                    "ranking_notice": "连接正式目录后显示真实 Bot 点击榜。",
+                    "mini_ranking": [], "mini_notice": "演示模式不记录点击。"}
         hot, ranking = [], []
         hot_notice = "热门词统计尚未启用。" if not self.hot.enabled else ""
         ranking_notice = ""
@@ -440,8 +559,15 @@ class Catalog:
         except Exception as exc:
             log.warning("Ranking read unavailable (%s)", type(exc).__name__)
             ranking_notice = "Bot 点击统计暂时不可用。"
+        mini_ranking, mini_notice = [], "" if self.clicks.enabled else "Mini App 点击统计尚未启用。"
+        try:
+            mini_ranking = self.clicks.top(items)
+        except Exception as exc:
+            log.warning("Mini App ranking read unavailable (%s)", type(exc).__name__)
+            mini_notice = "Mini App 点击统计暂时不可用。"
         return {"hot": hot, "ranking": ranking, "demo": False,
-                "hot_notice": hot_notice, "ranking_notice": ranking_notice}
+                "hot_notice": hot_notice, "ranking_notice": ranking_notice,
+                "mini_ranking": mini_ranking, "mini_notice": mini_notice}
 
     def external(self, query: str, user_id: int, blocked: set[str]) -> tuple[list[dict], str]:
         if not self.external_enabled:
@@ -454,8 +580,7 @@ class Catalog:
         with self.lock:
             cached = self.external_cache.get(key)
             if cached and cached[0] > now:
-                results = external_items(cached[1], blocked, query)
-                return results, "" if results else "没有找到符合关键词且未重复的公开 Telegram 资源。"
+                return render_external(cached[1], blocked, query, cached[2], cached[3])
             pending = self.external_inflight.get(key)
             leader = pending is None
             if leader:
@@ -463,42 +588,41 @@ class Catalog:
                 self.external_inflight[key] = pending
         if not leader:
             # A simultaneous request reuses the result instead of spending another credit.
-            if pending.wait(17):
+            if pending.wait(21):
                 with self.lock:
                     cached = self.external_cache.get(key)
                     if cached and cached[0] > time.monotonic():
-                        results = external_items(cached[1], blocked, query)
-                        return results, "" if results else "没有找到符合关键词且未重复的公开 Telegram 资源。"
+                        return render_external(cached[1], blocked, query, cached[2], cached[3])
             return [], "相同关键词正在处理或暂时不可用，请稍后重试。"
         try:
             if not self.search_limit.allow(user_id) or not self.global_limit.allow("all"):
                 return [], "外部搜索达到频率限制，请稍后重试。"
-            secret = os.getenv("TAVILY_API_KEY", "").strip()
-            if not secret:
-                secret = (ROOT / "search_backup_key.txt").read_text(encoding="utf-8").strip()
-            if not secret.startswith("tvly-"):
-                raise ValueError("missing Tavily key")
-            # An explicit @handle query asks the provider for that account, but
-            # only matching canonical IDs will be retained, never synthesized.
-            provider_query = "@" + target + " Telegram" if target else query
-            request = Request("https://api.tavily.com/search", method="POST",
-                              headers={"Authorization": "Bearer " + secret, "Content-Type": "application/json"},
-                              data=json.dumps({"query": provider_query, "include_domains": ["t.me", "telegram.me"],
-                                               "search_depth": "basic", "max_results": 20,
-                                               "include_answer": False}).encode())
-            with urlopen(request, timeout=15) as response:
-                data = json.loads(response.read(2_000_001))
-            raw = data.get("results")
-            if not isinstance(raw, list):
-                raise ValueError("invalid provider response")
+            # Direct exact lookups use the Telegram Bot API before Tavily.
+            raw, verified_type, aliases = telegram_public_chat(target) if target else ([], "", set())
+            if not raw:
+                secret = os.getenv("TAVILY_API_KEY", "").strip()
+                if not secret:
+                    secret = (ROOT / "search_backup_key.txt").read_text(encoding="utf-8").strip()
+                if not secret.startswith("tvly-"):
+                    raise ValueError("missing Tavily key")
+                provider_query = "@" + target + " Telegram" if target else query
+                request = Request("https://api.tavily.com/search", method="POST",
+                                  headers={"Authorization": "Bearer " + secret, "Content-Type": "application/json"},
+                                  data=json.dumps({"query": provider_query, "include_domains": ["t.me", "telegram.me"],
+                                                   "search_depth": "basic", "max_results": 20,
+                                                   "include_answer": False}).encode())
+                with urlopen(request, timeout=12 if target else 15) as response:
+                    data = json.loads(response.read(2_000_001))
+                raw = data.get("results")
+                if not isinstance(raw, list):
+                    raise ValueError("invalid provider response")
             with self.lock:
                 if len(self.external_cache) >= 256:
                     self.external_cache = {k: v for k, v in self.external_cache.items() if v[0] > now}
                     if len(self.external_cache) >= 256:
                         self.external_cache.pop(next(iter(self.external_cache)))
-                self.external_cache[key] = (time.monotonic() + 300, raw)
-            results = external_items(raw, blocked, query)
-            return results, "" if results else "没有找到符合关键词且未重复的公开 Telegram 资源。"
+                self.external_cache[key] = (time.monotonic() + 300, raw, verified_type, aliases)
+            return render_external(raw, blocked, query, verified_type, aliases)
         except Exception as exc:
             log.warning("External search failed (%s)", type(exc).__name__)
             return [], "外部搜索暂时不可用，请稍后重试。"
@@ -560,6 +684,46 @@ class Handler(BaseHTTPRequestHandler):
     def send_json(self, status: int, data: dict):
         self.send_bytes(status, json.dumps(data, ensure_ascii=False).encode(), "application/json; charset=utf-8")
 
+    def do_POST(self):
+        # State changes require an authenticated request; only local aggregates
+        # are writable, never the production catalog or orders database.
+        try:
+            if self.path != "/api/click":
+                self.send_json(404, {"error":"页面不存在"})
+                return
+            catalog = self.server.catalog
+            user = {"id":0} if catalog.demo else verify_init_data(
+                self.headers.get("X-Telegram-Init-Data", ""), self.server.token)
+            if self.server.admin_only_id is not None and user["id"] != self.server.admin_only_id:
+                self.send_json(403, {"error":"小程序目前仅向管理员开放测试"})
+                return
+            if not self.server.rate.allow(user["id"]):
+                self.send_json(429, {"error":"操作过于频繁，请稍后重试"})
+                return
+            if self.headers.get_content_type() != "application/json" or self.headers.get("Transfer-Encoding"):
+                raise ValueError("invalid body")
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 1 <= length <= 150:
+                raise ValueError("invalid body length")
+            data = json.loads(self.rfile.read(length))
+            if not isinstance(data, dict) or set(data) != {"id"} or not isinstance(data.get("id"), str) or not USER_RE.fullmatch(data["id"]):
+                raise ValueError("invalid resource")
+            with self.server.slots:
+                if catalog.demo or not catalog.clicks.enabled:
+                    self.send_json(200, {"recorded":False})
+                    return
+                items, _ = catalog.read()
+                self.send_json(200, {"recorded":catalog.clicks.record(data["id"].lower(),items,user["id"])})
+        except Unauthorized as exc:
+            self.send_json(401, {"error":str(exc)})
+        except (ValueError, TypeError):
+            self.send_json(400, {"error":"请求参数不正确"})
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception as exc:
+            log.warning("Click request failed (%s)", type(exc).__name__)
+            self.send_json(503, {"error":"服务暂时不可用，请稍后重试"})
+
     def do_GET(self):
         try:
             path = urlsplit(self.path).path
@@ -569,7 +733,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_bytes(200, (STATIC / filename).read_bytes(), mime + "; charset=utf-8")
                 return
             if path == "/health":
-                self.send_json(200, {"status": "ok", "demo": self.server.catalog.demo, "admin_only": self.server.admin_only_id is not None, "version": "1.3"})
+                self.send_json(200, {"status": "ok", "demo": self.server.catalog.demo, "admin_only": self.server.admin_only_id is not None, "version": "1.4"})
                 return
             if path not in {"/api/catalog", "/api/search", "/api/saved", "/api/trends", "/api/commerce", "/api/orders"}:
                 self.send_json(404, {"error": "页面不存在"})
