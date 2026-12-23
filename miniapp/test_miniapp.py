@@ -2,13 +2,15 @@
 import hashlib
 from contextlib import nullcontext
 import resources_workflow as workflow
+import operations as ops
+import sqlite3
 import hmac
 import json
 import threading
 import unittest
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date, timedelta
 from decimal import Decimal
 from unittest.mock import patch, Mock
 from pathlib import Path
@@ -874,6 +876,178 @@ class CommerceTests(unittest.TestCase):
         self.assertEqual(conn.calls,[])
 
 
+class OperationsTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.path=Path(self.tmp.name)/"stats.sqlite3"
+        self.day=date(2026,12,24)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_disabled_metrics_do_not_create_file(self):
+        m=ops.OperationsMetrics(self.path,False)
+        m.record_open(123456789,TOKEN)
+        m.record(search_requests=1)
+        self.assertFalse(self.path.exists())
+        self.assertEqual(m.snapshot(7)["state"],"disabled")
+
+    def test_daily_unique_accounts_across_restart_and_today(self):
+        with patch("operations.utc_day",return_value=self.day):
+            m=ops.OperationsMetrics(self.path,True)
+            self.assertEqual(m.snapshot(7)["state"],"not_started")
+            m.record_open(123456789,TOKEN)
+            m.record_open(123456789,TOKEN)
+            # Recreated object simulates process restart; disk dedupe survives.
+            n=ops.OperationsMetrics(self.path,True)
+            n.record_open(123456789,TOKEN)
+            n.record_open(987654321,TOKEN)
+            n.record(search_requests=1,zero_results=1)
+            view=n.snapshot(7)
+            self.assertEqual(view["days"][0]["accounts"],2)
+            self.assertEqual(view["totals"]["catalog_loads"],4)
+            self.assertEqual(view["totals"]["search_requests"],1)
+            self.assertEqual(view["totals"]["zero_results"],1)
+            self.assertEqual(view["started_on"],self.day.isoformat())
+            self.assertNotIn("fingerprint",json.dumps(view))
+        with patch("operations.utc_day",return_value=self.day+timedelta(days=1)):
+            n.record_open(123456789,TOKEN)
+            view=n.snapshot(7)
+            self.assertEqual([d["accounts"] for d in view["days"]],[2,1])
+            self.assertEqual(view["totals"]["account_days"],3)
+
+    def test_daily_pseudonyms_change_and_no_raw_identifiers(self):
+        m=ops.OperationsMetrics(self.path,True)
+        for delta in (0,1):
+            with patch("operations.utc_day",return_value=self.day+timedelta(days=delta)):
+                m.record_open(987654321,TOKEN)
+        with sqlite3.connect(self.path) as conn:
+            records=conn.execute("SELECT day,fingerprint FROM ops_daily_accounts ORDER BY day").fetchall()
+        self.assertEqual(len(records),2)
+        self.assertNotEqual(records[0][1],records[1][1])
+        self.assertTrue(all(len(row[1])==64 for row in records))
+        raw=self.path.read_bytes()
+        self.assertNotIn(b"987654321",raw)
+        self.assertNotIn(TOKEN.encode(),raw)
+
+    def test_retention_prunes_old_counters_and_pseudonyms(self):
+        m=ops.OperationsMetrics(self.path,True)
+        with patch("operations.utc_day",return_value=self.day-timedelta(days=31)):
+            m.record_open(42,TOKEN)
+            m.record(search_requests=1)
+        with patch("operations.utc_day",return_value=self.day):
+            m.record_open(42,TOKEN)
+            result=m.snapshot(30)
+        with sqlite3.connect(self.path) as conn:
+            self.assertEqual(conn.execute("SELECT DISTINCT day FROM ops_daily").fetchall(),[(self.day.isoformat(),)])
+            self.assertEqual(conn.execute("SELECT DISTINCT day FROM ops_daily_accounts").fetchall(),[(self.day.isoformat(),)])
+        self.assertEqual(result["totals"]["search_requests"],0)
+        self.assertEqual(result["totals"]["account_days"],1)
+
+    def test_counters_are_allowlisted_and_window_validated(self):
+        m=ops.OperationsMetrics(self.path,True)
+        for args in ({"raw_query":1},{"catalog_loads":1},{"search_requests":-1},{"provider_requests":2}):
+            with self.assertRaises(ValueError):
+                m.record(**args)
+        for window in (0,31,True):
+            with self.assertRaises(ValueError):
+                m.snapshot(window)
+        self.assertFalse(self.path.exists())
+
+    def test_snapshot_read_only_on_existing_legacy_stats_file(self):
+        with sqlite3.connect(self.path) as conn:
+            conn.execute("CREATE TABLE hot_daily(day TEXT,term TEXT,count INTEGER)")
+        m=ops.OperationsMetrics(self.path,True)
+        self.assertEqual(m.snapshot(7)["state"],"not_started")
+        self.assertEqual(ops.mini_click_snapshot(self.path,True,7)["state"],"not_started")
+        with sqlite3.connect(self.path) as conn:
+            names=conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+            self.assertEqual(names,[("hot_daily",)])
+
+    def test_mini_click_aggregation_is_historical_count_not_users(self):
+        with sqlite3.connect(self.path) as conn:
+            conn.execute("CREATE TABLE mini_click_daily(day TEXT,link TEXT,name TEXT,count INTEGER)")
+            conn.executemany("INSERT INTO mini_click_daily VALUES(?,?,?,?)",
+                [(self.day.isoformat(),"https://t.me/exa1","A",4),
+                 (self.day.isoformat(),"https://t.me/exa2","B",5),
+                 ((self.day-timedelta(days=7)).isoformat(),"old","old",99)])
+        with patch("operations.utc_day",return_value=self.day):
+            report=ops.mini_click_snapshot(self.path,True,7)
+            self.assertEqual(report["total"],9)
+            self.assertEqual(report["days"][-1]["count"],9)
+            self.assertEqual(ops.mini_click_snapshot(self.path,False,7)["state"],"disabled")
+            self.assertIsNone(ops.mini_click_snapshot(self.path,False,7)["total"])
+
+    def test_corrupt_local_stats_fail_open_and_report_unavailable(self):
+        self.path.write_bytes(b"not sqlite")
+        m=ops.OperationsMetrics(self.path,True)
+        m.record(search_requests=1)
+        self.assertEqual(m.snapshot(7)["state"],"unavailable")
+        self.assertEqual(ops.mini_click_snapshot(self.path,True,7)["state"],"unavailable")
+
+    def test_database_aggregate_only_real_orders_and_ads(self):
+        conn=StubConn({
+            ops.ACCOUNT_SQL:[{"total":25,"recent":6}],
+            ops.RESOURCE_SQL:[{"status":"approved","count":7},{"status":"pending","count":2}],
+            ops.REPORT_SQL:[{"status":"in_review","count":1}],
+            ops.ORDER_SQL:[{"status":"awaiting_payment","count":1}],
+            ops.AD_SQL:[{"status":"published","count":2}],
+            ops.PLAN_SQL:[{"count":3}],ops.CATEGORY_SQL:[{"count":4}],
+            ops.BOT_DAY_SQL:[{"day":self.day}],
+            ops.BOT_CLICK_SQL:[{"day":self.day,"count":5}],
+        })
+        db=ops.read_database_overview(conn,7)
+        self.assertEqual(db["bot_accounts"],{"total":25,"seen_7d":6})
+        self.assertEqual(db["resources"]["total"],9)
+        self.assertEqual(db["resources"]["counts"]["disabled"],0)
+        self.assertEqual(db["orders"]["total"],1)
+        self.assertEqual(db["bot_clicks"]["total"],5)
+        self.assertEqual(len(db["bot_clicks"]["days"]),7)
+        self.assertEqual(conn.calls[-1],(ops.BOT_CLICK_SQL,(6,)))
+        self.assertIn("is_test_order IS FALSE",ops.ORDER_SQL)
+        self.assertIn("is_test_order IS FALSE",ops.AD_SQL)
+        self.assertNotIn("payment",json.dumps(db).replace("awaiting_payment",""))
+        self.assertNotIn("telegram_user_id",json.dumps(db))
+        self.assertNotIn("amount_usdt",json.dumps(db))
+
+    def test_database_unknown_status_and_invalid_window(self):
+        self.assertEqual(ops.grouped([{"status":"future","count":3}],("pending",)),{"counts":{"pending":0,"other":3},"total":3})
+        conn=StubConn({})
+        with self.assertRaises(ValueError):
+            ops.read_database_overview(conn,1)
+        self.assertEqual(conn.calls,[])
+
+    def test_provider_attempt_cache_and_failure_counts(self):
+        rows=[{"url":"https://t.me/python_zh","title":"Python 中文教程"}]
+        with patch.dict("os.environ",{"MINIAPP_EXTERNAL_SEARCH":"1","TAVILY_API_KEY":"tvly-test"}):
+            catalog=Catalog(False);catalog.ops=ops.OperationsMetrics(self.path,True)
+            try:
+                with patch("server.urlopen",return_value=SearchV18Tests.response(rows)) as provider:
+                    catalog.external("Python",42,set())
+                    catalog.external("PYTHON",43,set())
+                    provider.assert_called_once()
+                with patch("server.urlopen",side_effect=HTTPError("https://api.tavily.com/search",429,"limit",None,None)) as provider:
+                    catalog.external("music",42,set())
+                    catalog.external("music",42,set())
+                    catalog.external("game",43,set())
+                    provider.assert_called_once()
+                totals=catalog.ops.snapshot(7)["totals"]
+                self.assertEqual((totals["provider_requests"],totals["provider_errors"],totals["cache_hits"]),(2,1,1))
+            finally:catalog.types.close()
+
+    def test_overview_keeps_partial_data_if_postgres_unavailable(self):
+        catalog=Catalog(False);catalog.ops=ops.OperationsMetrics(self.path,True)
+        catalog.clicks.path=self.path
+        try:
+            with patch("server.ops.database_overview",side_effect=RuntimeError),patch.object(catalog,"read",return_value=([],set())):
+                result=catalog.overview(7,42,True)
+            self.assertIsNone(result["database"])
+            self.assertEqual(result["visible"]["total"],0)
+            self.assertEqual(result["miniapp"]["state"],"not_started")
+            self.assertTrue(result["settings"]["admin_only"])
+        finally:catalog.types.close()
+
+
 class HTTPTests(unittest.TestCase):
     def setUp(self):
         self.server = AppServer(("127.0.0.1", 0), TOKEN, Catalog(True))
@@ -902,7 +1076,7 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual((data["scope"],data["resolved_source"],data["catalog_total"]),("catalog","catalog",2))
         data=self.get("/api/search?"+urlencode({"q":"搜搜","scope":"external"}))
         self.assertEqual((data["total"],data["resolved_source"],data["catalog_total"]),(0,"external",2))
-        self.assertEqual(self.get("/health")["version"],"1.8")
+        self.assertEqual(self.get("/health")["version"],"1.9")
         with self.assertRaises(HTTPError) as e:
             self.get("/api/search?scope=invalid")
         self.assertEqual(e.exception.code,400)
@@ -1051,6 +1225,55 @@ class HTTPTests(unittest.TestCase):
                 self.assertEqual(exc.exception.code,code)
             detail.assert_not_called()
             admin.assert_not_called()
+
+    def test_operations_endpoint_denies_demo_unsigned_and_other_user(self):
+        auth=signed(auth_date=str(int(time.time())))
+        with patch.object(self.server.catalog,"overview") as db:
+            with self.assertRaises(HTTPError) as exc:
+                self.get("/api/admin/overview")
+            self.assertEqual(exc.exception.code,403)
+            self.server.catalog.demo=False
+            self.server.admin_only_id=None
+            self.server.review_admin_id=999
+            for header,code in (("",401),(auth,403)):
+                with self.assertRaises(HTTPError) as exc:
+                    self.get("/api/admin/overview",header)
+                self.assertEqual(exc.exception.code,code)
+            db.assert_not_called()
+
+    def test_operations_endpoint_admin_window_and_no_overrides(self):
+        self.server.catalog.demo=False
+        self.server.review_admin_id=42
+        self.server.admin_only_id=42
+        auth=signed(auth_date=str(int(time.time())))
+        with patch.object(self.server.catalog,"overview",return_value={"days":30}) as view:
+            self.assertEqual(self.get("/api/admin/overview?days=30",auth)["days"],30)
+            view.assert_called_once_with(30,42,True)
+            for path in ("/api/admin/overview?days=0","/api/admin/overview?days=7&days=30","/api/admin/overview?user_id=99","/api/admin/overview?days="):
+                with self.assertRaises(HTTPError) as exc:
+                    self.get(path,auth)
+                self.assertEqual(exc.exception.code,400)
+            view.assert_called_once()
+
+    def test_authenticated_catalog_and_first_page_search_record_aggregate(self):
+        self.server.catalog.demo=False
+        auth=signed(auth_date=str(int(time.time())))
+        with tempfile.TemporaryDirectory() as tmp:
+            self.server.catalog.ops=ops.OperationsMetrics(Path(tmp)/"ops.sqlite3",True)
+            item=SearchV18Tests.item("Python 教程","python_one")
+            with patch.object(self.server.catalog,"read",return_value=([item],set())):
+                self.get("/api/catalog",auth)
+                self.get("/api/catalog",auth)
+                self.get("/api/search?q=python&scope=catalog",auth)
+                self.get("/api/search?q=python&scope=catalog&page=2",auth)
+                self.get("/api/search?q=missing&scope=catalog",auth)
+                self.get("/api/search?scope=catalog",auth)
+            metrics=self.server.catalog.ops.snapshot(7)
+            self.assertEqual(metrics["days"][-1]["accounts"],1)
+            self.assertEqual(metrics["totals"]["catalog_loads"],2)
+            self.assertEqual(metrics["totals"]["search_requests"],2)
+            self.assertEqual(metrics["totals"]["zero_results"],1)
+            self.assertTrue(self.get("/health")["ops_stats"])
 
     def test_client_cannot_override_user_id(self):
         self.server.catalog.demo=False
