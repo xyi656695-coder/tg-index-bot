@@ -185,6 +185,12 @@ SEARCH_SYNONYMS = (
     ("电报", "電報", "telegram"),
     ("菲律宾", "菲律賓", "philippines"),
     ("马来西亚", "馬來西亞", "malaysia"),
+    ("日语", "日語", "日文", "日本语", "日本語", "japanese"),
+    ("韩语", "韓語", "韩文", "韓文", "korean"),
+    ("摄影", "攝影", "photography"),
+    ("手机", "手機"),
+    ("安卓", "android"),
+    ("服务器", "伺服器", "server"),
 )
 SYNONYM_MAP = {word: tuple(group) for group in SEARCH_SYNONYMS for word in group}
 HAN_RE = re.compile(r"[㐀-鿿]")
