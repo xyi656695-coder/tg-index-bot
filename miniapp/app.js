@@ -449,12 +449,38 @@ async function renderOps(){
   $("ops-settings").replaceChildren();
   try{
     const d=await api("/api/admin/overview",{days:opsDays});if(seq!==opsSeq)return;
-    $("ops-access").textContent=d.settings.admin_only?"仅管理员测试 · 非公开运营数据":"仅超级管理员 · 非公开运营数据";
+    $("ops-access").textContent=({admin:"管理员测试",beta:"白名单内测",public:"公开访问"})[d.settings.access_mode] ? ({admin:"管理员测试",beta:"白名单内测",public:"公开访问"})[d.settings.access_mode]+" · 非公开运营数据" : "仅超级管理员 · 非公开运营数据";
     opsRenderSummary(d);opsRenderTraffic(d);opsRenderClicks(d);opsRenderSettings(d.settings);
   }catch(e){if(seq!==opsSeq)return;$("ops-access").textContent=e.message;for(const id of ["ops-summary","ops-traffic","ops-clicks"])empty($(id),"统计暂时无法读取。");}
 }
 $("ops-refresh").addEventListener("click",renderOps);
 for(const btn of document.querySelectorAll("[data-ops-days]"))btn.addEventListener("click",()=>{const days=Number(btn.dataset.opsDays);if(days!==opsDays){opsDays=days;renderOps();}});
+const releaseModes={admin:"管理员专用",beta:"白名单内测",public:"公开访问"};
+const readinessLabels={access:"访问权限",database:"数据库读取",resource_write:"资源写入权限",approval:"资源批准策略",statistics:"运营统计",legacy:"旧目录兼容",https:"HTTPS 与 Telegram 入口",acceptance:"正式上线验收"};
+const readinessStatus={ok:"通过",warning:"需注意",unavailable:"未通过",manual:"待人工确认"};
+let readinessSeq=0;
+async function renderReadiness(){
+  if(!state.canReview)return;
+  const seq=++readinessSeq;
+  $("readiness-access").textContent="正在检查…";
+  const out=$("readiness-checks");empty(out,"正在读取服务状态…");
+  $("readiness-refresh").disabled=true;
+  try{
+    const data=await api("/api/admin/readiness");if(seq!==readinessSeq)return;
+    $("readiness-access").textContent="V"+data.version+" · "+(releaseModes[data.access_mode]||"未知")+" · "+(data.blocking?"存在未通过项":"未发现自动检查失败")+"，仍须人工验收";
+    out.replaceChildren();
+    for(const item of data.checks){
+      const card=document.createElement("article"),header=document.createElement("div"),title=document.createElement("h3"),badge=document.createElement("strong"),description=document.createElement("p");
+      card.className="commerce-card";
+      header.className="ops-heading";title.textContent=readinessLabels[item.key]||"检查项";
+      badge.className=item.status==="ok"?"ops-on":"ops-off";badge.textContent=readinessStatus[item.status]||"未知";
+      description.className="hint";description.textContent=item.detail;
+      header.append(title,badge);card.append(header,description);out.append(card);
+    }
+  }catch(e){if(seq===readinessSeq){$("readiness-access").textContent="检查失败";empty(out,e.message);}}
+  finally{if(seq===readinessSeq)$("readiness-refresh").disabled=false;}
+}
+$("readiness-refresh").addEventListener("click",renderReadiness);
 async function copyCommand(command,feedback){
   try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(command);$(feedback).textContent="命令已复制，请粘贴到机器人私聊。";}
   catch{$(feedback).textContent="请手动复制命令："+command;}
@@ -657,10 +683,10 @@ $("audit-refresh").addEventListener("click",()=>renderAudit(1));
 $("audit-previous").addEventListener("click",()=>renderAudit(Math.max(1,auditPage-1)));
 $("audit-next").addEventListener("click",()=>renderAudit(auditPage+1));
 function showTab(tab){
-  if(["review","reports","audit","commerce-admin","ops"].includes(tab)&&!state.canReview)return;
-  for(const t of ["search","discover","saved","profile","promotion","orders","order-detail","commerce-admin","ops","submit","detail","review","mine","reports","audit"]){$(t+"-view").hidden=t!==tab;}
-  document.querySelectorAll(".tab").forEach(btn=>{const on=btn.dataset.tab===(tab==="detail"?detailBack:["orders","order-detail","commerce-admin","ops","submit","review","mine","reports","audit"].includes(tab)?"profile":tab);btn.classList.toggle("active",on);if(on)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");});
-  if(tab==="saved")renderSaved();if(tab==="discover")renderTrends();if(tab==="promotion")renderCommerce();if(tab==="orders")renderOrders();if(tab==="review")renderReview();if(tab==="submit")loadSubmissionOptions();if(tab==="mine")renderMine();if(tab==="reports")renderReports();if(tab==="audit")renderAudit();if(tab==="commerce-admin")renderAdminOrders();if(tab==="ops")renderOps();window.scrollTo({top:0,behavior:"auto"});
+  if(["review","reports","audit","commerce-admin","ops","readiness"].includes(tab)&&!state.canReview)return;
+  for(const t of ["search","discover","saved","profile","promotion","orders","order-detail","commerce-admin","ops","readiness","submit","detail","review","mine","reports","audit"]){$(t+"-view").hidden=t!==tab;}
+  document.querySelectorAll(".tab").forEach(btn=>{const on=btn.dataset.tab===(tab==="detail"?detailBack:["orders","order-detail","commerce-admin","ops","readiness","submit","review","mine","reports","audit"].includes(tab)?"profile":tab);btn.classList.toggle("active",on);if(on)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");});
+  if(tab==="saved")renderSaved();if(tab==="discover")renderTrends();if(tab==="promotion")renderCommerce();if(tab==="orders")renderOrders();if(tab==="review")renderReview();if(tab==="submit")loadSubmissionOptions();if(tab==="mine")renderMine();if(tab==="reports")renderReports();if(tab==="audit")renderAudit();if(tab==="commerce-admin")renderAdminOrders();if(tab==="ops")renderOps();if(tab==="readiness")renderReadiness();window.scrollTo({top:0,behavior:"auto"});
 }
 let searchController;
 function syncScope(){
@@ -716,7 +742,7 @@ document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",(
 async function init(){
   try{
     const d=await api("/api/catalog");state.user=d.user;state.demo=d.demo;state.items=d.items;state.categories=d.categories;state.externalEnabled=d.external_enabled===true;state.canReview=d.can_review===true;state.resourceWrites=d.resource_writes===true;state.directApproval=d.direct_approval===true;connectBot(d.bot_link);$("review-entry").hidden=!state.canReview;$("commerce-admin-entry").hidden=!state.canReview;$("ops-entry").hidden=!state.canReview;
-    $("auth-label").textContent=d.demo?"本地预览":"已验证";$("profile-name").textContent=d.user.name||"Telegram 用户";
+    $("auth-label").textContent=d.demo?"本地预览":d.access_mode==="beta"?"内测已验证":"已验证";$("profile-name").textContent=d.user.name||"Telegram 用户";
     $("profile-username").textContent=d.user.username?"@"+d.user.username:d.demo?"演示数据，非生产目录":"Telegram 身份已验证";
     $("profile-avatar").textContent=(d.user.name||"搜").slice(0,1);
     readSaved();readHistory();renderHistory();$("catalog-count").textContent=d.total+" 条已收录";
