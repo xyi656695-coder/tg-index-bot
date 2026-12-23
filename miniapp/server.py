@@ -374,12 +374,28 @@ class Catalog:
             return [], "外部搜索暂时不可用，请稍后重试。"
 
 
+def configured_admin_only(demo: bool = False) -> int | None:
+    """Fail closed on an invalid explicit temporary-test access policy."""
+    if demo:
+        return None
+    flag = os.getenv("MINIAPP_ADMIN_ONLY", "0").strip()
+    if flag not in {"0", "1"}:
+        raise ValueError("MINIAPP_ADMIN_ONLY must be 0 or 1")
+    if flag == "0":
+        return None
+    raw = os.getenv("ADMIN_USER_ID", "").strip()
+    if not re.fullmatch(r"[1-9][0-9]{0,18}", raw) or int(raw) > 2**63 - 1:
+        raise ValueError("administrator identity missing or invalid")
+    return int(raw)
+
+
 class AppServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, addr, token: str, catalog: Catalog):
+    def __init__(self, addr, token: str, catalog: Catalog, admin_only_id: int | None = None):
         super().__init__(addr, Handler)
         self.token, self.catalog = token, catalog
+        self.admin_only_id = admin_only_id
         self.rate = RateLimit(45, 60)
         self.slots = threading.BoundedSemaphore(16)
 
@@ -419,7 +435,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_bytes(200, (STATIC / filename).read_bytes(), mime + "; charset=utf-8")
                 return
             if path == "/health":
-                self.send_json(200, {"status": "ok", "demo": self.server.catalog.demo})
+                self.send_json(200, {"status": "ok", "demo": self.server.catalog.demo, "admin_only": self.server.admin_only_id is not None})
                 return
             if path not in {"/api/catalog", "/api/search", "/api/saved", "/api/trends", "/api/commerce", "/api/orders"}:
                 self.send_json(404, {"error": "页面不存在"})
@@ -427,6 +443,9 @@ class Handler(BaseHTTPRequestHandler):
             catalog = self.server.catalog
             user = {"id": 0, "name": "预览访客", "username": ""} if catalog.demo else verify_init_data(
                 self.headers.get("X-Telegram-Init-Data", ""), self.server.token)
+            if self.server.admin_only_id is not None and user["id"] != self.server.admin_only_id:
+                self.send_json(403, {"error": "小程序目前仅向管理员开放测试"})
+                return
             if not self.server.rate.allow(user["id"]):
                 self.send_json(429, {"error": "操作过于频繁，请稍后重试"})
                 return
@@ -500,8 +519,12 @@ def main():
     token = os.getenv("BOT_TOKEN", "").strip()
     if not args.demo and (not token or not os.getenv("DATABASE_URL", "").strip()):
         parser.error("production requires BOT_TOKEN and DATABASE_URL; do not paste secrets into chat")
+    try:
+        admin_only_id = configured_admin_only(args.demo)
+    except ValueError as exc:
+        parser.error(str(exc))
     logging.basicConfig(level=logging.INFO)
-    server = AppServer(("127.0.0.1", args.port), token, Catalog(args.demo))
+    server = AppServer(("127.0.0.1", args.port), token, Catalog(args.demo), admin_only_id)
     log.info("Mini App listening at http://127.0.0.1:%d (demo=%s)", args.port, args.demo)
     try:
         server.serve_forever()
