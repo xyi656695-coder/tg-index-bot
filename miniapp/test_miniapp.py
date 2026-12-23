@@ -19,7 +19,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from commerce import (MERCHANT_SQL, ORDERS_SQL, PLANS_SQL, FILTERED_ORDERS_SQL, ORDER_DETAIL_SQL, ADMIN_COUNTS_SQL, ADMIN_ORDERS_SQL, ADMIN_FILTERED_ORDERS_SQL, amount_text, configured_bot_link, read_commerce, read_orders, read_order_detail, read_admin_orders, order_view)
-from server import (has_han_text, query_tokens, project_provider_rows, search_score, AppServer, Catalog, HotSearch, MiniClicks, RateLimit, TypeIndex, Unauthorized, configured_admin_only, configured_review_admin, external_items,
+from server import (has_han_text, query_tokens, project_provider_rows, search_score, AppServer, Catalog, HotSearch, MiniClicks, RateLimit, TypeIndex, Unauthorized, configured_admin_only, configured_review_admin, configured_release_access, release_readiness, MAX_CONNECTIONS, external_items,
                     hot_term, merge_catalog, rank_resources, recommendations, review_projection, search_catalog, search_scope, telegram_link, telegram_public_chat, send_workflow_notification, verify_init_data)
 
 TOKEN = "12345:test-only-secret"
@@ -82,6 +82,48 @@ class AdminPolicyTests(unittest.TestCase):
         with patch.dict("os.environ",{"MINIAPP_ADMIN_ONLY":"oops","ADMIN_USER_ID":"42"}):
             with self.assertRaises(ValueError):
                 configured_admin_only()
+
+
+class ReleasePolicyTests(unittest.TestCase):
+    def policy(self, **env):
+        with patch.dict("os.environ",{"ADMIN_USER_ID":"42",**env},clear=True):
+            return configured_release_access()
+
+    def test_admin_default_even_legacy_zero(self):
+        self.assertEqual(self.policy(),("admin",42,None))
+        self.assertEqual(self.policy(MINIAPP_ADMIN_ONLY="0"),("admin",42,None))
+        self.assertEqual(self.policy(MINIAPP_ADMIN_ONLY="1"),("admin",42,None))
+
+    def test_beta_allowlist(self):
+        self.assertEqual(self.policy(MINIAPP_ACCESS_MODE="beta",MINIAPP_BETA_USER_IDS=" 51, 52 "),
+                         ("beta",42,frozenset({51,52})))
+
+    def test_beta_invalid_or_oversized(self):
+        for raw in ("","0","-12","1.5","42","55,55","55,","9"*20,",".join(map(str,range(100,121)))):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                self.policy(MINIAPP_ACCESS_MODE="beta",MINIAPP_BETA_USER_IDS=raw)
+
+    def test_public_requires_explicit_confirmation(self):
+        for env in ({"MINIAPP_ACCESS_MODE":"public"},
+                    {"MINIAPP_PUBLIC_RELEASE":"1"},
+                    {"MINIAPP_ACCESS_MODE":"public","MINIAPP_PUBLIC_RELEASE":"1","MINIAPP_ADMIN_ONLY":"1"},
+                    {"MINIAPP_ACCESS_MODE":"public","MINIAPP_PUBLIC_RELEASE":"1","MINIAPP_BETA_USER_IDS":"51"}):
+            with self.subTest(env=env),self.assertRaises(ValueError):
+                self.policy(**env)
+        self.assertEqual(self.policy(MINIAPP_ACCESS_MODE="public",MINIAPP_PUBLIC_RELEASE="1"),("public",42,None))
+
+    def test_invalid_admin_and_flags(self):
+        for env in ({"ADMIN_USER_ID":""},{"ADMIN_USER_ID":"0"},{"MINIAPP_ACCESS_MODE":"oops"},
+                    {"MINIAPP_ADMIN_ONLY":"yes"},{"MINIAPP_PUBLIC_RELEASE":"yes"},
+                    {"MINIAPP_ACCESS_MODE":"beta","MINIAPP_ADMIN_ONLY":"1","MINIAPP_BETA_USER_IDS":"51"},
+                    {"MINIAPP_ACCESS_MODE":"beta","MINIAPP_PUBLIC_RELEASE":"1","MINIAPP_BETA_USER_IDS":"51"}):
+            with self.subTest(env=env),self.assertRaises(ValueError):
+                self.policy(**env)
+
+    def test_demo_ignores_production_configuration(self):
+        with patch.dict("os.environ",{"MINIAPP_ACCESS_MODE":"invalid"},clear=True):
+            self.assertEqual(configured_release_access(True),("demo",None,None))
+
 
 
 class CatalogTests(unittest.TestCase):
@@ -1076,7 +1118,7 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual((data["scope"],data["resolved_source"],data["catalog_total"]),("catalog","catalog",2))
         data=self.get("/api/search?"+urlencode({"q":"搜搜","scope":"external"}))
         self.assertEqual((data["total"],data["resolved_source"],data["catalog_total"]),(0,"external",2))
-        self.assertEqual(self.get("/health")["version"],"1.9")
+        self.assertEqual(self.get("/health")["version"],"2.0")
         with self.assertRaises(HTTPError) as e:
             self.get("/api/search?scope=invalid")
         self.assertEqual(e.exception.code,400)
@@ -1433,6 +1475,114 @@ class HTTPTests(unittest.TestCase):
             self.server.review_admin_id=42
             result=self.workflow_post("/api/admin/review",{"id":"71","decision":"rejected","note":"原因"},auth)
             self.assertEqual(result,{"id":"71","status":"rejected","notification":"disabled"});notify.assert_not_called()
+
+    def release_auth(self,uid):
+        return signed(auth_date=str(int(time.time())),user=json.dumps({"id":uid,"first_name":"测试"}))
+
+    def beta_mode(self):
+        self.server.catalog.demo=False
+        self.server.admin_only_id=None
+        self.server.review_admin_id=42
+        self.server.beta_user_ids=frozenset({51})
+
+    def test_beta_denies_unlisted_and_unsigned_before_database(self):
+        self.beta_mode()
+        with patch.object(self.server.catalog,"read") as read,patch("server.database_view") as db,patch("server.workflow.submit") as submit:
+            for header,code in (("",401),(self.release_auth(99),403)):
+                for path in ("/api/catalog","/api/orders","/api/resources/mine","/api/admin/readiness"):
+                    with self.subTest(path=path,code=code),self.assertRaises(HTTPError) as exc:
+                        self.get(path,header)
+                    self.assertEqual(exc.exception.code,code)
+                for path in ("/api/resources/submit","/api/click","/api/admin/review"):
+                    with self.assertRaises(HTTPError) as exc:
+                        self.workflow_post(path,{},header)
+                    self.assertEqual(exc.exception.code,code)
+            read.assert_not_called();db.assert_not_called();submit.assert_not_called()
+
+    def test_beta_allows_admin_and_tester_but_keeps_orders_owner_scoped(self):
+        self.beta_mode()
+        with patch("server.database_view",return_value={"items":[]}) as db,patch("server.database_order_detail",return_value=None) as detail:
+            for uid in (42,51):
+                self.get("/api/orders",self.release_auth(uid))
+                db.assert_called_with(uid,1)
+            with self.assertRaises(HTTPError) as exc:
+                self.get("/api/order?order_id=23",self.release_auth(51))
+            self.assertEqual(exc.exception.code,404)
+            detail.assert_called_once_with(51,23)
+        health=self.get("/health")
+        self.assertEqual(health["access_mode"],"beta")
+        self.assertFalse(health["admin_only"])
+        self.assertNotIn("beta_user_ids",health)
+
+    def test_beta_tester_not_administrator(self):
+        self.beta_mode()
+        with patch("server.release_readiness") as readiness,patch("server.workflow.review") as review,patch("server.database_admin_orders") as orders:
+            for path in ("/api/admin/readiness","/api/admin/overview","/api/admin/audit","/api/admin/review","/api/admin/orders","/api/admin/reports"):
+                with self.assertRaises(HTTPError) as exc:
+                    self.get(path,self.release_auth(51))
+                self.assertEqual(exc.exception.code,403)
+            self.server.catalog.resource_writes=True
+            with self.assertRaises(HTTPError) as exc:
+                self.workflow_post("/api/admin/review",{},self.release_auth(51))
+            self.assertEqual(exc.exception.code,403)
+            readiness.assert_not_called();review.assert_not_called();orders.assert_not_called()
+
+    def test_readiness_admin_only_and_no_overrides(self):
+        with patch("server.release_readiness",return_value={"version":"2.0"}) as check:
+            with self.assertRaises(HTTPError) as exc:
+                self.get("/api/admin/readiness")
+            self.assertEqual(exc.exception.code,403)
+            self.beta_mode()
+            self.assertEqual(self.get("/api/admin/readiness",self.release_auth(42)),{"version":"2.0"})
+            with self.assertRaises(HTTPError) as exc:
+                self.get("/api/admin/readiness?user_id=99",self.release_auth(42))
+            self.assertEqual(exc.exception.code,400)
+            check.assert_called_once_with(self.server)
+
+    def test_readiness_read_only_no_secret_or_provider_calls(self):
+        self.beta_mode()
+        self.server.catalog.resource_writes=True
+        with patch("server.ops.database_overview",return_value={}) as db,patch("server.workflow.schema_preflight",return_value={"schema_ok":True,"write_privileges_ok":True,"missing":[],"denied":[]}) as preflight,patch.object(self.server.catalog.ops,"snapshot",return_value={"state":"ok"}),patch.object(self.server.catalog,"external") as external,patch.dict("os.environ",{"MINIAPP_INCLUDE_LEGACY":"0"}):
+            result=release_readiness(self.server)
+            self.assertEqual(result["blocking"],0)
+            self.assertTrue(result["manual_required"])
+            self.assertEqual(result["access_mode"],"beta")
+            rows={x["key"]:x["status"] for x in result["checks"]}
+            self.assertEqual(rows["https"],"manual")
+            self.assertEqual(rows["database"],"ok")
+            self.assertEqual(rows["resource_write"],"ok")
+            self.assertNotIn(TOKEN,json.dumps(result))
+            db.assert_called_once_with(7);preflight.assert_called_once();external.assert_not_called()
+
+    def test_readiness_reports_failures_without_exception_details(self):
+        self.beta_mode()
+        self.server.catalog.resource_writes=True
+        with patch("server.ops.database_overview",side_effect=RuntimeError("private-database-url")),patch("server.workflow.schema_preflight",return_value={"schema_ok":False,"write_privileges_ok":False}),patch.object(self.server.catalog.ops,"snapshot",return_value={"state":"unavailable"}):
+            result=release_readiness(self.server)
+            self.assertEqual(result["blocking"],3)
+            self.assertNotIn("private-database-url",json.dumps(result))
+
+    def test_global_api_cap_applies_before_database(self):
+        self.beta_mode()
+        self.server.api_global=RateLimit(1,60)
+        with patch("server.database_view",return_value={"items":[]}) as db:
+            self.get("/api/orders",self.release_auth(42))
+            with self.assertRaises(HTTPError) as exc:
+                self.get("/api/orders",self.release_auth(51))
+            self.assertEqual(exc.exception.code,429)
+            db.assert_called_once_with(42,1)
+
+    def test_connection_cap_rejects_without_spawning_request(self):
+        for _ in range(MAX_CONNECTIONS):
+            self.assertTrue(self.server.connections.acquire(blocking=False))
+        try:
+            with self.assertRaises(HTTPError) as exc:
+                self.get("/health")
+            self.assertEqual(exc.exception.code,503)
+        finally:
+            for _ in range(MAX_CONNECTIONS):
+                self.server.connections.release()
+        self.assertEqual(self.get("/health")["status"],"ok")
 
     def test_static(self):
         with urlopen(self.base+"/",timeout=3) as response:
