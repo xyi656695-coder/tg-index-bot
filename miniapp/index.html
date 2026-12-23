@@ -16,9 +16,9 @@
 <section id="search-view" class="view">
 <div class="hero"><p class="overline">Telegram 中文资源导航</p><h1>想找什么？<br><span>来搜搜。</span></h1>
 <form id="search-form" class="searchbar" role="search"><label class="visually-hidden" for="query">搜索关键词</label><input id="query" type="search" maxlength="200" placeholder="关键词、@用户名、Telegram 链接" autocomplete="off"><button type="submit" aria-label="搜索">搜索</button></form>
-<div id="quick-search" class="quick-search"></div></div>
+<div id="suggestions" class="suggestions" hidden aria-label="搜索建议"></div><div id="quick-search" class="quick-search"></div></div>
 <div id="search-output" hidden><div class="section-header"><h2 id="result-title">搜索结果</h2><button id="clear-search" class="text-button">清除</button></div><div id="search-scopes" class="scope-row" role="group" aria-label="搜索来源"><button class="scope-button" data-scope="auto" aria-pressed="true">智能搜索</button><button class="scope-button" data-scope="catalog" aria-pressed="false">已收录</button><button class="scope-button" data-scope="external" aria-pressed="false">外部搜索</button></div><p id="result-info" class="hint" aria-live="polite"></p><button id="search-retry" class="secondary retry-button" hidden>重新搜索</button><div id="results" class="items"></div><div id="pagination" class="pagination" hidden><button id="previous" class="secondary">上一页</button><span id="page-number"></span><button id="next" class="secondary">下一页</button></div></div>
-<div id="home-content"><div class="section-header"><h2>发现分类</h2><button data-tab="discover" class="text-button">全部 →</button></div><div id="category-preview" class="categories"></div>
+<div id="home-content"><section id="recent-searches" hidden><div class="section-header"><h2>最近搜索</h2><button id="clear-history" class="text-button">清空</button></div><div id="history-list" class="history-list"></div><p class="hint">仅保存在当前设备，不保存链接或 @用户名。</p></section><div class="section-header"><h2>发现分类</h2><button data-tab="discover" class="text-button">全部 →</button></div><div id="category-preview" class="categories"></div>
 <div class="section-header"><h2>资源目录</h2><span id="catalog-count" class="hint"></span></div><div id="featured" class="items"></div></div>
 </section>
 <section id="discover-view" class="view" hidden><h1>发现</h1><p class="hint">按照目录分类寻找 Telegram 资源</p><div id="categories" class="categories"></div>
@@ -26,6 +26,7 @@
 <p class="hint">Mini App 实际搜索统计，仅显示公开主题。</p><div id="hot-list" class="trend-list" aria-live="polite"></div>
 <div class="section-header"><h2>群频道榜</h2><span class="hint">近7日</span></div>
 <p class="hint">来自现有 Bot 的目录点击记录，仅展示仍在上架的资源。</p><div id="rank-list" class="trend-list" aria-live="polite"></div>
+<div class="section-header"><h2>小程序点击榜</h2><span class="hint">近7日</span></div><p class="hint">仅统计已收录资源的打开操作，不代表真实访问或加入人数。</p><div id="mini-rank-list" class="trend-list" aria-live="polite"></div>
 </section>
 <section id="saved-view" class="view" hidden><h1>我的收藏</h1><p class="hint">仅支持收藏已收录的目录资源，收藏保存在当前设备。</p><div id="saved-items" class="items"></div></section>
 <section id="profile-view" class="view" hidden><h1>我的</h1><div class="profile-card"><div class="avatar" id="profile-avatar">搜</div><div><h2 id="profile-name">未登录</h2><p class="hint" id="profile-username">请在 Telegram 中打开</p></div></div><div class="profile-links"><button data-tab="submit">提交资源 <span>→</span></button><button data-tab="orders">我的推广订单 <span>→</span></button><button data-tab="promotion">商家入驻与推广 <span>→</span></button><button data-open="https://t.me/sou261315">官方频道 <span>↗</span></button><button data-open="https://t.me/sou26131">交流与反馈 <span>↗</span></button><button data-tab="saved">我的收藏 <span>→</span></button></div></section>
@@ -50,6 +51,11 @@
 <div class="section-header"><h1 class="section-title">提交资源</h1><button class="text-button" data-tab="profile">返回</button></div>
 <div class="commerce-instructions"><h2>推荐公开资源</h2><p>请在搜搜机器人私聊发送 <code>/submitresource</code>，按提示填写公开 Telegram 群组或频道链接及资源介绍，等待审核后收录。</p><div class="commerce-actions"><button id="copy-submit" class="secondary">复制 /submitresource</button><button id="open-submit" class="primary-action" hidden>打开机器人 ↗</button></div><p id="submit-feedback" class="hint" role="status"></p></div>
 </section>
+<section id="detail-view" class="view" hidden>
+<div class="section-header"><h1 class="section-title">资源详情</h1><button id="detail-back" class="text-button">返回</button></div>
+<article class="commerce-card detail-card"><p id="detail-meta" class="hint"></p><h2 id="detail-name"></h2><p id="detail-description"></p><p id="detail-link" class="hint"></p><p id="detail-warning" class="hint">外部资源未经搜搜审核，请自行判断内容与安全性。</p><div class="commerce-actions"><button id="detail-open" class="primary-action">打开 Telegram ↗</button><button id="detail-copy" class="secondary">复制链接</button></div></article>
+<div class="commerce-instructions"><h2>反馈资源问题</h2><p>链接失效、虚假信息或其他问题，可复制反馈模板，前往官方群提交。不会自动发送消息。</p><div class="commerce-actions"><button id="detail-report" class="secondary">复制反馈模板</button><button class="primary-action" data-open="https://t.me/sou26131">打开反馈群 ↗</button></div><p id="detail-feedback" class="hint" role="status"></p></div>
+</section>
 </main>
 <nav class="tabbar" aria-label="主导航">
 <button class="tab active" data-tab="search" aria-current="page"><span class="nav-icon">⌕</span><span>搜索</span></button>
@@ -58,6 +64,6 @@
 <button class="tab" data-tab="promotion"><span class="nav-icon">↗</span><span>推广</span></button>
 <button class="tab" data-tab="profile"><span class="nav-icon">◉</span><span>我的</span></button>
 </nav>
-<template id="item-template"><article class="resource"><div class="resource-icon" aria-hidden="true"></div><div class="resource-body"><div class="resource-meta"></div><h3></h3><p></p><button class="open-link">打开 Telegram ↗</button></div><button class="favorite" aria-label="收藏" aria-pressed="false">♡</button></article></template>
+<template id="item-template"><article class="resource"><div class="resource-icon" aria-hidden="true"></div><div class="resource-body"><div class="resource-meta"></div><h3></h3><p></p><div class="resource-actions"><button class="open-link">打开 Telegram ↗</button><button class="detail-link">详情 →</button></div></div><button class="favorite" aria-label="收藏" aria-pressed="false">♡</button></article></template>
 </body>
 </html>
