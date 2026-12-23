@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const tg = window.Telegram?.WebApp;
 tg?.ready(); tg?.expand();
-const state = {user:null, demo:false, page:1, query:"", category:"", scope:"auto", kind:"all", canReview:false, hasMore:false, seq:0, saved:new Map(), history:[], items:[], categories:[]};
+const state = {user:null, demo:false, page:1, query:"", category:"", scope:"auto", kind:"all", canReview:false, resourceWrites:false, directApproval:false, hasMore:false, seq:0, saved:new Map(), history:[], items:[], categories:[]};
 const categoryIcon = name => ({官方频道:"官", 交流群:"群", 新闻资讯:"闻", 科技工具:"科", 实用工具:"工", 学习教育:"学", 游戏娱乐:"游", 海外生活:"海", 影视音乐:"影", 资源专区:"集"}[name] || name.slice(0,1) || "搜");
 const canonical = url => /^https:\/\/t\.me\/[a-zA-Z][a-zA-Z0-9_]{3,31}$/.test(url);
 function notice(message){$("alert").hidden=!message;$("alert").textContent=message||"";}
@@ -23,6 +23,27 @@ async function api(path, params={}, signal) {
     if(e instanceof TypeError || e instanceof SyntaxError)throw new Error("连接暂时不可用，请稍后重试。");
     throw e;
   }finally{clearTimeout(timer);signal?.removeEventListener("abort",abort);}
+}
+async function postApi(path,data){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
+  try{
+    const response=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-Telegram-Init-Data":tg?.initData||""},body:JSON.stringify(data),signal:controller.signal,cache:"no-store"});
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||"操作未完成，请刷新记录核实。");
+    return result;
+  }catch(e){
+    if(e.name==="AbortError"||e instanceof TypeError||e instanceof SyntaxError)throw new Error("未收到确认结果，请先刷新记录核实，不要立即重复提交。");
+    throw e;
+  }finally{clearTimeout(timer);}
+}
+function confirmAction(message){
+  return new Promise(resolve=>{
+    try{if(tg?.initData&&tg.showConfirm){tg.showConfirm(message,resolve);return;}}catch{}
+    resolve(window.confirm(message));
+  });
+}
+function notificationLabel(result){
+  return result.notification==="sent"?" · 已发送结果通知":result.notification==="unavailable"?" · 通知未确认送达":result.notification==="disabled"?" · 通知未启用":"";
 }
 function openLink(link){if(!canonical(link))return;if(tg?.initData && tg.openTelegramLink){tg.openTelegramLink(link);}else{window.open(link,"_blank","noopener,noreferrer");}}
 function savedKey(){return "sousou-miniapp-favorites:"+String(state.user?.id??"guest");}
@@ -83,6 +104,7 @@ function showDetails(item){
   $("detail-link").textContent=item.link;
   $("detail-feedback").textContent="";
   $("detail-warning").hidden=item.source!=="external";
+  $("report-form").hidden=!(state.resourceWrites&&item.source==="catalog"&&item.reportable);$("report-form").reset();$("report-result").textContent="";
   showTab("detail");
 }
 $("detail-back").addEventListener("click",()=>showTab(detailBack));
@@ -97,6 +119,17 @@ $("detail-report").addEventListener("click",async()=>{
   const feedback="资源反馈："+detailItem.link+"\n问题说明：";
   try{await navigator.clipboard.writeText(feedback);$("detail-feedback").textContent="反馈模板已复制，请到反馈群粘贴并补充情况。";}
   catch{$("detail-feedback").textContent="请复制链接，到反馈群说明问题："+detailItem.link;}
+});
+$("report-form").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!detailItem||!state.resourceWrites||!detailItem.reportable)return;
+  const item=detailItem,button=$("report-send");
+  if(button.disabled)return;button.disabled=true;
+  try{
+    const result=await postApi("/api/resources/report",{id:item.id,reason:$("report-reason").value,details:$("report-details").value.trim()});
+    if(detailItem===item){$("report-result").textContent=result.duplicate?"已有待处理举报 #"+result.id:"举报 #"+result.id+" 已提交，等待处理。";$("report-form").reset();}
+  }catch(e){if(detailItem===item)$("report-result").textContent=e.message;}
+  finally{button.disabled=false;}
 });
 function openResource(item){
   if(!canonical(item.link))return;
@@ -182,7 +215,7 @@ const adStatus={scheduled:"待发布",published:"已发布",expired:"已到期",
 function dateLabel(date){if(!date)return "—";const value=new Date(date);return Number.isNaN(value.getTime())?"—":value.toLocaleString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});}
 function connectBot(link){
   botLink=canonical(link)?link:"";
-  for(const id of ["open-advertise","open-orders","open-submit","open-review"])$(id).hidden=!botLink;
+  for(const id of ["open-advertise","open-orders","open-submit","open-review","open-reports"])$(id).hidden=!botLink;
 }
 function renderPlan(plan){
   const article=document.createElement("article");article.className="commerce-card";
@@ -248,6 +281,53 @@ $("copy-submit").addEventListener("click",()=>copyCommand("/submitresource","sub
 $("open-submit").addEventListener("click",()=>openLink(botLink));
 $("orders-previous").addEventListener("click",()=>renderOrders(Math.max(1,orderPage-1)));
 $("orders-next").addEventListener("click",()=>renderOrders(orderPage+1));
+let submissionSeq=0,mineSeq=0,minePage=1;
+const resourceStatuses={pending:"待审核",approved:"已通过",rejected:"未通过",disabled:"已下架",in_review:"处理中",resolved:"已处理",dismissed:"已驳回"};
+async function loadSubmissionOptions(){
+  const seq=++submissionSeq;$("submission-form").hidden=true;
+  $("submission-status").textContent="正在读取可用分类…";
+  try{
+    const d=await api("/api/resources/options");
+    if(seq!==submissionSeq)return;
+    state.resourceWrites=d.write_enabled===true;
+    $("submission-category").replaceChildren();
+    for(const name of d.categories){const option=document.createElement("option");option.value=name;option.textContent=name;$("submission-category").append(option);}
+    $("submission-form").hidden=!(state.resourceWrites&&d.categories.length);
+    $("submission-status").textContent=state.resourceWrites?(d.categories.length?"":"暂无可用分类，请联系管理员。"):"在线提交尚未启用，可继续通过机器人提交。";
+  }catch(e){if(seq===submissionSeq)$("submission-status").textContent=e.message;}
+}
+$("submission-form").addEventListener("submit",async event=>{
+  event.preventDefault();const button=$("submission-send");if(button.disabled||!state.resourceWrites)return;
+  button.disabled=true;$("submission-result").textContent="提交中…";
+  try{
+    const d=await postApi("/api/resources/submit",{category:$("submission-category").value,name:$("submission-name").value.trim(),link:$("submission-link").value.trim(),description:$("submission-description").value.trim()});
+    $("submission-result").textContent="申请 #"+d.id+" 已提交，等待管理员审核。";
+    $("submission-form").reset();
+  }catch(e){$("submission-result").textContent=e.message;}
+  finally{button.disabled=false;}
+});
+async function renderMine(page=1){
+  if(!state.user)return;
+  const seq=++mineSeq;minePage=page;$("mine-pages").hidden=true;empty($("mine-items"),"正在读取本人申请…");
+  try{
+    const d=await api("/api/resources/mine",{page});if(seq!==mineSeq)return;
+    $("mine-items").replaceChildren();if(!d.items.length)empty($("mine-items"),"暂无资源提交记录。");
+    for(const item of d.items){
+      const card=document.createElement("article");card.className="commerce-card";
+      const head=document.createElement("div");head.className="order-head";
+      const id=document.createElement("span");id.className="hint";id.textContent="申请 #"+item.id+" · "+item.category;
+      const status=document.createElement("span");status.className="order-status";status.textContent=resourceStatuses[item.status]||"其他状态";head.append(id,status);
+      const name=document.createElement("h3");name.textContent=item.name;
+      const link=document.createElement("p");link.className="hint";link.textContent=item.link;
+      const date=document.createElement("p");date.className="hint";date.textContent="提交 "+dateLabel(item.created_at)+(item.reviewed_at?" · 更新 "+dateLabel(item.reviewed_at):"");
+      card.append(head,name,link,date);$("mine-items").append(card);
+    }
+    $("mine-pages").hidden=page===1&&!d.has_more;$("mine-previous").disabled=page<=1;$("mine-next").disabled=!d.has_more;$("mine-page").textContent="第 "+page+" 页";
+  }catch(e){if(seq===mineSeq)empty($("mine-items"),e.message);}
+}
+$("mine-refresh").addEventListener("click",()=>renderMine(1));
+$("mine-previous").addEventListener("click",()=>renderMine(Math.max(1,minePage-1)));
+$("mine-next").addEventListener("click",()=>renderMine(minePage+1));
 let reviewSeq=0,reviewPage=1;
 async function copyReview(command,feedback){
   try{await navigator.clipboard.writeText(command);feedback.textContent="命令已复制，请打开机器人私聊确认并发送。";}
@@ -270,7 +350,23 @@ function reviewCard(item){
   const approve=document.createElement("button");approve.className="primary-action";approve.textContent="复制通过命令";
   approve.disabled=!item.category_active||!canonical(item.public_link)||!/^\d{1,19}$/.test(item.id);
   approve.addEventListener("click",()=>copyReview("/approveresource "+item.id,feedback));
-  actions.append(approve);article.append(actions);
+  actions.append(approve);
+  if(state.directApproval){
+    const direct=document.createElement("button");direct.className="primary-action";direct.textContent="直接通过";
+    direct.disabled=approve.disabled;
+    direct.addEventListener("click",async()=>{
+      if(direct.disabled)return;
+      direct.disabled=true;
+      try{
+        if(!await confirmAction("确认通过申请 #"+item.id+"？小程序将先上架，原机器人需要同步目录。"))return;
+        const result=await postApi("/api/admin/review",{id:item.id,decision:"approved",note:""});
+        direct.textContent="已通过";feedback.textContent="已通过"+notificationLabel(result)+"，请刷新审核列表。";approve.disabled=true;reject.disabled=true;
+      }catch(e){feedback.textContent=e.message;direct.disabled=false;}
+      finally{if(direct.textContent!=="已通过")direct.disabled=false;}
+    });
+    actions.append(direct);
+  }
+  article.append(actions);
   if(approve.disabled){
     const warning=document.createElement("p");warning.className="hint";warning.textContent="分类未启用或链接不是公开 Telegram 入口，请在机器人内核查。";article.append(warning);
   }
@@ -281,7 +377,23 @@ function reviewCard(item){
     if(!text){feedback.textContent="请先填写拒绝原因。";reason.focus();return;}
     copyReview("/rejectresource "+item.id+" "+text,feedback);
   });
-  const rejection=document.createElement("div");rejection.className="review-reject";rejection.append(reason,reject);article.append(rejection,feedback);
+  const rejection=document.createElement("div");rejection.className="review-reject";rejection.append(reason,reject);
+  if(state.resourceWrites){
+    const directReject=document.createElement("button");directReject.className="danger-action";directReject.textContent="直接拒绝";
+    directReject.addEventListener("click",async()=>{
+      if(directReject.disabled)return;
+      const note=reason.value.trim();if(!note){feedback.textContent="请先填写拒绝原因。";reason.focus();return;}
+      directReject.disabled=true;
+      try{
+        if(!await confirmAction("确认拒绝申请 #"+item.id+"？该操作会写入审核记录。"))return;
+        const result=await postApi("/api/admin/review",{id:item.id,decision:"rejected",note});
+        feedback.textContent="已拒绝"+notificationLabel(result)+"，请刷新审核列表。";directReject.textContent="已拒绝";approve.disabled=true;reject.disabled=true;
+      }catch(e){feedback.textContent=e.message;}
+      finally{if(directReject.textContent!=="已拒绝")directReject.disabled=false;}
+    });
+    rejection.append(directReject);
+  }
+  article.append(rejection,feedback);
   return article;
 }
 async function renderReview(page=1){
@@ -302,11 +414,66 @@ $("review-refresh").addEventListener("click",()=>renderReview(1));
 $("open-review").addEventListener("click",()=>openLink(botLink));
 $("review-previous").addEventListener("click",()=>renderReview(Math.max(1,reviewPage-1)));
 $("review-next").addEventListener("click",()=>renderReview(reviewPage+1));
+let reportsSeq=0,reportsPage=1,auditSeq=0,auditPage=1;
+const reportReasons={broken_link:"链接失效",scam:"诈骗或诱导转账",fake:"虚假信息或冒充",spam:"垃圾广告",illegal:"违规内容",other:"其他"};
+function reportCard(item){
+  const card=document.createElement("article");card.className="commerce-card review-card";
+  const head=document.createElement("span");head.className="hint";head.textContent="举报 #"+item.id+" · "+(resourceStatuses[item.status]||"待处理");
+  const name=document.createElement("h3");name.textContent=item.name||"目录编号 "+item.directory_id;
+  const reason=document.createElement("p");reason.textContent=reportReasons[item.reason]||"其他";
+  const link=document.createElement("p");link.className="hint";link.textContent=item.link;
+  const details=document.createElement("p");details.textContent=item.details||"暂无补充说明";
+  const date=document.createElement("span");date.className="hint";date.textContent=dateLabel(item.created_at);
+  const decision=document.createElement("select");decision.className="workflow-input";decision.setAttribute("aria-label","处理状态");
+  for(const k of ["in_review","resolved","dismissed"]){const option=document.createElement("option");option.value=k;option.textContent=resourceStatuses[k];decision.append(option);}
+  const note=document.createElement("input");note.className="workflow-input";note.placeholder="处理说明";note.maxLength=500;note.setAttribute("aria-label","处理说明");
+  const button=document.createElement("button");button.className="primary-action";button.textContent=state.resourceWrites?"确认处理":"复制处理命令";
+  const feedback=document.createElement("p");feedback.className="hint";feedback.setAttribute("role","status");
+  button.addEventListener("click",async()=>{
+    if(button.disabled)return;
+    const value=note.value.trim();if(!value){feedback.textContent="请填写处理说明。";return;}
+    if(!state.resourceWrites){await copyReview("/reportresolve "+item.id+" "+decision.value+" "+value,feedback);return;}
+    button.disabled=true;
+    try{
+      if(!await confirmAction("确认将举报 #"+item.id+" 更新为「"+resourceStatuses[decision.value]+"」？"))return;
+      const d=await postApi("/api/admin/reports/resolve",{id:item.id,decision:decision.value,note:value});
+      feedback.textContent="处理状态已更新"+notificationLabel(d)+"，请刷新列表。";button.textContent="已更新";
+    }catch(e){feedback.textContent=e.message;}
+    finally{if(button.textContent!=="已更新")button.disabled=false;}
+  });
+  card.append(head,name,reason,link,details,date,decision,note,button,feedback);return card;
+}
+async function renderReports(page=1){
+  if(!state.canReview)return;
+  const seq=++reportsSeq;reportsPage=page;empty($("reports-items"),"正在读取举报…");$("reports-pages").hidden=true;
+  try{const d=await api("/api/admin/reports",{page});if(seq!==reportsSeq)return;
+    $("reports-items").replaceChildren();if(!d.items.length)empty($("reports-items"),"暂无待处理举报。");
+    for(const item of d.items)$("reports-items").append(reportCard(item));
+    $("reports-pages").hidden=page===1&&!d.has_more;$("reports-previous").disabled=page<=1;$("reports-next").disabled=!d.has_more;$("reports-page").textContent="第 "+page+" 页";
+  }catch(e){if(seq===reportsSeq)empty($("reports-items"),e.message);}
+}
+const auditLabels={submit_resource:"提交资源",approve_resource:"通过资源",reject_resource:"拒绝资源",submit_resource_report:"提交举报",review_resource_report:"处理举报"};
+async function renderAudit(page=1){
+  if(!state.canReview)return;
+  const seq=++auditSeq;auditPage=page;empty($("audit-items"),"正在读取操作记录…");$("audit-pages").hidden=true;
+  try{const d=await api("/api/admin/audit",{page});if(seq!==auditSeq)return;
+    $("audit-items").replaceChildren();if(!d.items.length)empty($("audit-items"),"暂无资源管理记录。");
+    for(const item of d.items){const card=document.createElement("article");card.className="commerce-card";const name=document.createElement("strong");name.textContent=(auditLabels[item.action]||item.action)+" · "+(item.target_type==="resource_report"?"举报":"资源")+" #"+item.target_id;const date=document.createElement("span");date.className="hint";date.textContent=dateLabel(item.created_at);card.append(name,date);$("audit-items").append(card);}
+    $("audit-pages").hidden=page===1&&!d.has_more;$("audit-previous").disabled=page<=1;$("audit-next").disabled=!d.has_more;$("audit-page").textContent="第 "+page+" 页";
+  }catch(e){if(seq===auditSeq)empty($("audit-items"),e.message);}
+}
+$("reports-refresh").addEventListener("click",()=>renderReports(1));
+$("reports-previous").addEventListener("click",()=>renderReports(Math.max(1,reportsPage-1)));
+$("reports-next").addEventListener("click",()=>renderReports(reportsPage+1));
+$("open-reports").addEventListener("click",()=>openLink(botLink));
+$("audit-refresh").addEventListener("click",()=>renderAudit(1));
+$("audit-previous").addEventListener("click",()=>renderAudit(Math.max(1,auditPage-1)));
+$("audit-next").addEventListener("click",()=>renderAudit(auditPage+1));
 function showTab(tab){
-  if(tab==="review"&&!state.canReview)return;
-  for(const t of ["search","discover","saved","profile","promotion","orders","submit","detail","review"]){$(t+"-view").hidden=t!==tab;}
-  document.querySelectorAll(".tab").forEach(btn=>{const on=btn.dataset.tab===(tab==="detail"?detailBack:["orders","submit","review"].includes(tab)?"profile":tab);btn.classList.toggle("active",on);if(on)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");});
-  if(tab==="saved")renderSaved();if(tab==="discover")renderTrends();if(tab==="promotion")renderCommerce();if(tab==="orders")renderOrders();if(tab==="review")renderReview();window.scrollTo({top:0,behavior:"auto"});
+  if(["review","reports","audit"].includes(tab)&&!state.canReview)return;
+  for(const t of ["search","discover","saved","profile","promotion","orders","submit","detail","review","mine","reports","audit"]){$(t+"-view").hidden=t!==tab;}
+  document.querySelectorAll(".tab").forEach(btn=>{const on=btn.dataset.tab===(tab==="detail"?detailBack:["orders","submit","review","mine","reports","audit"].includes(tab)?"profile":tab);btn.classList.toggle("active",on);if(on)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");});
+  if(tab==="saved")renderSaved();if(tab==="discover")renderTrends();if(tab==="promotion")renderCommerce();if(tab==="orders")renderOrders();if(tab==="review")renderReview();if(tab==="submit")loadSubmissionOptions();if(tab==="mine")renderMine();if(tab==="reports")renderReports();if(tab==="audit")renderAudit();window.scrollTo({top:0,behavior:"auto"});
 }
 let searchController;
 function syncScope(){
@@ -357,7 +524,7 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openLink(b.dataset.open)));
 async function init(){
   try{
-    const d=await api("/api/catalog");state.user=d.user;state.demo=d.demo;state.items=d.items;state.categories=d.categories;state.canReview=d.can_review===true;connectBot(d.bot_link);$("review-entry").hidden=!state.canReview;
+    const d=await api("/api/catalog");state.user=d.user;state.demo=d.demo;state.items=d.items;state.categories=d.categories;state.canReview=d.can_review===true;state.resourceWrites=d.resource_writes===true;state.directApproval=d.direct_approval===true;connectBot(d.bot_link);$("review-entry").hidden=!state.canReview;
     $("auth-label").textContent=d.demo?"本地预览":"已验证";$("profile-name").textContent=d.user.name||"Telegram 用户";
     $("profile-username").textContent=d.user.username?"@"+d.user.username:d.demo?"演示数据，非生产目录":"Telegram 身份已验证";
     $("profile-avatar").textContent=(d.user.name||"搜").slice(0,1);
