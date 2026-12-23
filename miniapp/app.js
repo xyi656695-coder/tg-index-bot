@@ -2,16 +2,27 @@
 const $ = id => document.getElementById(id);
 const tg = window.Telegram?.WebApp;
 tg?.ready(); tg?.expand();
-const state = {user:null, demo:false, page:1, query:"", category:"", hasMore:false, seq:0, saved:new Map(), items:[]};
+const state = {user:null, demo:false, page:1, query:"", category:"", scope:"auto", hasMore:false, seq:0, saved:new Map(), items:[]};
 const categoryIcon = name => ({官方频道:"官", 交流群:"群", 新闻资讯:"闻", 科技工具:"科", 实用工具:"工", 学习教育:"学", 游戏娱乐:"游", 海外生活:"海", 影视音乐:"影", 资源专区:"集"}[name] || name.slice(0,1) || "搜");
 const canonical = url => /^https:\/\/t\.me\/[a-zA-Z][a-zA-Z0-9_]{3,31}$/.test(url);
 function notice(message){$("alert").hidden=!message;$("alert").textContent=message||"";}
 function empty(container, message){container.replaceChildren();const el=document.createElement("div");el.className="empty";el.textContent=message;container.append(el);}
-async function api(path, params={}) {
-  const response=await fetch(path+"?"+new URLSearchParams(params), {headers:{"X-Telegram-Init-Data":tg?.initData||""},cache:"no-store"});
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||"连接失败，请稍后重试");
-  return data;
+async function api(path, params={}, signal) {
+  const controller=new AbortController();
+  let timedOut=false;
+  const abort=()=>controller.abort();
+  if(signal?.aborted) abort(); else signal?.addEventListener("abort",abort,{once:true});
+  const timer=setTimeout(()=>{timedOut=true;controller.abort();},25000);
+  try{
+    const response=await fetch(path+"?"+new URLSearchParams(params), {headers:{"X-Telegram-Init-Data":tg?.initData||""},cache:"no-store",signal:controller.signal});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"连接失败，请稍后重试");
+    return data;
+  }catch(e){
+    if(timedOut)throw new Error("请求超时，请稍后重试。");
+    if(e instanceof TypeError || e instanceof SyntaxError)throw new Error("连接暂时不可用，请稍后重试。");
+    throw e;
+  }finally{clearTimeout(timer);signal?.removeEventListener("abort",abort);}
 }
 function openLink(link){if(!canonical(link))return;if(tg?.initData && tg.openTelegramLink){tg.openTelegramLink(link);}else{window.open(link,"_blank","noopener,noreferrer");}}
 function savedKey(){return "sousou-miniapp-favorites:"+String(state.user?.id??"guest");}
@@ -25,7 +36,7 @@ function renderItems(container, items, message="暂无匹配资源"){
     const node=$("item-template").content.cloneNode(true), icon=node.querySelector(".resource-icon"),
       meta=node.querySelector(".resource-meta"), title=node.querySelector("h3"), desc=node.querySelector("p"),
       open=node.querySelector(".open-link"), fav=node.querySelector(".favorite");
-    icon.textContent=categoryIcon(item.category);meta.textContent=item.source==="external"?"外部搜索 · 未经搜搜审核":item.category;
+    icon.textContent=categoryIcon(item.category);meta.textContent=(item.source==="external"?"外部搜索 · 未经审核":item.category)+" · @"+item.link.split("/").pop();
     title.textContent=item.name;desc.textContent=item.description||"暂无介绍";open.addEventListener("click",()=>openLink(item.link));
     fav.hidden=item.source==="external";setFavorite(fav,item);fav.addEventListener("click",()=>{
       if(state.saved.has(item.link))state.saved.delete(item.link);
@@ -89,7 +100,7 @@ const adStatus={scheduled:"待发布",published:"已发布",expired:"已到期",
 function dateLabel(date){if(!date)return "—";const value=new Date(date);return Number.isNaN(value.getTime())?"—":value.toLocaleString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});}
 function connectBot(link){
   botLink=canonical(link)?link:"";
-  for(const id of ["open-advertise","open-orders"])$(id).hidden=!botLink;
+  for(const id of ["open-advertise","open-orders","open-submit"])$(id).hidden=!botLink;
 }
 function renderPlan(plan){
   const article=document.createElement("article");article.className="commerce-card";
@@ -151,36 +162,61 @@ $("copy-advertise").addEventListener("click",()=>copyCommand("/advertise","comme
 $("copy-orders").addEventListener("click",()=>copyCommand("/myorders","orders-feedback"));
 $("open-advertise").addEventListener("click",()=>openLink(botLink));
 $("open-orders").addEventListener("click",()=>openLink(botLink));
+$("copy-submit").addEventListener("click",()=>copyCommand("/submitresource","submit-feedback"));
+$("open-submit").addEventListener("click",()=>openLink(botLink));
 $("orders-previous").addEventListener("click",()=>renderOrders(Math.max(1,orderPage-1)));
 $("orders-next").addEventListener("click",()=>renderOrders(orderPage+1));
 function showTab(tab){
-  for(const t of ["search","discover","saved","profile","promotion","orders"]){$(t+"-view").hidden=t!==tab;}
-  document.querySelectorAll(".tab").forEach(btn=>{const on=btn.dataset.tab===(tab==="orders"?"profile":tab);btn.classList.toggle("active",on);if(on)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");});
+  for(const t of ["search","discover","saved","profile","promotion","orders","submit"]){$(t+"-view").hidden=t!==tab;}
+  document.querySelectorAll(".tab").forEach(btn=>{const on=btn.dataset.tab===(["orders","submit"].includes(tab)?"profile":tab);btn.classList.toggle("active",on);if(on)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");});
   if(tab==="saved")renderSaved();if(tab==="discover")renderTrends();if(tab==="promotion")renderCommerce();if(tab==="orders")renderOrders();window.scrollTo({top:0,behavior:"auto"});
 }
-async function runSearch(query,category="",page=1){
-  if(!state.user){notice("请先从 Telegram 机器人打开小程序。");return;}
-  const seq=++state.seq;
-  Object.assign(state,{query,category,page});
-  $("home-content").hidden=true;$("search-output").hidden=false;$("result-title").textContent=category||"搜索结果";
-  $("result-info").textContent="正在查找…";empty($("results"),"加载中");$("pagination").hidden=true;
-  try{
-    const data=await api("/api/search",{q:query,category,page});
-    if(seq!==state.seq)return;
-    state.hasMore=data.has_more;$("result-info").textContent=(query?"「"+query+"」 · ":"")+data.total+" 条结果"+(data.notice?" · "+data.notice:"");
-    renderItems($("results"),data.items,"未找到相关 Telegram 资源，试试其他关键词。");
-    $("pagination").hidden=!(page>1||data.has_more);$("previous").disabled=page<=1;$("next").disabled=!data.has_more;$("page-number").textContent="第 "+page+" 页";
-  }catch(e){if(seq!==state.seq)return;$("result-info").textContent="";empty($("results"),e.message);}
+let searchController;
+function syncScope(){
+  $("search-scopes").hidden=!!state.category||!state.query;
+  document.querySelectorAll("[data-scope]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.scope===state.scope)));
 }
-$("search-form").addEventListener("submit",event=>{event.preventDefault();const q=$("query").value.trim();runSearch(q);});
-$("clear-search").addEventListener("click",()=>{state.seq++;$("query").value="";$("search-output").hidden=true;$("home-content").hidden=false;});
-$("previous").addEventListener("click",()=>runSearch(state.query,state.category,state.page-1));
-$("next").addEventListener("click",()=>runSearch(state.query,state.category,state.page+1));
+function resetSearch(){
+  searchController?.abort();state.seq++;
+  Object.assign(state,{query:"",category:"",scope:"auto",page:1,hasMore:false});
+  $("query").value="";$("search-output").hidden=true;$("home-content").hidden=false;
+  $("search-view").classList.remove("is-searching");
+  window.scrollTo({top:0,behavior:"auto"});
+}
+async function runSearch(query,category="",page=1,scope=category?"catalog":"auto"){
+  if(!state.user){notice("请先从 Telegram 机器人打开小程序。");return;}
+  if(!query&&!category){resetSearch();return;}
+  searchController?.abort();searchController=new AbortController();
+  const seq=++state.seq;
+  Object.assign(state,{query,category,page,scope,hasMore:false});
+  $("query").value=query;
+  $("home-content").hidden=true;$("search-output").hidden=false;$("result-title").textContent=category||"搜索结果";
+  $("search-view").classList.add("is-searching");syncScope();
+  $("result-info").textContent=scope==="external"?"正在搜索公开 Telegram 资源…":"正在查找…";
+  empty($("results"),"加载中…");$("pagination").hidden=true;$("search-retry").hidden=true;
+  window.scrollTo({top:0,behavior:"auto"});
+  try{
+    const data=await api("/api/search",{q:query,category,page,scope},searchController.signal);
+    if(seq!==state.seq)return;
+    state.hasMore=data.has_more;
+    const source=data.resolved_source==="external"?"外部搜索 · 未经审核":"已收录目录";
+    $("result-info").textContent=source+" · "+data.total+" 条"+(data.notice?" · "+data.notice:"");
+    renderItems($("results"),data.items,scope==="catalog"?"目录暂无匹配资源，可切换外部搜索。":"未找到相关 Telegram 资源，试试其他关键词。");
+    $("search-retry").hidden=!(data.notice&&/暂时不可用|稍后重试|正在处理/.test(data.notice));
+    $("pagination").hidden=!(page>1||data.has_more);$("previous").disabled=page<=1;$("next").disabled=!data.has_more;$("page-number").textContent="第 "+page+" 页";
+  }catch(e){if(seq!==state.seq)return;$("result-info").textContent="";empty($("results"),e.message);$("search-retry").hidden=false;}
+}
+$("search-form").addEventListener("submit",event=>{event.preventDefault();const q=$("query").value.trim();$("query").blur();runSearch(q);});
+$("clear-search").addEventListener("click",resetSearch);
+$("search-retry").addEventListener("click",()=>runSearch(state.query,state.category,state.page,state.scope));
+document.querySelectorAll("[data-scope]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.scope!==state.scope)runSearch(state.query,state.category,1,b.dataset.scope);}));
+$("previous").addEventListener("click",()=>runSearch(state.query,state.category,state.page-1,state.scope));
+$("next").addEventListener("click",()=>runSearch(state.query,state.category,state.page+1,state.scope));
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openLink(b.dataset.open)));
 async function init(){
   try{
-    const d=await api("/api/catalog");state.user=d.user;state.demo=d.demo;state.items=d.items;
+    const d=await api("/api/catalog");state.user=d.user;state.demo=d.demo;state.items=d.items;connectBot(d.bot_link);
     $("auth-label").textContent=d.demo?"本地预览":"已验证";$("profile-name").textContent=d.user.name||"Telegram 用户";
     $("profile-username").textContent=d.user.username?"@"+d.user.username:d.demo?"演示数据，非生产目录":"Telegram 身份已验证";
     $("profile-avatar").textContent=(d.user.name||"搜").slice(0,1);
