@@ -1,8 +1,19 @@
-# 搜搜 SOUSOU Telegram Mini App（V1.9）
+# 搜搜 SOUSOU Telegram Mini App（V2.0）
 
 这是 tg-index-bot 的独立模块。它不启动 Telegram polling，不导入 bot.py，默认只读访问生产数据库；仅在明确启用 V1.6 写入开关并通过预检时允许有限资源工作流写入。不修改现有机器人命令和定时任务。主站为 Telegram 内部小程序，而非另一个网页搜索平台。
 
-## 已实现：V1.9
+## 已实现：V2.0
+
+
+### V2.0 上线准备（默认仍为管理员专用）
+
+- 新生产启动策略默认 `MINIAPP_ACCESS_MODE=admin`，所有访问数据的 API 必须通过 Telegram 签名及模式检查；静态页面与健康接口仍可访问。管理员 ID 必须有效，即使在 beta 或 public 模式也是如此。
+- `beta` 模式允许超级管理员及最多 20 个明确授权的其他 Telegram 数字账号；不接受用户名、重复 ID 或空名单。普通测试者无权读取运营、审核、举报、审计、他人订单或直接批准资源。用户身份始终来自已验证签名，不从前端请求参数决定。
+- 正式 `public` 模式还需要独立确认开关 `MINIAPP_PUBLIC_RELEASE=1`。不会自动改 Telegram 菜单或开放当前临时隧道；无稳定 HTTPS、正式备份与实际验收时不得用于正式推广。
+- 我的 → 运营管理后台 → 上线检查：服务端只读检查访问模式、PostgreSQL 汇总查询、已启用资源工作流权限、直接批准策略、运营统计读取及旧目录开关。HTTPS、实际 Telegram 登录、测试用户隔离、备份和回滚须人工核验，不以本地健康接口代替；检查不会调用 Tavily 或 Telegram，也不会写入生产数据或改配置。
+- 已验证的 API 请求限于每用户每分钟 45 次、全服务每分钟 600 次；同时最多 32 个 HTTP 请求处理连接、16 个进入业务处理。达到连接上限返回 503，达到 API 配额返回 429。保留搜索与写入原有限流。以上是单进程保护，不是抗 DDoS 保证，未做生产负载测试。
+- 不新增数据库表、依赖或计划任务，保持现有 Bot 支付、菜单和数据不变。预发布仍需在真实 Windows VPS 上运行测试与手机验收。
+
 
 - 手机优先中文搜索界面、资源分类、分页、设备本地收藏、我的页面。
 - 与现有 PostgreSQL 的 resources / categories 表只读连接；仅显示已批准且分类启用的公开 Telegram 资源。
@@ -105,7 +116,11 @@ Set-Location C:\apps\tg-index-bot
 - MINIAPP_HOT_SEARCH：默认 0，设 1 启用公开主题热搜聚合。热搜统计默认保存到运行账户家目录下 .sousou-miniapp/trends.sqlite3；可用 MINIAPP_STATS_PATH 指定项目外的持久化路径。不可提交运行时统计数据库到 GitHub。统计按单进程去重，服务重启后去重窗口重置；30 日前数据会在写入时清理。只统计 Mini App，不统计 Bot 对话的关键词；榜单仅使用现有 Bot 点击数据。
 - MINIAPP_CLICK_STATS：默认 0，设 1 启用独立本地 Mini App 点击统计，复用 MINIAPP_STATS_PATH 指向的 SQLite（独立表）。不写 PostgreSQL。
 - MINIAPP_OPS_STATS：默认 0；V1.9 可设 1 启用本地 UTC 访问、搜索及接口调用聚合；每日账号仅持久化按日期计算的 HMAC 伪名用于去重。沿用 MINIAPP_STATS_PATH，启动健康接口 ops_stats 表示配置开关，不保证写入成功。后台页面实际状态用于确认是否已有数据。关闭时停止此类新记录。
-- MINIAPP_ADMIN_ONLY：默认 0；临时公网测试应设置 1。启用后服务端仅允许签名身份与 ADMIN_USER_ID 完全一致的用户访问全部数据 API，其他有效签名用户返回 403，无签名返回 401。管理 ID 配置无效时拒绝启动。静态页面与不含用户数据的健康接口仍可访问；/health 的 admin_only 字段用于验证是否启用。这是临时预发布访问策略，不影响原机器人。
+- MINIAPP_ACCESS_MODE：V2.0 正式服务默认 admin。可选 admin / beta / public；不合法配置拒绝启动。ADMIN_USER_ID 必须为有效正整数。
+- MINIAPP_ADMIN_ONLY：旧版开关，默认 0；现有启动脚本的 1 可原样保留，V2.0 仍是管理员模式。beta/public 必须显式设置 0，冲突拒绝启动；仅设置 0 不再打开公共访问。
+- MINIAPP_BETA_USER_IDS：beta 模式必填，逗号分隔 1–20 个不同的非管理员 Telegram 数字 ID；仅保存在服务器，不能提交到 GitHub。
+- MINIAPP_PUBLIC_RELEASE：默认 0。仅在 public 模式设 1，并清空内测名单、关闭旧版 admin_only，才允许公开已签名的普通数据访问；首次内测无需开启。健康接口返回 access_mode 与兼容 admin_only，不显示白名单、身份或密钥。
+- 内测设置举例（将示例数字替换为真实同意测试的账号）：MINIAPP_ACCESS_MODE=beta，MINIAPP_ADMIN_ONLY=0，MINIAPP_BETA_USER_IDS=123456789，MINIAPP_PUBLIC_RELEASE=0。回退设置 MINIAPP_ACCESS_MODE=admin，MINIAPP_ADMIN_ONLY=1，MINIAPP_PUBLIC_RELEASE=0，重启 Mini App；不重启机器人。不使用临时地址向全部用户推广。
 - MINIAPP_BOT_USERNAME：设为当前机器人真实公开用户名（例如以 bot 结尾的用户名，无需 Token）。设置后资源提交、推广和订单页可以打开机器人聊天；未设置则仅提示复制原命令。不会替用户自动发送命令。
 - MINIAPP_RESOURCE_WRITE：默认 0；完成只读预检后可设为 1 以测试提交、举报、拒绝及举报处理。启动预检失败时自动关闭；/health 的 resource_write 字段可验证实际状态。
 - MINIAPP_DIRECT_APPROVAL：默认 0；须同时启用 RESOURCE_WRITE 才生效。待 Bot 目录同步方案验证后再开启，/health 的 direct_approval 字段可验证。
@@ -124,6 +139,6 @@ Set-Location C:\apps\tg-index-bot
 
 ## 当前范围与限制
 
-当前为只读目录、可选外部补充及商业化数据展示，加上可选资源写入工作流。V1.9 尚需在真实 VPS 上预检和验收；暂不宣称已上线。不启用自动采集、自动发布或支付。账户服务端收藏同步、直接在 Mini App 下单、付款、商家资料编辑及更完整运营后台待后续与现网接口对接，避免虚构热度和改动生产结构。V1.1 热搜及点击榜均需在 VPS 验收；演示模式不生成模拟排行。V1.2 商业化查询需在 VPS 对真实数据库验证（建议使用仅有 SELECT 权限的数据库角色）。
+当前为只读目录、可选外部补充及商业化数据展示，加上可选资源写入工作流。V2.0 尚需在真实 VPS 上预检和验收；暂不宣称已公开上线。不启用自动采集、自动发布或支付。账户服务端收藏同步、直接在 Mini App 下单、付款、商家资料编辑及更完整运营后台待后续与现网接口对接，避免虚构热度和改动生产结构。V1.1 热搜及点击榜均需在 VPS 验收；演示模式不生成模拟排行。V1.2 商业化查询需在 VPS 对真实数据库验证（建议使用仅有 SELECT 权限的数据库角色）。
 
 Telegram 官方文档：https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app
