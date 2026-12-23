@@ -14,6 +14,7 @@ import threading
 import time
 import unicodedata
 from collections import Counter, defaultdict, deque
+from concurrent.futures import ThreadPoolExecutor, wait
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, urlsplit
 from urllib.request import Request, urlopen
@@ -474,6 +475,151 @@ class MiniClicks:
             conn.close()
 
 
+def recommendations(items: list[dict], limit: int = 6) -> list[dict]:
+    """Round-robin current approved categories, no fabricated popularity."""
+    buckets = defaultdict(deque)
+    counts = Counter(item["category"] for item in items if item.get("source") == "catalog")
+    for item in items:
+        if item.get("source") == "catalog":
+            buckets[item["category"]].append(item)
+    order = sorted(buckets, key=lambda c: (-counts[c], c))
+    selected = []
+    while len(selected) < limit and any(buckets.values()):
+        for category in order:
+            if buckets[category]:
+                selected.append(buckets[category].popleft())
+                if len(selected) >= limit:
+                    break
+    return selected
+
+
+class TypeIndex:
+    """Small, bounded, in-memory cache of actual Telegram getChat types."""
+    def __init__(self, enabled: bool):
+        self.enabled = enabled
+        self.lock = threading.Lock()
+        self.cache = {}
+        self.pending = {}
+        self.user_limit = RateLimit(12, 60)
+        self.global_limit = RateLimit(48, 3600)
+        self.pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="sousou-types")
+
+    def remember(self, username: str, kind: str, aliases: set[str]):
+        with self.lock:
+            now = time.monotonic()
+            if len(self.cache) >= 256 and username not in self.cache:
+                self.cache = {k:v for k,v in self.cache.items() if v[0] > now}
+                if len(self.cache) >= 256:
+                    self.cache.pop(next(iter(self.cache)))
+            self.cache[username] = (now + (900 if kind else 120), kind, frozenset(aliases))
+
+    def _probe(self, username):
+        try:
+            _, kind, aliases = telegram_public_chat(username)
+            self.remember(username, kind, aliases)
+        except Exception as exc:
+            log.warning("Type verification failed (%s)", type(exc).__name__)
+            self.remember(username, "", set())
+        finally:
+            with self.lock:
+                self.pending.pop(username, None)
+
+    def classify(self, items: list[dict], kind: str, blocked: set[str], user_id: int):
+        if kind not in {"all", "channel", "supergroup", "unknown"}:
+            raise ValueError("invalid type")
+        if self.enabled and kind in {"channel", "supergroup"}:
+            futures = []
+            with self.lock:
+                now = time.monotonic()
+                for item in items:
+                    if len(futures) >= 8:
+                        break
+                    username = item["id"]
+                    if item.get("chat_type") in {"channel", "supergroup"} or item["link"] in blocked:
+                        continue
+                    record = self.cache.get(username)
+                    if record and record[0] > now:
+                        continue
+                    if username in self.pending:
+                        futures.append(self.pending[username])
+                    elif USER_RE.fullmatch(username) and username not in RESERVED:
+                        if not self.user_limit.allow(user_id) or not self.global_limit.allow("types"):
+                            break
+                        future = self.pool.submit(self._probe, username)
+                        self.pending[username] = future
+                        futures.append(future)
+            if futures:
+                # Don't block a search indefinitely; pending lookups populate the cache.
+                wait(futures, timeout=8)
+        decorated = []
+        unknown = 0
+        with self.lock:
+            now = time.monotonic()
+            for item in items:
+                if item["link"] in blocked:
+                    continue
+                record = self.cache.get(item["id"])
+                confirmed = item.get("chat_type") if item.get("chat_type") in {"channel","supergroup"} else ""
+                if record and record[0] > now:
+                    if blocked.intersection(record[2]):
+                        continue
+                    if record[1] in {"channel","supergroup"}:
+                        confirmed = record[1]
+                if not confirmed:
+                    unknown += 1
+                view = {**item}
+                if confirmed:
+                    view["chat_type"] = confirmed
+                else:
+                    view.pop("chat_type", None)
+                if kind == "all" or kind == (confirmed or "unknown"):
+                    decorated.append(view)
+        return decorated, unknown
+
+    def close(self):
+        self.pool.shutdown(wait=False, cancel_futures=True)
+
+
+REVIEW_SQL = """
+SELECT r.id, r.name, r.link, r.description, r.created_at,
+       COALESCE(c.name,'未分类') AS category, COALESCE(c.is_active,FALSE) AS active
+FROM resources r LEFT JOIN categories c ON c.id=r.category_id
+WHERE r.status='pending'
+ORDER BY r.created_at ASC, r.id ASC LIMIT %s OFFSET %s
+"""
+
+
+def review_projection(rows: list[dict], page: int) -> dict:
+    items = []
+    for row in rows[:PAGE_SIZE]:
+        created = row.get("created_at")
+        items.append({"id":str(row["id"]), "name":str(row.get("name") or "")[:150],
+                      "link":str(row.get("link") or "")[:500], "public_link":telegram_link(row.get("link")),
+                      "description":str(row.get("description") or "")[:500],
+                      "category":str(row.get("category") or "未分类")[:60],
+                      "category_active":bool(row.get("active",False)),
+                      "created_at":created.isoformat() if hasattr(created,"isoformat") else ""})
+    return {"items":items,"page":page,"has_more":len(rows)>PAGE_SIZE}
+
+
+def pending_review_view(page: int) -> dict:
+    import psycopg
+    from psycopg.rows import dict_row
+    with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=5,
+                         sslmode=os.getenv("DB_SSLMODE", "require"), row_factory=dict_row) as conn:
+        conn.execute("SET TRANSACTION READ ONLY")
+        conn.execute("SET LOCAL statement_timeout = '5s'")
+        rows = conn.execute(REVIEW_SQL, (PAGE_SIZE+1,(page-1)*PAGE_SIZE)).fetchall()
+    return review_projection(rows,page)
+
+
+def configured_review_admin() -> int | None:
+    raw = os.getenv("ADMIN_USER_ID", "").strip()
+    if not re.fullmatch(r"[1-9][0-9]{0,18}", raw) or int(raw) > 2**63 - 1:
+        return None
+    return int(raw)
+
+
 class Catalog:
     def __init__(self, demo: bool = False):
         self.demo = demo
@@ -484,6 +630,7 @@ class Catalog:
         self.search_limit = RateLimit(4, 60)
         self.global_limit = RateLimit(40, 3600)
         self.external_enabled = not demo and os.getenv("MINIAPP_EXTERNAL_SEARCH", "0") == "1"
+        self.types = TypeIndex(self.external_enabled)
         stats_path = Path(os.getenv("MINIAPP_STATS_PATH") or
                           str(Path.home() / ".sousou-miniapp" / "trends.sqlite3"))
         self.hot = HotSearch(stats_path, not demo and os.getenv("MINIAPP_HOT_SEARCH", "0") == "1")
@@ -599,6 +746,8 @@ class Catalog:
                 return [], "外部搜索达到频率限制，请稍后重试。"
             # Direct exact lookups use the Telegram Bot API before Tavily.
             raw, verified_type, aliases = telegram_public_chat(target) if target else ([], "", set())
+            if target and verified_type:
+                self.types.remember(target, verified_type, aliases)
             if not raw:
                 secret = os.getenv("TAVILY_API_KEY", "").strip()
                 if not secret:
@@ -654,8 +803,14 @@ class AppServer(ThreadingHTTPServer):
         super().__init__(addr, Handler)
         self.token, self.catalog = token, catalog
         self.admin_only_id = admin_only_id
+        self.review_admin_id = admin_only_id if admin_only_id is not None else configured_review_admin()
         self.rate = RateLimit(45, 60)
         self.slots = threading.BoundedSemaphore(16)
+
+
+    def server_close(self):
+        self.catalog.types.close()
+        super().server_close()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -712,7 +867,8 @@ class Handler(BaseHTTPRequestHandler):
                 if catalog.demo or not catalog.clicks.enabled:
                     self.send_json(200, {"recorded":False})
                     return
-                items, _ = catalog.read()
+                items, blocked = catalog.read()
+                items, _ = catalog.types.classify(items,"all",blocked,user["id"])
                 self.send_json(200, {"recorded":catalog.clicks.record(data["id"].lower(),items,user["id"])})
         except Unauthorized as exc:
             self.send_json(401, {"error":str(exc)})
@@ -733,9 +889,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_bytes(200, (STATIC / filename).read_bytes(), mime + "; charset=utf-8")
                 return
             if path == "/health":
-                self.send_json(200, {"status": "ok", "demo": self.server.catalog.demo, "admin_only": self.server.admin_only_id is not None, "version": "1.4"})
+                self.send_json(200, {"status": "ok", "demo": self.server.catalog.demo, "admin_only": self.server.admin_only_id is not None, "version": "1.5"})
                 return
-            if path not in {"/api/catalog", "/api/search", "/api/saved", "/api/trends", "/api/commerce", "/api/orders"}:
+            if path not in {"/api/catalog", "/api/search", "/api/saved", "/api/trends", "/api/commerce", "/api/orders", "/api/admin/review"}:
                 self.send_json(404, {"error": "页面不存在"})
                 return
             catalog = self.server.catalog
@@ -747,7 +903,20 @@ class Handler(BaseHTTPRequestHandler):
             if not self.server.rate.allow(user["id"]):
                 self.send_json(429, {"error": "操作过于频繁，请稍后重试"})
                 return
+            can_review = not catalog.demo and self.server.review_admin_id is not None and user["id"] == self.server.review_admin_id
+            if path == "/api/admin/review" and not can_review:
+                self.send_json(403, {"error":"仅超级管理员可查看待审核资源"})
+                return
             with self.server.slots:
+                if path == "/api/admin/review":
+                    params = dict(parse_qsl(urlsplit(self.path).query,max_num_fields=2))
+                    if set(params)-{"page"}:
+                        raise ValueError("unexpected review parameter")
+                    page = int(params.get("page","1"))
+                    if not 1 <= page <= 1000:
+                        raise ValueError("invalid review page")
+                    self.send_json(200,pending_review_view(page))
+                    return
                 if path in {"/api/commerce", "/api/orders"}:
                     params = dict(parse_qsl(urlsplit(self.path).query, max_num_fields=3))
                     allowed = {"page"} if path == "/api/orders" else set()
@@ -764,11 +933,14 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_json(200, result)
                     return
                 items, blocked = catalog.read()
+                items, _ = catalog.types.classify(items,"all",blocked,user["id"])
                 if path == "/api/catalog":
-                    counts = Counter(item["category"] for item in items)
-                    self.send_json(200, {"demo": catalog.demo, "user": user, "total": len(items),
-                        "categories": [{"name": name, "count": count} for name, count in sorted(counts.items())],
-                        "items": items[:10], "external_enabled": catalog.external_enabled,
+                    visible = items
+                    counts = Counter(item["category"] for item in visible)
+                    self.send_json(200, {"demo": catalog.demo, "user": user, "total": len(visible),
+                        "categories": [{"name": name, "count": count} for name, count in sorted(counts.items(),key=lambda pair:(-pair[1],pair[0]))],
+                        "items": visible[:10], "recommendations":recommendations(visible),
+                        "external_enabled": catalog.external_enabled, "can_review":can_review,
                         "bot_link": "" if catalog.demo else configured_bot_link()})
                     return
                 if path == "/api/trends":
@@ -786,16 +958,23 @@ class Handler(BaseHTTPRequestHandler):
                 category = params.get("category", "").strip()
                 page = int(params.get("page", "1"))
                 scope = params.get("scope", "auto")
-                if scope not in {"auto", "catalog", "external"} or len(query) > 200 or len(category) > 60 or not 1 <= page <= 1000:
+                kind = params.get("kind","all")
+                if kind not in {"all","channel","supergroup","unknown"} or scope not in {"auto", "catalog", "external"} or len(query) > 200 or len(category) > 60 or not 1 <= page <= 1000:
                     raise ValueError("invalid search")
                 if query and page == 1 and not catalog.demo:
                     catalog.hot.record(query, items, user["id"])
                 results, notice, resolved, catalog_total = search_scope(
                     catalog, items, blocked, query, category, scope, user["id"])
+                type_blocked = blocked | ({item["link"] for item in items} if resolved=="external" else set())
+                results, unknown = catalog.types.classify(results,kind,type_blocked,user["id"])
+                type_note = ""
+                if kind in {"channel","supergroup"} and unknown:
+                    type_note = f"另有 {unknown} 条类型待确认；未确认的资源不会归入群组或频道。"
                 start = (page - 1) * PAGE_SIZE
                 self.send_json(200, {"items": results[start:start + PAGE_SIZE], "page": page,
                     "total": len(results), "has_more": start + PAGE_SIZE < len(results), "notice": notice,
-                    "scope": scope, "resolved_source": resolved, "catalog_total": catalog_total})
+                    "scope": scope, "resolved_source": resolved, "catalog_total": catalog_total,
+                    "kind":kind,"unknown_total":unknown,"type_notice":type_note})
         except Unauthorized as exc:
             self.send_json(401, {"error": str(exc)})
         except (ValueError, TypeError):
