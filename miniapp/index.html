@@ -65,12 +65,18 @@
 <section id="ops-view" class="view" hidden>
 <div class="section-header"><h1 class="section-title">运营管理</h1><button data-tab="profile" class="text-button">返回</button></div>
 <div class="ops-heading"><p id="ops-access" class="hint" aria-live="polite"></p><button id="ops-refresh" class="text-button">刷新</button></div>
-<div class="ops-shortcuts" aria-label="后台功能"><button data-tab="review">资源审核 <span>→</span></button><button data-tab="reports">举报管理 <span>→</span></button><button data-tab="commerce-admin">推广订单 <span>→</span></button><button data-tab="audit">操作记录 <span>→</span></button></div>
+<div class="ops-shortcuts" aria-label="后台功能"><button data-tab="review">资源审核 <span>→</span></button><button data-tab="reports">举报管理 <span>→</span></button><button data-tab="commerce-admin">推广订单 <span>→</span></button><button data-tab="audit">操作记录 <span>→</span></button><button data-tab="readiness">上线检查 <span>→</span></button></div>
 <div id="ops-summary" class="ops-section" aria-live="polite"></div>
 <div class="section-header"><h2>访问与搜索</h2><div class="ops-period" role="group" aria-label="统计周期"><button data-ops-days="7" aria-pressed="true">近7日</button><button data-ops-days="30" aria-pressed="false">近30日</button></div></div>
 <div id="ops-traffic" class="ops-section" aria-live="polite"></div>
 <div class="section-header"><h2>点击记录</h2></div><div id="ops-clicks" class="ops-section" aria-live="polite"></div>
 <div class="section-header"><h2>功能状态</h2></div><div id="ops-settings" class="profile-links"></div>
+</section>
+<section id="readiness-view" class="view" hidden>
+<div class="section-header"><h1 class="section-title">上线检查</h1><button data-tab="ops" class="text-button">返回</button></div>
+<div class="ops-heading"><p id="readiness-access" class="hint" aria-live="polite"></p><button id="readiness-refresh" class="text-button">重新检查</button></div>
+<div id="readiness-checks" class="ops-section" aria-live="polite"></div>
+<p class="hint">本页只读，不会变更权限、设置 Telegram 菜单或开放公开访问。</p>
 </section>
 <section id="commerce-admin-view" class="view" hidden>
 <div class="section-header"><h1 class="section-title">推广订单管理</h1><button data-tab="profile" class="text-button">返回</button></div>
