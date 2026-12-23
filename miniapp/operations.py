@@ -156,6 +156,33 @@ class OperationsMetrics:
             # Telemetry is best effort; resource/search functionality must not fail.
             log.warning("Operations metrics unavailable (%s)", type(exc).__name__)
 
+    def beta_activity(self, user_ids: frozenset[int], secret: str) -> dict:
+        """Count configured testers with recorded opens. No ID or digest leaves the server."""
+        if not user_ids:
+            return {"state":"not_configured","opened_7d":None}
+        if not self.enabled:
+            return {"state":"disabled","opened_7d":None}
+        if not self.path.is_file():
+            return {"state":"not_started","opened_7d":None}
+        try:
+            dates=day_range(utc_day(),7)
+            fingerprints={hmac.new(secret.encode("utf-8"),f"sousou-ops-v1:{day}:{uid}".encode("utf-8"),
+                         hashlib.sha256).hexdigest():uid for day in dates for uid in user_ids}
+            conn=readonly_sqlite(self.path)
+            try:
+                if not table_exists(conn,"ops_daily_accounts"):
+                    return {"state":"not_started","opened_7d":None}
+                placeholders=",".join("?" for _ in fingerprints)
+                rows=conn.execute("SELECT fingerprint FROM ops_daily_accounts WHERE day BETWEEN ? AND ? AND fingerprint IN ("+placeholders+")",
+                                  (dates[0],dates[-1],*fingerprints)).fetchall()
+                return {"state":"ok","opened_7d":len({fingerprints[row[0]] for row in rows})}
+            finally:
+                conn.close()
+        except Exception as exc:
+            log.warning("Beta activity unavailable (%s)",type(exc).__name__)
+            return {"state":"unavailable","opened_7d":None}
+
+
     def snapshot(self, days: int):
         validate_days(days)
         if not self.enabled:
