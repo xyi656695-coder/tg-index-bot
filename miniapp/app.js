@@ -209,13 +209,13 @@ async function renderTrends(){
   }catch(e){if(seq!==trendSeq)return;empty($("hot-list"),e.message);empty($("rank-list"),e.message);empty($("mini-rank-list"),e.message);}
 }
 $("refresh-trends").addEventListener("click",renderTrends);
-let commerceSeq=0, ordersSeq=0, orderPage=1, botLink="";
+let commerceSeq=0, ordersSeq=0, orderPage=1, botLink="", commercePlans=[], selectedPlan=null, detailOrder=null, orderDetailSeq=0, adminOrderSeq=0, adminOrderPage=1;
 const orderStatus={awaiting_payment:"待付款",pending_review:"待审核",approved:"已批准",rejected:"已拒绝",expired:"已到期",cancelled:"已取消"};
 const adStatus={scheduled:"待发布",published:"已发布",expired:"已到期",removed:"已下架",failed:"发布失败"};
 function dateLabel(date){if(!date)return "—";const value=new Date(date);return Number.isNaN(value.getTime())?"—":value.toLocaleString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});}
 function connectBot(link){
   botLink=canonical(link)?link:"";
-  for(const id of ["open-advertise","open-orders","open-submit","open-review","open-reports"])$(id).hidden=!botLink;
+  for(const id of ["open-advertise","open-orders","open-submit","open-review","open-reports","draft-open-bot","order-detail-open-bot","admin-orders-open-bot"])$(id).hidden=!botLink;
 }
 function renderPlan(plan){
   const article=document.createElement("article");article.className="commerce-card";
@@ -223,11 +223,46 @@ function renderPlan(plan){
   const price=document.createElement("strong");price.className="plan-price";price.textContent=plan.amount_usdt+" USDT";
   const duration=document.createElement("span");duration.className="hint";duration.textContent=plan.duration_days>0?"有效期 "+plan.duration_days+" 天":"有效期以套餐说明为准";
   const desc=document.createElement("p");desc.className="hint plan-description";desc.textContent=plan.description||"详细规则请在机器人内查看。";
-  article.append(title,price,duration,desc);return article;
+  const picker=document.createElement("div");picker.className="plan-picker";
+  const choose=document.createElement("button");choose.className="secondary";choose.dataset.planCode=plan.code;
+  choose.textContent=selectedPlan?.code===plan.code?"已选择":"选择套餐 →";choose.setAttribute("aria-pressed",String(selectedPlan?.code===plan.code));
+  choose.addEventListener("click",()=>selectPlan(plan.code,true));picker.append(choose);
+  article.append(title,price,duration,desc,picker);return article;
 }
+function selectPlan(code,scroll=false){
+  selectedPlan=commercePlans.find(plan=>plan.code===code)||null;
+  $("promotion-draft").hidden=!selectedPlan;
+  for(const btn of $("plans").querySelectorAll("[data-plan-code]")){
+    const on=btn.dataset.planCode===selectedPlan?.code;
+    btn.textContent=on?"已选择":"选择套餐 →";btn.setAttribute("aria-pressed",String(on));
+  }
+  if(!selectedPlan)return;
+  $("draft-plan-name").textContent=selectedPlan.name;
+  $("draft-plan-price").textContent=selectedPlan.amount_usdt+" USDT";
+  $("draft-feedback").textContent="套餐与价格以机器人最终确认订单为准。";
+  if(scroll)$("promotion-draft").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function copyDraftField(id,isLink=false){
+  const input=$(id);let value=input.value.trim();
+  if(!value){$("draft-feedback").textContent="请先填写该项资料。";input.focus();return;}
+  if(isLink){
+    const username=value.match(/^@([A-Za-z][A-Za-z0-9_]{3,31})$/);
+    if(username)value="https://t.me/"+username[1].toLowerCase();
+    if(!canonical(value)){$("draft-feedback").textContent="请填写公开 Telegram 用户名或 https://t.me/用户名。";input.focus();return;}
+    input.value=value;
+  }
+  try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(value);$("draft-feedback").textContent="资料已复制，请按机器人当前步骤粘贴。";}
+  catch{$("draft-feedback").textContent="复制不可用，请长按输入框手动选择复制。";input.focus();input.select();}
+}
+$("draft-copy-name").addEventListener("click",()=>copyDraftField("draft-name"));
+$("draft-copy-link").addEventListener("click",()=>copyDraftField("draft-link",true));
+$("draft-copy-description").addEventListener("click",()=>copyDraftField("draft-description"));
+$("draft-copy-command").addEventListener("click",()=>copyCommand("/advertise","draft-feedback"));
+$("draft-open-bot").addEventListener("click",()=>openLink(botLink));
+$("draft-clear").addEventListener("click",()=>{for(const id of ["draft-name","draft-link","draft-description"])$(id).value="";$("draft-feedback").textContent="本次草稿资料已清空。";});
 async function renderCommerce(){
   if(!state.user){empty($("plans"),"请从 Telegram 机器人打开小程序。");return;}
-  const seq=++commerceSeq;empty($("plans"),"正在读取套餐…");$("merchant-name").textContent="正在读取…";$("merchant-status").textContent="";
+  const seq=++commerceSeq,previousPlan=selectedPlan?.code;commercePlans=[];selectedPlan=null;$("promotion-draft").hidden=true;empty($("plans"),"正在读取套餐…");$("merchant-name").textContent="正在读取…";$("merchant-status").textContent="";
   try{
     const data=await api("/api/commerce");
     if(seq!==commerceSeq)return;
@@ -236,10 +271,13 @@ async function renderCommerce(){
     $("merchant-status").textContent=data.demo?"预览不读取真实商家或价格。":data.merchant?"已登记 · 如需修改资料，请通过机器人":"请通过机器人提交商家资料及推广申请。";
     $("plans").replaceChildren();
     if(!data.plans.length)empty($("plans"),data.demo?"正式模式将展示真实套餐与价格。":"暂无启用的套餐。");
-    for(const plan of data.plans)$("plans").append(renderPlan(plan));
+    commercePlans=data.plans;
+    for(const plan of commercePlans)$("plans").append(renderPlan(plan));
+    if(data.merchant?.display_name&&!$("draft-name").value)$("draft-name").value=data.merchant.display_name.slice(0,100);
+    if(previousPlan)selectPlan(previousPlan);
   }catch(e){if(seq!==commerceSeq)return;$("merchant-name").textContent="暂时无法读取";empty($("plans"),e.message);}
 }
-function orderCard(item){
+function orderCard(item,admin=false,details=true){
   const article=document.createElement("article");article.className="commerce-card";
   const head=document.createElement("div");head.className="order-head";
   const id=document.createElement("span");id.className="hint";id.textContent="订单 #"+item.id;
@@ -252,6 +290,7 @@ function orderCard(item){
   article.append(head,name,plan,price,created);
   if(item.ad_status){const ad=document.createElement("p");ad.className="hint";ad.textContent="广告状态："+(adStatus[item.ad_status]||"其他状态");article.append(ad);}
   if(item.starts_at||item.expires_at){const period=document.createElement("p");period.className="hint";period.textContent="有效期："+dateLabel(item.starts_at)+" 至 "+dateLabel(item.expires_at);article.append(period);}
+  if(!admin&&details){const button=document.createElement("button");button.className="text-button";button.textContent="订单详情 →";button.addEventListener("click",()=>openOrderDetail(item.id));article.append(button);}
   return article;
 }
 async function renderOrders(page=1){
@@ -260,14 +299,70 @@ async function renderOrders(page=1){
   try{
     // Read commerce independently only when link hasn't loaded: a failure must not hide orders.
     if(!botLink)api("/api/commerce").then(d=>connectBot(d.bot_link)).catch(()=>{});
-    const data=await api("/api/orders",{page});
+    const data=await api("/api/orders",{page,status:$("order-filter").value});
     if(seq!==ordersSeq)return;
     $("orders").replaceChildren();
-    if(!data.items.length)empty($("orders"),data.demo?"演示模式不显示真实订单。":"暂无真实推广订单。");
+    if(!data.items.length)empty($("orders"),data.demo?"演示模式不显示真实订单。":$("order-filter").value==="all"?"暂无真实推广订单。":"该状态暂无订单。");
     for(const item of data.items)$("orders").append(orderCard(item));
     $("orders-pages").hidden=page===1&&!data.has_more;$("orders-previous").disabled=page<=1;$("orders-next").disabled=!data.has_more;$("orders-page").textContent="第 "+page+" 页";
   }catch(e){if(seq!==ordersSeq)return;empty($("orders"),e.message);}
 }
+function detailLine(label,value){
+  const row=document.createElement("div"),hint=document.createElement("span"),text=document.createElement("div");
+  row.className="order-details-line";hint.className="hint";hint.textContent=label;text.textContent=value||"—";row.append(hint,text);return row;
+}
+async function openOrderDetail(id){
+  if(!/^[0-9]{1,19}$/.test(id))return;
+  const seq=++orderDetailSeq;detailOrder=null;$("order-detail-actions").hidden=true;$("order-detail-feedback").textContent="";
+  empty($("order-detail-content"),"正在读取本人订单…");showTab("order-detail");
+  try{
+    const data=await api("/api/order",{order_id:id});if(seq!==orderDetailSeq)return;
+    detailOrder=data.item;const card=orderCard(detailOrder,false,false);card.classList.add("order-detail-card");
+    card.append(detailLine("推广链接",detailOrder.resource_link),detailLine("推广介绍",detailOrder.description),
+      detailLine("付款凭证",detailOrder.proof_present?"已有上传记录（不代表付款确认）":"尚无上传记录"),
+      detailLine("交易参考",detailOrder.reference_present?"已有填写记录（不代表到账）":"尚无填写记录"));
+    $("order-detail-content").replaceChildren(card);$("order-detail-actions").hidden=false;
+    $("order-renew-command").hidden=detailOrder.status!=="expired";
+    $("order-detail-command").textContent="复制 /order "+detailOrder.id;
+  }catch(e){if(seq===orderDetailSeq)empty($("order-detail-content"),e.message);}
+}
+$("order-detail-back").addEventListener("click",()=>{++orderDetailSeq;detailOrder=null;showTab("orders");});
+$("order-detail-command").addEventListener("click",()=>{if(detailOrder)copyCommand("/order "+detailOrder.id,"order-detail-feedback");});
+$("order-renew-command").addEventListener("click",()=>{if(detailOrder?.status==="expired")copyCommand("/renew "+detailOrder.id,"order-detail-feedback");});
+$("order-detail-open-bot").addEventListener("click",()=>openLink(botLink));
+$("order-filter").addEventListener("change",()=>renderOrders(1));
+$("orders-refresh").addEventListener("click",()=>renderOrders(orderPage));
+function renderAdminCounts(data){
+  const out=$("admin-order-counts");out.replaceChildren();
+  const entries=[["all","全部订单",data.total],...Object.entries(orderStatus).map(([status,label])=>[status,label,data.counts[status]||0])];
+  if(data.counts.other)entries.push(["other","其他状态",data.counts.other]);
+  for(const [status,label,count] of entries){
+    const btn=document.createElement("button"),number=document.createElement("strong"),caption=document.createElement("span");
+    number.textContent=String(count);caption.textContent=label;btn.append(number,caption);
+    btn.setAttribute("aria-pressed",String($("admin-order-filter").value===status));
+    if(status==="other"){btn.disabled=true;}else btn.addEventListener("click",()=>{$("admin-order-filter").value=status;renderAdminOrders(1);});
+    out.append(btn);
+  }
+}
+async function renderAdminOrders(page=1){
+  if(!state.canReview)return;
+  const seq=++adminOrderSeq;adminOrderPage=page;
+  $("admin-order-counts").replaceChildren();empty($("admin-orders-list"),"正在读取订单总览…");$("admin-orders-pages").hidden=true;
+  try{
+    const data=await api("/api/admin/orders",{page,status:$("admin-order-filter").value});if(seq!==adminOrderSeq)return;
+    renderAdminCounts(data);$("admin-orders-list").replaceChildren();
+    if(!data.items.length)empty($("admin-orders-list"),"暂无符合条件的真实订单。");
+    for(const item of data.items)$("admin-orders-list").append(orderCard(item,true,false));
+    $("admin-orders-pages").hidden=page===1&&!data.has_more;$("admin-orders-previous").disabled=page<=1;$("admin-orders-next").disabled=!data.has_more;$("admin-orders-page").textContent="第 "+page+" 页";
+  }catch(e){if(seq===adminOrderSeq)empty($("admin-orders-list"),e.message);}
+}
+$("admin-order-filter").addEventListener("change",()=>renderAdminOrders(1));
+$("admin-orders-refresh").addEventListener("click",()=>renderAdminOrders(adminOrderPage));
+$("admin-orders-previous").addEventListener("click",()=>renderAdminOrders(Math.max(1,adminOrderPage-1)));
+$("admin-orders-next").addEventListener("click",()=>renderAdminOrders(adminOrderPage+1));
+$("admin-copy-orders").addEventListener("click",()=>copyCommand("/orders","admin-orders-feedback"));
+$("admin-copy-allorders").addEventListener("click",()=>copyCommand("/allorders","admin-orders-feedback"));
+$("admin-orders-open-bot").addEventListener("click",()=>openLink(botLink));
 async function copyCommand(command,feedback){
   try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(command);$(feedback).textContent="命令已复制，请粘贴到机器人私聊。";}
   catch{$(feedback).textContent="请手动复制命令："+command;}
@@ -470,10 +565,10 @@ $("audit-refresh").addEventListener("click",()=>renderAudit(1));
 $("audit-previous").addEventListener("click",()=>renderAudit(Math.max(1,auditPage-1)));
 $("audit-next").addEventListener("click",()=>renderAudit(auditPage+1));
 function showTab(tab){
-  if(["review","reports","audit"].includes(tab)&&!state.canReview)return;
-  for(const t of ["search","discover","saved","profile","promotion","orders","submit","detail","review","mine","reports","audit"]){$(t+"-view").hidden=t!==tab;}
-  document.querySelectorAll(".tab").forEach(btn=>{const on=btn.dataset.tab===(tab==="detail"?detailBack:["orders","submit","review","mine","reports","audit"].includes(tab)?"profile":tab);btn.classList.toggle("active",on);if(on)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");});
-  if(tab==="saved")renderSaved();if(tab==="discover")renderTrends();if(tab==="promotion")renderCommerce();if(tab==="orders")renderOrders();if(tab==="review")renderReview();if(tab==="submit")loadSubmissionOptions();if(tab==="mine")renderMine();if(tab==="reports")renderReports();if(tab==="audit")renderAudit();window.scrollTo({top:0,behavior:"auto"});
+  if(["review","reports","audit","commerce-admin"].includes(tab)&&!state.canReview)return;
+  for(const t of ["search","discover","saved","profile","promotion","orders","order-detail","commerce-admin","submit","detail","review","mine","reports","audit"]){$(t+"-view").hidden=t!==tab;}
+  document.querySelectorAll(".tab").forEach(btn=>{const on=btn.dataset.tab===(tab==="detail"?detailBack:["orders","order-detail","commerce-admin","submit","review","mine","reports","audit"].includes(tab)?"profile":tab);btn.classList.toggle("active",on);if(on)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");});
+  if(tab==="saved")renderSaved();if(tab==="discover")renderTrends();if(tab==="promotion")renderCommerce();if(tab==="orders")renderOrders();if(tab==="review")renderReview();if(tab==="submit")loadSubmissionOptions();if(tab==="mine")renderMine();if(tab==="reports")renderReports();if(tab==="audit")renderAudit();if(tab==="commerce-admin")renderAdminOrders();window.scrollTo({top:0,behavior:"auto"});
 }
 let searchController;
 function syncScope(){
@@ -524,7 +619,7 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openLink(b.dataset.open)));
 async function init(){
   try{
-    const d=await api("/api/catalog");state.user=d.user;state.demo=d.demo;state.items=d.items;state.categories=d.categories;state.canReview=d.can_review===true;state.resourceWrites=d.resource_writes===true;state.directApproval=d.direct_approval===true;connectBot(d.bot_link);$("review-entry").hidden=!state.canReview;
+    const d=await api("/api/catalog");state.user=d.user;state.demo=d.demo;state.items=d.items;state.categories=d.categories;state.canReview=d.can_review===true;state.resourceWrites=d.resource_writes===true;state.directApproval=d.direct_approval===true;connectBot(d.bot_link);$("review-entry").hidden=!state.canReview;$("commerce-admin-entry").hidden=!state.canReview;
     $("auth-label").textContent=d.demo?"本地预览":"已验证";$("profile-name").textContent=d.user.name||"Telegram 用户";
     $("profile-username").textContent=d.user.username?"@"+d.user.username:d.demo?"演示数据，非生产目录":"Telegram 身份已验证";
     $("profile-avatar").textContent=(d.user.name||"搜").slice(0,1);
