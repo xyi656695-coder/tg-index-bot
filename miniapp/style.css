@@ -18,3 +18,14 @@
 #search-output .resource p{-webkit-line-clamp:2;margin:3px 0}
 #search-output .favorite{min-width:32px;min-height:36px}
 .retry-button{margin-bottom:12px}
+
+.suggestions{margin-top:8px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--panel)}
+.suggestion{display:block;width:100%;text-align:left;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--border);padding:11px 13px;overflow-wrap:anywhere}
+.suggestion:last-child{border-bottom:0}
+.history-list{display:flex;gap:8px;flex-wrap:wrap}
+.history-chip{max-width:100%;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:7px 12px;color:var(--ink);font-size:13px}
+.resource-actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.detail-link{background:none;border:0;color:var(--muted);font-size:12px;font-weight:650;padding:5px 0}
+.detail-card{gap:12px}
+.detail-card h2,.detail-card p{overflow-wrap:anywhere}
+.detail-card #detail-description{white-space:pre-wrap;line-height:1.65}
