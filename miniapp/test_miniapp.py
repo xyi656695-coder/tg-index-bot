@@ -19,7 +19,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from commerce import (MERCHANT_SQL, ORDERS_SQL, PLANS_SQL, FILTERED_ORDERS_SQL, ORDER_DETAIL_SQL, ADMIN_COUNTS_SQL, ADMIN_ORDERS_SQL, ADMIN_FILTERED_ORDERS_SQL, amount_text, configured_bot_link, read_commerce, read_orders, read_order_detail, read_admin_orders, order_view)
-from server import (has_han_text, query_tokens, project_provider_rows, search_score, AppServer, Catalog, HotSearch, MiniClicks, RateLimit, TypeIndex, Unauthorized, configured_admin_only, configured_review_admin, configured_release_access, release_readiness, MAX_CONNECTIONS, external_items,
+from server import (has_han_text, query_tokens, project_provider_rows, search_score, AppServer, Catalog, HotSearch, MiniClicks, RateLimit, TypeIndex, Unauthorized, configured_admin_only, configured_review_admin, configured_release_access, release_readiness, MAX_CONNECTIONS, catalog_suggestions, one_edit_apart, external_items,
                     hot_term, merge_catalog, rank_resources, recommendations, review_projection, search_catalog, search_scope, telegram_link, telegram_public_chat, send_workflow_notification, verify_init_data)
 
 TOKEN = "12345:test-only-secret"
@@ -533,6 +533,58 @@ class SearchV18Tests(unittest.TestCase):
         finally:index.close()
 
 
+class SearchV22Tests(unittest.TestCase):
+    item=staticmethod(SearchV18Tests.item)
+
+    def test_full_catalog_suggestions_beyond_first_page(self):
+        items=[self.item("其他资源"+str(i),"other_"+str(i)) for i in range(30)]
+        items+=[self.item("Python 开发","python_chinese","编程"),self.item("Python 英文","python_english")]
+        self.assertEqual({x["id"] for x in catalog_suggestions(items,set(),"pyth")},{"python_chinese","python_english"})
+        self.assertTrue(all("description" not in x for x in catalog_suggestions(items,set(),"pyth")))
+
+    def test_suggestions_only_approved_and_not_blocked(self):
+        a=self.item("Python 开发","python_one")
+        b=self.item("Python 频道","python_two")
+        c=self.item("Python 外部","python_ext",source="external")
+        self.assertEqual([x["id"] for x in catalog_suggestions([a,b,c],{b["link"]},"python")],["python_one"])
+
+    def test_typo_hints_not_actual_search_results(self):
+        rows=[self.item("Python 教程","python_one"),self.item("Rust 学习","rust_learn")]
+        self.assertEqual(search_catalog(rows,"pyhton"),[])
+        self.assertEqual(catalog_suggestions(rows,set(),"pyhton")[0]["match"],"spelling")
+        self.assertEqual(catalog_suggestions(rows,set(),"pxyhon"),[])
+        for a,b in (("pyhton","python"),("pythn","python"),("pythonn","python"),("pythom","python")):
+            self.assertTrue(one_edit_apart(a,b))
+        self.assertFalse(one_edit_apart("abc","xyz"))
+
+    def test_suggestions_do_not_search_identity_or_raw_web_links(self):
+        rows=[self.item("Python 教程","python_one")]
+        for query in ("@python","https://t.me/python_one","t.me/python_one","python @someone","python https://example.org","x","!","a"*81):
+            self.assertEqual(catalog_suggestions(rows,set(),query),[])
+
+    def test_suggestion_cap(self):
+        rows=[self.item("Python "+str(i),"python_"+str(i)) for i in range(20)]
+        self.assertEqual(len(catalog_suggestions(rows,set(),"python")),6)
+
+    def test_han_auto_search_fallback_after_catalog_text_filter(self):
+        a=self.item("Python tutorial","english_python")
+        b=self.item("Python 中文教程","chinese_python",source="external")
+        catalog=Mock()
+        catalog.external.return_value=([b],"")
+        result=search_scope(catalog,[a],set(),"python","","auto",42,language="han")
+        self.assertEqual(result,([b],"","external",0))
+        catalog.external.assert_called_once_with("python",42,{a["link"]})
+        catalog.external.reset_mock()
+        self.assertEqual(search_scope(catalog,[a],set(),"python","","catalog",42,language="han")[0],[])
+        catalog.external.assert_not_called()
+
+    def test_han_auto_exact_identity_never_resurfaces_catalog_resource(self):
+        a=self.item("English resource","english_python")
+        catalog=Mock()
+        self.assertEqual(search_scope(catalog,[a],set(),"@english_python","","auto",42,language="han")[0],[a])
+        catalog.external.assert_not_called()
+
+
 class ReviewTests(unittest.TestCase):
     def test_projection_only_resource_fields(self):
         row={"id":71,"name":"申请","link":"https://t.me/s/Example/1","description":"内容","category":"交流",
@@ -791,6 +843,25 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(result["status"],"resolved")
         self.assertIn("status IN ('pending','in_review')",conn.calls[0][0])
         self.assertTrue(any("INSERT INTO audit_logs" in sql for sql,_ in conn.calls))
+
+    def test_inventory_admin_projection_and_bound_parameters(self):
+        row={"id":71,"name":"已批准工具","link":"https://t.me/tools_name/3","status":"approved","category":"工具","active":True,"created_at":self.now,"created_by":99,"review_note":"secret"}
+        conn=self.fake([("FROM resources r",[row,{**row,"id":72,"link":"https://example.org","status":"disabled"}])])
+        with patch("resources_workflow.connection",return_value=nullcontext(conn)) as connect:
+            d=workflow.inventory_view(2,"approved","@tools_name",telegram_link)
+        connect.assert_called_once_with(True)
+        self.assertEqual(conn.calls[0][1],("approved","approved","tools_name","tools_name","tools_name","tools_name",11,10))
+        self.assertEqual(d["items"][0]["link"],"https://t.me/tools_name")
+        self.assertEqual(d["items"][1]["link"],"")
+        self.assertNotIn("created_by",d["items"][0]);self.assertNotIn("review_note",d["items"][0])
+        self.assertFalse(any("INSERT" in sql or "UPDATE" in sql for sql,_ in conn.calls))
+
+    def test_inventory_invalid_filter_no_connection(self):
+        with patch("resources_workflow.connection") as connect:
+            for params in ((0,"all",""),(1,"unknown",""),(1,"all","x"*81)):
+                with self.assertRaises(ValueError):workflow.inventory_view(*params,telegram_link)
+            connect.assert_not_called()
+
 
 
 class CommerceTests(unittest.TestCase):
@@ -1089,6 +1160,28 @@ class OperationsTests(unittest.TestCase):
             self.assertTrue(result["settings"]["admin_only"])
         finally:catalog.types.close()
 
+    def test_beta_activity_counts_only_allowlist_and_dedupes_across_days(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/"stats.sqlite3";metrics=ops.OperationsMetrics(path,True)
+            today=date(2026,12,24)
+            with patch("operations.utc_day",return_value=today-timedelta(days=1)):
+                metrics.record_open(51,TOKEN)
+                metrics.record_open(42,TOKEN)
+            with patch("operations.utc_day",return_value=today):
+                metrics.record_open(51,TOKEN)
+                metrics.record_open(52,TOKEN)
+                metrics.record_open(99,TOKEN)
+                self.assertEqual(metrics.beta_activity(frozenset({51,52,53}),TOKEN),{"state":"ok","opened_7d":2})
+                self.assertEqual(metrics.beta_activity(frozenset({51,52}),"wrong"),{"state":"ok","opened_7d":0})
+            self.assertEqual(metrics.beta_activity(frozenset(),TOKEN)["state"],"not_configured")
+
+    def test_beta_activity_missing_or_disabled_never_creates_db(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/"missing.sqlite3"
+            self.assertEqual(ops.OperationsMetrics(path,True).beta_activity(frozenset({51}),TOKEN)["state"],"not_started")
+            self.assertEqual(ops.OperationsMetrics(path,False).beta_activity(frozenset({51}),TOKEN)["state"],"disabled")
+            self.assertFalse(path.exists())
+
 
 class HTTPTests(unittest.TestCase):
     def setUp(self):
@@ -1118,7 +1211,7 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual((data["scope"],data["resolved_source"],data["catalog_total"]),("catalog","catalog",2))
         data=self.get("/api/search?"+urlencode({"q":"搜搜","scope":"external"}))
         self.assertEqual((data["total"],data["resolved_source"],data["catalog_total"]),(0,"external",2))
-        self.assertEqual(self.get("/health")["version"],"2.0")
+        self.assertEqual(self.get("/health")["version"],"2.2")
         with self.assertRaises(HTTPError) as e:
             self.get("/api/search?scope=invalid")
         self.assertEqual(e.exception.code,400)
@@ -1583,6 +1676,65 @@ class HTTPTests(unittest.TestCase):
             for _ in range(MAX_CONNECTIONS):
                 self.server.connections.release()
         self.assertEqual(self.get("/health")["status"],"ok")
+
+    def test_suggestions_signed_and_no_external_or_telemetry(self):
+        self.beta_mode()
+        row=SearchV18Tests.item("Python 开发","python_one")
+        with patch.object(self.server.catalog,"read",return_value=([row],set())) as read,patch.object(self.server.catalog,"external") as external,patch.object(self.server.catalog.ops,"record") as metrics,patch.object(self.server.catalog.hot,"record") as hot:
+            for header,code in (("",401),(self.release_auth(99),403)):
+                with self.assertRaises(HTTPError) as exc:self.get("/api/suggestions?q=python",header)
+                self.assertEqual(exc.exception.code,code)
+            read.assert_not_called()
+            self.assertEqual(self.get("/api/suggestions?q=pyhton",self.release_auth(51))["items"][0]["id"],"python_one")
+            external.assert_not_called();metrics.assert_not_called();hot.assert_not_called()
+
+    def test_suggestion_rate_separate_and_bad_parameters(self):
+        self.beta_mode()
+        self.server.suggestion_rate=RateLimit(2,60)
+        with patch.object(self.server.catalog,"read",return_value=([],set())) as read,patch("server.database_view",return_value={"items":[]}) as orders:
+            auth=self.release_auth(51)
+            with self.assertRaises(HTTPError) as exc:self.get("/api/suggestions?q=a&q=b",auth)
+            self.assertEqual(exc.exception.code,400);read.assert_not_called()
+            self.get("/api/suggestions?q=python",auth)
+            with self.assertRaises(HTTPError) as exc:self.get("/api/suggestions?q=python",auth)
+            self.assertEqual(exc.exception.code,429)
+            self.get("/api/orders",auth);orders.assert_called_once_with(51,1)
+
+    def test_zero_results_offer_catalog_typo_suggestion(self):
+        self.beta_mode()
+        row=SearchV18Tests.item("Python 教学","python_one")
+        with patch.object(self.server.catalog,"read",return_value=([row],set())),patch.object(self.server.catalog,"external") as external:
+            d=self.get("/api/search?q=pyhton&scope=catalog",self.release_auth(51))
+            self.assertEqual(d["total"],0);self.assertEqual(d["suggestions"][0]["id"],"python_one")
+            external.assert_not_called()
+
+    def test_new_admin_views_denied_to_beta_and_unsigned(self):
+        self.beta_mode()
+        with patch("server.workflow.inventory_view") as inventory,patch.object(self.server.catalog.ops,"beta_activity") as metrics:
+            for header,code in (("",401),(self.release_auth(99),403),(self.release_auth(51),403)):
+                for path in ("/api/admin/inventory","/api/admin/beta"):
+                    with self.assertRaises(HTTPError) as exc:self.get(path,header)
+                    self.assertEqual(exc.exception.code,code)
+            inventory.assert_not_called();metrics.assert_not_called()
+
+    def test_inventory_admin_query_and_parameters(self):
+        self.beta_mode();auth=self.release_auth(42)
+        with patch("server.workflow.inventory_view",return_value={"items":[]}) as view:
+            self.assertEqual(self.get("/api/admin/inventory?page=2&status=disabled&q=abc",auth),{"items":[]})
+            view.assert_called_once_with(2,"disabled","abc",telegram_link)
+            for path in ("/api/admin/inventory?page=1&page=2","/api/admin/inventory?user_id=51"):
+                with self.assertRaises(HTTPError) as exc:self.get(path,auth)
+                self.assertEqual(exc.exception.code,400)
+            view.assert_called_once()
+
+    def test_admin_beta_metrics_no_allowlist_ids(self):
+        self.beta_mode()
+        with patch.object(self.server.catalog.ops,"beta_activity",return_value={"state":"ok","opened_7d":1}) as activity:
+            data=self.get("/api/admin/beta",self.release_auth(42))
+            self.assertEqual(data,{"access_mode":"beta","allowed_testers":1,"max_testers":20,"activity":{"state":"ok","opened_7d":1}})
+            activity.assert_called_once_with(frozenset({51}),TOKEN)
+            with self.assertRaises(HTTPError) as exc:self.get("/api/admin/beta?user_id=51",self.release_auth(42))
+            self.assertEqual(exc.exception.code,400)
 
     def test_static(self):
         with urlopen(self.base+"/",timeout=3) as response:
