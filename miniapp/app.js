@@ -83,10 +83,80 @@ async function renderTrends(){
   }catch(e){if(seq!==trendSeq)return;empty($("hot-list"),e.message);empty($("rank-list"),e.message);}
 }
 $("refresh-trends").addEventListener("click",renderTrends);
+let commerceSeq=0, ordersSeq=0, orderPage=1, botLink="";
+const orderStatus={awaiting_payment:"待付款",pending_review:"待审核",approved:"已批准",rejected:"已拒绝",expired:"已到期",cancelled:"已取消"};
+const adStatus={scheduled:"待发布",published:"已发布",expired:"已到期",removed:"已下架",failed:"发布失败"};
+function dateLabel(date){if(!date)return "—";const value=new Date(date);return Number.isNaN(value.getTime())?"—":value.toLocaleString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});}
+function connectBot(link){
+  botLink=canonical(link)?link:"";
+  for(const id of ["open-advertise","open-orders"])$(id).hidden=!botLink;
+}
+function renderPlan(plan){
+  const article=document.createElement("article");article.className="commerce-card";
+  const title=document.createElement("h3");title.textContent=plan.name;
+  const price=document.createElement("strong");price.className="plan-price";price.textContent=plan.amount_usdt+" USDT";
+  const duration=document.createElement("span");duration.className="hint";duration.textContent=plan.duration_days>0?"有效期 "+plan.duration_days+" 天":"有效期以套餐说明为准";
+  const desc=document.createElement("p");desc.className="hint plan-description";desc.textContent=plan.description||"详细规则请在机器人内查看。";
+  article.append(title,price,duration,desc);return article;
+}
+async function renderCommerce(){
+  if(!state.user){empty($("plans"),"请从 Telegram 机器人打开小程序。");return;}
+  const seq=++commerceSeq;empty($("plans"),"正在读取套餐…");$("merchant-name").textContent="正在读取…";$("merchant-status").textContent="";
+  try{
+    const data=await api("/api/commerce");
+    if(seq!==commerceSeq)return;
+    connectBot(data.bot_link);
+    $("merchant-name").textContent=data.demo?"演示预览":data.merchant?data.merchant.display_name||"已登记商家":"尚未登记商家";
+    $("merchant-status").textContent=data.demo?"预览不读取真实商家或价格。":data.merchant?"已登记 · 如需修改资料，请通过机器人":"请通过机器人提交商家资料及推广申请。";
+    $("plans").replaceChildren();
+    if(!data.plans.length)empty($("plans"),data.demo?"正式模式将展示真实套餐与价格。":"暂无启用的套餐。");
+    for(const plan of data.plans)$("plans").append(renderPlan(plan));
+  }catch(e){if(seq!==commerceSeq)return;$("merchant-name").textContent="暂时无法读取";empty($("plans"),e.message);}
+}
+function orderCard(item){
+  const article=document.createElement("article");article.className="commerce-card";
+  const head=document.createElement("div");head.className="order-head";
+  const id=document.createElement("span");id.className="hint";id.textContent="订单 #"+item.id;
+  const status=document.createElement("span");status.className="order-status";status.textContent=orderStatus[item.status]||"其他状态";
+  head.append(id,status);
+  const name=document.createElement("h3");name.textContent=item.merchant_name;
+  const plan=document.createElement("p");plan.className="hint";plan.textContent=item.plan_name;
+  const price=document.createElement("strong");price.className="plan-price";price.textContent=item.amount_usdt+" USDT";
+  const created=document.createElement("p");created.className="hint";created.textContent="创建于 "+dateLabel(item.created_at);
+  article.append(head,name,plan,price,created);
+  if(item.ad_status){const ad=document.createElement("p");ad.className="hint";ad.textContent="广告状态："+(adStatus[item.ad_status]||"其他状态");article.append(ad);}
+  if(item.starts_at||item.expires_at){const period=document.createElement("p");period.className="hint";period.textContent="有效期："+dateLabel(item.starts_at)+" 至 "+dateLabel(item.expires_at);article.append(period);}
+  return article;
+}
+async function renderOrders(page=1){
+  if(!state.user){empty($("orders"),"请从 Telegram 机器人打开小程序。");return;}
+  const seq=++ordersSeq;orderPage=page;empty($("orders"),"正在读取本人订单…");$("orders-pages").hidden=true;
+  try{
+    // Read commerce independently only when link hasn't loaded: a failure must not hide orders.
+    if(!botLink)api("/api/commerce").then(d=>connectBot(d.bot_link)).catch(()=>{});
+    const data=await api("/api/orders",{page});
+    if(seq!==ordersSeq)return;
+    $("orders").replaceChildren();
+    if(!data.items.length)empty($("orders"),data.demo?"演示模式不显示真实订单。":"暂无真实推广订单。");
+    for(const item of data.items)$("orders").append(orderCard(item));
+    $("orders-pages").hidden=page===1&&!data.has_more;$("orders-previous").disabled=page<=1;$("orders-next").disabled=!data.has_more;$("orders-page").textContent="第 "+page+" 页";
+  }catch(e){if(seq!==ordersSeq)return;empty($("orders"),e.message);}
+}
+async function copyCommand(command,feedback){
+  try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(command);$(feedback).textContent="命令已复制，请粘贴到机器人私聊。";}
+  catch{$(feedback).textContent="请手动复制命令："+command;}
+}
+$("refresh-commerce").addEventListener("click",renderCommerce);
+$("copy-advertise").addEventListener("click",()=>copyCommand("/advertise","commerce-feedback"));
+$("copy-orders").addEventListener("click",()=>copyCommand("/myorders","orders-feedback"));
+$("open-advertise").addEventListener("click",()=>openLink(botLink));
+$("open-orders").addEventListener("click",()=>openLink(botLink));
+$("orders-previous").addEventListener("click",()=>renderOrders(Math.max(1,orderPage-1)));
+$("orders-next").addEventListener("click",()=>renderOrders(orderPage+1));
 function showTab(tab){
-  for(const t of ["search","discover","saved","profile"]){$(t+"-view").hidden=t!==tab;}
-  document.querySelectorAll(".tab").forEach(btn=>{const on=btn.dataset.tab===tab;btn.classList.toggle("active",on);if(on)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");});
-  if(tab==="saved")renderSaved();if(tab==="discover")renderTrends();window.scrollTo({top:0,behavior:"auto"});
+  for(const t of ["search","discover","saved","profile","promotion","orders"]){$(t+"-view").hidden=t!==tab;}
+  document.querySelectorAll(".tab").forEach(btn=>{const on=btn.dataset.tab===(tab==="orders"?"profile":tab);btn.classList.toggle("active",on);if(on)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");});
+  if(tab==="saved")renderSaved();if(tab==="discover")renderTrends();if(tab==="promotion")renderCommerce();if(tab==="orders")renderOrders();window.scrollTo({top:0,behavior:"auto"});
 }
 async function runSearch(query,category="",page=1){
   if(!state.user){notice("请先从 Telegram 机器人打开小程序。");return;}
