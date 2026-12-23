@@ -1,8 +1,8 @@
-# 搜搜 SOUSOU Telegram Mini App（第一阶段）
+# 搜搜 SOUSOU Telegram Mini App（V1.1）
 
 这是 tg-index-bot 的独立模块。它不启动 Telegram polling，不导入 bot.py，不修改生产数据库，不修改现有机器人命令和定时任务。主站为 Telegram 内部小程序，而非另一个网页搜索平台。
 
-## 已实现
+## 已实现：V1.1
 
 - 手机优先中文搜索界面、资源分类、分页、设备本地收藏、我的页面。
 - 与现有 PostgreSQL 的 resources / categories 表只读连接；仅显示已批准且分类启用的公开 Telegram 资源。
@@ -10,6 +10,7 @@
 - 通过 Telegram 官方 WebApp SDK 获取 initData；服务端验证 HMAC、有效时间、用户 ID。在非演示模式中，未签名请求返回 401。
 - 可选 Tavily Telegram 搜索补充：只有关键词站内无匹配时触发，只保留合法 Telegram 公共链接、剔除数据库屏蔽资源，清晰标注未经审核，不自动入库。默认关闭，开启前先验证配额；暂未接入 VPS 上的 websearch.fast 主接口。
 - 收藏只针对目录已收录资源；每次打开收藏重新从目录验证状态，不展示已移除资源。
+- 发现页近 7 日热搜及群频道榜。热搜仅聚合固定公开主题和已收录分类的准确匹配，单用户同词 10 分钟去重（进程内），累计至少 3 次才上榜。只持久化 UTC 日期、公开词和次数；不保存原始任意查询、用户 ID 或签名。热搜默认关闭；启用后写入独立本地 SQLite，不修改 PostgreSQL。榜单采用现有 Bot 的 resource_click_daily 最近 7 个日历日真实点击数，严格匹配仍上架的目录 ID、名称和分类，不虚构热度/人数/资源类型。无记录时显示空状态，不影响正常搜索。
 
 ## 本地预览（无需域名/真实数据）
 
@@ -50,6 +51,7 @@ Set-Location C:\apps\tg-index-bot
 - DB_SSLMODE：与机器人一致，默认 require。
 - MINIAPP_INCLUDE_LEGACY：默认 0，仅已批准数据库资源。若需保留现有 data.json 静态目录（例如未下架的旧资源），确认目录内容后可设为 1。代码在合并时按数据库全部状态、链接/目录 ID 屏蔽下架资源；无法读取数据库时返回错误，不以旧 JSON 冒充实时结果。
 - MINIAPP_EXTERNAL_SEARCH：默认 0。若希望启用外部补充，设为 1；使用 TAVILY_API_KEY 环境变量或现有 search_backup_key.txt。当前每用户每分钟最多 4 个外部调用，全服务每小时最多 40 个；相同关键词缓存 5 分钟，目录缓存 5 秒。
+- MINIAPP_HOT_SEARCH：默认 0，设 1 启用公开主题热搜聚合。热搜统计默认保存到运行账户家目录下 .sousou-miniapp/trends.sqlite3；可用 MINIAPP_STATS_PATH 指定项目外的持久化路径。不可提交运行时统计数据库到 GitHub。统计按单进程去重，服务重启后去重窗口重置；30 日前数据会在写入时清理。只统计 Mini App，不统计 Bot 对话的关键词；榜单仅使用现有 Bot 点击数据。
 - MINIAPP_PORT：可覆盖默认 8765；建议避免与机器人健康端口冲突。
 
 服务默认仅监听 127.0.0.1，不直接暴露。首次生产预检先请求 /health，确认进程正常；真实数据和鉴权需在 Telegram 内进行下一阶段验收。/health 只表示进程在线，不代表 PostgreSQL 已连接。API 不在日志里记录关键词、token、用户身份或 initData。
@@ -62,8 +64,8 @@ Set-Location C:\apps\tg-index-bot
 4. 从机器人重新打开：验证真实 initData、分类数量、资源链接、下架资源不出现、外部搜索开关与配额、收藏、Telegram 手机和桌面客户端。
 5. 验收通过后，另建独立计划任务（建议名 TG-SOUSOU-MiniApp-VPS），不更改 TG-Index-Bot-VPS。设置故障重启并保留日志。失败时只停 Mini App 计划任务和下线小程序入口，不影响 Bot。
 
-## 第一版范围与限制
+## 当前范围与限制
 
-当前为只读目录和可选外部补充，真实 VPS 数据、密钥、HTTPS、BotFather 尚未在本分支验证；暂不宣称已上线。旧目录下架与审核状态定期同步，不启用自动采集、自动发布或支付。资源排行/热搜、账户服务端收藏同步、商家广告和审核后台待后续与现网接口对接，避免虚构热度和改动生产结构。
+当前为只读目录和可选外部补充，真实 VPS 数据、密钥、HTTPS、BotFather 尚未在本分支验证；暂不宣称已上线。旧目录下架与审核状态定期同步，不启用自动采集、自动发布或支付。账户服务端收藏同步、商家广告和审核后台待后续与现网接口对接，避免虚构热度和改动生产结构。V1.1 热搜及点击榜均需在 VPS 验收；演示模式不生成模拟排行。
 
 Telegram 官方文档：https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app
