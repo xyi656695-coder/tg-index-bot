@@ -1,0 +1,69 @@
+# 搜搜 SOUSOU Telegram Mini App（第一阶段）
+
+这是 tg-index-bot 的独立模块。它不启动 Telegram polling，不导入 bot.py，不修改生产数据库，不修改现有机器人命令和定时任务。主站为 Telegram 内部小程序，而非另一个网页搜索平台。
+
+## 已实现
+
+- 手机优先中文搜索界面、资源分类、分页、设备本地收藏、我的页面。
+- 与现有 PostgreSQL 的 resources / categories 表只读连接；仅显示已批准且分类启用的公开 Telegram 资源。
+- Telegram 用户名规范化，同一频道主页/预览/帖子去重。不显示普通网站、私密邀请链接、伪造 Telegram 主机名或者未批准目录记录。
+- 通过 Telegram 官方 WebApp SDK 获取 initData；服务端验证 HMAC、有效时间、用户 ID。在非演示模式中，未签名请求返回 401。
+- 可选 Tavily Telegram 搜索补充：只有关键词站内无匹配时触发，只保留合法 Telegram 公共链接、剔除数据库屏蔽资源，清晰标注未经审核，不自动入库。默认关闭，开启前先验证配额；暂未接入 VPS 上的 websearch.fast 主接口。
+- 收藏只针对目录已收录资源；每次打开收藏重新从目录验证状态，不展示已移除资源。
+
+## 本地预览（无需域名/真实数据）
+
+Python 3.10+。打开 PowerShell，进入包含 miniapp 文件夹的项目根目录：
+
+```powershell
+python .\miniapp\server.py --demo --port 8765
+```
+
+在该电脑打开 http://127.0.0.1:8765/ 。明确标记预览，仅有两条搜搜官方入口示例。关闭时 Ctrl+C。**不要将 --demo 端口暴露到公网。**
+
+测试（项目根目录）：
+
+```powershell
+python -m unittest discover -s miniapp -p "test_*.py" -v
+```
+
+## VPS 预检
+
+VPS 路径：C:\apps\tg-index-bot。建议将本模块从独立开发分支下载到暂存目录，比较后只复制 miniapp 子目录，不覆盖 bot.py、database.py、data.json、.env、密钥文件或启动任务。
+
+现有 requirements.txt 的 python-dotenv 和 psycopg[binary] 已满足依赖。不需要安装新的 Web 框架。确认 .venv 环境存在：
+
+```powershell
+Set-Location C:\apps\tg-index-bot
+& .\.venv\Scripts\python.exe -m unittest discover -s miniapp -p "test_*.py" -v
+```
+
+生产启动仅在填写已存在的环境变量（或项目根目录 .env）后执行：
+
+```powershell
+& .\.venv\Scripts\python.exe .\miniapp\server.py --port 8765
+```
+
+必要配置：
+- BOT_TOKEN：当前机器人的 token，仅服务器端使用。不要提交到 GitHub、聊天、浏览器或日志。
+- DATABASE_URL：当前 PostgreSQL 连接串；建议今后为 Mini App 单独创建仅 SELECT 的数据库角色。当前代码使用只读事务。
+- DB_SSLMODE：与机器人一致，默认 require。
+- MINIAPP_INCLUDE_LEGACY：默认 0，仅已批准数据库资源。若需保留现有 data.json 静态目录（例如未下架的旧资源），确认目录内容后可设为 1。代码在合并时按数据库全部状态、链接/目录 ID 屏蔽下架资源；无法读取数据库时返回错误，不以旧 JSON 冒充实时结果。
+- MINIAPP_EXTERNAL_SEARCH：默认 0。若希望启用外部补充，设为 1；使用 TAVILY_API_KEY 环境变量或现有 search_backup_key.txt。当前每用户每分钟最多 4 个外部调用，全服务每小时最多 40 个；相同关键词缓存 5 分钟，目录缓存 5 秒。
+- MINIAPP_PORT：可覆盖默认 8765；建议避免与机器人健康端口冲突。
+
+服务默认仅监听 127.0.0.1，不直接暴露。首次生产预检先请求 /health，确认进程正常；真实数据和鉴权需在 Telegram 内进行下一阶段验收。/health 只表示进程在线，不代表 PostgreSQL 已连接。API 不在日志里记录关键词、token、用户身份或 initData。
+
+## HTTPS 与 Telegram 入口（后续部署）
+
+1. 购买并控制域名（计划 sousoutg.com），配置 DNS。
+2. 在 VPS 使用可信证书与 HTTPS 反向代理，将拟定 Mini App 主机名（如 app.sousoutg.com）全路径代理到 http://127.0.0.1:8765。不要直接公网开放 8765；限制代理连接数、请求头和超时，关闭 API 请求查询串日志或作隐私脱敏。
+3. 确认证书正常后，使用 @BotFather 配置当前机器人的 Main Mini App / Menu Button URL（https://app.sousoutg.com/）。
+4. 从机器人重新打开：验证真实 initData、分类数量、资源链接、下架资源不出现、外部搜索开关与配额、收藏、Telegram 手机和桌面客户端。
+5. 验收通过后，另建独立计划任务（建议名 TG-SOUSOU-MiniApp-VPS），不更改 TG-Index-Bot-VPS。设置故障重启并保留日志。失败时只停 Mini App 计划任务和下线小程序入口，不影响 Bot。
+
+## 第一版范围与限制
+
+当前为只读目录和可选外部补充，真实 VPS 数据、密钥、HTTPS、BotFather 尚未在本分支验证；暂不宣称已上线。旧目录下架与审核状态定期同步，不启用自动采集、自动发布或支付。资源排行/热搜、账户服务端收藏同步、商家广告和审核后台待后续与现网接口对接，避免虚构热度和改动生产结构。
+
+Telegram 官方文档：https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app
