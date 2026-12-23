@@ -29,3 +29,21 @@
 .detail-card{gap:12px}
 .detail-card h2,.detail-card p{overflow-wrap:anywhere}
 .detail-card #detail-description{white-space:pre-wrap;line-height:1.65}
+
+/* V1.5: search-first home and verified type browsing. */
+.home-hero{padding:3px 0 15px}
+.home-hero h1{font-size:32px;line-height:1.18;margin-bottom:17px}
+.home-hero .overline{margin-bottom:7px}
+.browse-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:3px 0 17px}
+.browse-grid button{min-width:0;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:12px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.browse-grid button strong{font-size:14px;color:var(--accent)}
+.browse-grid button small{color:var(--muted);font-size:11px;text-align:center}
+.type-row{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.type-row button{font-size:12px;padding:7px 11px;border-radius:20px;background:transparent;color:var(--muted);border:1px solid var(--border)}
+.type-row button[aria-pressed=true]{background:#314932;border-color:#496c42;color:var(--accent);font-weight:700}
+.discover-categories{margin-top:0}
+.review-card{gap:9px}
+.review-card p{white-space:pre-wrap}
+.review-reject{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%;padding-top:5px}
+.review-reason{flex:1;min-width:120px;max-width:100%;color:var(--ink);background:#14232b;border:1px solid var(--border);padding:9px 10px;border-radius:9px;font-size:13px}
+.review-bot{margin-top:14px}
