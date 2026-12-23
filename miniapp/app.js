@@ -71,18 +71,49 @@ function renderHistory(){
     b.addEventListener("click",()=>runSearch(term));$("history-list").append(b);
   }
 }
+let suggestionTimer,suggestionController,suggestionSeq=0;
+function cancelSuggestions(){
+  clearTimeout(suggestionTimer);suggestionController?.abort();suggestionSeq++;
+  $("suggestions").hidden=true;
+}
+function appendCatalogSuggestion(out,item){
+  if(!/^[a-zA-Z][a-zA-Z0-9_]{3,31}$/.test(item.id))return;
+  const button=document.createElement("button"),name=document.createElement("strong"),meta=document.createElement("small");
+  button.className="suggestion";name.textContent=item.name;
+  meta.textContent=(item.match==="spelling"?"可能的拼写匹配":"已收录")+" · "+item.category+" · @"+item.id;
+  button.append(name,meta);
+  button.addEventListener("click",()=>{$("query").blur();runSearch("@"+item.id,"",1,"catalog");});
+  out.append(button);
+}
 function renderSuggestions(){
+  cancelSuggestions();
   const query=$("query").value.trim(),out=$("suggestions");
-  out.replaceChildren();out.hidden=true;
-  if(!state.user||!query||query.length>80)return;
+  out.replaceChildren();
+  if(!state.user||!historyAllowed(query)||query.length<2||$("search-view").hidden)return;
   const norm=x=>x.normalize("NFKC").toLowerCase(),needle=norm(query);
-  const candidates=[...state.history,...state.categories.map(c=>c.name),...state.items.map(i=>i.name)];
-  const picked=[...new Set(candidates)].filter(x=>typeof x==="string"&&norm(x)!==needle&&norm(x).includes(needle)).slice(0,5);
+  const picked=state.history.filter(x=>norm(x)!==needle&&norm(x).includes(needle)).slice(0,3);
   for(const name of picked){
     const b=document.createElement("button");b.className="suggestion";b.textContent=name;
-    b.addEventListener("click",()=>{ $("query").blur();runSearch(name); });out.append(b);
+    b.addEventListener("click",()=>{$("query").blur();runSearch(name);});out.append(b);
   }
   out.hidden=!picked.length;
+  const seq=suggestionSeq;
+  suggestionTimer=setTimeout(async()=>{
+    suggestionController=new AbortController();
+    try{
+      const data=await api("/api/suggestions",{q:query},suggestionController.signal);
+      if(seq!==suggestionSeq||$("query").value.trim()!==query||$("search-view").hidden)return;
+      for(const item of data.items)appendCatalogSuggestion(out,item);
+      out.hidden=!out.childElementCount;
+    }catch{} // Suggestions never interrupt ordinary searches.
+  },500);
+}
+function renderResultSuggestions(items){
+  const out=$("result-suggestions");out.replaceChildren();out.hidden=true;
+  if(!items?.length)return;
+  const label=document.createElement("p");label.className="hint suggest-title";label.textContent="你可能在找（已收录）";out.append(label);
+  for(const item of items)appendCatalogSuggestion(out,item);
+  out.hidden=out.childElementCount<=1;
 }
 $("query").addEventListener("input",renderSuggestions);
 $("query").addEventListener("focus",renderSuggestions);
@@ -104,11 +135,25 @@ function showDetails(item){
   $("detail-link").textContent=item.link;
   $("detail-feedback").textContent="";
   $("detail-warning").hidden=item.source!=="external";
+  $("detail-submit").hidden=!(item.source==="external"&&state.resourceWrites);
   $("report-form").hidden=!(state.resourceWrites&&item.source==="catalog"&&item.reportable);$("report-form").reset();$("report-result").textContent="";
   showTab("detail");
 }
 $("detail-back").addEventListener("click",()=>showTab(detailBack));
 $("detail-open").addEventListener("click",()=>{if(detailItem)openResource(detailItem);});
+$("detail-submit").addEventListener("click",async()=>{
+  const item=detailItem;
+  if(!item||item.source!=="external"||!state.resourceWrites||!canonical(item.link)||$("submission-send").disabled)return;
+  if(["submission-name","submission-link","submission-description"].some(id=>$(id).value.trim())&&
+     !await confirmAction("替换尚未提交的资源草稿？"))return;
+  if(detailItem!==item||$("detail-view").hidden)return;
+  $("submission-name").value=item.name.slice(0,80);
+  $("submission-link").value=item.link;
+  $("submission-description").value=(item.description||"").slice(0,500);
+  $("submission-result").textContent="";
+  $("submission-prefill").hidden=false;submissionNeedsCategory=true;
+  showTab("submit");
+});
 $("detail-copy").addEventListener("click",async()=>{
   if(!detailItem)return;
   try{await navigator.clipboard.writeText(detailItem.link);$("detail-feedback").textContent="链接已复制。";}
@@ -481,6 +526,46 @@ async function renderReadiness(){
   finally{if(seq===readinessSeq)$("readiness-refresh").disabled=false;}
 }
 $("readiness-refresh").addEventListener("click",renderReadiness);
+let inventorySeq=0,inventoryPage=1,inventoryQuery="",inventoryStatus="all";
+async function renderInventory(page=1){
+  if(!state.canReview)return;
+  const seq=++inventorySeq;inventoryPage=page;
+  $("inventory-pages").hidden=true;empty($("inventory-items"),"正在读取资源库…");
+  try{
+    const d=await api("/api/admin/inventory",{page,status:inventoryStatus,q:inventoryQuery});if(seq!==inventorySeq)return;
+    const out=$("inventory-items");out.replaceChildren();
+    if(!d.items.length)empty(out,"没有符合条件的资源记录。");
+    for(const item of d.items){
+      const card=document.createElement("article"),head=document.createElement("div"),id=document.createElement("span"),status=document.createElement("span"),name=document.createElement("h3"),link=document.createElement("p"),date=document.createElement("p");
+      card.className="commerce-card";head.className="order-head";id.className="hint";id.textContent="资源 #"+item.id+" · "+item.category;
+      status.className="order-status";status.textContent=({approved:"已批准",pending:"待审核",disabled:"已下架",rejected:"已拒绝"})[item.status]||"其他状态";
+      head.append(id,status);name.textContent=item.name;link.className="hint";link.textContent=item.link||"非公开 Telegram 入口";
+      date.className="hint";date.textContent=(item.category_active?"分类启用":"分类未启用")+" · 创建 "+dateLabel(item.created_at);
+      card.append(head,name,link,date);
+      if(item.status==="pending"){const button=document.createElement("button");button.className="secondary";button.textContent="进入资源审核 →";button.addEventListener("click",()=>showTab("review"));card.append(button);}
+      out.append(card);
+    }
+    $("inventory-pages").hidden=page===1&&!d.has_more;
+    $("inventory-previous").disabled=page<=1;$("inventory-next").disabled=!d.has_more;$("inventory-page").textContent="第 "+page+" 页";
+  }catch(e){if(seq===inventorySeq)empty($("inventory-items"),e.message);}
+}
+$("inventory-form").addEventListener("submit",event=>{event.preventDefault();inventoryQuery=$("inventory-query").value.trim();inventoryStatus=$("inventory-status").value;renderInventory(1);});
+$("inventory-refresh").addEventListener("click",()=>renderInventory(inventoryPage));
+$("inventory-previous").addEventListener("click",()=>renderInventory(Math.max(1,inventoryPage-1)));
+$("inventory-next").addEventListener("click",()=>renderInventory(inventoryPage+1));
+let betaSeq=0;
+async function renderBeta(){
+  if(!state.canReview)return;
+  const seq=++betaSeq,out=$("beta-metrics");$("beta-access").textContent="正在读取内测状态…";empty(out,"加载中…");
+  try{
+    const d=await api("/api/admin/beta");if(seq!==betaSeq)return;
+    $("beta-access").textContent=releaseModes[d.access_mode]||"未知访问模式";
+    out.replaceChildren();opsGrid(out,[opsTile("已授权内测账号",d.allowed_testers,"不含管理员，上限 "+d.max_testers),opsTile("近7日有打开记录",d.activity.opened_7d,"UTC 去重，仅当前名单")]);
+    opsNote(out,d.access_mode==="admin"?"当前尚未开放白名单内测。请在 VPS 配置真实测试账号，重启 Mini App 后再验证。":"内测统计包含记录期内历史打开，不证明每个账号已完成验收。");
+    if(d.activity.state!=="ok"&&d.activity.state!=="not_configured")opsNote(out,"内测访问统计尚未记录或不可用；缺失不等于 0。");
+  }catch(e){if(seq===betaSeq){$("beta-access").textContent="读取失败";empty(out,e.message);}}
+}
+$("beta-refresh").addEventListener("click",renderBeta);
 async function copyCommand(command,feedback){
   try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(command);$(feedback).textContent="命令已复制，请粘贴到机器人私聊。";}
   catch{$(feedback).textContent="请手动复制命令："+command;}
@@ -494,7 +579,7 @@ $("copy-submit").addEventListener("click",()=>copyCommand("/submitresource","sub
 $("open-submit").addEventListener("click",()=>openLink(botLink));
 $("orders-previous").addEventListener("click",()=>renderOrders(Math.max(1,orderPage-1)));
 $("orders-next").addEventListener("click",()=>renderOrders(orderPage+1));
-let submissionSeq=0,mineSeq=0,minePage=1;
+let submissionSeq=0,mineSeq=0,minePage=1,submissionNeedsCategory=false;
 const resourceStatuses={pending:"待审核",approved:"已通过",rejected:"未通过",disabled:"已下架",in_review:"处理中",resolved:"已处理",dismissed:"已驳回"};
 async function loadSubmissionOptions(){
   const seq=++submissionSeq;$("submission-form").hidden=true;
@@ -503,8 +588,11 @@ async function loadSubmissionOptions(){
     const d=await api("/api/resources/options");
     if(seq!==submissionSeq)return;
     state.resourceWrites=d.write_enabled===true;
+    const previousCategory=$("submission-category").value;
     $("submission-category").replaceChildren();
     for(const name of d.categories){const option=document.createElement("option");option.value=name;option.textContent=name;$("submission-category").append(option);}
+    if(d.categories.includes(previousCategory))$("submission-category").value=previousCategory;
+    if(submissionNeedsCategory){$("submission-category").selectedIndex=-1;submissionNeedsCategory=false;}
     $("submission-form").hidden=!(state.resourceWrites&&d.categories.length);
     $("submission-status").textContent=state.resourceWrites?(d.categories.length?"":"暂无可用分类，请联系管理员。"):"在线提交尚未启用，可继续通过机器人提交。";
   }catch(e){if(seq===submissionSeq)$("submission-status").textContent=e.message;}
@@ -515,7 +603,7 @@ $("submission-form").addEventListener("submit",async event=>{
   try{
     const d=await postApi("/api/resources/submit",{category:$("submission-category").value,name:$("submission-name").value.trim(),link:$("submission-link").value.trim(),description:$("submission-description").value.trim()});
     $("submission-result").textContent="申请 #"+d.id+" 已提交，等待管理员审核。";
-    $("submission-form").reset();
+    $("submission-form").reset();$("submission-prefill").hidden=true;
   }catch(e){$("submission-result").textContent=e.message;}
   finally{button.disabled=false;}
 });
@@ -683,10 +771,10 @@ $("audit-refresh").addEventListener("click",()=>renderAudit(1));
 $("audit-previous").addEventListener("click",()=>renderAudit(Math.max(1,auditPage-1)));
 $("audit-next").addEventListener("click",()=>renderAudit(auditPage+1));
 function showTab(tab){
-  if(["review","reports","audit","commerce-admin","ops","readiness"].includes(tab)&&!state.canReview)return;
-  for(const t of ["search","discover","saved","profile","promotion","orders","order-detail","commerce-admin","ops","readiness","submit","detail","review","mine","reports","audit"]){$(t+"-view").hidden=t!==tab;}
-  document.querySelectorAll(".tab").forEach(btn=>{const on=btn.dataset.tab===(tab==="detail"?detailBack:["orders","order-detail","commerce-admin","ops","readiness","submit","review","mine","reports","audit"].includes(tab)?"profile":tab);btn.classList.toggle("active",on);if(on)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");});
-  if(tab==="saved")renderSaved();if(tab==="discover")renderTrends();if(tab==="promotion")renderCommerce();if(tab==="orders")renderOrders();if(tab==="review")renderReview();if(tab==="submit")loadSubmissionOptions();if(tab==="mine")renderMine();if(tab==="reports")renderReports();if(tab==="audit")renderAudit();if(tab==="commerce-admin")renderAdminOrders();if(tab==="ops")renderOps();if(tab==="readiness")renderReadiness();window.scrollTo({top:0,behavior:"auto"});
+  if(["review","reports","audit","commerce-admin","ops","readiness","inventory","beta"].includes(tab)&&!state.canReview)return;
+  for(const t of ["search","discover","saved","profile","promotion","orders","order-detail","commerce-admin","ops","readiness","inventory","beta","submit","detail","review","mine","reports","audit"]){$(t+"-view").hidden=t!==tab;}
+  document.querySelectorAll(".tab").forEach(btn=>{const on=btn.dataset.tab===(tab==="detail"?detailBack:["orders","order-detail","commerce-admin","ops","readiness","inventory","beta","submit","review","mine","reports","audit"].includes(tab)?"profile":tab);btn.classList.toggle("active",on);if(on)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");});
+  if(tab==="saved")renderSaved();if(tab==="discover")renderTrends();if(tab==="promotion")renderCommerce();if(tab==="orders")renderOrders();if(tab==="review")renderReview();if(tab==="submit")loadSubmissionOptions();if(tab==="mine")renderMine();if(tab==="reports")renderReports();if(tab==="audit")renderAudit();if(tab==="commerce-admin")renderAdminOrders();if(tab==="ops")renderOps();if(tab==="readiness")renderReadiness();if(tab==="inventory")renderInventory();if(tab==="beta")renderBeta();if(tab!=="search")cancelSuggestions();window.scrollTo({top:0,behavior:"auto"});
 }
 let searchController;
 function syncScope(){
@@ -696,7 +784,7 @@ function syncScope(){
   document.querySelectorAll("[data-language]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.language===state.language)));
 }
 function resetSearch(){
-  searchController?.abort();state.seq++;
+  searchController?.abort();state.seq++;cancelSuggestions();renderResultSuggestions([]);
   Object.assign(state,{query:"",category:"",scope:"auto",kind:"all",language:"all",page:1,hasMore:false});
   $("query").value="";$("suggestions").hidden=true;$("search-output").hidden=true;$("home-content").hidden=false;
   $("search-view").classList.remove("is-searching");
@@ -705,7 +793,7 @@ function resetSearch(){
 async function runSearch(query,category="",page=1,scope=category?"catalog":"auto",kind="all",language="all"){
   if(!state.user){notice("请先从 Telegram 机器人打开小程序。");return;}
   if(!query&&!category&&scope!=="catalog"){resetSearch();return;}
-  searchController?.abort();searchController=new AbortController();
+  searchController?.abort();cancelSuggestions();renderResultSuggestions([]);searchController=new AbortController();
   const seq=++state.seq;
   Object.assign(state,{query,category,page,scope,kind,language,hasMore:false});
   $("query").value=query;
@@ -722,6 +810,7 @@ async function runSearch(query,category="",page=1,scope=category?"catalog":"auto
     const source=data.resolved_source==="combined"?"已收录 "+data.visible_catalog+" 条 · 外部未审核 "+data.visible_external+" 条":data.resolved_source==="external"?(data.items.some(x=>x.lookup==="telegram")?"Telegram 精确查询 · 未经审核":"外部搜索 · 未经审核"):"已收录目录";
     $("result-info").textContent=source+" · 共 "+data.total+" 条"+(language==="han"?" · 标题或简介含汉字":"")+(data.notice?" · "+data.notice:"")+(data.type_notice?" · "+data.type_notice:"");
     renderItems($("results"),data.items,page>1&&!data.items.length?"当前结果已变化，请返回上一页或重新搜索。":kind!=="all"?"暂无符合此类型的资源。":language==="han"?"暂无同时匹配关键词且标题或简介含汉字的资源。":scope==="catalog"&&query?"目录暂无匹配资源，可切换外部搜索。":"未找到相关 Telegram 资源。");
+    renderResultSuggestions(data.suggestions);
     $("search-more").hidden=!(state.externalEnabled&&query&&!category&&["auto","catalog"].includes(scope)&&data.resolved_source==="catalog"&&!/^(@|https?:|t\.me\/|telegram\.me\/)/i.test(query.normalize("NFKC")));
     $("search-retry").hidden=!(data.type_notice||(data.notice&&/暂时不可用|稍后重试|正在处理/.test(data.notice)));$("search-retry").textContent=data.type_notice?"继续核验类型":"重新搜索";
     $("pagination").hidden=!(page>1||data.has_more);$("previous").disabled=page<=1;$("next").disabled=!data.has_more;$("page-number").textContent=page<=(data.page_count||1)?"第 "+page+" / "+(data.page_count||1)+" 页":"第 "+page+" 页 · 共 "+data.page_count+" 页";
