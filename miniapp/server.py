@@ -38,6 +38,9 @@ RESERVED = {"joinchat", "share", "addstickers", "addemoji", "setlanguage", "prox
             "giftcode", "contact", "addlist", "m", "nft"}
 PAGE_SIZE = 10
 AUTH_MAX_AGE = 3600
+VERSION = "2.0"
+MAX_BETA_USERS = 20
+MAX_CONNECTIONS = 32
 HOT_TERMS = ("Python", "AI", "编程", "新闻", "游戏", "学习", "工具", "科技",
              "资讯", "短剧", "小说", "音乐", "影视", "中文", "海外",
              "菲律宾", "新加坡", "马来西亚", "电报工具")
@@ -69,7 +72,7 @@ def verify_init_data(init_data: str, token: str, now: int | None = None) -> dict
         if age < -60 or age > AUTH_MAX_AGE:
             raise ValueError("expired")
         user = json.loads(values["user"])
-        if not isinstance(user, dict) or type(user.get("id")) is not int or user["id"] <= 0:
+        if not isinstance(user, dict) or type(user.get("id")) is not int or not 1 <= user["id"] <= 2**63 - 1:
             raise ValueError("invalid user")
         return {"id": user["id"], "name": str(user.get("first_name", ""))[:100],
                 "username": str(user.get("username", ""))[:40]}
@@ -999,19 +1002,147 @@ def configured_admin_only(demo: bool = False) -> int | None:
     return int(raw)
 
 
+def configured_release_access(demo: bool = False) -> tuple[str, int | None, frozenset[int] | None]:
+    """Explicit release policy: no legacy flag alone can enable public access."""
+    if demo:
+        return "demo", None, None
+    mode = os.getenv("MINIAPP_ACCESS_MODE", "admin").strip()
+    legacy = os.getenv("MINIAPP_ADMIN_ONLY", "0").strip()
+    public = os.getenv("MINIAPP_PUBLIC_RELEASE", "0").strip()
+    admin = configured_review_admin()
+    if admin is None:
+        raise ValueError("administrator identity missing or invalid")
+    if mode not in {"admin", "beta", "public"} or legacy not in {"0", "1"} or public not in {"0", "1"}:
+        raise ValueError("invalid Mini App access configuration")
+    raw = os.getenv("MINIAPP_BETA_USER_IDS", "").strip()
+    if mode == "admin":
+        if public == "1":
+            raise ValueError("public release confirmation conflicts with admin mode")
+        return mode, admin, None
+    if legacy == "1":
+        raise ValueError("release mode conflicts with MINIAPP_ADMIN_ONLY=1")
+    if mode == "public":
+        if public != "1" or raw:
+            raise ValueError("public mode requires explicit confirmation and no beta allowlist")
+        return mode, admin, None
+    if public != "0":
+        raise ValueError("public release confirmation conflicts with beta mode")
+    parts = [part.strip() for part in raw.split(",")]
+    if not 1 <= len(parts) <= MAX_BETA_USERS or any(
+        not re.fullmatch(r"[1-9][0-9]{0,18}", part) or int(part) > 2**63 - 1 for part in parts
+    ):
+        raise ValueError("beta allowlist must contain 1–20 valid numeric Telegram user IDs")
+    ids = frozenset(map(int, parts))
+    if len(ids) != len(parts) or admin in ids:
+        raise ValueError("beta allowlist must contain distinct non-admin user IDs")
+    return mode, admin, ids
+
+
+def release_readiness(server) -> dict:
+    """Admin-only diagnostic: no provider calls, mutations or credentials."""
+    catalog = server.catalog
+    rows = []
+    def add(key, status, detail):
+        rows.append({"key":key,"status":status,"detail":detail})
+    mode = server.access_mode
+    add("access", "ok" if mode in {"admin","beta"} else "warning",
+        {"admin":"仅超级管理员可访问数据 API。","beta":"仅管理员和明确许可的内测账号可访问数据 API。",
+         "public":"所有通过 Telegram 签名验证的账号均可访问普通数据 API。"}[mode])
+    try:
+        ops.database_overview(7)
+        add("database","ok","PostgreSQL 运营汇总只读查询成功。")
+    except Exception as exc:
+        log.warning("Release database check unavailable (%s)",type(exc).__name__)
+        add("database","unavailable","PostgreSQL 运营汇总查询失败，请检查服务日志。")
+    if catalog.resource_writes:
+        try:
+            result = workflow.schema_preflight()
+            good = result["schema_ok"] and result["write_privileges_ok"]
+            add("resource_write","ok" if good else "unavailable",
+                "资源表及写入权限预检通过（未写入数据）。" if good else "资源表或写入权限预检未通过。")
+        except Exception as exc:
+            log.warning("Release resource check unavailable (%s)",type(exc).__name__)
+            add("resource_write","unavailable","资源权限预检失败。")
+    else:
+        add("resource_write","warning","在线资源提交与举报写入已关闭。")
+    if catalog.direct_approval:
+        add("approval","warning","直接批准已启用；需核实 Bot 目录同步后再开放。")
+    else:
+        add("approval","ok","直接批准关闭，保留现有 Bot 审核流程。")
+    try:
+        stats = catalog.ops.snapshot(7)["state"]
+    except Exception as exc:
+        log.warning("Release statistics check unavailable (%s)",type(exc).__name__)
+        stats = "unavailable"
+    add("statistics", {"ok":"ok","unavailable":"unavailable"}.get(stats,"warning"),
+        {"ok":"运营统计库可以读取。","disabled":"运营访问统计未启用。",
+         "not_started":"尚无统计记录；请先进行有效访问。",
+         "unavailable":"运营统计暂不可用。"}.get(stats,"运营统计状态未知。"))
+    add("legacy","warning" if os.getenv("MINIAPP_INCLUDE_LEGACY","0") == "1" else "ok",
+        "旧目录回退已启用，需核实目录一致性。" if os.getenv("MINIAPP_INCLUDE_LEGACY","0") == "1" else "旧目录回退未启用。")
+    add("https","manual","从手机核验当前 HTTPS 地址、Telegram 菜单和隧道稳定性；临时隧道不作为正式上线地址。")
+    add("acceptance","manual","检查真实内测账号、非白名单拒绝、订单隔离、提交与举报、备份及回滚。")
+    return {"version":VERSION,"access_mode":mode,"checks":rows,
+            "blocking":sum(row["status"]=="unavailable" for row in rows),
+            "manual_required":True}
+
+
 class AppServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, addr, token: str, catalog: Catalog, admin_only_id: int | None = None):
+    def __init__(self, addr, token: str, catalog: Catalog, admin_only_id: int | None = None, *, beta_user_ids: frozenset[int] | None = None):
         super().__init__(addr, Handler)
         self.token, self.catalog = token, catalog
         self.admin_only_id = admin_only_id
+        self.beta_user_ids = beta_user_ids
         self.review_admin_id = admin_only_id if admin_only_id is not None else configured_review_admin()
         self.rate = RateLimit(45, 60)
+        self.api_global = RateLimit(600, 60)
         self.mutation_rate = RateLimit(6, 60)
         self.mutation_global = RateLimit(60, 60)
         self.slots = threading.BoundedSemaphore(16)
+        self.connections = threading.BoundedSemaphore(MAX_CONNECTIONS)
 
+    @property
+    def access_mode(self):
+        if self.catalog.demo:
+            return "demo"
+        if self.admin_only_id is not None:
+            return "admin"
+        return "beta" if self.beta_user_ids is not None else "public"
+
+    def allows_user(self, user_id: int):
+        if self.admin_only_id is not None:
+            return user_id == self.admin_only_id
+        if self.beta_user_ids is not None:
+            return user_id == self.review_admin_id or user_id in self.beta_user_ids
+        return True
+
+    def process_request(self, request, client_address):
+        if not self.connections.acquire(blocking=False):
+            try:
+                request.settimeout(0.1)
+                request.sendall(b"HTTP/1.0 503 Service Unavailable\r\nContent-Length: 0\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n")
+            except OSError:
+                pass
+            finally:
+                self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self.connections.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.connections.release()
+
+    def handle_error(self, request, client_address):
+        # Avoid dumping request, peer address or potentially sensitive tracebacks.
+        log.warning("Connection handler failed")
 
     def server_close(self):
         self.catalog.types.close()
@@ -1055,8 +1186,8 @@ class Handler(BaseHTTPRequestHandler):
             catalog=self.server.catalog
             user={"id":0} if catalog.demo else verify_init_data(
                 self.headers.get("X-Telegram-Init-Data",""),self.server.token)
-            if self.server.admin_only_id is not None and user["id"]!=self.server.admin_only_id:
-                self.send_json(403,{"error":"小程序目前仅向管理员开放测试"})
+            if not self.server.allows_user(user["id"]):
+                self.send_json(403,{"error":"小程序目前仅向管理员开放测试" if self.server.access_mode=="admin" else "小程序仅向已授权内测账号开放"})
                 return
             if path in admin_paths and (catalog.demo or self.server.review_admin_id is None or user["id"]!=self.server.review_admin_id):
                 self.send_json(403,{"error":"仅超级管理员可以执行审核操作"})
@@ -1064,7 +1195,7 @@ class Handler(BaseHTTPRequestHandler):
             if path in write_paths and (catalog.demo or not catalog.resource_writes):
                 self.send_json(403,{"error":"资源写入尚未启用"})
                 return
-            if not self.server.rate.allow(user["id"]) or (path in write_paths and (not self.server.mutation_rate.allow(user["id"]) or not self.server.mutation_global.allow("all"))):
+            if not self.server.rate.allow(user["id"]) or not self.server.api_global.allow("all") or (path in write_paths and (not self.server.mutation_rate.allow(user["id"]) or not self.server.mutation_global.allow("all"))):
                 self.send_json(429,{"error":"操作过于频繁，请稍后重试"})
                 return
             if self.headers.get_content_type()!="application/json" or self.headers.get("Transfer-Encoding"):
@@ -1131,33 +1262,41 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_bytes(200, (STATIC / filename).read_bytes(), mime + "; charset=utf-8")
                 return
             if path == "/health":
-                self.send_json(200, {"status": "ok", "demo": self.server.catalog.demo, "admin_only": self.server.admin_only_id is not None, "version": "1.9",
+                self.send_json(200, {"status": "ok", "demo": self.server.catalog.demo, "admin_only": self.server.admin_only_id is not None, "version": VERSION, "access_mode":self.server.access_mode,
                     "resource_write":self.server.catalog.resource_writes,"direct_approval":self.server.catalog.direct_approval,
                     "ops_stats":self.server.catalog.ops.enabled})
                 return
-            if path not in {"/api/catalog", "/api/search", "/api/saved", "/api/trends", "/api/commerce", "/api/orders", "/api/order", "/api/admin/orders", "/api/admin/overview", "/api/admin/review", "/api/resources/options", "/api/resources/mine", "/api/admin/reports", "/api/admin/audit"}:
+            if path not in {"/api/catalog", "/api/search", "/api/saved", "/api/trends", "/api/commerce", "/api/orders", "/api/order", "/api/admin/orders", "/api/admin/overview", "/api/admin/readiness", "/api/admin/review", "/api/resources/options", "/api/resources/mine", "/api/admin/reports", "/api/admin/audit"}:
                 self.send_json(404, {"error": "页面不存在"})
                 return
             catalog = self.server.catalog
             user = {"id": 0, "name": "预览访客", "username": ""} if catalog.demo else verify_init_data(
                 self.headers.get("X-Telegram-Init-Data", ""), self.server.token)
-            if self.server.admin_only_id is not None and user["id"] != self.server.admin_only_id:
-                self.send_json(403, {"error": "小程序目前仅向管理员开放测试"})
+            if not self.server.allows_user(user["id"]):
+                self.send_json(403, {"error": "小程序目前仅向管理员开放测试" if self.server.access_mode=="admin" else "小程序仅向已授权内测账号开放"})
                 return
-            if not self.server.rate.allow(user["id"]):
+            if not self.server.rate.allow(user["id"]) or not self.server.api_global.allow("all"):
                 self.send_json(429, {"error": "操作过于频繁，请稍后重试"})
                 return
             can_review = not catalog.demo and self.server.review_admin_id is not None and user["id"] == self.server.review_admin_id
-            if path in {"/api/admin/review","/api/admin/reports","/api/admin/audit","/api/admin/orders","/api/admin/overview"} and not can_review:
+            if path in {"/api/admin/review","/api/admin/reports","/api/admin/audit","/api/admin/orders","/api/admin/overview","/api/admin/readiness"} and not can_review:
                 self.send_json(403, {"error":"仅超级管理员可访问管理数据"})
                 return
             with self.server.slots:
+                if path=="/api/admin/readiness":
+                    if urlsplit(self.path).query:
+                        raise ValueError("unexpected parameters")
+                    self.send_json(200,release_readiness(self.server))
+                    return
                 if path=="/api/admin/overview":
                     pairs=parse_qsl(urlsplit(self.path).query,max_num_fields=1,keep_blank_values=True)
                     if pairs and (pairs[0][0]!="days" or pairs[0][1] not in {"7","30"}):
                         raise ValueError("invalid overview window")
                     days=int(pairs[0][1]) if pairs else 7
-                    self.send_json(200,catalog.overview(days,user["id"],self.server.admin_only_id is not None))
+                    result = catalog.overview(days,user["id"],self.server.admin_only_id is not None)
+                    if "settings" in result:
+                        result["settings"]["access_mode"] = self.server.access_mode
+                    self.send_json(200,result)
                     return
                 if path=="/api/resources/options":
                     if urlsplit(self.path).query:
@@ -1227,7 +1366,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_json(200, {"demo": catalog.demo, "user": user, "total": len(visible),
                         "categories": [{"name": name, "count": count} for name, count in sorted(counts.items(),key=lambda pair:(-pair[1],pair[0]))],
                         "items": visible[:10], "recommendations":recommendations(visible),
-                        "external_enabled": catalog.external_enabled, "can_review":can_review,
+                        "external_enabled": catalog.external_enabled, "can_review":can_review, "access_mode":self.server.access_mode,
                         "resource_writes":catalog.resource_writes,"direct_approval":can_review and catalog.direct_approval,"workflow_notify":can_review and catalog.workflow_notify,
                         "bot_link": "" if catalog.demo else configured_bot_link()})
                     return
@@ -1297,7 +1436,7 @@ def main():
     if not args.demo and (not token or not os.getenv("DATABASE_URL", "").strip()):
         parser.error("production requires BOT_TOKEN and DATABASE_URL; do not paste secrets into chat")
     try:
-        admin_only_id = configured_admin_only(args.demo)
+        mode, admin_id, beta_ids = configured_release_access(args.demo)
     except ValueError as exc:
         parser.error(str(exc))
     logging.basicConfig(level=logging.INFO)
@@ -1312,7 +1451,8 @@ def main():
             catalog.resource_writes=False
             catalog.direct_approval=False
             catalog.workflow_notify=False
-    server = AppServer(("127.0.0.1", args.port), token, catalog, admin_only_id)
+    server = AppServer(("127.0.0.1", args.port), token, catalog, admin_id if mode == "admin" else None, beta_user_ids=beta_ids)
+    server.review_admin_id = admin_id
     log.info("Mini App listening at http://127.0.0.1:%d (demo=%s)", args.port, args.demo)
     try:
         server.serve_forever()
