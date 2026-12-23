@@ -100,6 +100,32 @@ def owner_view(user_id: int, page: int):
             "page":page,"has_more":len(rows)>PAGE_SIZE}
 
 
+INVENTORY_STATES = ("pending","approved","rejected","disabled")
+
+def inventory_view(page, status, query, canonicalize):
+    """Read-only admin maintenance inventory; no submitter IDs or internal notes."""
+    if type(page) is not int or not 1<=page<=1000 or status not in ("all",*INVENTORY_STATES) or not isinstance(query,str) or len(query)>80:
+        raise ValueError("invalid inventory filter")
+    query=query.strip()
+    if query.startswith("@"):
+        query=query[1:]
+    with connection(True) as conn:
+        rows=conn.execute("""SELECT r.id,r.name,r.link,r.status,r.created_at,
+                   COALESCE(c.name,'未分类') AS category, COALESCE(c.is_active,FALSE) AS active
+            FROM resources r LEFT JOIN categories c ON c.id=r.category_id
+            WHERE (%s='all' OR r.status::text=%s)
+              AND (%s='' OR strpos(lower(COALESCE(r.name,'')),lower(%s))>0
+                    OR strpos(lower(COALESCE(r.link,'')),lower(%s))>0
+                    OR strpos(lower(COALESCE(c.name,'')),lower(%s))>0)
+            ORDER BY r.created_at DESC NULLS LAST,r.id DESC LIMIT %s OFFSET %s""",
+            (status,status,query,query,query,query,PAGE_SIZE+1,(page-1)*PAGE_SIZE)).fetchall()
+    return {"items":[{"id":str(row["id"]),"name":str(row["name"] or "")[:150],
+                     "link":canonicalize(row["link"]),"status":row["status"] if row["status"] in INVENTORY_STATES else "other",
+                     "category":str(row["category"])[:60],"category_active":bool(row["active"]),
+                     "created_at":iso(row.get("created_at"))} for row in rows[:PAGE_SIZE]],
+            "page":page,"has_more":len(rows)>PAGE_SIZE,"status":status}
+
+
 def duplicates(conn, link, canonicalize, except_id=None):
     rows=conn.execute("SELECT id,link FROM resources").fetchall()
     return any(r["id"] != except_id and canonicalize(r["link"]) == link for r in rows)
