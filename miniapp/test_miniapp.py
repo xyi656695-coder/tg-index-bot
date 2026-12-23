@@ -15,7 +15,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from commerce import (MERCHANT_SQL, ORDERS_SQL, PLANS_SQL, amount_text, configured_bot_link, read_commerce, read_orders, order_view)
-from server import (AppServer, Catalog, HotSearch, RateLimit, Unauthorized, external_items,
+from server import (AppServer, Catalog, HotSearch, RateLimit, Unauthorized, configured_admin_only, external_items,
                     hot_term, merge_catalog, rank_resources, search_catalog, telegram_link, verify_init_data)
 
 TOKEN = "12345:test-only-secret"
@@ -58,6 +58,26 @@ class AuthTests(unittest.TestCase):
         for user in ('[]', '{}', '{"id":true}', '{"id":-1}'):
             with self.subTest(user=user), self.assertRaises(Unauthorized):
                 verify_init_data(signed(user=user), TOKEN, NOW)
+
+
+class AdminPolicyTests(unittest.TestCase):
+    def test_disabled(self):
+        with patch.dict("os.environ",{"MINIAPP_ADMIN_ONLY":"0"}):
+            self.assertIsNone(configured_admin_only())
+
+    def test_enabled(self):
+        with patch.dict("os.environ",{"MINIAPP_ADMIN_ONLY":"1","ADMIN_USER_ID":"42"}):
+            self.assertEqual(configured_admin_only(),42)
+            self.assertIsNone(configured_admin_only(demo=True))
+
+    def test_invalid_fails_closed(self):
+        for raw in ("","0","-1","42x","99999999999999999999999"):
+            with self.subTest(raw=raw),patch.dict("os.environ",{"MINIAPP_ADMIN_ONLY":"1","ADMIN_USER_ID":raw}):
+                with self.assertRaises(ValueError):
+                    configured_admin_only()
+        with patch.dict("os.environ",{"MINIAPP_ADMIN_ONLY":"oops","ADMIN_USER_ID":"42"}):
+            with self.assertRaises(ValueError):
+                configured_admin_only()
 
 
 class CatalogTests(unittest.TestCase):
@@ -350,6 +370,35 @@ class HTTPTests(unittest.TestCase):
                     self.get(path,auth)
                 self.assertEqual(exc.exception.code,400)
             db.assert_not_called()
+
+    def test_admin_only_rejects_non_admin_before_db(self):
+        self.server.catalog.demo=False
+        self.server.admin_only_id=999
+        auth=signed(auth_date=str(int(time.time())))
+        with patch("server.database_view") as db:
+            with patch.object(self.server.catalog,"read") as catalog_read:
+                for path in ("/api/catalog","/api/search","/api/saved","/api/trends","/api/commerce","/api/orders"):
+                    with self.subTest(path=path), self.assertRaises(HTTPError) as exc:
+                        self.get(path,auth)
+                    self.assertEqual(exc.exception.code,403)
+                db.assert_not_called()
+                catalog_read.assert_not_called()
+
+    def test_admin_only_allows_signed_admin(self):
+        self.server.catalog.demo=False
+        self.server.admin_only_id=42
+        auth=signed(auth_date=str(int(time.time())))
+        with patch("server.database_view",return_value={"items":[],"demo":False}) as db:
+            self.get("/api/orders",auth)
+            db.assert_called_once_with(42,1)
+        self.assertTrue(self.get("/health")["admin_only"])
+
+    def test_admin_only_unsigned_remains_401(self):
+        self.server.catalog.demo=False
+        self.server.admin_only_id=42
+        with self.assertRaises(HTTPError) as exc:
+            self.get("/api/catalog")
+        self.assertEqual(exc.exception.code,401)
 
     def test_static(self):
         with urlopen(self.base+"/",timeout=3) as response:
